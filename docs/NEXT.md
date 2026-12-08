@@ -1,0 +1,23 @@
+# Ideas for later rounds
+
+## Job 2 (not started): causes of variation in N recovery, Malawi IHPS panel
+- Panel now compiled (2026-12-08): IHPS rounds 2010, 2013, 2016, 2019, 2024 (`program == "LSMS_MWI_IHPS"`, `panel_case_id`).
+- Disentangle within-household changes in yield response: N rate, timing/split (ag_d39 application blocks), product mix (NPK basal vs urea top-dress), organic inputs, weeding labour, seed type (local vs hybrid), planting date, rainfall (CHIRPS) and soil (SoilGrids), plot tenure.
+- Household and plot fixed effects; correlated random effects (Mundlak) for time-invariant soils.
+- Random forest + SHAP (dropped from the manuscript, CV R2 0.20-0.28) could return here with panel covariates.
+- Link to LANDSTOCK (manure availability) for organic N.
+- Plot-level tracking across rounds: check whether IHPS plot IDs are stable (gardenid/plotid) before plot FE.
+- Agronomic efficiency with panel: compare same household's fertilized vs unfertilized plots (within-household design).
+
+## Data / pipeline
+- IHPS 2024: no geovariables in the zip -> district centroids; could inherit 2019 EA coordinates for non-movers.
+- Harvest heaping (500/23, 400/23): consider interval-censored models.
+- Manuscript decisions: `pfpn_manuscript/decisions/2026-12-08_design_decisions.md`.
+
+## From the PFP-N manuscripts (2026-12-09)
+- Rainfall control: the 2016 and 2024 rounds follow El Nino droughts (recalled + Archer et al. 2017 for 2015/16; 2023/24 not yet referenced). Add CHIRPS season rainfall per EA (climate-ingest) and refit the trend with a rainfall term; check whether the cross-section decline survives.
+- Unshelled maize: ask NSO / World Bank LSMS whether "unshelled" includes husks and how the unshelled conversion factors were measured (ox-cart volumes). If a grain-equivalent factor exists, replace the 0.75 assumption (decision H2r).
+- Ox-cart over-reporting: survey-implied grain per WB cob weight (S_unshelled_implied_ratio.csv) is below any field shelling ratio; consider an EA-level calibration of ox-cart harvests against shelled neighbours as a further sensitivity.
+- Heaping: interval-censored or rounding-aware models for N (multiples of 11.5 kg) and harvest (multiples of 50 kg).
+- AE: within-household design in the panel (same household's fertilised vs unfertilised plots) - belongs to Job 2.
+- 2023/24 El Nino reference: find a peer-reviewed source (Crossref-checked) before the drought sentence covers 2024 in print.

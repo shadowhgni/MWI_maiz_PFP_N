@@ -1,0 +1,12 @@
+source,setting,country,season,samples,median,q25,q75,cob_definition,folder,note
+Mulundu rotation trials (final grain weight sheet),trials,Zambia,not checked,2790,0.83,0.75,0.86,dry dehusked cob,Harare 2023/diversification_rotation/Mulundu_Zambia,computed 2026-12-09 (scratchpad shellpct.R); grain wt / dry cob wt per sample
+Mulundu rotation trials (yield sheet 1),trials,Zambia,not checked,328,0.85,0.82,0.87,dry dehusked cob,Harare 2023/diversification_rotation/Mulundu_Zambia,All data_working file_25.07.2024.xlsx
+Mulundu rotation trials (yield sheet 2),trials,Zambia,not checked,419,0.85,0.82,0.86,dry dehusked cob,Harare 2023/diversification_rotation/Mulundu_Zambia,All data_working file_25.07.2024.xlsx
+Mulundu rotation trials (5 sampled plants),trials,Zambia,not checked,419,0.86,0.85,0.88,dry dehusked cob,Harare 2023/diversification_rotation/Mulundu_Zambia,All data_working file_25.07.2024.xlsx
+GAIA lime x nutrient on-station (FF),on-station,not checked,2024/25 (file name),36,0.89,0.84,0.95,dry dehusked cob subsample,Harare 2023/GAIA/phase 2/lime_by_nutrient_interactions/field_data/data/raw,All Onstation_trials_2024_25.xlsx
+GAIA lime x nutrient on-station (OM),on-station,not checked,2024/25 (file name),48,0.92,0.82,0.94,dry dehusked cob subsample,Harare 2023/GAIA/phase 2/lime_by_nutrient_interactions/field_data/data/raw,All Onstation_trials_2024_25.xlsx
+GAIA lime x nutrient on-station (shotgun),on-station,not checked,2024/25 (file name),21,0.94,0.91,0.95,dry dehusked cob subsample,Harare 2023/GAIA/phase 2/lime_by_nutrient_interactions/field_data/data/raw,All Onstation_trials_2024_25.xlsx
+AIDI farmers' fields Serenje,farmers' fields (crop cuts),Zambia,2023/24 (El Nino),372,0.75,0.67,0.81,whole ear (grain + rachis = ear weight),Harare 2023/Pele_Mele/2024-09-04.copy_of_AIDI_Mazvita_Hambulo_2024/.../Mazvita_2024/2025-03-31 from Geoffroy,MAIZE COBS SAMPLES (1).xlsx; mean of 3 weighings
+AIDI farmers' fields Kalomo,farmers' fields (crop cuts),Zambia,2023/24 (El Nino),37,0.62,0.50,0.73,dry ear,same folder,CIMMYT DATA southern province.xlsx; weights rounded to 0.01 kg
+AIDI farmers' fields Choma,farmers' fields (crop cuts),Zambia,2023/24 (El Nino),23,0.60,0.46,0.71,dry ear,same folder,CIMMYT DATA southern province.xlsx; weights rounded to 0.01 kg
+Fitted grain/cob curve (Mulundu trials) at 150 days after sowing,trials (model),Zambia (Chipata; Lundazi),not checked,NA,0.85,0.84,0.85,dry dehusked cob,Harare 2023/diversification_rotation/Mulundu_Zambia,2025-05-13.predicted_grain_to_cob_ratio_70_150_das.csv

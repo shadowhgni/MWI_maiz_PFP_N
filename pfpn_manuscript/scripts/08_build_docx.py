@@ -1,0 +1,365 @@
+"""08_build_docx.py - turn a Markdown manuscript draft into a journal-formatted Word file.
+
+What it does
+    Reads a draft in pfpn_manuscript/drafts/src/<name>.md (a small Markdown subset, below),
+    formats citations and the reference list in the style of the target journal, and writes
+    pfpn_manuscript/drafts/<name>.docx. Prints the word count of each top-level section, so
+    the main-text limit (e.g. Nature Food Analysis 2,500-3,000 words, Methods excluded) can
+    be checked.
+    Styles
+      nature    numbered superscript citations in order of first use; Nature reference list.
+      elsevier  author-year citations "(Burke et al., 2022a)"; Elsevier Harvard reference list,
+                alphabetical, with DOI links; continuous line numbers (Elsevier asks for them).
+    Markdown subset
+      first line "% style: nature|elsevier"; "% title: ..."; "% wordcount: Heading A | Heading B"
+      (sections counted as main text); "# ", "## ", "### " headings; blank-line separated
+      paragraphs; "- " bullets; pipe tables (first row = header); **bold**, *italic*;
+      citations [@key] or [@key1; @key2], narrative [@!key] -> "Burke et al. (2022b)"; figures [[FIG:relative/path.png|width_mm]];
+      a line "\\newpage" for a page break; a line "[[REFERENCES]]" where the list goes.
+    References come from params/references_crossref.csv (07_check_references.py). A key that
+    is missing, or whose DOI Crossref did not find and that has no fallback citation, stops
+    the build.
+Reads   pfpn_manuscript/drafts/src/<name>.md, pfpn_manuscript/params/references_crossref.csv,
+        params/references.csv (fallback citations), figures referenced in the draft
+Writes  pfpn_manuscript/drafts/<name>.docx
+Run     from the project root (PFP_N_MWI/):
+            python pfpn_manuscript/scripts/08_build_docx.py NF_analysis_PFPN_Malawi
+Needs   Python 3.9+, python-docx (pip install python-docx).
+"""
+import csv
+import html
+import pathlib
+import re
+import sys
+
+import docx
+from docx.enum.text import WD_BREAK
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Mm, Pt, RGBColor
+
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+MS = ROOT / "pfpn_manuscript"
+
+
+# ---------------------------------------------------------------- references
+def load_refs():
+    fb = {r["key"]: r for r in csv.DictReader((MS / "params" / "references.csv").open(encoding="utf-8"))}
+    refs = {}
+    for r in csv.DictReader((MS / "params" / "references_crossref.csv").open(encoding="utf-8")):
+        r["fallback_citation"] = fb.get(r["key"], {}).get("fallback_citation", r["fallback_citation"])
+        refs[r["key"]] = r
+    for k, r in fb.items():            # rows added after the last Crossref check
+        if k not in refs:
+            refs[k] = dict(r, status="not checked", authors="", title="", journal="", year="", volume="",
+                           issue="", pages="")
+    return refs
+
+
+def clean(t):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", t or ""))).strip()
+
+
+def initials(given, style):
+    parts = re.split(r"[\s-]+", given.strip())
+    ini = [p[0] + "." for p in parts if p]
+    return (" " if style == "nature" else "").join(ini)
+
+
+def authors_list(r):
+    out = []
+    for a in r["authors"].split("; "):
+        if not a:
+            continue
+        fam, _, giv = a.partition(", ")
+        out.append((clean(fam), clean(giv)))
+    return out
+
+
+def fallback_label(text):
+    year = re.findall(r"(19|20)(\d\d)", text)
+    y = year[-1][0] + year[-1][1] if year else "n.d."
+    head = text.split(". ")[0]
+    if "et al" in head:
+        return head.split(",")[0].strip() + " et al.", y
+    names = [n.strip() for n in re.split(r"\s*&\s*|,\s*(?=[A-Z][a-z])", head) if n.strip()]
+    fams = [n.split(",")[0].strip() for n in names if not re.fullmatch(r"([A-Z]\.\s*)+", n.strip())]
+    if len(fams) == 2 and "&" in head:
+        return f"{fams[0]} and {fams[1]}", y
+    return fams[0] if fams else head, y
+
+
+def in_text_label(r):
+    if r["status"] == "found":
+        au = authors_list(r)
+        y = r["year"]
+        if not au:
+            return clean(r["publisher"] or r["journal"]), y
+        if len(au) == 1:
+            return au[0][0], y
+        if len(au) == 2:
+            return f"{au[0][0]} and {au[1][0]}", y
+        return f"{au[0][0]} et al.", y
+    return fallback_label(r["fallback_citation"])
+
+
+def format_ref(r, style):
+    if r["status"] != "found":
+        txt = r["fallback_citation"]
+        if not txt:
+            raise SystemExit(f"reference {r['key']}: DOI not found on Crossref and no fallback citation")
+        return [(txt, "")]
+    au = authors_list(r)
+    title = clean(r["title"]).rstrip(".")
+    jour = clean(r["journal"])
+    vol, pages, year, doi = r["volume"], r["pages"], r["year"], r["doi"]
+    if style == "nature":
+        names = [f"{f}, {initials(g, style)}" for f, g in au]
+        if len(names) > 5:
+            a = names[0] + " et al."
+        elif len(names) > 1:
+            a = ", ".join(names[:-1]) + " & " + names[-1]
+        else:
+            a = names[0] if names else clean(r["publisher"])
+        if r["type"] == "book" or not jour:
+            return [(f"{a} {title} ({clean(r['publisher'])}, {year}).", "")]
+        runs = [(f"{a} {title}. ", ""), (jour, "i"), (" ", "")]
+        if vol:
+            runs.append((vol, "b"))
+        runs.append((f", {pages} ({year}).", "") if pages else (f" ({year}).", ""))
+        return runs
+    # elsevier harvard
+    names = [f"{f}, {initials(g, style)}" for f, g in au]
+    a = ", ".join(names) if names else clean(r["publisher"])
+    lab = r.get("_suffix", "")
+    if r["type"] == "book" or not jour:
+        return [(f"{a}, {year}{lab}. {title}. {clean(r['publisher'])}. https://doi.org/{doi}", "")]
+    tail = f" {vol}" if vol else ""
+    tail += f", {pages}" if pages else ""
+    return [(f"{a}, {year}{lab}. {title}. ", ""), (jour, "i"), (f"{tail}. https://doi.org/{doi}", "")]
+
+
+# ---------------------------------------------------------------- docx helpers
+def set_base(d, style):
+    st = d.styles["Normal"]
+    st.font.name = "Arial"
+    st.font.size = Pt(11)
+    st.element.rPr.rFonts.set(qn("w:eastAsia"), "Arial")
+    pf = st.paragraph_format
+    pf.space_after = Pt(6)
+    pf.line_spacing = 2.0 if style == "elsevier" else 1.5
+    for lvl, size in ((1, 14), (2, 12), (3, 11)):
+        h = d.styles[f"Heading {lvl}"]
+        h.font.name = "Arial"
+        h.font.size = Pt(size)
+        h.font.bold = True
+        h.font.italic = lvl == 3
+        h.font.color.rgb = RGBColor(0x19, 0x19, 0x19)
+        h.element.rPr.rFonts.set(qn("w:eastAsia"), "Arial")
+        h.paragraph_format.space_before = Pt(12)
+        h.paragraph_format.space_after = Pt(6)
+        h.paragraph_format.keep_with_next = True
+    sec = d.sections[0]
+    sec.page_width, sec.page_height = Mm(210), Mm(297)
+    for side in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
+        setattr(sec, side, Mm(25))
+    # continuous line numbers (both styles: reviewers use them)
+    ln = OxmlElement("w:lnNumType")
+    ln.set(qn("w:countBy"), "1")
+    ln.set(qn("w:restart"), "continuous")
+    sec._sectPr.append(ln)
+    # page numbers in footer
+    p = sec.footer.paragraphs[0]
+    p.alignment = 1
+    r = p.add_run()
+    for tag, txt in (("begin", None), (None, "PAGE"), ("end", None)):
+        if tag:
+            fc = OxmlElement("w:fldChar")
+            fc.set(qn("w:fldCharType"), tag)
+            r._r.append(fc)
+        else:
+            it = OxmlElement("w:instrText")
+            it.set(qn("xml:space"), "preserve")
+            it.text = txt
+            r._r.append(it)
+
+
+INLINE = re.compile(r"(\*\*[^*]+\*\*|\*[^*]+\*|\^\^[^^]+\^\^|~~[^~]+~~)")
+
+
+def add_inline(par, text):
+    for tok in INLINE.split(text):
+        if not tok:
+            continue
+        if tok.startswith("**"):
+            par.add_run(tok[2:-2]).bold = True
+        elif tok.startswith("^^"):
+            par.add_run(tok[2:-2]).font.superscript = True
+        elif tok.startswith("~~"):
+            par.add_run(tok[2:-2]).font.subscript = True
+        elif tok.startswith("*"):
+            par.add_run(tok[1:-1]).italic = True
+        else:
+            par.add_run(tok)
+
+
+def add_table(d, rows):
+    cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows if not re.fullmatch(r"\|?[\s:|-]+\|?", r.strip())]
+    t = d.add_table(rows=len(cells), cols=len(cells[0]))
+    t.style = "Table Grid"
+    for i, row in enumerate(cells):
+        for j, c in enumerate(row):
+            cell = t.cell(i, j)
+            cell.paragraphs[0].paragraph_format.line_spacing = 1.0
+            cell.paragraphs[0].paragraph_format.space_after = Pt(0)
+            add_inline(cell.paragraphs[0], c)
+            for run in cell.paragraphs[0].runs:
+                run.font.size = Pt(9)
+                if i == 0:
+                    run.bold = True
+    d.add_paragraph()
+
+
+# ---------------------------------------------------------------- build
+def build(name):
+    src = (MS / "drafts" / "src" / f"{name}.md").read_text(encoding="utf-8")
+    meta = dict(re.findall(r"^% (\w+): (.*)$", src, flags=re.M))
+    style = meta.get("style", "nature")
+    body = re.sub(r"^%.*\n", "", src, flags=re.M)
+    refs = load_refs()
+
+    # citation order / labels
+    cites = [c.lstrip("!") for c in re.findall(r"\[@([^\]]+)\]", body)]
+    order = []
+    for c in cites:
+        for k in [x.strip().lstrip("@!") for x in c.split(";")]:
+            if k not in refs:
+                raise SystemExit(f"citation key not in params/references.csv: {k}")
+            if k not in order:
+                order.append(k)
+    if style == "elsevier":
+        labs = {k: in_text_label(refs[k]) for k in order}
+        groups = {}
+        for k in order:
+            groups.setdefault(labs[k], []).append(k)
+        for lab, ks in groups.items():
+            if len(ks) > 1:
+                for i, k in enumerate(sorted(ks, key=lambda k: clean(refs[k]["title"] or refs[k]["fallback_citation"]))):
+                    refs[k]["_suffix"] = "abcdefgh"[i]
+
+    def cite_repl(m):
+        keys = [x.strip().lstrip("@") for x in m.group(1).split(";")]
+        if style == "nature":
+            nums = sorted(order.index(k) + 1 for k in keys)
+            spans, s = [], nums[0]
+            for a, b in zip(nums, nums[1:] + [None]):
+                if b != a + 1:
+                    spans.append(f"{s}" if s == a else (f"{s},{a}" if a == s + 1 else f"{s}–{a}"))
+                    s = b
+            return "^^" + ",".join(spans) + "^^"
+        parts = []
+        for k in keys:
+            lab, y = labs[k]
+            parts.append(f"{lab}, {y}{refs[k].get('_suffix', '')}")
+        return "(" + "; ".join(parts) + ")"
+
+    def narrative(m):
+        k = m.group(1).strip()
+        lab, y = in_text_label(refs[k])
+        if style == "nature":
+            return f"{lab}^^{order.index(k) + 1}^^"
+        return f"{lab} ({y}{refs[k].get('_suffix', '')})"
+
+    body = re.sub(r"\[@!([^\]]+)\]", narrative, body)
+    body = re.sub(r"\s?\[@([^\]]+)\]", lambda m: ("" if style == "nature" else " ") + cite_repl(m), body)
+
+    # word counts per top-level section
+    counted = [s.strip() for s in meta.get("wordcount", "").split("|") if s.strip()]
+    sec_words, cur = {}, "(front)"
+    for line in body.splitlines():
+        if line.startswith("# "):
+            cur = line[2:].strip()
+            continue
+        if line.startswith(("[[", "|", "%")) or not line.strip():
+            continue
+        txt = re.sub(r"\^\^[^^]+\^\^|\([A-Z][^()]*\d{4}[a-h]?\)", "", line)
+        sec_words[cur] = sec_words.get(cur, 0) + len(re.findall(r"[A-Za-z0-9][\w'’.\-–%/]*", txt))
+
+    d = docx.Document()
+    set_base(d, style)
+    lines = body.splitlines()
+    i = 0
+    para = []
+
+    def flush():
+        if para:
+            p = d.add_paragraph()
+            add_inline(p, " ".join(s.strip() for s in para))
+            para.clear()
+
+    while i < len(lines):
+        ln = lines[i]
+        if not ln.strip():
+            flush()
+        elif ln.startswith("### "):
+            flush(); d.add_heading(ln[4:].strip(), 3)
+        elif ln.startswith("## "):
+            flush(); d.add_heading(ln[3:].strip(), 2)
+        elif ln.startswith("# "):
+            flush(); d.add_heading(ln[2:].strip(), 1)
+        elif ln.strip() == "\\newpage":
+            flush(); d.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+        elif ln.startswith("- "):
+            flush(); add_inline(d.add_paragraph(style="List Bullet"), ln[2:].strip())
+        elif ln.startswith("|"):
+            flush()
+            rows = []
+            while i < len(lines) and lines[i].startswith("|"):
+                rows.append(lines[i]); i += 1
+            add_table(d, rows)
+            continue
+        elif ln.startswith("[[FIG:"):
+            flush()
+            path, _, w = ln.strip()[6:-2].partition("|")
+            f = MS / path
+            if not f.exists():
+                raise SystemExit(f"figure not found: {f}")
+            d.add_picture(str(f), width=Mm(float(w or 160)))
+        elif ln.strip() == "[[REFERENCES]]":
+            flush()
+            keys = order if style == "nature" else sorted(order, key=lambda k: (in_text_label(refs[k])[0].lower(), refs[k].get("_suffix", "")))
+            for n, k in enumerate(keys, 1):
+                p = d.add_paragraph()
+                p.paragraph_format.line_spacing = 1.15
+                p.paragraph_format.left_indent = Mm(6)
+                p.paragraph_format.first_line_indent = Mm(-6)
+                if style == "nature":
+                    p.add_run(f"{n}. ")
+                for txt, fmt in format_ref(refs[k], style):
+                    r = p.add_run(txt)
+                    r.italic = "i" in fmt
+                    r.bold = "b" in fmt
+                for run in p.runs:
+                    run.font.size = Pt(9.5)
+        else:
+            para.append(ln)
+        i += 1
+    flush()
+    out = MS / "drafts" / f"{name}.docx"
+    d.save(out)
+    print(f"written {out}")
+    print("words per section:")
+    tot = 0
+    for s, n in sec_words.items():
+        mark = "  <- main text" if s in counted else ""
+        tot += n if s in counted else 0
+        print(f"  {n:6d}  {s}{mark}")
+    if counted:
+        print(f"  main text total: {tot} words")
+    print(f"references cited: {len(order)}")
+
+
+if __name__ == "__main__":
+    for nm in sys.argv[1:] or ["NF_analysis_PFPN_Malawi"]:
+        build(nm)

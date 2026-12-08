@@ -1,0 +1,16 @@
+sample,level,variance,share_pct,plots
+"cross-sections, main sample (L4)",Household,0.2334123674033118,25.197739671702244,11622
+"cross-sections, main sample (L4)",Enumeration area,0.10589956012289482,11.432254327439818,11622
+"cross-sections, main sample (L4)",District,0.06588063205399153,7.112061089013774,11622
+"cross-sections, main sample (L4)",Wave,0.012086526581006353,1.304785833379051,11622
+"cross-sections, main sample (L4)",Plot (residual),0.5090435540613244,54.95315907846512,11622
+"cross-sections, strict (L5)",Household,0.2019073369410854,29.51811919017253,9391
+"cross-sections, strict (L5)",Enumeration area,0.07157036112955445,10.463326802840859,9391
+"cross-sections, strict (L5)",District,0.028463483363799832,4.161257868233363,9391
+"cross-sections, strict (L5)",Wave,0.0038854210304711022,0.568034440050658,9391
+"cross-sections, strict (L5)",Plot (residual),0.3781849215765885,55.28926169870259,9391
+"IHPS panel, main sample (L4)",Household,0.19782074112745363,19.53642302021931,3563
+"IHPS panel, main sample (L4)",Enumeration area,0.09372860098198695,9.256469202578051,3563
+"IHPS panel, main sample (L4)",District,0.07339413230246422,7.248273399901302,3563
+"IHPS panel, main sample (L4)",Wave,0.028336494832527793,2.79846161127183,3563
+"IHPS panel, main sample (L4)",Plot (residual),0.6192940363589379,61.1603727660295,3563

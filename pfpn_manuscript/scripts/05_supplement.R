@@ -1,0 +1,287 @@
+# ==============================================================================
+# 05_supplement.R - Supplementary figures (PNG + PDF) and the Supplementary
+#                   Tables workbook of the PFP-N manuscripts
+# ------------------------------------------------------------------------------
+# What it does
+#   Figures (183 mm wide unless stated, 7 pt):
+#   S1 How harvests were converted to kg, by survey wave: share of maize plots
+#      converted from the unit label, with a World Bank factor, or not convertible.
+#   S2 Unshelled harvests: share of main-sample plots reporting unshelled maize, by
+#      wave and harvest unit (ox-cart, 50 kg bag, kilogram, other).
+#   S3 Shelling ratio (grain / cob weight) measured in the owner's trials and crop
+#      cuts (median, interquartile range) against the main assumption (0.75) and
+#      the ratio implied by the survey itself.
+#   S4 Shelling-ratio sensitivity in full: trend in PFP-N against the ratio, for
+#      cross-sections (weighted, unweighted) and the panel, three samples.
+#   S5 Rounding (heaping): N applied (kg) and harvest (kg) on main-sample plots;
+#      vertical marks at multiples of 11.5 kg N (one 50 kg bag of 23-21-0) and of
+#      50 kg harvest.
+#   S6 Yield and N rate by wave (PFP-N = yield / N rate), cross-sections and panel.
+#   S7 Spatial pattern: smooth surface s(lon, lat) of log PFP-N from the GAM
+#      (mgcv::bam, scaled-t errors, EA random effect, wave effects), as % above
+#      or below the national level.
+#   S8 Covariate balance for agronomic efficiency (standardised mean differences
+#      before and after matching / entropy balancing).
+#   S9 Survey-implied grain per World Bank cob weight, by harvest unit.
+#   Tables: one workbook, one sheet per table (aggregates only, no IDs or GPS),
+#   with a README sheet listing each table, its source script and its meaning.
+# Reads   pfpn_manuscript/params/config.yml, params/shelling_ratio_evidence.csv
+#         pfpn_manuscript/tables/*.csv; pfpn_manuscript/decisions/pfpn_decision_log.csv
+#         pfpn_manuscript/interim/analysis_plots.rds, interim/models.rds (not in git)
+#         pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds
+# Writes  pfpn_manuscript/figures/supplement/FigS1_*.{png,pdf} ... FigS9_*.{png,pdf}
+#         pfpn_manuscript/supplement/Supplementary_Tables.xlsx
+# Run     open R in the project root (PFP_N_MWI/), then
+#           source("pfpn_manuscript/scripts/05_supplement.R")
+#         after 02, 03, 03b and 04.
+# Needs   install.packages(c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork", "sf",
+#                            "terra", "ragg", "scales", "mgcv", "writexl", "tibble", "stringr", "tidyr"))
+#         base packages: grDevices, stats, utils. Font Arial.
+# ==============================================================================
+
+rm(list = ls())
+
+pkgs <- c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork", "sf", "terra", "ragg", "scales",
+          "mgcv", "writexl", "tibble", "stringr", "tidyr")
+miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
+
+cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+p   <- function(...) here::here(...)
+say <- function(...) message(format(Sys.time(), "%H:%M:%S"), " | ", ...)
+set.seed(cfg$seed)
+tb  <- function(f) readr::read_csv(p(cfg$paths$tables, f), show_col_types = FALSE)
+fig_dir <- p(cfg$paths$figures, "supplement"); dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
+sup_dir <- p("pfpn_manuscript", "supplement");  dir.create(sup_dir, showWarnings = FALSE, recursive = TRUE)
+
+col <- c(blue = "#257de0", orange = "#f47230", aqua = "#00b894", yellow = "#f2a600", magenta = "#ee7fac")
+ink <- "#191919"; ink2 <- "#666666"; grid_col <- "#e6e6e6"; fam <- "Arial"
+theme_pub <- function() {
+  ggplot2::theme_classic(base_size = 7, base_family = fam) +
+    ggplot2::theme(text = ggplot2::element_text(colour = ink),
+                   axis.text = ggplot2::element_text(colour = ink2, size = 6),
+                   axis.line = ggplot2::element_line(colour = ink2, linewidth = 0.3),
+                   axis.ticks = ggplot2::element_line(colour = ink2, linewidth = 0.3),
+                   panel.grid.major.y = ggplot2::element_line(colour = grid_col, linewidth = 0.25),
+                   strip.background = ggplot2::element_blank(),
+                   strip.text = ggplot2::element_text(face = "bold", size = 7, hjust = 0),
+                   legend.text = ggplot2::element_text(size = 6), legend.title = ggplot2::element_text(size = 6.5),
+                   legend.key.size = grid::unit(3, "mm"), plot.tag = ggplot2::element_text(face = "bold", size = 8))
+}
+save_fig <- function(g, name, w_mm = 183, h_mm = 100) {
+  png <- file.path(fig_dir, paste0(name, ".png")); pdf <- file.path(fig_dir, paste0(name, ".pdf"))
+  ggplot2::ggsave(png, g, width = w_mm, height = h_mm, units = "mm", dpi = 600, device = ragg::agg_png, bg = "white")
+  ggplot2::ggsave(pdf, g, width = w_mm, height = h_mm, units = "mm", device = grDevices::cairo_pdf, bg = "white")
+  say("written ", png, " and .pdf")
+}
+wave_lab <- c(`2010` = "2010\n(2009/10)", `2013` = "2013\n(2012/13)", `2016` = "2016\n(2015/16)",
+              `2019` = "2019\n(2018/19)", `2024` = "2024\n(2023/24)")
+
+d <- readRDS(p(cfg$paths$interim, "analysis_plots.rds"))
+stopifnot(all(c("unit_group", "flag_unshelled", "L4") %in% names(d)))
+l4 <- d |> dplyr::filter(L4)
+
+# ---- S1 conversion route by wave --------------------------------------------
+hu <- tb("harvest_units_by_wave.csv") |>
+  dplyr::mutate(wave = as.integer(stringr::str_extract(source, "20[0-2][0-9]")),
+                route = dplyr::case_when(grepl("^NOT converted now; WB factor exists", status) ~ "World Bank factor (not convertible from label)",
+                                         grepl("^converted now", status) ~ "unit label states kg",
+                                         .default = "not convertible")) |>
+  dplyr::summarise(n = sum(n), .by = c(wave, route)) |>
+  dplyr::mutate(share = n / sum(n), .by = wave) |>
+  dplyr::mutate(route = factor(route, c("unit label states kg", "World Bank factor (not convertible from label)", "not convertible")))
+gs1 <- ggplot2::ggplot(hu, ggplot2::aes(factor(wave), share, fill = route)) +
+  ggplot2::geom_col(width = 0.7, colour = "white", linewidth = 0.4) +
+  ggplot2::scale_fill_manual(values = c(col[["blue"]], col[["aqua"]], "#bdbdbd"), name = NULL) +
+  ggplot2::scale_x_discrete(labels = wave_lab) +
+  ggplot2::scale_y_continuous(labels = scales::label_percent(), expand = ggplot2::expansion(c(0, 0.01))) +
+  ggplot2::labs(x = "Survey (season)", y = "Share of maize plot harvests") +
+  theme_pub() + ggplot2::theme(legend.position = "right")
+save_fig(gs1, "FigS1_harvest_conversion_route", w_mm = 140, h_mm = 65)
+
+# ---- S2 unshelled by wave and unit ------------------------------------------
+us <- l4 |> dplyr::filter(flag_unshelled) |> dplyr::count(wave, unit_group) |>
+  dplyr::left_join(l4 |> dplyr::count(wave, name = "all"), by = "wave", relationship = "many-to-one") |>
+  dplyr::mutate(share = n / all, unit_group = factor(unit_group, c("ox-cart", "50 kg bag", "kilogram", "other unit")))
+gs2 <- ggplot2::ggplot(us, ggplot2::aes(factor(wave), share, fill = unit_group)) +
+  ggplot2::geom_col(width = 0.7, colour = "white", linewidth = 0.4) +
+  ggplot2::scale_fill_manual(values = unname(col[c("orange", "blue", "aqua", "yellow")]), name = "Unit of the\nunshelled harvest") +
+  ggplot2::scale_x_discrete(labels = wave_lab) +
+  ggplot2::scale_y_continuous(labels = scales::label_percent(), expand = ggplot2::expansion(c(0, 0.02))) +
+  ggplot2::labs(x = "Survey (season)", y = "Share of main-sample plots\nwith an unshelled harvest") +
+  theme_pub()
+save_fig(gs2, "FigS2_unshelled_by_unit", w_mm = 120, h_mm = 65)
+
+# ---- S3 shelling ratio evidence ----------------------------------------------
+ev  <- readr::read_csv(p("pfpn_manuscript", "params", "shelling_ratio_evidence.csv"), show_col_types = FALSE) |>
+  dplyr::mutate(lab = paste0(source, ifelse(is.na(samples), "", paste0(" (n = ", samples, ")"))),
+                lab = factor(lab, rev(lab)))
+imp <- tb("S_unshelled_implied_ratio.csv")
+imp_all <- imp$implied_grain_per_wb_cob[imp$unshelled_unit == "all units"]
+gs3 <- ggplot2::ggplot(ev, ggplot2::aes(median, lab, colour = setting)) +
+  ggplot2::geom_vline(xintercept = cfg$harvest$shelling_ratio, colour = ink, linewidth = 0.4) +
+  ggplot2::geom_vline(xintercept = cfg$harvest$shelling_ratio / 0.9 * c(1), colour = ink2, linewidth = 0.3, linetype = "22") +
+  ggplot2::geom_vline(xintercept = imp_all, colour = ink2, linewidth = 0.3, linetype = "13") +
+  ggplot2::geom_errorbarh(ggplot2::aes(xmin = q25, xmax = q75), height = 0, linewidth = 0.5) +
+  ggplot2::geom_point(size = 1.8) +
+  ggplot2::annotate("text", x = c(cfg$harvest$shelling_ratio, imp_all), y = 0.5, vjust = -0.3, hjust = 1.05, size = 1.9, family = fam,
+                    label = c("main assumption (cob in husk)", "implied by survey"), colour = c(ink, ink2)) +
+  ggplot2::scale_colour_manual(values = unname(col[c("blue", "orange", "aqua", "magenta")]), name = NULL) +
+  ggplot2::scale_x_continuous(limits = c(0.4, 1), breaks = seq(0.4, 1, 0.1)) +
+  ggplot2::labs(x = "Grain / cob weight (median, interquartile range)", y = NULL) +
+  theme_pub() + ggplot2::theme(legend.position = "bottom", panel.grid.major.y = ggplot2::element_blank())
+save_fig(gs3, "FigS3_shelling_ratio_evidence", h_mm = 80)
+
+# ---- S4 shelling sensitivity, full -------------------------------------------
+ss <- tb("S_shelling_sensitivity.csv") |>
+  dplyr::mutate(spec = paste0(ifelse(design == "cross-sections", "Cross-sections", "Panel, household FE"),
+                              ifelse(weighted, ", weighted", ", unweighted")),
+                sample = factor(sample, c("all L4 plots", "unshelled ox-cart harvests dropped", "all unshelled harvests dropped")))
+gs4 <- ggplot2::ggplot(ss, ggplot2::aes(shelling_ratio, pct_per_decade, colour = spec, fill = spec)) +
+  ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3) +
+  ggplot2::geom_vline(xintercept = cfg$harvest$shelling_ratio, colour = ink, linewidth = 0.3) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = pct_low, ymax = pct_high), alpha = 0.12, colour = NA) +
+  ggplot2::geom_line(linewidth = 0.5) +
+  ggplot2::geom_point(ggplot2::aes(shape = ifelse(pct_low > 0 | pct_high < 0, "95% CI excludes 0", "95% CI includes 0")),
+                      size = 1.2, fill = "white") +
+  ggplot2::facet_wrap(~sample, nrow = 1) +
+  ggplot2::scale_colour_manual(values = c(`Cross-sections, weighted` = col[["blue"]], `Cross-sections, unweighted` = col[["aqua"]], `Panel, household FE, weighted` = col[["orange"]]), name = NULL) +
+  ggplot2::scale_fill_manual(values = c(`Cross-sections, weighted` = col[["blue"]], `Cross-sections, unweighted` = col[["aqua"]], `Panel, household FE, weighted` = col[["orange"]]), guide = "none") +
+  ggplot2::scale_shape_manual(values = c(16, 21), name = NULL) +
+  ggplot2::labs(x = "Shelling ratio for unshelled maize (kg grain per kg cobs)", y = "Trend in PFP-N (% per decade, 95% CI)") +
+  theme_pub() + ggplot2::theme(legend.position = "bottom")
+save_fig(gs4, "FigS4_shelling_sensitivity_full", h_mm = 80)
+
+# ---- S5 heaping ---------------------------------------------------------------
+hp <- dplyr::bind_rows(
+  l4 |> dplyr::filter(N_kg > 0, N_kg <= 120) |> dplyr::transmute(var = "N applied on the plot (kg N)", x = N_kg),
+  l4 |> dplyr::filter(harvest_kg > 0, harvest_kg <= 2000) |> dplyr::transmute(var = "Maize harvest on the plot (kg grain)", x = harvest_kg))
+marks <- dplyr::bind_rows(tibble::tibble(var = "N applied on the plot (kg N)", x = seq(11.5, 115, 11.5)),
+                          tibble::tibble(var = "Maize harvest on the plot (kg grain)", x = seq(50, 2000, 50)))
+gs5 <- ggplot2::ggplot(hp, ggplot2::aes(x)) +
+  ggplot2::geom_vline(data = marks, ggplot2::aes(xintercept = x), colour = "#e0e0e0", linewidth = 0.2) +
+  ggplot2::geom_histogram(bins = 200, fill = col[["blue"]], colour = NA) +
+  ggplot2::facet_wrap(~var, scales = "free", nrow = 1) +
+  ggplot2::scale_y_continuous(expand = ggplot2::expansion(c(0, 0.03)), labels = scales::label_comma()) +
+  ggplot2::labs(x = NULL, y = "Main-sample plots") + theme_pub()
+save_fig(gs5, "FigS5_heaping", h_mm = 65)
+
+# ---- S6 yield and N rate by wave ---------------------------------------------
+wl <- tb("H1_wave_levels.csv") |> dplyr::filter(region == "Malawi", outcome %in% c("Yield", "N rate", "PFP-N")) |>
+  dplyr::mutate(outcome = factor(outcome, c("PFP-N", "Yield", "N rate"),
+                                 c("PFP-N (kg grain per kg N)", "Yield (kg grain per ha)", "N rate (kg N per ha)")),
+                design = ifelse(model == "panel", "IHPS panel", "Cross-sections"),
+                x = wave + ifelse(design == "IHPS panel", 0.45, 0))
+gs6 <- ggplot2::ggplot(wl, ggplot2::aes(x, gmean, colour = design)) +
+  ggplot2::geom_errorbar(ggplot2::aes(ymin = gm_low, ymax = gm_high), width = 0, linewidth = 0.5) +
+  ggplot2::geom_point(size = 1.8) +
+  ggplot2::facet_wrap(~outcome, scales = "free_y", nrow = 1) +
+  ggplot2::scale_colour_manual(values = c(`Cross-sections` = col[["blue"]], `IHPS panel` = col[["orange"]]), name = NULL) +
+  ggplot2::scale_x_continuous(breaks = c(2010, 2013, 2016, 2019, 2024), labels = wave_lab) +
+  ggplot2::expand_limits(y = 0) +
+  ggplot2::labs(x = "Survey (season)", y = "Geometric mean, 95% CI") +
+  theme_pub() + ggplot2::theme(legend.position = "bottom", axis.text.x = ggplot2::element_text(size = 5))
+save_fig(gs6, "FigS6_yield_and_N_rate", h_mm = 70)
+
+# ---- S7 GAM spatial surface ---------------------------------------------------
+mods <- readRDS(p(cfg$paths$interim, "models.rds"))
+gm   <- mods$gam
+stopifnot(inherits(gm, "gam"))
+adm1 <- sf::st_as_sf(terra::unwrap(readRDS(p(cfg$paths$gadm, "gadm41_MWI_1_pk.rds"))))
+bb <- sf::st_bbox(adm1)
+grd <- expand.grid(lon = seq(bb[["xmin"]], bb[["xmax"]], length.out = 120), lat = seq(bb[["ymin"]], bb[["ymax"]], length.out = 240))
+inside <- lengths(sf::st_intersects(sf::st_as_sf(grd, coords = c("lon", "lat"), crs = sf::st_crs(adm1)), sf::st_union(adm1))) > 0
+grd <- grd[inside, ]
+sm_name <- grep("s\\(lon,lat\\)", vapply(gm$smooth, function(s) s$label, ""), value = TRUE)
+stopifnot(length(sm_name) == 1)
+newd <- cbind(grd, wave_f = factor(levels(gm$model$wave_f)[1], levels(gm$model$wave_f)),
+              ea_f = factor(levels(gm$model$ea_f)[1], levels(gm$model$ea_f)))
+trm <- mgcv::predict.bam(gm, newd, type = "terms", terms = sm_name)
+grd$pct <- 100 * (exp(trm[, 1]) - 1)
+lim <- max(abs(grd$pct))
+gs7 <- ggplot2::ggplot() +
+  ggplot2::geom_raster(data = grd, ggplot2::aes(lon, lat, fill = pct)) +
+  ggplot2::geom_sf(data = adm1, fill = NA, colour = "white", linewidth = 0.2) +
+  ggplot2::scale_fill_gradient2(low = "#d94801", mid = "#efefef", high = "#1757ac", midpoint = 0, limits = c(-lim, lim),
+                                name = "PFP-N vs national\nlevel (%)") +
+  ggplot2::coord_sf(expand = FALSE) + ggplot2::labs(x = NULL, y = NULL) +
+  theme_pub() + ggplot2::theme(axis.line = ggplot2::element_blank(), panel.grid.major.y = ggplot2::element_blank())
+save_fig(gs7, "FigS7_spatial_surface", w_mm = 89, h_mm = 120)
+
+# ---- S8 balance --------------------------------------------------------------
+bal <- tb("H5_balance.csv") |>
+  tidyr::pivot_longer(c(smd_before, smd_after), names_to = "when", values_to = "smd") |>
+  dplyr::mutate(when = factor(when, c("smd_before", "smd_after"), c("before", "after")))
+gs8 <- ggplot2::ggplot(bal, ggplot2::aes(abs(smd), covariate, colour = when)) +
+  ggplot2::geom_vline(xintercept = 0.1, colour = ink2, linewidth = 0.3, linetype = "22") +
+  ggplot2::geom_point(size = 1.4) +
+  ggplot2::facet_grid(method ~ wave) +
+  ggplot2::scale_colour_manual(values = c(before = "#bdbdbd", after = col[["blue"]]), name = NULL) +
+  ggplot2::labs(x = "|standardised mean difference|, fertilised vs unfertilised plots", y = NULL) +
+  theme_pub() + ggplot2::theme(legend.position = "bottom", panel.grid.major.y = ggplot2::element_blank())
+save_fig(gs8, "FigS8_ae_balance", h_mm = 80)
+
+# ---- S9 implied ratio per unit -----------------------------------------------
+# units with < 100 unshelled plots (kilogram, other) give unstable ratios far off the scale;
+# they are left out of the plot explicitly (named in the caption) and stay in Supplementary Table S12
+small_units <- imp |> dplyr::filter(unshelled_plots < 100)
+imp2 <- imp |> dplyr::filter(unshelled_plots >= 100) |>
+  dplyr::mutate(unshelled_unit = factor(unshelled_unit, rev(unshelled_unit)))
+note_s9 <- paste0("Not shown (< 100 plots, see Table S12): ",
+                  paste0(small_units$unshelled_unit, " (n = ", small_units$unshelled_plots, ", ",
+                         sprintf("%.2f", small_units$implied_grain_per_wb_cob), ")", collapse = "; "))
+gs9 <- ggplot2::ggplot(imp2, ggplot2::aes(implied_grain_per_wb_cob, unshelled_unit)) +
+  ggplot2::annotate("rect", xmin = 0.68, xmax = 0.86, ymin = -Inf, ymax = Inf, fill = "#efefef") +
+  ggplot2::geom_vline(xintercept = cfg$harvest$shelling_ratio, colour = ink, linewidth = 0.3) +
+  ggplot2::geom_errorbarh(ggplot2::aes(xmin = implied_low, xmax = implied_high), height = 0, colour = col[["blue"]], linewidth = 0.5) +
+  ggplot2::geom_point(colour = col[["blue"]], size = 1.8) +
+  ggplot2::geom_text(ggplot2::aes(x = implied_high, label = paste0("  ", unshelled_plots, " unshelled plots")), hjust = 0,
+                     size = 1.9, family = fam, colour = ink2) +
+  ggplot2::scale_x_continuous(limits = c(0.2, 1.15), breaks = seq(0.2, 1, 0.2)) +
+  ggplot2::labs(x = "Grain per kg of World Bank cob weight implied by the survey\n(shaded: measured in trials and crop cuts, husk included)",
+                y = "Unit of the unshelled harvest", caption = note_s9) +
+  theme_pub() + ggplot2::theme(panel.grid.major.y = ggplot2::element_blank(),
+                               plot.caption = ggplot2::element_text(size = 5.5, colour = ink2, hjust = 0))
+save_fig(gs9, "FigS9_implied_ratio_by_unit", w_mm = 120, h_mm = 55)
+
+# ---- Supplementary tables workbook ----------------------------------------------
+tabs <- list(
+  S1_decision_log     = list(readr::read_csv(p(cfg$paths$decisions, "pfpn_decision_log.csv"), show_col_types = FALSE),
+                             "Owner's cleaning decisions, replayed by 02_build_sample.R (decisions/pfpn_decision_log.csv)"),
+  S2_sample_ladder    = list(tb("sample_ladder.csv"), "Plots, households and median PFP-N per source, wave and ladder rung (02)"),
+  S3_decision_effects = list(tb("decision_effects.csv"), "Rows changed by each decision (02)"),
+  S4_wb_maize_factors = list(tb("S_wb_maize_factors.csv"), "World Bank kg per unit, shelled vs unshelled maize (03b)"),
+  S5_shelling_evidence = list(readr::read_csv(p("pfpn_manuscript", "params", "shelling_ratio_evidence.csv"), show_col_types = FALSE),
+                              "Grain / cob weight in the owner's trials and crop cuts (params/shelling_ratio_evidence.csv)"),
+  S6_trend_models     = list(tb("H1_trend_models.csv"), "Wave levels and trends: PFP-N, yield, N rate; cross-sections and panel (03)"),
+  S7_wave_levels      = list(tb("H1_wave_levels.csv"), "Geometric means by wave, Malawi and regions (03)"),
+  S8_wave_contrasts   = list(tb("Fig2_wave_contrasts.csv"), "Numbers behind Fig. 2 (04)"),
+  S9_variance         = list(tb("H3_variance_decomposition.csv"), "Variance decomposition of log PFP-N (03)"),
+  S10_ladder          = list(tb("ladder_trend_verdicts.csv"), "Trend per ladder rung and sensitivity (03)"),
+  S11_shelling_sens   = list(tb("S_shelling_sensitivity.csv"), "Trend per shelling ratio, full rebuild (03b)"),
+  S12_implied_ratio   = list(tb("S_unshelled_implied_ratio.csv"), "Survey-implied grain per World Bank cob weight, by unit (03b)"),
+  S13_sources         = list(tb("H4_pfp_by_source.csv"), "PFP-N by data source (03)"),
+  S14_stoten_points   = list(readr::read_csv(p(cfg$paths$stoten_points), show_col_types = FALSE),
+                             "Points of Burke et al. 2022 STOTEN Fig. 2 as reported in its text (params/stoten2022_points.csv)"),
+  S15_stoten_loo      = list(tb("H4_stoten_slope_leave_one_out.csv"), "Slope of the published series, leave one out (03)"),
+  S16_ae              = list(tb("H5_agronomic_efficiency.csv"), "Agronomic efficiency of N: survey and trials (03)"),
+  S17_ae_balance      = list(tb("H5_balance.csv"), "Covariate balance for AE (03)"),
+  S18_heaping         = list(tb("S_heaping.csv"), "Rounding of N and harvest quantities (03)"),
+  S19_gam             = list(tb("S_gam_spatial.csv"), "Spatial GAM of log PFP-N (03)"),
+  S20_harvest_units   = list(tb("harvest_units_by_wave.csv"), "Harvest units and conversion route by wave (01b)"),
+  S21_area_rules      = list(tb("area_rules_summary.csv"), "Plot-area rules: plots per rule (01)"))
+id_cols <- c("hhid", "plot_id", "case_id", "panel_case_id", "lat", "lon", "latitude", "longitude", "ea_id")
+for (nm in names(tabs)) if (any(names(tabs[[nm]][[1]]) %in% id_cols)) stop("table ", nm, " contains ID or GPS columns")
+# writexl writes plain, valid sheets (openxlsx 4.2.9 left sheet links to a drawing it never wrote,
+# which made Excel offer to repair the file)
+readme <- tibble::tibble(
+  sheet   = c("", "", "", "", names(tabs)),
+  content = c("Supplementary Tables - maize partial factor productivity of nitrogen (PFP-N) in Malawi, IHS/IHPS 2010-2024",
+              paste("Generated by pfpn_manuscript/scripts/05_supplement.R on", format(Sys.Date())),
+              paste("Main assumption: unshelled maize = World Bank unshelled kg per unit x shelling ratio", cfg$harvest$shelling_ratio),
+              "", vapply(tabs, `[[`, "", 2)))
+out_x <- file.path(sup_dir, "Supplementary_Tables.xlsx")
+writexl::write_xlsx(c(list(README = readme), lapply(tabs, `[[`, 1)), out_x, format_headers = TRUE)
+say("written ", out_x, " (", length(tabs), " tables)")
+
+# ------------------------------- END OF SCRIPT --------------------------------

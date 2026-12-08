@@ -1,0 +1,167 @@
+source,unit,cond,status,n
+IHPS_2010,50 KG BAG,S,converted now; WB factor exists,549
+IHPS_2010,OX-CART,U,NOT converted now; WB factor exists,200
+IHPS_2010,50 KG BAG,U,converted now; WB factor exists,56
+IHPS_2010,KILOGRAM,S,converted now; no WB factor,33
+IHPS_2010,PAIL (LARGE),S,NOT converted now; WB factor exists,31
+IHPS_2010,90 KG BAG,S,converted now; WB factor exists,29
+IHPS_2010,OX-CART,NA,not converted by either,8
+IHPS_2010,OX-CART,S,NOT converted now; WB factor exists,7
+IHPS_2010,BASKET (DENGU),U,not converted by either,5
+IHPS_2010,50 KG BAG,NA,not converted by either,2
+IHPS_2010,90 KG BAG,U,converted now; WB factor exists,2
+IHPS_2010,BASKET (DENGU),S,not converted by either,2
+IHPS_2010,KILOGRAM,U,converted now; no WB factor,2
+IHPS_2010,OTHER (SPECIFY),U,not converted by either,1
+IHPS_2010,PAIL (SMALL),S,NOT converted now; WB factor exists,1
+IHPS_2013,50 KG BAG,S,converted now; WB factor exists,592
+IHPS_2013,OX-CART,U,NOT converted now; WB factor exists,265
+IHPS_2013,PAIL (LARGE),S,NOT converted now; WB factor exists,28
+IHPS_2013,KILOGRAM,S,converted now; no WB factor,20
+IHPS_2013,50 KG BAG,U,converted now; WB factor exists,6
+IHPS_2013,OX-CART,S,NOT converted now; WB factor exists,6
+IHPS_2013,PAIL (SMALL),S,NOT converted now; WB factor exists,4
+IHPS_2013,OXCART,U,not converted by either,3
+IHPS_2013,OTHER (SPECIFY),S,not converted by either,2
+IHPS_2013,25,S,not converted by either,1
+IHPS_2013,KILOGRAM,NA,not converted by either,1
+IHPS_2013,NA,NA,not converted by either,1
+IHPS_2016,50 KG BAG,S,converted now; WB factor exists,807
+IHPS_2016,KILOGRAM,S,converted now; no WB factor,157
+IHPS_2016,OX-CART,U,NOT converted now; WB factor exists,135
+IHPS_2016,50 KG BAG,U,converted now; WB factor exists,60
+IHPS_2016,PAIL (LARGE),S,NOT converted now; WB factor exists,41
+IHPS_2016,OTHER (SPECIFY),S,not converted by either,12
+IHPS_2016,OTHER (SPECIFY),U,not converted by either,12
+IHPS_2016,KILOGRAM,U,converted now; no WB factor,11
+IHPS_2016,PAIL (LARGE),U,NOT converted now; WB factor exists,7
+IHPS_2016,OX-CART,S,NOT converted now; WB factor exists,5
+IHPS_2016,PAIL (SMALL),S,NOT converted now; WB factor exists,3
+IHPS_2016,BALE,U,not converted by either,1
+IHPS_2016,PAIL (SMALL),U,NOT converted now; WB factor exists,1
+IHPS_2019,50 KG BAG,S,converted now; WB factor exists,675
+IHPS_2019,KILOGRAM,S,converted now; no WB factor,100
+IHPS_2019,OX-CART,U,NOT converted now; WB factor exists,70
+IHPS_2019,PAIL (LARGE),S,NOT converted now; WB factor exists,35
+IHPS_2019,50 KG BAG,U,converted now; WB factor exists,18
+IHPS_2019,OTHER (SPECIFY),S,not converted by either,12
+IHPS_2019,PAIL (SMALL),S,NOT converted now; WB factor exists,9
+IHPS_2019,OX-CART,S,NOT converted now; WB factor exists,6
+IHPS_2019,KILOGRAM,U,converted now; no WB factor,5
+IHPS_2019,50 KG BAG,NA,converted now; no WB factor,3
+IHPS_2019,PAIL (LARGE),U,NOT converted now; WB factor exists,2
+IHPS_2019,50 KG BAG,NA,not converted by either,1
+IHPS_2019,OTHER (SPECIFY),U,not converted by either,1
+IHPS_2019,OX-CART,NA,not converted by either,1
+IHPS_2019,PAIL (SMALL),U,NOT converted now; WB factor exists,1
+IHPS_2024,50 KG BAG,S,converted now; WB factor exists,799
+IHPS_2024,KILOGRAM,S,converted now; no WB factor,148
+IHPS_2024,PAIL (LARGE),S,NOT converted now; WB factor exists,57
+IHPS_2024,OX-CART,U,NOT converted now; WB factor exists,37
+IHPS_2024,50 KG BAG,U,converted now; WB factor exists,33
+IHPS_2024,50 KG BAG,NA,converted now; no WB factor,26
+IHPS_2024,KILOGRAM,U,converted now; no WB factor,5
+IHPS_2024,OX-CART,S,NOT converted now; WB factor exists,5
+IHPS_2024,PAIL (SMALL),S,NOT converted now; WB factor exists,3
+IHPS_2024,OTHER (SPECIFY),S,not converted by either,2
+IHPS_2024,KILOGRAM,NA,converted now; no WB factor,1
+IHPS_2024,NO 12 PLATE,U,not converted by either,1
+IHPS_2024,PAIL (LARGE),NA,not converted by either,1
+IHPS_2024,PAIL (LARGE),U,NOT converted now; WB factor exists,1
+IHPS_2024,PAIL (SMALL),U,NOT converted now; WB factor exists,1
+IHPS_2024,PIECE,U,not converted by either,1
+LSMS_1003_2010-2011,50 KG BAG,S,converted now; WB factor exists,3738
+LSMS_1003_2010-2011,OX-CART,U,NOT converted now; WB factor exists,1476
+LSMS_1003_2010-2011,PAIL (LARGE),S,NOT converted now; WB factor exists,440
+LSMS_1003_2010-2011,KILOGRAM,S,converted now; no WB factor,347
+LSMS_1003_2010-2011,50 KG BAG,U,converted now; WB factor exists,276
+LSMS_1003_2010-2011,90 KG BAG,S,converted now; WB factor exists,237
+LSMS_1003_2010-2011,BASKET (DENGU),U,not converted by either,73
+LSMS_1003_2010-2011,OX-CART,NA,not converted by either,56
+LSMS_1003_2010-2011,OX-CART,S,NOT converted now; WB factor exists,33
+LSMS_1003_2010-2011,PAIL (SMALL),S,NOT converted now; WB factor exists,24
+LSMS_1003_2010-2011,90 KG BAG,U,converted now; WB factor exists,12
+LSMS_1003_2010-2011,OTHER (SPECIFY),U,not converted by either,10
+LSMS_1003_2010-2011,BASKET (DENGU),S,not converted by either,9
+LSMS_1003_2010-2011,KILOGRAM,U,converted now; no WB factor,9
+LSMS_1003_2010-2011,50 KG BAG,NA,not converted by either,6
+LSMS_1003_2010-2011,KILOGRAM,NA,not converted by either,6
+LSMS_1003_2010-2011,OTHER (SPECIFY),NA,not converted by either,3
+LSMS_1003_2010-2011,PAIL (LARGE),NA,not converted by either,3
+LSMS_1003_2010-2011,BALE,NA,not converted by either,2
+LSMS_1003_2010-2011,BASKET (DENGU),NA,not converted by either,2
+LSMS_1003_2010-2011,OTHER (SPECIFY),S,not converted by either,2
+LSMS_1003_2010-2011,PAIL (LARGE),U,NOT converted now; WB factor exists,2
+LSMS_1003_2010-2011,BUNCH,S,not converted by either,1
+LSMS_1003_2010-2011,NO. 12 PLATE,S,not converted by either,1
+LSMS_1003_2010-2011,PAIL (SMALL),U,NOT converted now; WB factor exists,1
+LSMS_1003_2010-2011,PIECE,S,not converted by either,1
+LSMS_1003_2010-2011,PIECE,U,not converted by either,1
+LSMS_2248_2013,50 KG BAG,S,converted now; WB factor exists,1256
+LSMS_2248_2013,OX-CART,U,NOT converted now; WB factor exists,510
+LSMS_2248_2013,PAIL (LARGE),S,NOT converted now; WB factor exists,109
+LSMS_2248_2013,KILOGRAM,S,converted now; no WB factor,44
+LSMS_2248_2013,50 KG BAG,U,converted now; WB factor exists,14
+LSMS_2248_2013,OX-CART,S,NOT converted now; WB factor exists,10
+LSMS_2248_2013,OTHER (SPECIFY),U,not converted by either,5
+LSMS_2248_2013,OXCART,U,not converted by either,5
+LSMS_2248_2013,PAIL (SMALL),S,NOT converted now; WB factor exists,5
+LSMS_2248_2013,OTHER (SPECIFY),S,not converted by either,2
+LSMS_2248_2013,OX-CART,NA,not converted by either,2
+LSMS_2248_2013,25,S,not converted by either,1
+LSMS_2248_2013,50 KG BAG,NA,converted now; no WB factor,1
+LSMS_2248_2013,BUNCH,S,not converted by either,1
+LSMS_2248_2013,KILOGRAM,NA,not converted by either,1
+LSMS_2248_2013,KILOGRAM,U,converted now; no WB factor,1
+LSMS_2248_2013,OXCART,NA,not converted by either,1
+LSMS_2248_2013,NA,NA,not converted by either,1
+LSMS_2936_2016-2017,50 KG BAG,S,converted now; WB factor exists,2260
+LSMS_2936_2016-2017,KILOGRAM,S,converted now; no WB factor,409
+LSMS_2936_2016-2017,OX-CART,U,NOT converted now; WB factor exists,398
+LSMS_2936_2016-2017,50 KG BAG,U,converted now; WB factor exists,120
+LSMS_2936_2016-2017,PAIL (LARGE),S,NOT converted now; WB factor exists,99
+LSMS_2936_2016-2017,OTHER (SPECIFY),S,not converted by either,54
+LSMS_2936_2016-2017,OX-CART,S,NOT converted now; WB factor exists,31
+LSMS_2936_2016-2017,OTHER (SPECIFY),U,not converted by either,22
+LSMS_2936_2016-2017,OX-CART,NA,not converted by either,20
+LSMS_2936_2016-2017,KILOGRAM,U,converted now; no WB factor,19
+LSMS_2936_2016-2017,PAIL (LARGE),U,NOT converted now; WB factor exists,17
+LSMS_2936_2016-2017,PAIL (SMALL),S,NOT converted now; WB factor exists,10
+LSMS_2936_2016-2017,50 KG BAG,NA,converted now; no WB factor,9
+LSMS_2936_2016-2017,KILOGRAM,NA,converted now; no WB factor,2
+LSMS_2936_2016-2017,PAIL (SMALL),U,NOT converted now; WB factor exists,2
+LSMS_2936_2016-2017,PAIL (LARGE),NA,not converted by either,1
+LSMS_2936_2016-2017,PIECE,U,not converted by either,1
+LSMS_3818_2019-2020,50 KG BAG,S,converted now; WB factor exists,1873
+LSMS_3818_2019-2020,KILOGRAM,S,converted now; no WB factor,210
+LSMS_3818_2019-2020,PAIL (LARGE),S,NOT converted now; WB factor exists,166
+LSMS_3818_2019-2020,OX-CART,U,NOT converted now; WB factor exists,148
+LSMS_3818_2019-2020,OTHER (SPECIFY),S,not converted by either,58
+LSMS_3818_2019-2020,50 KG BAG,U,converted now; WB factor exists,53
+LSMS_3818_2019-2020,50 KG BAG,NA,converted now; no WB factor,10
+LSMS_3818_2019-2020,PAIL (SMALL),S,NOT converted now; WB factor exists,9
+LSMS_3818_2019-2020,OTHER (SPECIFY),U,not converted by either,7
+LSMS_3818_2019-2020,OX-CART,S,NOT converted now; WB factor exists,5
+LSMS_3818_2019-2020,PAIL (LARGE),U,NOT converted now; WB factor exists,5
+LSMS_3818_2019-2020,OX-CART,NA,not converted by either,4
+LSMS_3818_2019-2020,KILOGRAM,NA,converted now; no WB factor,2
+LSMS_3818_2019-2020,KILOGRAM,U,converted now; no WB factor,1
+LSMS_3818_2019-2020,PIECE,S,not converted by either,1
+LSMS_8507_2024-2025,50 KG BAG,S,converted now; WB factor exists,3308
+LSMS_8507_2024-2025,PAIL (LARGE),S,NOT converted now; WB factor exists,658
+LSMS_8507_2024-2025,KILOGRAM,S,converted now; no WB factor,449
+LSMS_8507_2024-2025,50 KG BAG,U,converted now; WB factor exists,198
+LSMS_8507_2024-2025,50 KG BAG,NA,converted now; no WB factor,117
+LSMS_8507_2024-2025,OX-CART,U,NOT converted now; WB factor exists,106
+LSMS_8507_2024-2025,KILOGRAM,U,converted now; no WB factor,23
+LSMS_8507_2024-2025,PAIL (LARGE),U,NOT converted now; WB factor exists,21
+LSMS_8507_2024-2025,OTHER (SPECIFY),S,not converted by either,19
+LSMS_8507_2024-2025,OX-CART,S,NOT converted now; WB factor exists,19
+LSMS_8507_2024-2025,PAIL (SMALL),S,NOT converted now; WB factor exists,17
+LSMS_8507_2024-2025,KILOGRAM,NA,converted now; no WB factor,8
+LSMS_8507_2024-2025,OX-CART,NA,not converted by either,7
+LSMS_8507_2024-2025,OTHER (SPECIFY),U,not converted by either,6
+LSMS_8507_2024-2025,PAIL (LARGE),NA,not converted by either,3
+LSMS_8507_2024-2025,PIECE,U,not converted by either,2
+LSMS_8507_2024-2025,NO 10 PLATE,S,not converted by either,1
+LSMS_8507_2024-2025,OTHER (SPECIFY),NA,not converted by either,1

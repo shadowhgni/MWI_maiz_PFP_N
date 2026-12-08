@@ -1,0 +1,73 @@
+source,rule,plots,share_pct
+IHPS_2010,R2 GPS kept (GPS yield plausible),35,5.27
+IHPS_2010,"R2 both implausible: GPS kept, flagged",3,0.45
+IHPS_2010,R2 reported area replaces GPS,17,2.56
+IHPS_2010,R3 cap: maize yield > cap,2,NA
+IHPS_2010,R3 cap: plot area > cap,0,NA
+IHPS_2010,agree or GPS only: unchanged,548,82.53
+IHPS_2010,no GPS: reported area,61,9.19
+IHPS_2013,R2 GPS kept (GPS yield plausible),40,6.49
+IHPS_2013,"R2 both implausible: GPS kept, flagged",6,0.97
+IHPS_2013,R2 reported area replaces GPS,36,5.84
+IHPS_2013,R3 cap: maize yield > cap,11,NA
+IHPS_2013,R3 cap: plot area > cap,0,NA
+IHPS_2013,agree or GPS only: unchanged,478,77.6
+IHPS_2013,no GPS: reported area,56,9.09
+IHPS_2016,R2 GPS kept (GPS yield plausible),71,6.58
+IHPS_2016,"R2 both implausible: GPS kept, flagged",10,0.93
+IHPS_2016,R2 reported area replaces GPS,21,1.95
+IHPS_2016,R3 cap: maize yield > cap,1,NA
+IHPS_2016,R3 cap: plot area > cap,0,NA
+IHPS_2016,agree or GPS only: unchanged,888,82.3
+IHPS_2016,no GPS: reported area,89,8.25
+IHPS_2019,R2 GPS kept (GPS yield plausible),84,10.53
+IHPS_2019,"R2 both implausible: GPS kept, flagged",15,1.88
+IHPS_2019,R2 reported area replaces GPS,27,3.38
+IHPS_2019,R3 cap: maize yield > cap,7,NA
+IHPS_2019,R3 cap: plot area > cap,0,NA
+IHPS_2019,agree or GPS only: unchanged,613,76.82
+IHPS_2019,no GPS: reported area,59,7.39
+IHPS_2024,R2 GPS kept (GPS yield plausible),69,6.82
+IHPS_2024,"R2 both implausible: GPS kept, flagged",8,0.79
+IHPS_2024,R2 reported area replaces GPS,23,2.27
+IHPS_2024,R3 cap: maize yield > cap,69,NA
+IHPS_2024,R3 cap: plot area > cap,0,NA
+IHPS_2024,agree or GPS only: unchanged,739,73.1
+IHPS_2024,no GPS: reported area,172,17.01
+LSMS_1003_2010-2011,R2 GPS kept (GPS yield plausible),147,4.61
+LSMS_1003_2010-2011,"R2 both implausible: GPS kept, flagged",13,0.41
+LSMS_1003_2010-2011,R2 reported area replaces GPS,57,1.79
+LSMS_1003_2010-2011,R3 cap: maize yield > cap,19,NA
+LSMS_1003_2010-2011,R3 cap: plot area > cap,0,NA
+LSMS_1003_2010-2011,agree or GPS only: unchanged,2897,90.82
+LSMS_1003_2010-2011,no GPS: reported area,76,2.38
+LSMS_2248_2013,R2 GPS kept (GPS yield plausible),107,8.16
+LSMS_2248_2013,"R2 both implausible: GPS kept, flagged",16,1.22
+LSMS_2248_2013,R2 reported area replaces GPS,70,5.34
+LSMS_2248_2013,R3 cap: maize yield > cap,15,NA
+LSMS_2248_2013,R3 cap: plot area > cap,1,NA
+LSMS_2248_2013,agree or GPS only: unchanged,1009,76.91
+LSMS_2248_2013,no GPS: reported area,110,8.38
+LSMS_2936_2016-2017,R1 unit confusion not supported by production,3,0.11
+LSMS_2936_2016-2017,R2 GPS kept (GPS yield plausible),151,5.36
+LSMS_2936_2016-2017,"R2 both implausible: GPS kept, flagged",21,0.75
+LSMS_2936_2016-2017,R2 reported area replaces GPS,55,1.95
+LSMS_2936_2016-2017,R3 cap: maize yield > cap,4,NA
+LSMS_2936_2016-2017,R3 cap: plot area > cap,0,NA
+LSMS_2936_2016-2017,agree or GPS only: unchanged,2301,81.71
+LSMS_2936_2016-2017,no GPS: reported area,285,10.12
+LSMS_3818_2019-2020,R2 GPS kept (GPS yield plausible),178,8.31
+LSMS_3818_2019-2020,"R2 both implausible: GPS kept, flagged",14,0.65
+LSMS_3818_2019-2020,R2 reported area replaces GPS,58,2.71
+LSMS_3818_2019-2020,R3 cap: maize yield > cap,11,NA
+LSMS_3818_2019-2020,R3 cap: plot area > cap,0,NA
+LSMS_3818_2019-2020,agree or GPS only: unchanged,1746,81.47
+LSMS_3818_2019-2020,no GPS: reported area,147,6.86
+LSMS_8507_2024-2025,R1 unit confusion not supported by production,3,0.07
+LSMS_8507_2024-2025,R2 GPS kept (GPS yield plausible),254,6.2
+LSMS_8507_2024-2025,"R2 both implausible: GPS kept, flagged",41,1
+LSMS_8507_2024-2025,R2 reported area replaces GPS,68,1.66
+LSMS_8507_2024-2025,R3 cap: maize yield > cap,261,NA
+LSMS_8507_2024-2025,R3 cap: plot area > cap,0,NA
+LSMS_8507_2024-2025,agree or GPS only: unchanged,2879,70.31
+LSMS_8507_2024-2025,no GPS: reported area,850,20.76

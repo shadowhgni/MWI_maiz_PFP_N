@@ -1,0 +1,47 @@
+# pfpn_manuscript configuration: paths (relative to the project root PFP_N_MWI/),
+# thresholds and options. Scripts read everything from here; nothing hard-coded.
+paths:
+  unified: pfpn_compiled/pfpn_unified.rds          # written by pfpn_scripts/02.pfpn_compile.R
+  decisions: pfpn_manuscript/decisions
+  interim: pfpn_manuscript/interim                 # plot-level working files (ignored by git)
+  tables: pfpn_manuscript/tables                   # aggregate tables only (no hhid / GPS)
+  figures: pfpn_manuscript/figures
+  logs: logs
+  stoten_points: pfpn_manuscript/params/stoten2022_points.csv
+  gadm: pfpn_compiled/raw/gadm                     # GADM level 1 for Malawi (geodata cache)
+
+focus_crop: maize
+
+# LANDSTOCK plot-area rules (ported from shadowhgni/ssa_manure_availability,
+# scripts/00_landstock_helpers.R and 01_landstock_acquire.R cfg; parms/*.csv)
+area_rules:
+  disagree_factor: 3        # GPS vs reported area differ by more than this factor -> arbitration
+  yield_band: 4             # plausible = within 1/band .. band x typical yield
+  min_ref_plots: 10         # typical yield = median GPS yield of agreeing plots, needs >= this many
+  unit_tol: 2               # unit-confusion match: corrected GPS within this factor of reported area
+  confusions:               # factor applied to the recorded GPS area
+    m2_recorded_as_ha: 0.0001
+    ha_recorded_as_m2: 10000
+    m2_recorded_as_acre: 0.00024710538146716538
+    acre_recorded_as_m2: 4046.8564224
+  cap_plot_ha: 200          # plot area above -> NA
+  cap_yield_kg_ha: 12000    # maize yield above -> NA
+
+# Harvest conversion (decision H2r, owner DH, 2026-12-09)
+harvest:
+  shelling_ratio: 0.75              # grain / unshelled cob weight; owner's trial and crop-cut data, husk ~10%
+  shelling_ratio_robust: [0.6, 0.85, 1.0]   # robustness rungs (1.0 = cobs counted as grain, old H2 a)
+  sensitivity_grid: [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]  # 03b: full rebuild per ratio
+
+# Sample filters (same as pfpn_scripts/04.pfpn_analysis_2.R)
+filters:
+  n_window_kg_ha: [10, 300]   # as 04.pfpn_analysis_2.R (N_min, N_max)
+  outlier_mad_z: 4            # robust z (median/MAD) on log PFP-N within each wave, as 04 (mad_k)
+
+# Agronomic efficiency (H5)
+ae:
+  methods: [psm_nearest, entropy_balancing]
+  covariates: [log_plot_area, OM_used, intercrop_fraction, adm2, wave, female_head, hh_size]
+  caliper_sd: 0.2
+
+seed: 20261208

@@ -1,0 +1,42 @@
+key,doi,type,fallback_citation,note
+burke2022stoten,10.1016/j.scitotenv.2022.155758,article,,target of the manuscript; full text read 2026-12-08
+burke2020,10.1111/agec.12601,article,,
+burke2022wd,10.1016/j.worlddev.2021.105792,article,,
+wiyo1999,10.1016/S0378-3774(99)00014-1,article,,cited by Burke et al. 2022 STOTEN
+chibwana2012,10.1016/j.worlddev.2011.04.022,article,,cited by Burke et al. 2022 STOTEN
+rickergilbert2017,10.1111/1477-9552.12161,article,,cited by Burke et al. 2022 STOTEN
+snapp2014,10.22004/ag.econ.188570,report,"Snapp, S. S., Jayne, T. S., Mhango, W., Benson, T. & Ricker-Gilbert, J. Maize yield response to nitrogen in Malawi's smallholder production systems. Malawi Strategy Support Program Working Paper 9 (International Food Policy Research Institute, 2014).",DOI 10.22004/ag.econ.188570 not in Crossref (AgEcon Search); not verified at doi.org; authors as listed in Burke et al. 2022 STOTEN (5 authors) - refs_candidates lists 4
+holden2010,,report,"Holden, S. & Lunduka, R. Too poor to be efficient? Impacts of the targeted fertilizer subsidy programme in Malawi on farm plot level input use, crop choice and land productivity. Noragric Report No. 55 (Norwegian University of Life Sciences, 2010).",no DOI; title from Burke et al. 2022 reference list (not re-checked)
+chirwa2013,,book,"Chirwa, E. & Dorward, A. Agricultural Input Subsidies: The Recent Malawi Experience (Oxford Univ. Press, 2013).",no DOI located
+cassman2002,10.1579/0044-7447-31.2.132,article,,
+ladha2005,10.1016/S0065-2113(05)87003-8,article,,
+zhang2015,10.1038/nature15743,article,,
+carletto2015,10.1093/jae/ejv011,article,,
+desiere2018,10.1016/j.jdeveco.2017.10.002,article,,
+abay2020,10.1111/agec.12557,article,,
+abay2021,10.1111/ajae.12173,article,,DOI suffix from refs_candidates; to verify
+jayne2018,10.1016/j.foodpol.2018.01.003,article,,
+tenberge2019,10.1016/j.gfs.2019.02.001,article,,
+kihara2016,10.1016/j.agee.2016.05.012,article,,
+roobroeck2021,10.1016/j.agee.2020.107165,article,,
+marenya2009,10.1111/j.1467-8276.2009.01313.x,article,,
+messina2017,10.1038/nplants.2017.13,article,,
+tittonell2013,10.1016/j.fcr.2012.10.007,article,,
+vanlauwe2015,10.1038/nplants.2015.101,article,,
+kopper2020,10.1016/j.ecolecon.2019.106561,article,,
+snapp2018,10.1016/j.agsy.2018.01.012,article,,
+wilkinson2016,10.1038/sdata.2016.18,article,,
+bates2015,10.18637/jss.v067.i01,article,,lme4
+ho2011,10.18637/jss.v042.i08,article,,MatchIt
+hainmueller2012,10.1093/pan/mpr025,article,,entropy balancing
+wood2017,10.1201/9781315370279,book,,mgcv; Generalized Additive Models 2nd ed.
+berge2018,,software,"Bergé, L. Efficient estimation of maximum likelihood models with multiple fixed-effects: the R package FENmlm. CREA Discussion Papers 13 (Univ. Luxembourg, 2018).",fixest; no DOI
+greifer2025,,software,"Greifer, N. WeightIt: weighting for covariate balance in observational studies. R package (CRAN).",version to be filled from sessionInfo
+rcore2025,,software,"R Core Team. R: A Language and Environment for Statistical Computing (R Foundation for Statistical Computing, Vienna, 2025).",R 4.6.1 used
+ihps,,dataset,"National Statistical Office of Malawi & World Bank. Integrated Household Panel Survey 2010-2013-2016-2019 (long-term panel, v07) and Fifth Integrated Household Survey / IHPS 2024 (World Bank Microdata Library).",cite catalogue entries used by pfpn_scripts/02.pfpn_compile.R; exact titles and IDs to confirm
+ihs_cs,,dataset,"National Statistical Office of Malawi & World Bank. Third, Fourth and Fifth Integrated Household Surveys (IHS3 2010/11, IHS4 2016/17, IHS5 2019/20) and IHS 2024/25 cross-sections (World Bank Microdata Library).",exact titles and IDs to confirm
+gadm,,dataset,"GADM. Database of Global Administrative Areas, version 4.1 (gadm.org).",
+carob,,dataset,"Hijmans, R. J. et al. Carob: standardized agronomic data (carob-data.org; github.com/carob-data/carob).",no journal reference; do not invent a DOI
+rhomis,,dataset,RHoMIS: Rural Household Multi-Indicator Survey (rhomis.org).,dataset version to confirm
+conceptnote,,unpublished,"Sustainable Farming Science Program (SFP). FAIR, AI-ready data corpus, data and metadata standards: roadmap on data reuse for agentic analytics. Unpublished working document, drafted August 2026 and circulated internally.",design decision D12: neutral; no names
+archer2017,10.1016/j.crm.2017.03.006,article,,2015/16 southern Africa drought; found on Crossref 2026-12-09

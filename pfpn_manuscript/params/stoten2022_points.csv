@@ -1,0 +1,8 @@
+study,period_start,period_end,response_low,response_high,response_point,data_type,measurement,citation,doi,note
+Wiyo & Feyen,1984,1995,9.5,16.5,14.1,national survey (ASSA),farmer-reported,Wiyo and Feyen 1999,10.1016/S0378-3774(99)00014-1,"range and national mean as in Burke et al. 2022 STOTEN p.4 (verified in PDF 2026-12-08); all rows checked against STOTEN pp.4-5"
+Chibwana et al.,2002,2006,9.6,12,10.8,household survey,farmer-reported,Chibwana et al. 2012,10.1016/j.worlddev.2011.04.022,point = midpoint of range
+Holden & Lunduka,2006,2009,,,9.0,household survey,farmer-reported,Holden and Lunduka 2010,,report; no DOI
+2008-10 national survey (3 studies),2008,2010,0,11.5,,national household survey,farmer-reported,"Ricker-Gilbert and Jayne 2017; Chirwa and Dorward 2013; Snapp et al. 2013",10.1111/1477-9552.12161,range 'effectively nil to 11.5'; point not given
+Snapp et al. (monocrop),2008,2010,,,5.3,household survey,farmer-reported,Snapp et al. 2014,10.22004/ag.econ.188570,survey years recalled (not verified)
+Snapp et al. (intercrop),2008,2010,,,8.8,household survey,farmer-reported,Snapp et al. 2014,10.22004/ag.econ.188570,survey years recalled (not verified)
+Burke et al.,2014,2018,0,6.5,2.1,field panel (Central Malawi),crop cuts + soil tests,Burke et al. 2020,10.1111/agec.12601,mean 2.1 per STOTEN; 2.06 in Burke et al. 2022 World Dev

@@ -1,0 +1,10 @@
+step,rows_before,rows_after
+apply_H1_H2,64224,64224
+apply_P1,64224,64224
+apply_D1,64224,63820
+apply_A,63820,63820
+apply_A4,63820,63820
+A2 reported area replaces GPS: 1338,NA,NA
+A1/A3 flagged: 618,NA,NA
+A4 yield cap: 265; area cap: 2,NA,NA
+unshelled plots: 8213,NA,NA
