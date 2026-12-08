@@ -1,0 +1,44 @@
+source,fertilizer_unit,kg_per_unit,basis
+LSMS_1003_2010-2011,gram,0.001,parsed from label
+LSMS_1003_2010-2011,kilogram,1,parsed from label
+LSMS_1003_2010-2011,50 KG BAG,50,parsed from label
+LSMS_1003_2010-2011,10 KG BAG,10,parsed from label
+LSMS_1003_2010-2011,3 KG BAG,3,parsed from label
+LSMS_1003_2010-2011,5 KG BAG,5,parsed from label
+LSMS_1003_2010-2011,2 KG BAG,2,parsed from label
+LSMS_1003_2010-2011,OTHER (SPECIFY),,
+LSMS_1003_2010-2011,12,,
+LSMS_2936_2016-2017,kilogram,1,parsed from label
+LSMS_2936_2016-2017,50 KG BAG,50,parsed from label
+LSMS_2936_2016-2017,10 KG BAG,10,parsed from label
+LSMS_2936_2016-2017,5 KG BAG,5,parsed from label
+LSMS_2936_2016-2017,OTHER (SPECIFY),,
+LSMS_2936_2016-2017,gram,0.001,parsed from label
+LSMS_2936_2016-2017,3 KG BAG,3,parsed from label
+LSMS_2936_2016-2017,2 KG BAG,2,parsed from label
+LSMS_3818_2019-2020,KILOGRAM,1,parsed from label
+LSMS_3818_2019-2020,50 KG BAG,50,parsed from label
+LSMS_3818_2019-2020,10 KG BAG,10,parsed from label
+LSMS_3818_2019-2020,5 KG BAG,5,parsed from label
+LSMS_3818_2019-2020,2 KG BAG,2,parsed from label
+LSMS_3818_2019-2020,OTHER (SPECIFY),,
+LSMS_3818_2019-2020,3 KG BAG,3,parsed from label
+LSMS_3818_2019-2020,GRAM,0.001,parsed from label
+LSMS_8507_2024-2025,KILOGRAM,1,parsed from label
+LSMS_8507_2024-2025,50 KG BAG,50,parsed from label
+LSMS_8507_2024-2025,5 KG BAG,5,parsed from label
+LSMS_8507_2024-2025,GRAM,0.001,parsed from label
+LSMS_8507_2024-2025,10 KG BAG,10,parsed from label
+LSMS_8507_2024-2025,2 KG BAG,2,parsed from label
+LSMS_8507_2024-2025,OTHER (SPECIFY),,
+LSMS_8507_2024-2025,3 KG BAG,3,parsed from label
+LSMS_2248_2013,KILOGRAM,1,parsed from label
+LSMS_2248_2013,50 KG BAG,50,parsed from label
+LSMS_2248_2013,3 KG BAG,3,parsed from label
+LSMS_2248_2013,GRAM,0.001,parsed from label
+LSMS_2248_2013,10 KG BAG,10,parsed from label
+LSMS_2248_2013,5 KG BAG,5,parsed from label
+LSMS_2248_2013,2 KG BAG,2,parsed from label
+LSMS_2248_2013,OTHER (SPECIFY),,
+LSMS_2248_2013,10,,
+LSMS_2248_2013,52,,

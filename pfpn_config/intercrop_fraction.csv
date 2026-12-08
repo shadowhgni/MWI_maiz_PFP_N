@@ -1,0 +1,26 @@
+source,intercrop_fraction,fraction,basis
+LSMS_1003_2010-2011,1/2,0.5,parsed from label
+LSMS_1003_2010-2011,Less than 1/4,,
+LSMS_1003_2010-2011,1/4,0.25,parsed from label
+LSMS_1003_2010-2011,3/4,0.75,parsed from label
+LSMS_1003_2010-2011,More than 3/4,,
+LSMS_2936_2016-2017,More than 3/4,,
+LSMS_2936_2016-2017,Less than 1/4,,
+LSMS_2936_2016-2017,3/4,0.75,parsed from label
+LSMS_2936_2016-2017,1/4,0.25,parsed from label
+LSMS_2936_2016-2017,1/2,0.5,parsed from label
+LSMS_3818_2019-2020,More than 3/4,,
+LSMS_3818_2019-2020,3/4,0.75,parsed from label
+LSMS_3818_2019-2020,Less than 1/4,,
+LSMS_3818_2019-2020,1/2,0.5,parsed from label
+LSMS_3818_2019-2020,1/4,0.25,parsed from label
+LSMS_8507_2024-2025,More than 3/4,,
+LSMS_8507_2024-2025,Less than 1/4,,
+LSMS_8507_2024-2025,1/4,0.25,parsed from label
+LSMS_8507_2024-2025,1/2,0.5,parsed from label
+LSMS_8507_2024-2025,3/4,0.75,parsed from label
+LSMS_2248_2013,1/2,0.5,parsed from label
+LSMS_2248_2013,3/4,0.75,parsed from label
+LSMS_2248_2013,1/4,0.25,parsed from label
+LSMS_2248_2013,LESS THAN 1/4,,
+LSMS_2248_2013,MORE THAN 3/4,,

@@ -1,0 +1,101 @@
+value_label,terminag_crop,basis,yield_part,fresh_moisture,crop_group
+MAIZE LOCAL,maize,terminag match,grain,12,cereals
+MAIZE COMPOSITE/OPV,maize,terminag match,grain,12,cereals
+MAIZE HYBRID,maize,terminag match,grain,12,cereals
+MAIZE HYBRID RECYCLED,maize,terminag match,grain,12,cereals
+TOBACCO BURLEY,tobacco,terminag match,leaves,,stimulants
+TOBACCO FLUE CURED,tobacco,terminag match,leaves,,stimulants
+TOBACCO NNDF,tobacco,terminag match,leaves,,stimulants
+TOBACCO SDF,tobacco,terminag match,leaves,,stimulants
+TOBACCO ORIENTAL,tobacco,terminag match,leaves,,stimulants
+OTHER TOBACCO (SPECIFY),tobacco,terminag match,leaves,,stimulants
+GROUNDNUT CHALIMBANA,groundnut,terminag match,seed,,oil_seeds
+GROUNDNUT CG7,groundnut,terminag match,seed,,oil_seeds
+GROUNDNUT MANI-PINTAR,groundnut,terminag match,seed,,oil_seeds
+GROUNDNUT MAWANGA,groundnut,terminag match,seed,,oil_seeds
+GROUNDNUT JL24,groundnut,terminag match,seed,,oil_seeds
+OTHER GROUNDNUT (SPECIFY),groundnut,terminag match,seed,,oil_seeds
+RICE LOCAL,rice,terminag match,grain,,cereals
+RICE FAYA,rice,terminag match,grain,,cereals
+RICE PUSA,rice,terminag match,grain,,cereals
+RICE TCG10,rice,terminag match,grain,,cereals
+RICE IET4094 (SENGA),rice,terminag match,grain,,cereals
+RICE WAMBONE,rice,terminag match,grain,,cereals
+RICE KILOMBERO,rice,terminag match,grain,,cereals
+RICE ITA,rice,terminag match,grain,,cereals
+RICE MTUPATUPA,rice,terminag match,grain,,cereals
+OTHER RICE (SPECIFY),rice,terminag match,grain,,cereals
+GROUND BEAN(NZAMA),bambara groundnut,nzama = bambara groundnut (Chichewa) [recall],seed,,pulses
+SWEET POTATO,potato,terminag match,tuber,80,root_tuber
+IRISH [MALAWI] POTATO,potato,terminag match,tuber,80,root_tuber
+WHEAT,wheat,terminag match,seed,,cereals
+FINGER MILLET(MAWERE),finger millet,terminag match,grain,,cereals
+SORGHUM,sorghum,terminag match,grain,,cereals
+PEARL MILLET(MCHEWERE),pearl millet,terminag match,grain,,cereals
+BEANS,common bean,ASSUMED Phaseolus; check,seed,,pulses
+SOYABEAN,soybean,spelling variant,seed,,oil_seeds
+PIGEONPEA(NANDOLO),pigeon pea,terminag match,seed,,pulses
+COTTON,cotton,terminag match,bolls,,plant_fibres
+SUNFLOWER,sunflower,terminag match,seed,,oil_crops
+SUGAR CANE,sugarcane,terminag match,stems,,sugar_crops
+CABBAGE,cabbage,terminag match,,,vegetables
+TANAPOSI,,FILL IN,,,
+NKHWANI,,FILL IN,,,
+THERERE/OKRA,okra,terminag match,fruit,,vegetables
+TOMATO,tomato,terminag match,fruit,,vegetables
+ONION,onion,terminag match,,,vegetables
+GREEN PEA (NSAWAWA),pea,terminag match,seed,,pulses
+PAPRIKA,,FILL IN,,,
+OTHER (SPECIFY) 1,,FILL IN,,,
+OTHER (SPECIFY) 2,,FILL IN,,,
+COW PEAS (KHOBWE),cowpea,terminag match,seed,,pulses
+PEA,pea,terminag match,seed,,pulses
+OTHER (SPECIFY),,FILL IN,,,
+,,FILL IN,,,
+,,FILL IN,,,
+MAIZE: LOCAL,maize,terminag match,grain,12,cereals
+MAIZE: COMPOSITE/OPV,maize,terminag match,grain,12,cereals
+MAIZE: HYBRID,maize,terminag match,grain,12,cereals
+MAIZE: HYBRID RECYCLED,maize,terminag match,grain,12,cereals
+TOBACCO: BURLEY,tobacco,terminag match,leaves,,stimulants
+TOBACCO: FLUE CURED,tobacco,terminag match,leaves,,stimulants
+TOBACCO: NNDF,tobacco,terminag match,leaves,,stimulants
+TOBACCO: SDF,tobacco,terminag match,leaves,,stimulants
+TOBACCO: ORIENTAL,tobacco,terminag match,leaves,,stimulants
+TOBACCO: OTHER SPECIFY,tobacco,terminag match,leaves,,stimulants
+GROUNDNUT: CHALIMBANA,groundnut,terminag match,seed,,oil_seeds
+GROUNDNUT: CG7,groundnut,terminag match,seed,,oil_seeds
+GROUNDNUT: MANI-PINTAR,groundnut,terminag match,seed,,oil_seeds
+GROUNDNUT: MAWANGA,groundnut,terminag match,seed,,oil_seeds
+GROUNDNUT: JL24,groundnut,terminag match,seed,,oil_seeds
+GROUNDNUT: OTHER SPECIFY,groundnut,terminag match,seed,,oil_seeds
+RICE: LOCAL,rice,terminag match,grain,,cereals
+RICE: FAYA,rice,terminag match,grain,,cereals
+RICE: PUSA,rice,terminag match,grain,,cereals
+RICE: TCG10,rice,terminag match,grain,,cereals
+RICE: IET4094 (SENGA),rice,terminag match,grain,,cereals
+RICE: WAMBONE,rice,terminag match,grain,,cereals
+RICE: KILOMBERO,rice,terminag match,grain,,cereals
+RICE: ITA,rice,terminag match,grain,,cereals
+RICE: MTUPATUPA,rice,terminag match,grain,,cereals
+RICE: OTHER SPECIFY,rice,terminag match,grain,,cereals
+PEAS,pea,ASSUMED Pisum; check,seed,,pulses
+TOBACCOSDF,tobacco,terminag match,leaves,,stimulants
+GROUNDNUT MANIPINTA,groundnut,terminag match,seed,,oil_seeds
+OTHER GROUNDNUT(SPECIFY),groundnut,terminag match,seed,,oil_seeds
+RISE LOCAL,rice,label typo of RICE,grain,,cereals
+RISE FAYA,rice,label typo of RICE,grain,,cereals
+RISE PUSSA,rice,label typo of RICE,grain,,cereals
+RISE TCG10,rice,label typo of RICE,grain,,cereals
+RISE IET4094 (SENGA),rice,label typo of RICE,grain,,cereals
+RISE WAMBONE,rice,label typo of RICE,grain,,cereals
+RISE KILOMBERO,rice,label typo of RICE,grain,,cereals
+RISE ITA,rice,label typo of RICE,grain,,cereals
+RISE MTUPATUPA,rice,label typo of RICE,grain,,cereals
+OTHER RICE(SPECIFY),rice,terminag match,grain,,cereals
+GROUND BEAN(NZAMA,bambara groundnut,nzama = bambara groundnut (Chichewa) [recall],seed,,pulses
+SORGHUM.,sorghum,terminag match,grain,,cereals
+PIGEONPEA(NANDOLO,pigeon pea,terminag match,seed,,pulses
+OTHER (SPECIFY,,FILL IN,,,
+RICE PUSSA,rice,terminag match,grain,,cereals
+49,,,,,

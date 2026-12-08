@@ -1,0 +1,43 @@
+# PFP-N Malawi: what git never tracks.
+# The repo is PUBLIC: data and tables hold household IDs (hhid, plot_id) and coordinates.
+
+# ---- data and compiled outputs (rebuilt by pfpn_scripts) ----
+pfpn_compiled/
+pfpn_lookup/
+data/
+pfpn_analysis*/tables/
+pfpn_analysis*/objects/
+urea_by_crop/output/
+*.html
+
+# ---- large or binary files ----
+*.rds
+*.RData
+*.rda
+*.dta
+*.sav
+*.tif
+*.tiff
+*.nc
+*.zip
+*.gz
+*.etag
+*.xlsx
+*.pptx
+*.docx
+!pfpn_manuscript/**/*.docx
+~$*
+
+# ---- R and Python session files, caches ----
+.Rhistory
+.Rproj.user/
+.RDataTmp
+__pycache__/
+.pytest_cache/
+*_cache/
+
+# ---- secrets ----
+.Renviron
+.env
+*.key
+.cdsapirc
