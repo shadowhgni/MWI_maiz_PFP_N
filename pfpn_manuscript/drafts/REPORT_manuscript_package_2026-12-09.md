@@ -13,15 +13,16 @@ harvests reported in **ox-carts** in 2010 and 2013:
   shelling ratio; bags of cobs imply 0.91 (0.83-0.99), in line with trials;
 - without unshelled ox-cart harvests there is no trend at any ratio (+4.6%, CI -1.6 to +11.0, at 0.75).
 
-All three manuscripts state this. H2r stands as the main assumption. **Whether "ox-cart cobs dropped"
-should become the main specification is the owner's decision** (not taken).
+**Owner decision H2r-b (2026-12-09):** 0.75 on all L4 plots stays the main specification; "unshelled ox-cart
+harvests dropped" (S8) and "all unshelled harvests dropped" (S6) are robustness checks (Fig 4a, cross-sections and
+panel). The drafts present them as robustness findings, not as the headline.
 
 ## Deliverables (full paths under the root above)
 
 | What | File |
 |---|---|
-| Nature Food Analysis (main text 2,565 words; Methods 1,247 words, outside the count; 6 figures; 37 refs) | `drafts\NF_analysis_PFPN_Malawi.docx` (source `drafts\src\NF_analysis_PFPN_Malawi.md`) |
-| Food Policy fallback (main text 3,307 words; 6 figures; 31 refs) | `drafts\FP_PFPN_Malawi.docx` (source `drafts\src\FP_PFPN_Malawi.md`) |
+| Nature Food Analysis (main text 2,616 words; Methods 1,247 words, outside the count; 6 figures; 37 refs) | `drafts\NF_analysis_PFPN_Malawi.docx` (source `drafts\src\NF_analysis_PFPN_Malawi.md`) |
+| Food Policy fallback (main text 3,369 words; 6 figures; 31 refs) | `drafts\FP_PFPN_Malawi.docx` (source `drafts\src\FP_PFPN_Malawi.md`) |
 | Agricultural Systems Perspective (main text 1,478 words; 7 refs) | `drafts\AgSys_perspective_AI_ready_data.docx` (source `drafts\src\AgSys_perspective_AI_ready_data.md`) |
 | Cover note DRAFT to V. Chimonyo and A. Urfels (NOT sent) | `drafts\cover_note_Chimonyo_Urfels_DRAFT.md` |
 | Main figures 1-6 (PNG 600 dpi + PDF, 183 mm) | `figures\Fig1_data_map` ... `figures\Fig6_agronomic_efficiency` |

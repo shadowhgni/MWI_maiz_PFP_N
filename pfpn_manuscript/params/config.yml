@@ -31,6 +31,7 @@ area_rules:
 harvest:
   shelling_ratio: 0.75              # grain / unshelled cob weight; owner's trial and crop-cut data, husk ~10%
   shelling_ratio_robust: [0.6, 0.85, 1.0]   # robustness rungs (1.0 = cobs counted as grain, old H2 a)
+  robustness_unshelled: [all unshelled dropped (S6), unshelled ox-cart harvests dropped (S8)]  # H2r-b: robustness only, main = all L4 plots
   sensitivity_grid: [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]  # 03b: full rebuild per ratio
 
 # Sample filters (same as pfpn_scripts/04.pfpn_analysis_2.R)

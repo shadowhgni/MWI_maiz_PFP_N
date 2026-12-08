@@ -157,10 +157,18 @@ sens <- list(
   list("S2 planted share used (P1 option b)", cs |> dplyr::filter(L2, sole, !is.na(pfp), in_nwin_share), "pfp"),
   list("S3 World Bank factors for all units (H1 a)", cs |> dplyr::filter(L4), "pfp_wball"),
   list("S4 label units only (H1 c)", cs |> dplyr::filter(L4), "pfp_label"),
-  list("S6 unshelled harvests dropped", cs |> dplyr::filter(L4, !flag_unshelled), "pfp"),
   list("S7 households with GPS only", cs |> dplyr::filter(L4, !is.na(lat)), "pfp"))
 for (s in sens) for (w in c(TRUE, FALSE))
   ladder[[length(ladder) + 1]] <- lad_fit(s[[2]], s[[3]], if (w) "w_cs" else NULL, FALSE, s[[1]], "S")
+# S6 / S8: robustness checks on unshelled maize (decision H2r-b, owner 2026-12-09: main stays 0.75 on all
+# plots; these samples are robustness only). Cross-sections and panel, weighted and unweighted.
+unsh_checks <- list(
+  list("S6 unshelled harvests dropped", function(x) x |> dplyr::filter(L4, !flag_unshelled)),
+  list("S8 unshelled ox-cart harvests dropped", function(x) x |> dplyr::filter(L4, !(flag_unshelled & unit_group %in% "ox-cart"))))
+for (s in unsh_checks) for (w in c(TRUE, FALSE)) {
+  ladder[[length(ladder) + 1]] <- lad_fit(s[[2]](cs), "pfp", if (w) "w_cs" else NULL, FALSE, s[[1]], "S")
+  ladder[[length(ladder) + 1]] <- lad_fit(s[[2]](pn), "pfp", if (w) "w_panel" else NULL, TRUE, s[[1]], "S")
+}
 # S5: shelling ratio for unshelled maize (H2r main = cfg harvest$shelling_ratio); other ratios, cross-sections and panel
 for (v in grep("^pfp_sr[0-9]{3}$", names(d), value = TRUE)) {
   lab <- sprintf("S5 shelling ratio %.2f (main %.2f)", as.numeric(sub("pfp_sr", "", v)) / 100, cfg$harvest$shelling_ratio)

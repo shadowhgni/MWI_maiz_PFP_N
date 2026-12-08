@@ -10,7 +10,7 @@ I am sharing three draft manuscripts from the SFP work on data reuse, built on M
 1. A short Analysis for Nature Food (fallback: a full paper for Food Policy). It tests the claim, in Burke, Snapp, Peter and Jayne (2022, Science of the Total Environment), that maize yield response to nitrogen in Malawi is declining. In short:
    - Partial factor productivity of N fell by about 16% per decade across cross-sections, but through yield, mainly in the Central Region and in the two El Niño seasons (2015/16, 2023/24).
    - The fall is not significant within panel households once panel weights are used.
-   - It rests on unshelled cobs reported in ox-carts in 2010 and 2013: the survey itself implies only 0.34 kg grain per kg of World Bank ox-cart cob weight, half of any measured shelling ratio. Without those harvests there is no trend at any shelling ratio.
+   - The main specification keeps all plots (shelling ratio 0.75). In a robustness check without unshelled cobs reported in ox-carts in 2010 and 2013, there is no significant trend at any shelling ratio; the survey itself implies only 0.34 kg grain per kg of World Bank ox-cart cob weight, half of any measured shelling ratio.
    - The agronomic efficiency of N, from fertilised and comparable unfertilised plots, rose from about 8 to 11 kg grain per kg N.
 2. A Perspective for Agricultural Systems on what made the data usable for AI-assisted analysis: FAIR data are needed but not enough; data also need a context sheet and a defined question, checks are question-specific, and people take and log the decisions that change values. It cites the SFP roadmap on data reuse as an unpublished working document.
 
