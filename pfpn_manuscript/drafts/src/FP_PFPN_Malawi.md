@@ -131,7 +131,7 @@ Survey-weighted geometric mean PFP-N in the cross-sections was 25.0 kg kg^^−1^
 
 Yield, not N, moved. Yield fell 1.76% per year (−2.39 to −1.13) and N rates did not change (−0.09%, −0.52 to +0.34; Supplementary Fig. 6). By region, PFP-N fell in the Central Region (31.5 to 20.9 kg kg^^−1^^ between 2010 and 2024), did not fall in the North (16.2 and 17.2), and in the South was lower only in the drought rounds (Fig. 2).
 
-Within households, the decline is weaker. With household fixed effects and panel weights PFP-N changed by −0.94% per year (−2.20 to +0.33); unweighted, −1.78% (−2.74 to −0.81). Panel households reduced their N rate by 1.20% per year (−2.11 to −0.28) while their yields fell, so the two parts of the ratio moved in the same direction.
+Within households, the decline is weaker. With household fixed effects and panel weights PFP-N changed by −0.94% per year (−2.20 to +0.33); unweighted, −1.78% (−2.74 to −0.81). Panel households reduced their N rate by 1.20% per year (−2.11 to −0.28) while their yields fell, so the two parts of the ratio moved in the same direction. Because the response to N diminishes with the rate, applying less N would by itself raise PFP-N; that PFP-N did not rise means that yields fell at least as fast as N use.
 
 ## 4.3 Weather, management and location
 
