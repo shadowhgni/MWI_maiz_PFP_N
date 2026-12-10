@@ -296,7 +296,7 @@ add_rob(cs1 |> dplyr::filter(clim_loc == "EA"), "pfp", "plots with EA coordinate
 dh <- cs1 |> dplyr::filter(wave >= 2013, !is.na(plant_half)) |> dplyr::mutate(plant_half = factor(plant_half))
 add_rob(dh, "pfp", "planting month, 2013-2024 plots with half-month known")
 add_rob(dh, "pfp", "planting half-month, 2013-2024 plots with half-month known", rhs = sub("plant_period", "plant_half", rhs1, fixed = TRUE))
-# owner's requested half-month control on all rounds: half where known, else "<month>_half_unknown" (all 2010 plots)
+# owner's requested half-month control on all rounds: half where known, else "<month>_half_unknown" (all 2010 plots and later plots with no valid half)
 du <- cs1 |> dplyr::mutate(plant_half_u = factor(ifelse(is.na(plant_half), paste0(as.character(plant_period), "_half_unknown"), plant_half)))
 add_rob(du, "pfp", "planting half-month, half unknown as own level (all rounds)", rhs = sub("plant_period", "plant_half_u", rhs1, fixed = TRUE))
 dm <- cs1 |> dplyr::mutate(clim = stats::ave(clim, adm2, season, FUN = mean), clim2 = clim^2)
