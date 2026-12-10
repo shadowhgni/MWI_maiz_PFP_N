@@ -1,0 +1,17 @@
+provenance: v1
+dataset: TerraClimate v1.1 monthly (pet = reference evapotranspiration, tmax, tmin)
+source: Northwest Knowledge Network THREDDS, aggregated datasets agg_terraclimate_<var>_1950_CurrentYear_GLOBE.nc (NetCDF Subset Service)
+url_template: "https://thredds.northwestknowledge.net/thredds/ncss/agg_terraclimate_<var>_1950_CurrentYear_GLOBE.nc?var=<var>&north=-9.3&west=32.6&east=36&south=-17.2&time_start=1981-01-01T00:00:00Z&time_end=2025-12-31T00:00:00Z&accept=netcdf"
+note: the older 1958_CurrentYear names on port 8080 return empty files (checked 2026-12-10)
+downloaded_by: Claude Code session for DH (curl.exe, allowed by DH)
+downloaded_on: 2026-12-10
+files:
+  terraclimate_pet_MWI_1981_latest.nc: 26487912
+  terraclimate_tmax_MWI_1981_latest.nc: 26487776
+  terraclimate_tmin_MWI_1981_latest.nc: 26487776
+grid: 1/24 deg (about 4 km), 103 x 238 cells, extent 32.60-36.03 E, -17.20 to -9.27 N
+layers: 540 (Jan 1981 to Dec 2025); units pet mm/month, tmax and tmin degC
+checks_2026-12-10: >
+  24514 non-NA cells in every layer. Country means: tmax 23.4 (Jul) to 30.4 C (Nov);
+  tmin 13.6 (Jul) to 20.6 C (Nov); pet 90 (Jun) to 168 mm (Oct). Plausible for Malawi.
+licence: CC0 public domain; cite Abatzoglou et al. 2018 Sci Data doi:10.1038/sdata.2017.191

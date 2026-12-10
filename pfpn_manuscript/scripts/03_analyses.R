@@ -4,8 +4,8 @@
 # What it does (H = hypothesis of decisions/2026-12-08_design_decisions.md)
 #   H1  trend of PFP-N across survey waves 2010-2024:
 #         log_pfp ~ i(wave)          (cross-sections, IHS weights, SE clustered by EA)
-#         log_pfp ~ decade           (linear trend; % change per decade = 100*(exp(b)-1))
-#         log_pfp ~ decade | household lineage (IHPS panel, panel weights)
+#         log_pfp ~ year_t           (linear trend, year_t = year - 2010; % change per year = 100*(exp(b)-1))
+#         log_pfp ~ year_t | household lineage (IHPS panel, panel weights)
 #   H2  decomposition: the same models for log yield and log N rate
 #       (log PFP-N = log yield - log N rate, so the three trends add up)
 #   H3  variance decomposition of log PFP-N: wave, district, EA, household, plot
@@ -13,7 +13,7 @@
 #   ladder  H1 trend on each robustness rung L1-L5, weighted and unweighted, and
 #       on sensitivity variants of the main sample: verdict per row
 #   H4  source coherence (median PFP-N by data source) and the STOTEN 2022 Fig. 2
-#       series: slope per decade, leave-one-out slopes
+#       series: slope per year, leave-one-out slopes
 #   H5  agronomic efficiency (AE = extra grain per kg N) on survey plots:
 #       fertilised vs unfertilised sole-maize plots made comparable by
 #       (a) propensity-score nearest-neighbour matching, (b) entropy balancing;
@@ -48,7 +48,7 @@ set.seed(cfg$seed)
 t0 <- Sys.time()
 
 d <- readRDS(p(cfg$paths$interim, "analysis_plots.rds")) |>
-  dplyr::mutate(decade = (wave - 2010) / 10, log_yield = log(yield), log_nrate = log(N_rate),
+  dplyr::mutate(year_t = wave - 2010, log_yield = log(yield), log_nrate = log(N_rate),
                 ea_w = paste(source, ea_id), hh_w = paste(source, hhid), log_area = log(area_ha),
                 OM_used = dplyr::coalesce(as.logical(OM_used), FALSE))
 cs <- d |> dplyr::filter(!panel)
@@ -80,8 +80,8 @@ trend <- purrr::imap(outs, function(lab, y) {
   m <- cs |> dplyr::filter(L4)
   q <- pn |> dplyr::filter(L4)
   f_lev <- stats::as.formula(paste(y, "~ 0 + factor(wave)"))
-  f_lin <- stats::as.formula(paste(y, "~ decade"))
-  f_fe  <- stats::as.formula(paste(y, "~ decade | panel_case_id"))
+  f_lin <- stats::as.formula(paste(y, "~ year_t"))
+  f_fe  <- stats::as.formula(paste(y, "~ year_t | panel_case_id"))
   f_fei <- stats::as.formula(paste(y, "~ i(wave, ref = 2010) | panel_case_id"))
   list(
     lev_w   = fixest::feols(f_lev, m, weights = ~w_cs, cluster = ~ea_w),
@@ -96,10 +96,10 @@ trend <- purrr::imap(outs, function(lab, y) {
 trend_tab <- purrr::imap(trend, function(ms, y) {
   purrr::imap(ms[names(ms) != "lev_reg"], function(m, k) ci_tab(m, k, list(outcome = outs[[y]]))) |> dplyr::bind_rows()
 }) |> dplyr::bind_rows() |>
-  dplyr::mutate(pct_per_decade = dplyr::if_else(term == "decade", 100 * (exp(estimate) - 1), NA_real_),
-                pct_low = dplyr::if_else(term == "decade", 100 * (exp(ci_low) - 1), NA_real_),
-                pct_high = dplyr::if_else(term == "decade", 100 * (exp(ci_high) - 1), NA_real_),
-                verdict = dplyr::if_else(term == "decade", verdict(ci_low, ci_high), NA_character_))
+  dplyr::mutate(pct_per_year = dplyr::if_else(term == "year_t", 100 * (exp(estimate) - 1), NA_real_),
+                pct_low = dplyr::if_else(term == "year_t", 100 * (exp(ci_low) - 1), NA_real_),
+                pct_high = dplyr::if_else(term == "year_t", 100 * (exp(ci_high) - 1), NA_real_),
+                verdict = dplyr::if_else(term == "year_t", verdict(ci_low, ci_high), NA_character_))
 tab(trend_tab, "H1_trend_models")
 # wave levels back-transformed (geometric means, kg/kg), by region too
 lev <- purrr::imap(trend, function(ms, y) {
@@ -138,11 +138,11 @@ rung_lab <- c(L1 = "L1 as compiled (label units only, any maize plot)",
 lad_fit <- function(dat, yvar, wvar, fe, label, rung) {
   dat <- dat |> dplyr::mutate(.y = log(.data[[yvar]])) |> dplyr::filter(is.finite(.y))
   if (!is.null(wvar)) dat <- dat |> dplyr::filter(!is.na(.data[[wvar]]))
-  f <- if (fe) .y ~ decade | panel_case_id else .y ~ decade
+  f <- if (fe) .y ~ year_t | panel_case_id else .y ~ year_t
   cl <- if (fe) ~panel_case_id else ~ea_w
   m <- if (is.null(wvar)) fixest::feols(f, dat, cluster = cl) else fixest::feols(f, dat, weights = stats::as.formula(paste0("~", wvar)), cluster = cl)
   ci_tab(m, label, list(rung = rung, weighted = !is.null(wvar), design = if (fe) "panel, household FE" else "cross-sections",
-                        plots_used = nrow(dat))) |> dplyr::filter(term == "decade")
+                        plots_used = nrow(dat))) |> dplyr::filter(term == "year_t")
 }
 ladder <- list()
 for (r in names(rung_lab)) {
@@ -178,7 +178,7 @@ for (v in grep("^pfp_sr[0-9]{3}$", names(d), value = TRUE)) {
   }
 }
 ladder <- dplyr::bind_rows(ladder) |>
-  dplyr::mutate(pct_per_decade = 100 * (exp(estimate) - 1), pct_low = 100 * (exp(ci_low) - 1), pct_high = 100 * (exp(ci_high) - 1),
+  dplyr::mutate(pct_per_year = 100 * (exp(estimate) - 1), pct_low = 100 * (exp(ci_low) - 1), pct_high = 100 * (exp(ci_high) - 1),
                 verdict = verdict(ci_low, ci_high))
 base_n <- sum(d$L1)
 ladder <- ladder |> dplyr::mutate(share_of_L1_plots = NA_real_)
@@ -207,7 +207,7 @@ tab(src_tab, "H4_pfp_by_source")
 st <- readr::read_csv(p(cfg$paths$stoten_points), show_col_types = FALSE) |>
   dplyr::mutate(mid = (period_start + period_end) / 2,
                 point = dplyr::coalesce(response_point, (response_low + response_high) / 2))
-slope <- function(s) { m <- stats::lm(point ~ I(mid / 10), s); c(slope_per_decade = unname(stats::coef(m)[2]), r2 = summary(m)$r.squared, n = nrow(s)) }
+slope <- function(s) { m <- stats::lm(point ~ mid, s); c(slope_per_year = unname(stats::coef(m)[2]), r2 = summary(m)$r.squared, n = nrow(s)) }
 loo <- dplyr::bind_rows(
   tibble::as_tibble_row(c(dropped = "none", slope(st))),
   purrr::map(seq_len(nrow(st)), function(i) tibble::as_tibble_row(c(dropped = st$study[i], slope(st[-i, ])))) |> dplyr::bind_rows(),

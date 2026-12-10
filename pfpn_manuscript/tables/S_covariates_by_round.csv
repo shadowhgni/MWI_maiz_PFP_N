@@ -1,0 +1,6 @@
+wave,n_plots,pct_matched,pct_season_is_round,pct_season_round_minus1,pct_season_other,pct_season_unknown,pct_OM_used,pct_improved,pct_half_month_known,median_plant_doy_from_1Oct,median_duration_days,pct_duration_known,pct_cover_left,pct_cultivated_prev,pct_burned,pct_residue_removed,pct_conservation_tillage
+2010,3990,100,83.9,15.3,0.8,1.9,11.4,53.6,0,75,151,97.4,NA,NA,NA,NA,NA
+2013,2008,100,96.7,1.2,2.1,0.5,13.7,50,88.2,68,158,98.1,10.7,80.7,17.3,0,0.5
+2016,2968,100,62.8,35.9,1.3,0,19.3,49.7,91.4,68,144,99.1,8.1,81.1,NA,NA,1.7
+2019,2100,100,71.8,26,2.2,0,20.7,55.4,92.4,68,158,99.3,10.1,82.7,18,17,3
+2024,4119,100,90.9,4.6,4.5,0,30.6,56.2,94.1,68,158,93.5,3.7,80.3,13.4,20.6,1.2

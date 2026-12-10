@@ -33,7 +33,7 @@
 #         pfpn_manuscript/supplement/Supplementary_Tables.xlsx
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/05_supplement.R")
-#         after 02, 03, 03b and 04.
+#         after 02, 03, 03b, 01c, 01d, 01e, 03c and 04.
 # Needs   install.packages(c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork", "sf",
 #                            "terra", "ragg", "scales", "mgcv", "writexl", "tibble", "stringr", "tidyr"))
 #         base packages: grDevices, stats, utils. Font Arial.
@@ -136,8 +136,10 @@ save_fig(gs3, "FigS3_shelling_ratio_evidence", h_mm = 80)
 ss <- tb("S_shelling_sensitivity.csv") |>
   dplyr::mutate(spec = paste0(ifelse(design == "cross-sections", "Cross-sections", "Panel, household FE"),
                               ifelse(weighted, ", weighted", ", unweighted")),
-                sample = factor(sample, c("all L4 plots", "unshelled ox-cart harvests dropped", "all unshelled harvests dropped")))
-gs4 <- ggplot2::ggplot(ss, ggplot2::aes(shelling_ratio, pct_per_decade, colour = spec, fill = spec)) +
+                sample = factor(sample, c("all L4 plots", "unshelled ox-cart harvests dropped", "all unshelled harvests dropped")),
+                # 03b estimates are per decade: convert to per year (b / 10)
+                pct_per_year = 100 * (exp(estimate / 10) - 1), pct_low = 100 * (exp(ci_low / 10) - 1), pct_high = 100 * (exp(ci_high / 10) - 1))
+gs4 <- ggplot2::ggplot(ss, ggplot2::aes(shelling_ratio, pct_per_year, colour = spec, fill = spec)) +
   ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3) +
   ggplot2::geom_vline(xintercept = cfg$harvest$shelling_ratio, colour = ink, linewidth = 0.3) +
   ggplot2::geom_ribbon(ggplot2::aes(ymin = pct_low, ymax = pct_high), alpha = 0.12, colour = NA) +
@@ -148,7 +150,7 @@ gs4 <- ggplot2::ggplot(ss, ggplot2::aes(shelling_ratio, pct_per_decade, colour =
   ggplot2::scale_colour_manual(values = c(`Cross-sections, weighted` = col[["blue"]], `Cross-sections, unweighted` = col[["aqua"]], `Panel, household FE, weighted` = col[["orange"]]), name = NULL) +
   ggplot2::scale_fill_manual(values = c(`Cross-sections, weighted` = col[["blue"]], `Cross-sections, unweighted` = col[["aqua"]], `Panel, household FE, weighted` = col[["orange"]]), guide = "none") +
   ggplot2::scale_shape_manual(values = c(16, 21), name = NULL) +
-  ggplot2::labs(x = "Shelling ratio for unshelled maize (kg grain per kg cobs)", y = "Trend in PFP-N (% per decade, 95% CI)") +
+  ggplot2::labs(x = "Shelling ratio for unshelled maize (kg grain per kg cobs)", y = "Trend in PFP-N (% per year, 95% CI)") +
   theme_pub() + ggplot2::theme(legend.position = "bottom")
 save_fig(gs4, "FigS4_shelling_sensitivity_full", h_mm = 80)
 
@@ -258,7 +260,7 @@ tabs <- list(
   S8_wave_contrasts   = list(tb("Fig2_wave_contrasts.csv"), "Numbers behind Fig. 2 (04)"),
   S9_variance         = list(tb("H3_variance_decomposition.csv"), "Variance decomposition of log PFP-N (03)"),
   S10_ladder          = list(tb("ladder_trend_verdicts.csv"), "Trend per ladder rung and sensitivity (03)"),
-  S11_shelling_sens   = list(tb("S_shelling_sensitivity.csv"), "Trend per shelling ratio, full rebuild (03b)"),
+  S11_shelling_sens   = list(tb("S_shelling_sensitivity.csv"), "Trend per shelling ratio, full rebuild (03b; estimate and pct_per_decade are per decade: per year = estimate / 10)"),
   S12_implied_ratio   = list(tb("S_unshelled_implied_ratio.csv"), "Survey-implied grain per World Bank cob weight, by unit (03b)"),
   S13_sources         = list(tb("H4_pfp_by_source.csv"), "PFP-N by data source (03)"),
   S14_stoten_points   = list(readr::read_csv(p(cfg$paths$stoten_points), show_col_types = FALSE),
@@ -269,7 +271,17 @@ tabs <- list(
   S18_heaping         = list(tb("S_heaping.csv"), "Rounding of N and harvest quantities (03)"),
   S19_gam             = list(tb("S_gam_spatial.csv"), "Spatial GAM of log PFP-N (03)"),
   S20_harvest_units   = list(tb("harvest_units_by_wave.csv"), "Harvest units and conversion route by wave (01b)"),
-  S21_area_rules      = list(tb("area_rules_summary.csv"), "Plot-area rules: plots per rule (01)"))
+  S21_area_rules      = list(tb("area_rules_summary.csv"), "Plot-area rules: plots per rule (01)"),
+  S22_covariates      = list(tb("S_covariates_by_round.csv"), "Survey covariates by round: season, planting, duration, seed, residue, tillage (01c)"),
+  S23_climate         = list(tb("S_climate_by_round.csv"), "Climate indices and growing degree days by round, location source (01d)"),
+  S24_climate_select  = list(tb("S_climate_index_selection.csv"), "Choice of the climate index: leave-one-season-out RMSE of log yield and log PFP-N (01e)"),
+  S25_ctrl_sample     = list(tb("C0_sample_controlled.csv"), "Plots per round in the controlled models (03c)"),
+  S26_ctrl_trend      = list(tb("C1_controlled_trend.csv"), "Controlled trend: per-year trend and change 2010-2024, all estimators (03c)"),
+  S27_ctrl_waves      = list(tb("C2_wave_effects.csv"), "Round effects relative to 2010, with and without controls (03c; numbers behind Fig. 7)"),
+  S28_ctrl_covariates = list(tb("C3_covariate_effects.csv"), "Coefficients of the controls in Model 1 (03c)"),
+  S29_ctrl_spatial    = list(tb("C4_spatial_parameters.csv"), "Spatial random field: range and SD, Model 1 (03c)"),
+  S30_ctrl_robust     = list(tb("C5_robustness_controlled.csv"), "Controlled per-year trend of PFP-N under robustness checks (03c)"),
+  S31_ctrl_svc        = list(tb("C6_svc_slope_summary.csv"), "Model 2: spatially varying trend, map summary (03c)"))
 id_cols <- c("hhid", "plot_id", "case_id", "panel_case_id", "lat", "lon", "latitude", "longitude", "ea_id")
 for (nm in names(tabs)) if (any(names(tabs[[nm]][[1]]) %in% id_cols)) stop("table ", nm, " contains ID or GPS columns")
 # writexl writes plain, valid sheets (openxlsx 4.2.9 left sheet links to a drawing it never wrote,

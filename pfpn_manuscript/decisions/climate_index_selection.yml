@@ -1,0 +1,28 @@
+date: '2026-12-10'
+decided_by: 'evidence rule agreed with DH (owner: ''whichever is best'')'
+criterion: lowest leave-one-season-out RMSE of log maize yield; ties within 0.5% ->
+  SPEI, then shorter window
+selected: spei_JFM
+candidates:
+- spi_JF
+- spi_JFM
+- spi_DJFMA
+- spei_JF
+- spei_JFM
+- spei_DJFMA
+- anom_JF
+- anom_JFM
+- anom_DJFMA
+plots: 15185
+seasons_held_out:
+- 2009
+- 2010
+- 2013
+- 2015
+- 2016
+- 2018
+- 2019
+- 2023
+- 2024
+- 2025
+table: pfpn_manuscript/tables/S_climate_index_selection.csv

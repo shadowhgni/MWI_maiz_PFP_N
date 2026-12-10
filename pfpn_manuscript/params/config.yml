@@ -46,3 +46,44 @@ ae:
   caliper_sd: 0.2
 
 seed: 20261208
+
+# Covariates of the controlled trend (owner request 2026-12-10, model choice A)
+covariates:
+  lsms_dir: pfpn_compiled/raw/lsms                     # extracted LSMS / IHPS Stata files
+  sources: pfpn_manuscript/params/survey_covariate_sources.csv   # file and key map per source
+  plant_day_half: [8, 23]          # planting day used for the 1st / 2nd half of the month (centre of each half)
+  plant_day_unknown: 15            # month known, half not asked (2010) or not matching
+  season_start_month: 8            # planting from August on belongs to the season ending next year
+  duration_days: [60, 300]         # planting -> harvest; outside -> NA
+  residue_rounds: [2013, 2019, 2024]   # residue fate / burning comparable (2016 asked only on cover-crop plots)
+  # model terms (03c): clim = climate index (climate: main_index), clim2 = its square, gdd_100 = GDD / 100,
+  # plant_period = planting month (2010 has no half-month; plant_half is a 2013-2024 check)
+  tier1: [clim, clim2, gdd_100, OM_used, plant_period, improved]
+  tier2_extra: [cover_left, cultivated_prev, burned, residue_removed, tillage]   # residue_removed = residue_fate "removed" (retained = reference; burned separate)
+
+# Climate covariates (01d_climate_covariates.R; index chosen by 01e_select_climate_index.R)
+climate:
+  chirps: pfpn_compiled/raw/covariates/chirps_monthly/chirps_v2_monthly_MWI_1981_2025.nc   # layer i = month i from Jan 1981
+  terraclimate: pfpn_compiled/raw/covariates/terraclimate/terraclimate_%s_MWI_1981_latest.nc  # %s = pet, tmax, tmin
+  first_month: 1981-01-01
+  grid_res_deg: 0.1                 # about 10 x 10 km (owner request)
+  baseline: [1991, 2020]            # WMO normal for SPI / SPEI fitting and rainfall anomaly
+  windows:                          # name: [last month, number of months]
+    JF: [2, 2]
+    JFM: [3, 3]
+    DJFMA: [4, 5]
+  gdd_base_c: 10
+  gdd_cap_c: 30
+  # where a plot has no EA coordinates (all of 2024: district centroids only; ~11% of plots: none),
+  # climate = mean over the cells of the surveyed EA locations of the same district (all rounds)
+  fallback: district_ea_mean
+  main_index: spei_JFM              # 01e, 2026-12-10: tied best LOSO RMSE (within 0.5% of spei_DJFMA) -> SPEI, shorter window
+  robust_indices: [spei_DJFMA, spei_JF, spi_JF, spi_JFM, spi_DJFMA, anom_JF, anom_JFM, anom_DJFMA]
+  model:
+    crs: "EPSG:32736"               # WGS 84 / UTM 36S, coordinates in km
+    mesh_cutoff_km: 10
+    # location of the spatial field: "district" = mean of the district's surveyed EA coordinates for every
+    # plot of every round (2024 has no EA coordinates, so EA locations would compare 2024 with other places;
+    # first run with EA locations gave a 2024 effect of -45% vs -23 to -27% in fixest). "ea" = EA where known.
+    field_location: district
+    svc_map_max_km: 60              # Model 2 map: grid cells within this distance of a field location

@@ -1,0 +1,11 @@
+source,dir,mod_d,mod_g,hh_key,d_plot_keys,g_plot_keys,g_crop
+LSMS_1003_2010-2011,MWI_2010_IHS-III_v01_M_STATA8/MWI_2010_IHS-III_v01_M_STATA8/Full_Sample/Agriculture,ag_mod_d.dta,ag_mod_g.dta,case_id,visit+ag_d00,visit+ag_g0b,ag_g0d
+LSMS_2248_2013,MWI_2010-2013_IHPS_v01_M_Stata,AG_MOD_D_13.dta,AG_MOD_G_13.dta,y2_hhid,ag_d00,ag_g00,ag_g0b
+LSMS_2936_2016-2017,MWI_2016_IHS-IV_v04_M_STATA14/MWI_2016_IHS-IV_v04_M_STATA14/agriculture,ag_mod_d.dta,ag_mod_g.dta,case_id,gardenid+plotid,gardenid+plotid,crop_code
+LSMS_3818_2019-2020,MWI_2019_IHS-V_v06_M_Stata,ag_mod_d.dta,ag_mod_g.dta,case_id,gardenid+plotid,gardenid+plotid,crop_code
+LSMS_8507_2024-2025,MWI_2024-2025_IHS-VI_v01_M_STATA14,ag_mod_d.dta,ag_mod_g.dta,case_id,gardenid+plotid,gardenid+plotid,crop_code
+IHPS_2010,MWI_2010-2019_IHPS_v07_M_Stata,ag_mod_d_10.dta,ag_mod_g_10.dta,case_id,ag_d00,ag_g0b,ag_g0d
+IHPS_2013,MWI_2010-2019_IHPS_v07_M_Stata,ag_mod_d_13.dta,ag_mod_g_13.dta,y2_hhid,ag_d00,ag_g00,ag_g0b
+IHPS_2016,MWI_2010-2019_IHPS_v07_M_Stata,ag_mod_d_16.dta,ag_mod_g_16.dta,y3_hhid,gardenid+plotid,gardenid+plotid,crop_code
+IHPS_2019,MWI_2010-2019_IHPS_v07_M_Stata,ag_mod_d_19.dta,ag_mod_g_19.dta,y4_hhid,gardenid+plotid,gardenid+plotid,crop_code
+IHPS_2024,MWI_2024_IHPS-V_v02_M_STATA14,ag_mod_d_24.dta,ag_mod_g_24.dta,y5_hhid,gardenid+plotid,gardenid+plotid,crop_code

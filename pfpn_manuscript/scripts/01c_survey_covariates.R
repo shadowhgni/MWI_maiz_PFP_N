@@ -1,0 +1,211 @@
+# ==============================================================================
+# 01c_survey_covariates.R - plot covariates from the LSMS / IHPS questionnaires
+# ------------------------------------------------------------------------------
+# What it does
+#   For every maize plot of the analysis sample, reads from the raw Stata files:
+#     Tier 1 (all five rounds)
+#       - planting date: month and year of planting the maize (crop module G,
+#         ag_g05a/b) and, from 2013 on, the half of the month (plot module D,
+#         ag_d35_1b); day 8 = first half, day 23 = second half, day 15 = half
+#         unknown (2010). The planting YEAR gives the plot's own rainy season:
+#         season_end = planting year + 1 if planted from August on.
+#         plant_period = planting month from 1 Oct (before Nov, Nov, Dec, Jan,
+#         Feb or later): comparable in all rounds. plant_half = half-month
+#         where the half is known (2013-2024 only; NA otherwise), for a check.
+#       - harvest date: middle of the harvest start and end months (ag_g12a/b),
+#         first occurrence after planting; crop duration = harvest - planting.
+#       - improved variety: maize crop code OPV/composite or hybrid, not recycled.
+#     Tier 2 (2013 onward; residue/burning only where comparable)
+#       - cover_left: a crop (mostly pigeon pea) left on the plot at the end of
+#         the previous season (ag_d58); cultivated_prev: plot cultivated in the
+#         previous season (ag_d57)
+#       - residue_fate: retained / removed or grazed / burned (ag_d60) and
+#         burned: residue burned or a burning month reported (ag_d61); set NA in
+#         rounds not listed in config covariates$residue_rounds
+#       - tillage: ridging / conservation (zero or minimum tillage, ripping,
+#         planting pits) / other (ag_d62)
+#   Organic manure (OM_used) is already in the analysis file.
+# Reads   pfpn_manuscript/params/config.yml, params/survey_covariate_sources.csv
+#         pfpn_compiled/raw/lsms/<round folders>/ag_mod_d*.dta, ag_mod_g*.dta
+#         pfpn_manuscript/interim/analysis_plots.rds (keys only)
+# Writes  pfpn_manuscript/interim/survey_covariates.rds (plot keys + covariates;
+#         NOT in git: household IDs)
+#         pfpn_manuscript/tables/S_covariates_by_round.csv (aggregates, L4 plots)
+#         logs/errors.csv (rows appended if a source fails or joins poorly)
+# Run     open R in the project root (PFP_N_MWI/), then
+#           source("pfpn_manuscript/scripts/01c_survey_covariates.R")
+#         e.g. after 02_build_sample.R; takes about 1 minute.
+# Needs   install.packages(c("dplyr", "readr", "yaml", "here", "haven", "stringr", "tidyr", "tibble"))
+#         base packages: stats, utils. The LSMS zips must be extracted under
+#         pfpn_compiled/raw/lsms (done by pfpn_scripts/02.pfpn_compile.R).
+# ==============================================================================
+
+rm(list = ls())
+
+pkgs <- c("dplyr", "readr", "yaml", "here", "haven", "stringr", "tidyr", "tibble")
+miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
+
+cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+cv  <- cfg$covariates
+say <- function(...) message(format(Sys.time(), "%H:%M:%S"), " | ", ...)
+err_file <- here::here(cfg$paths$logs, "errors.csv")
+log_err <- function(step, unit, msg) {
+  row <- data.frame(time = format(Sys.time()), skill = "pfpn_manuscript", step = step, unit = unit,
+                    file = "01c_survey_covariates.R", error = msg)
+  utils::write.table(row, err_file, sep = ",", row.names = FALSE, col.names = !file.exists(err_file), append = TRUE)
+  warning(unit, ": ", msg, call. = FALSE)
+}
+
+src <- readr::read_csv(here::here(cv$sources), show_col_types = FALSE)
+
+# ---- helpers ------------------------------------------------------------------
+key_chr <- function(x) {                       # keys as the compile wrote them
+  x <- haven::zap_labels(x)
+  if (is.numeric(x)) sprintf("%.0f", x) else trimws(as.character(x))
+}
+make_key <- function(df, keys) {
+  cols <- strsplit(keys, "+", fixed = TRUE)[[1]]
+  do.call(paste, c(lapply(cols, \(k) key_chr(df[[k]])), sep = "_"))
+}
+lab  <- function(x) tolower(as.character(haven::as_factor(x)))      # value labels, lower case
+mon  <- function(x) { m <- as.numeric(haven::zap_labels(x)); dplyr::if_else(m %in% 1:12, m, NA_real_) }
+yes  <- function(x) { l <- lab(x); dplyr::case_when(grepl("^yes", l) ~ TRUE, grepl("^no", l) ~ FALSE, .default = NA) }
+check_months <- function(x, unit) {            # code 12 must carry a December label
+  l <- attr(x, "labels"); if (is.null(l)) return(invisible())
+  if (!grepl("dec", tolower(names(l)[l == 12][1]))) log_err("months", unit, "month code 12 is not December")
+}
+
+# ---- read one source ------------------------------------------------------------
+read_source <- function(r) {
+  dir <- here::here(cv$lsms_dir, r$dir)
+  d <- haven::read_dta(file.path(dir, r$mod_d))
+  g <- haven::read_dta(file.path(dir, r$mod_g))
+  check_months(g$ag_g05a, r$source)
+
+  # crop module G: maize rows only
+  g <- g |>
+    dplyr::mutate(hhid = key_chr(.data[[r$hh_key]]), plot_id = make_key(g, r$g_plot_keys),
+                  crop_lab = toupper(lab(.data[[r$g_crop]]))) |>
+    dplyr::filter(grepl("MAIZE", crop_lab)) |>
+    dplyr::mutate(
+      p_month = mon(ag_g05a),
+      p_year  = as.numeric(haven::zap_labels(ag_g05b)),
+      p_year  = dplyr::if_else(p_year >= 2005 & p_year <= 2026, p_year, NA_real_),
+      h_start = mon(ag_g12a), h_end = mon(ag_g12b),
+      improved_row = grepl("HYBRID|COMPOSITE|OPV", crop_lab) & !grepl("RECYCL", crop_lab))
+  gp <- g |>
+    dplyr::summarise(
+      p_month = p_month[which.min(p_year * 12 + p_month)][1],   # earliest maize planting
+      p_year  = p_year[which.min(p_year * 12 + p_month)][1],
+      h_start = suppressWarnings(min(h_start, na.rm = TRUE)), h_end = suppressWarnings(max(h_end, na.rm = TRUE)),
+      improved = any(improved_row), n_maize_rows = dplyr::n(), .by = c(hhid, plot_id)) |>
+    dplyr::mutate(dplyr::across(c(h_start, h_end), \(x) dplyr::if_else(is.finite(x), x, NA_real_)))
+
+  # plot module D
+  has <- function(v) v %in% names(d)
+  dp <- tibble::tibble(hhid = key_chr(d[[r$hh_key]]), plot_id = make_key(d, r$d_plot_keys),
+    d_month   = if (has("ag_d35_1a")) mon(d$ag_d35_1a) else NA_real_,
+    half      = if (has("ag_d35_1b")) dplyr::case_when(grepl("1st|first", lab(d$ag_d35_1b)) ~ 1, grepl("2nd|second", lab(d$ag_d35_1b)) ~ 2) else NA_real_,
+    cultivated_prev = if (has("ag_d57")) yes(d$ag_d57) else NA,
+    cover_left      = if (has("ag_d58")) yes(d$ag_d58) else NA,
+    res_lab   = if (has("ag_d60")) lab(d$ag_d60) else NA_character_,
+    burn_month = if (has("ag_d61")) !is.na(mon(d$ag_d61)) else NA,
+    till_lab  = if (has("ag_d62")) lab(d$ag_d62) else NA_character_)
+  n_dup <- sum(duplicated(dp[c("hhid", "plot_id")]))           # counted before de-duplication
+  if (n_dup > 0) log_err("keys", r$source, paste(n_dup, "duplicated plot keys in module D: first row kept"))
+  dp <- dp |> dplyr::distinct(hhid, plot_id, .keep_all = TRUE)
+
+  out <- dplyr::left_join(gp, dp, by = c("hhid", "plot_id"), relationship = "one-to-one")
+  out$source <- r$source
+  # the compile prefixes IHPS household keys with the source name (IHPS_2016:0001-002)
+  if (startsWith(r$source, "IHPS")) out$hhid <- paste0(r$source, ":", out$hhid)
+  out
+}
+
+say("reading ", nrow(src), " sources")
+cov <- lapply(seq_len(nrow(src)), \(i) {
+  r <- src[i, ]
+  tryCatch(read_source(r), error = \(e) { log_err("read", r$source, conditionMessage(e)); NULL })
+}) |> dplyr::bind_rows()
+if (dplyr::n_distinct(cov$source) < nrow(src)) stop("Some sources failed: see logs/errors.csv", call. = FALSE)
+
+# ---- derive covariates ----------------------------------------------------------
+dmy <- function(y, m, d) as.Date(sprintf("%04d-%02d-%02d", as.integer(y), as.integer(m), as.integer(d)))
+cov <- cov |>
+  dplyr::mutate(
+    wave = as.integer(stringr::str_extract(source, "20[0-9]{2}")),
+    season_end = dplyr::if_else(p_month >= cv$season_start_month, p_year + 1, p_year),
+    half_ok = !is.na(half) & !is.na(d_month) & d_month == p_month,
+    p_day = dplyr::case_when(half_ok & half == 1 ~ cv$plant_day_half[1], half_ok & half == 2 ~ cv$plant_day_half[2],
+                             .default = cv$plant_day_unknown),
+    plant_date = dmy(p_year, p_month, p_day),
+    # harvest: middle of start and end months, first occurrence after planting
+    h_y1 = p_year + (h_start < p_month), h_y2 = h_y1 + (h_end < h_start),
+    harvest_date = dmy(h_y1, h_start, 15) + as.numeric(dmy(h_y2, h_end, 15) - dmy(h_y1, h_start, 15)) / 2,
+    duration = as.numeric(harvest_date - plant_date),
+    duration = dplyr::if_else(duration >= cv$duration_days[1] & duration <= cv$duration_days[2], duration, NA_real_),
+    harvest_date = dplyr::if_else(is.na(duration), as.Date(NA), harvest_date),
+    # planting period from 1 October; tails pooled.
+    # plant_period = month only (comparable in every round: 2010 never asks the half of the month);
+    # plant_half   = half-month, only where the half is known and matches the month (2013-2024), else NA
+    plant_doy = as.numeric(plant_date - dmy(season_end - 1, 10, 1)),
+    plant_period = dplyr::case_when(
+      is.na(plant_doy) ~ NA_character_,
+      plant_doy < 31 ~ "a_before_Nov", plant_doy < 61 ~ "b_Nov", plant_doy < 92 ~ "c_Dec",
+      plant_doy < 123 ~ "d_Jan", .default = "e_Feb_or_later"),
+    plant_half = dplyr::case_when(
+      is.na(plant_period) ~ NA_character_,
+      plant_period %in% c("a_before_Nov", "e_Feb_or_later") ~ plant_period,
+      half_ok ~ paste0(plant_period, dplyr::if_else(half == 1, "_1st", "_2nd")),
+      .default = NA_character_),
+    # tier 2
+    residue_fate = dplyr::case_when(grepl("burn", res_lab) ~ "burned", grepl("remov|graz", res_lab) ~ "removed",
+                                    grepl("left|spread|cover|incorpor|plough", res_lab) ~ "retained"),
+    burned = dplyr::case_when(residue_fate %in% "burned" | burn_month %in% TRUE ~ TRUE,
+                              !is.na(residue_fate) | burn_month %in% FALSE ~ FALSE),
+    dplyr::across(c(residue_fate, burned), \(x) if (is.logical(x)) dplyr::if_else(wave %in% cv$residue_rounds, x, NA)
+                                                 else dplyr::if_else(wave %in% cv$residue_rounds, x, NA_character_)),
+    tillage = dplyr::case_when(grepl("zero|minimum|ripping|pit", till_lab) ~ "conservation",
+                               grepl("ridg", till_lab) ~ "ridging", !is.na(till_lab) ~ "other")) |>
+  dplyr::select(source, hhid, plot_id, season_end, plant_date, harvest_date, duration, plant_period, plant_half, half_ok,
+                improved, n_maize_rows, cultivated_prev, cover_left, residue_fate, burned, tillage)
+
+# ---- join check on the analysis sample -----------------------------------------
+ap <- readRDS(here::here(cfg$paths$interim, "analysis_plots.rds"))
+chk <- ap |>
+  dplyr::filter(L4) |>
+  dplyr::select(source, wave, hhid, plot_id, OM_used, hybrid) |>
+  dplyr::left_join(cov, by = c("source", "hhid", "plot_id"), relationship = "many-to-one")
+cover <- chk |>
+  dplyr::summarise(n_L4 = dplyr::n(), matched = mean(!is.na(improved)), season_known = mean(!is.na(season_end)),
+                   .by = c(source))
+print(cover, n = Inf)
+low <- cover |> dplyr::filter(matched < 0.98)
+for (i in seq_len(nrow(low))) log_err("join", low$source[i], sprintf("only %.1f%% of L4 plots matched", 100 * low$matched[i]))
+
+saveRDS(cov, here::here(cfg$paths$interim, "survey_covariates.rds"))
+
+# ---- aggregate table by round (L4 plots) ---------------------------------------
+pc <- function(x) round(100 * mean(x, na.rm = TRUE), 1)
+tab <- chk |>
+  dplyr::summarise(
+    n_plots = dplyr::n(),
+    pct_matched = pc(!is.na(improved)),
+    pct_season_is_round = pc(season_end[!is.na(season_end)] == wave[!is.na(season_end)]),
+    pct_season_round_minus1 = pc(season_end[!is.na(season_end)] == wave[!is.na(season_end)] - 1),
+    pct_season_other = pc(!season_end[!is.na(season_end)] %in% (wave[1] - 0:1)),
+    pct_season_unknown = pc(is.na(season_end)),
+    pct_OM_used = pc(OM_used), pct_improved = pc(improved),
+    pct_half_month_known = pc(half_ok),
+    median_plant_doy_from_1Oct = stats::median(as.numeric(plant_date - as.Date(sprintf("%d-10-01", season_end - 1))), na.rm = TRUE),
+    median_duration_days = stats::median(duration, na.rm = TRUE), pct_duration_known = pc(!is.na(duration)),
+    pct_cover_left = pc(cover_left), pct_cultivated_prev = pc(cultivated_prev),
+    pct_burned = pc(burned), pct_residue_removed = pc(residue_fate == "removed"),
+    pct_conservation_tillage = pc(tillage == "conservation"),
+    .by = wave) |>
+  dplyr::arrange(wave)
+readr::write_csv(tab, here::here(cfg$paths$tables, "S_covariates_by_round.csv"))
+print(as.data.frame(tab))
+say("done: ", nrow(cov), " maize plots with covariates")
+# ------------------------------- END OF SCRIPT --------------------------------

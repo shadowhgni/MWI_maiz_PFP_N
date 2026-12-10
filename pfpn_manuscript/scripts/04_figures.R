@@ -8,11 +8,11 @@
 #   Fig 2  No robust decline. PFP-N by survey wave (geometric mean, 95% CI),
 #          Malawi and its three regions; cross-sections (blue) and IHPS panel
 #          (orange, Malawi only); dashed line = fitted log-linear trend with 95%
-#          band; text = % change per decade. Solid symbol: wave differs from 2010
+#          band; text = % change per year. Solid symbol: wave differs from 2010
 #          (95% CI of the difference excludes 0); open: it does not.
 #   Fig 3  Where the variation is. Share of the variance of log PFP-N at each
 #          level (plot, household, EA, district, wave), three samples.
-#   Fig 4  The verdict depends on data choices. (a) Trend in PFP-N (% per decade,
+#   Fig 4  The verdict depends on data choices. (a) Trend in PFP-N (% per year,
 #          95% CI) along the cumulative robustness ladder L1-L5 and the
 #          sensitivity rungs S1-S7; solid = CI excludes 0. (b) Trend against the
 #          shelling ratio used for unshelled maize (full rebuild per ratio),
@@ -86,11 +86,11 @@ save_fig <- function(g, name, w_mm = 183, h_mm = 110) {
 }
 wave_lab <- c(`2010` = "2010\n(2009/10)", `2013` = "2013\n(2012/13)", `2016` = "2016\n(2015/16)",
               `2019` = "2019\n(2018/19)", `2024` = "2024\n(2023/24)")
-pct_txt <- function(e, lo, hi) sprintf("%+.1f%% per decade (%+.1f to %+.1f)", e, lo, hi)
+pct_txt <- function(e, lo, hi) sprintf("%+.2f%% per year (%+.2f to %+.2f)", e, lo, hi)
 
 # ---- Data ---------------------------------------------------------------------
 d  <- readRDS(p(cfg$paths$interim, "analysis_plots.rds")) |> dplyr::filter(L4) |>
-  dplyr::mutate(decade = (wave - 2010) / 10, ea_w = paste(wave, ea_id), wave_f = factor(wave))
+  dplyr::mutate(year_t = wave - 2010, ea_w = paste(wave, ea_id), wave_f = factor(wave))
 cs <- d |> dplyr::filter(!panel)
 pn <- d |> dplyr::filter(panel, !is.na(w_panel))
 stopifnot(nrow(cs) > 0, nrow(pn) > 0, dplyr::n_distinct(cs$wave) == 5)
@@ -147,9 +147,9 @@ lev <- function(dat, w, cl, fe = FALSE) {
   c2 <- stats::confint(m2); k <- grep("wave_f::", names(stats::coef(m2)))
   df <- tibble::tibble(wave = as.integer(sub(".*::", "", names(stats::coef(m2))[k])),
                        diff_lo = c2[k, 1], diff_hi = c2[k, 2])
-  lt <- fixest::feols(stats::as.formula(if (fe) "log_pfp ~ decade | panel_case_id" else "log_pfp ~ decade"),
+  lt <- fixest::feols(stats::as.formula(if (fe) "log_pfp ~ year_t | panel_case_id" else "log_pfp ~ year_t"),
                       dat, weights = w, cluster = cl, notes = FALSE)
-  b  <- stats::coef(lt)[["decade"]]; bc <- unlist(stats::confint(lt)["decade", ])
+  b  <- stats::coef(lt)[["year_t"]]; bc <- unlist(stats::confint(lt)["year_t", ])
   lv |> dplyr::left_join(df, by = "wave", relationship = "one-to-one") |>
     dplyr::mutate(sig = wave == 2010 | (diff_hi < 0 | diff_lo > 0),
                   trend = pct_txt(100 * (exp(b) - 1), 100 * (exp(bc[[1]]) - 1), 100 * (exp(bc[[2]]) - 1)),
@@ -170,11 +170,11 @@ f2 <- f2 |> dplyr::mutate(area = factor(area, c("Malawi", "North", "Central", "S
                           design = factor(design, c("Cross-sections", "IHPS panel")),
                           x = wave + ifelse(design == "IHPS panel", 0.45, 0),
                           shape = ifelse(sig, "differs from 2010", "does not differ from 2010"))
-# fitted trend line (cross-sections): gm(2010) scaled by exp(b * decade), with slope band
+# fitted trend line (cross-sections): gm(2010) scaled by exp(b * year_t), with slope band
 tr <- f2 |> dplyr::filter(design == "Cross-sections") |>
   dplyr::group_by(area) |>
-  dplyr::reframe(wave = seq(2010, 2024, 0.5), base = exp(mean(log(gm)) - b[1] * mean((c(2010, 2013, 2016, 2019, 2024) - 2010) / 10)),
-                 fit = base * exp(b[1] * (wave - 2010) / 10)) |>
+  dplyr::reframe(wave = seq(2010, 2024, 0.5), base = exp(mean(log(gm)) - b[1] * mean(c(2010, 2013, 2016, 2019, 2024) - 2010)),
+                 fit = base * exp(b[1] * (wave - 2010))) |>
   dplyr::ungroup()
 lab2 <- f2 |> dplyr::distinct(area, design, trend) |>
   dplyr::mutate(y = ifelse(design == "Cross-sections", 55, 46.5), x = 2009.3,
@@ -226,7 +226,7 @@ lad <- tb("ladder_trend_verdicts.csv") |> dplyr::filter(weighted) |>
 ord <- unique(lad$label)
 lad <- lad |> dplyr::mutate(label = factor(label, rev(ord)),
                             fillsig = ifelse(sig, "95% CI excludes 0", "95% CI includes 0"))
-g4a <- ggplot2::ggplot(lad, ggplot2::aes(pct_per_decade, label, colour = design)) +
+g4a <- ggplot2::ggplot(lad, ggplot2::aes(pct_per_year, label, colour = design)) +
   ggplot2::geom_vline(xintercept = 0, colour = ink2, linewidth = 0.3) +
   ggplot2::geom_errorbarh(ggplot2::aes(xmin = pct_low, xmax = pct_high), height = 0, linewidth = 0.45,
                           position = ggplot2::position_dodge(width = 0.6)) +
@@ -235,15 +235,17 @@ g4a <- ggplot2::ggplot(lad, ggplot2::aes(pct_per_decade, label, colour = design)
   ggplot2::facet_wrap(~grp, ncol = 1, scales = "free_y", space = "free_y") +
   ggplot2::scale_colour_manual(values = c(`Cross-sections` = col[["blue"]], `IHPS panel, household FE` = col[["orange"]]), name = NULL) +
   ggplot2::scale_shape_manual(values = c(`95% CI excludes 0` = 16, `95% CI includes 0` = 21), name = NULL) +
-  ggplot2::labs(x = "Trend in PFP-N (% per decade, 95% CI)", y = NULL, tag = "a") +
+  ggplot2::labs(x = "Trend in PFP-N (% per year, 95% CI)", y = NULL, tag = "a") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", legend.box = "vertical",
                                strip.text = ggplot2::element_text(hjust = 0, size = 6, face = "bold"),
                                panel.grid.major.y = ggplot2::element_blank())
 ss  <- tb("S_shelling_sensitivity.csv") |> dplyr::filter(weighted, sample != "all unshelled harvests dropped") |>
-  dplyr::mutate(sample = factor(sample, c("all L4 plots", "unshelled ox-cart harvests dropped")))
+  dplyr::mutate(sample = factor(sample, c("all L4 plots", "unshelled ox-cart harvests dropped")),
+                # 03b estimates are per decade: convert to per year (b / 10)
+                pct_per_year = 100 * (exp(estimate / 10) - 1), pct_low = 100 * (exp(ci_low / 10) - 1), pct_high = 100 * (exp(ci_high / 10) - 1))
 imp <- tb("S_unshelled_implied_ratio.csv") |> dplyr::filter(unshelled_unit == "all units")
 trial_rng <- c(0.68, 0.86)   # decisions/2026-12-08_H2_revisit.md, addendum 2 (with ~10% husk)
-g4b <- ggplot2::ggplot(ss, ggplot2::aes(shelling_ratio, pct_per_decade, colour = design, fill = design, linetype = sample)) +
+g4b <- ggplot2::ggplot(ss, ggplot2::aes(shelling_ratio, pct_per_year, colour = design, fill = design, linetype = sample)) +
   ggplot2::annotate("rect", xmin = trial_rng[1], xmax = trial_rng[2], ymin = -Inf, ymax = Inf, fill = "#efefef") +
   ggplot2::annotate("label", x = mean(trial_rng), y = Inf, vjust = 1.1, size = 1.9, family = fam, colour = ink2, fill = "#efefef", linewidth = 0,
                     label = "measured in trials\nand crop cuts") +
@@ -263,7 +265,7 @@ g4b <- ggplot2::ggplot(ss, ggplot2::aes(shelling_ratio, pct_per_decade, colour =
                              guide = "none") +
   ggplot2::scale_linetype_manual(values = c(`all L4 plots` = "solid", `unshelled ox-cart harvests dropped` = "22"),
                                  labels = c("All plots (band = 95% CI)", "Ox-cart cobs dropped"), name = NULL) +
-  ggplot2::labs(x = "Shelling ratio (kg grain per kg cobs)", y = "Trend in PFP-N (% per decade)", tag = "b") +
+  ggplot2::labs(x = "Shelling ratio (kg grain per kg cobs)", y = "Trend in PFP-N (% per year)", tag = "b") +
   ggplot2::guides(colour = ggplot2::guide_legend(ncol = 1), linetype = ggplot2::guide_legend(ncol = 1)) +
   theme_pub() + ggplot2::theme(legend.position = "bottom", legend.box = "vertical", legend.key.width = ggplot2::unit(5, "mm"),
                                plot.margin = ggplot2::margin(2, 4, 2, 2, "mm"))
@@ -304,11 +306,11 @@ loo <- tb("H4_stoten_slope_leave_one_out.csv") |>
   dplyr::filter(dropped != "all crop-cut / soil-test studies (Burke et al.)") |>
   dplyr::mutate(dropped = ifelse(dropped == "none", "none (all 7 points)", paste("without", dropped)),
                 dropped = factor(dropped, rev(dropped)))
-g5c <- ggplot2::ggplot(loo, ggplot2::aes(slope_per_decade, dropped)) +
+g5c <- ggplot2::ggplot(loo, ggplot2::aes(slope_per_year, dropped)) +
   ggplot2::geom_vline(xintercept = 0, colour = ink2, linewidth = 0.3) +
-  ggplot2::geom_segment(ggplot2::aes(x = 0, xend = slope_per_decade, yend = dropped), colour = "#bdbdbd", linewidth = 0.4) +
+  ggplot2::geom_segment(ggplot2::aes(x = 0, xend = slope_per_year, yend = dropped), colour = "#bdbdbd", linewidth = 0.4) +
   ggplot2::geom_point(colour = ink, size = 1.6) +
-  ggplot2::labs(x = "Slope of the published series\n(kg grain per kg N per decade)", y = NULL, tag = "c") +
+  ggplot2::labs(x = "Slope of the published series\n(kg grain per kg N per year)", y = NULL, tag = "c") +
   theme_pub() + ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())
 save_fig((g5a | (g5b / g5c)) + patchwork::plot_layout(widths = c(1, 1.1)), "Fig5_mixing_sources", h_mm = 120)
 

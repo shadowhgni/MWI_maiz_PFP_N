@@ -1,0 +1,17 @@
+provenance: v1
+dataset: CHIRPS v2.0 monthly precipitation
+source: IRI/LDEO Climate Data Library (UCSB CHIRPS v2p0 monthly global)
+url: "https://iridl.ldeo.columbia.edu/SOURCES/.UCSB/.CHIRPS/.v2p0/.monthly/.global/.precipitation/X/32.6/36.0/RANGEEDGES/Y/-17.2/-9.3/RANGEEDGES/T/(Jan%201981)/(Dec%202025)/RANGEEDGES/data.nc"
+downloaded_by: owner (DH), curl.exe from PowerShell
+downloaded_on: 2026-12-10
+file: chirps_v2_monthly_MWI_1981_2025.nc
+size_bytes: 23552672
+grid: 0.05 deg, 69 x 158 cells, extent 32.575-36.025 E, -17.2 to -9.3 N, CRS84
+layers: 540 (Jan 1981 to Dec 2025), units mm/month
+known_issue: >
+  terra misreads the IRI time axis (shows 1991-2035). Layer i is month i from Jan 1981;
+  scripts must set time by index, not read it from the file.
+checks_2026-12-10: >
+  10902 non-NA cells in every layer; wettest months Jan (265 mm) Feb Mar Dec, driest Jun-Sep (4-6 mm);
+  annual country means 787-1449 mm with low years 1992, 2005, 2016, 2024 (known droughts).
+licence: CHIRPS is public domain (CC0 / no restrictions), cite Funk et al. 2015 Sci Data doi:10.1038/sdata.2015.66

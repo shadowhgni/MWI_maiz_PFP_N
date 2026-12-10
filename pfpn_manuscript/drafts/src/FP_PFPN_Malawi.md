@@ -2,7 +2,7 @@
 % title: Food Policy full paper
 % wordcount: 1. Introduction | 2. Data | 3. Methods | 4. Results | 5. Discussion | 6. Conclusion
 
-**Article type:** Research article (Food Policy). DRAFT 2026-12-09, not for circulation.
+**Article type:** Research article (Food Policy). DRAFT 2026-12-10 (controlled trend added; trends per year), not for circulation.
 
 # Is maize response to nitrogen declining in Malawi? Evidence from five rounds of national household surveys, 2010–2024
 
@@ -13,14 +13,15 @@ D. Hougni^^a^^ (ORCID 0000-0001-9827-5405) [co-authors to be confirmed]
 # Highlights
 
 - Malawi surveys 2010–2024 show no robust decline in maize response to nitrogen.
-- PFP-N fell 16% per decade in cross-sections, through yield, mostly in two drought years.
+- With controls for weather, management and space, PFP-N fell 2.2% per year in cross-sections.
+- The fall came through yield, in two low rounds; weather controls did not explain it.
 - Within households, the fall is not significant with panel weights.
 - Robustness: without unshelled harvests measured in ox-carts there is no significant trend.
 - Agronomic efficiency of N rose from about 8 to 11 kg grain per kg N.
 
 # Abstract
 
-A synthesis has concluded that maize yield response to nitrogen (N) in Malawi is declining, a claim with direct bearing on fertilizer subsidy policy. The evidence for that decline is a line drawn through estimates from seven studies that differ in years, places, samples, cropping systems and measurement. We test it with the five rounds (2010–2024) of Malawi's Integrated Household Surveys and the panel that follows the same households, on 15,185 sole-maize plots, with every cleaning decision logged and replayed. Partial factor productivity of N (PFP-N) fell by 15.5% per decade across cross-sections (95% CI −20.7 to −10.0). The fall came from yield, not from N rates. It was concentrated in the Central Region and in two El Niño drought seasons, and it was not significant within panel households (−9.1%, CI −20.0 to +3.4). In a robustness check that left out harvests of unshelled cobs measured in ox-carts in the early rounds, whose conversion to grain the survey itself contradicts, there was no significant trend. The agronomic efficiency of N, from fertilized and comparable unfertilized plots, rose from 8.1 to 10.8 kg grain per kg N. The evidence does not support a falling response. It supports targeting N to fields that respond, and investing in survey data that are harmonised, documented and repeated.
+A synthesis has concluded that maize yield response to nitrogen (N) in Malawi is declining, a claim with direct bearing on fertilizer subsidy policy. The evidence for that decline is a line drawn through estimates from seven studies that differ in years, places, samples, cropping systems and measurement. We test it with the five rounds (2010–2024) of Malawi's Integrated Household Surveys and the panel that follows the same households, on 15,185 sole-maize plots, with every cleaning decision logged and replayed. Controlling for the seasonal water balance (SPEI), growing degree days, organic fertilizer, planting date, improved seed and spatial autocorrelation, partial factor productivity of N (PFP-N) fell by 2.2% per year across cross-sections (95% CI −2.5 to −1.8); the controls did not reduce the decline (−2.1% without them). The fall came from yield, not from N rates. It was concentrated in the Central Region and in the 2016 and 2024 rounds, and it was not significant within panel households (−0.9% per year, CI −2.2 to +0.3). In a robustness check that left out harvests of unshelled cobs measured in ox-carts in the early rounds, whose conversion to grain the survey itself contradicts, there was no significant trend. The agronomic efficiency of N, from fertilized and comparable unfertilized plots, rose from 8.1 to 10.8 kg grain per kg N. The evidence does not support a falling response. It supports targeting N to fields that respond, and investing in survey data that are harmonised, documented and repeated.
 
 **Keywords:** nitrogen use efficiency; fertilizer subsidy; measurement error; LSMS; Malawi; maize
 
@@ -32,7 +33,7 @@ That conclusion is not the same as the finding that responses are low, which man
 
 Malawi's national surveys offer a cleaner test. The Integrated Household Surveys (IHS) and the Integrated Household Panel Survey (IHPS) ask the same questions on maize harvest, plot area and fertilizer use of nationally representative samples in 2010, 2013, 2016, 2019 and 2024, and the panel follows the same households across all five rounds [@ihs_cs; @ihps]. These surveys have known weaknesses. Farmer-reported harvests and areas carry errors that bias productivity estimates [@carletto2015; @desiere2018; @abay2020; @abay2021], and converting harvests reported in bags, pails or ox-carts into kilograms of grain requires conversion factors and assumptions. Our approach is to make every such choice explicit, to log it, and to show how the answer moves when it changes.
 
-We ask four questions. (i) Did the partial factor productivity of N (PFP-N, kg grain per kg N) decline between 2010 and 2024, across cross-sections and within households? (ii) Is it yield or N use that moved? (iii) Does the verdict survive the cleaning and conversion choices a survey analysis must make? (iv) Does combining sources of different kinds, as in the published series, produce a decline that the surveys do not show? We also estimate the agronomic efficiency of N (AE), the extra grain per kg of N on fertilized plots compared with similar unfertilized plots, which is closer to the "yield response" that the policy debate is about.
+We ask five questions. (i) Did the partial factor productivity of N (PFP-N, kg grain per kg N) decline between 2010 and 2024, across cross-sections and within households? (ii) Does a decline remain once each season's weather, farmers' management and persistent differences between places are accounted for? (iii) Is it yield or N use that moved? (iv) Does the verdict survive the cleaning and conversion choices a survey analysis must make? (v) Does combining sources of different kinds, as in the published series, produce a decline that the surveys do not show? We also estimate the agronomic efficiency of N (AE), the extra grain per kg of N on fertilized plots compared with similar unfertilized plots, which is closer to the "yield response" that the policy debate is about.
 
 The paper contributes in three ways. It provides the first test, to our knowledge, of the Malawi decline claim on a consistent national sample over 14 years. It shows, with a fully logged pipeline, which survey processing choices drive productivity trends, and by how much. And it offers a concrete minimum standard for the data on which claims about trends in fertilizer response should rest.
 
@@ -80,19 +81,41 @@ The main sample (L4) contains sole-maize plots with a converted harvest, N rate 
 
 ## 3.5 Statistical models
 
-We estimate trends with log PFP-N = α + β·decade + ε, decade = (year − 2010)/10, using survey weights. Standard errors are clustered by enumeration area (EA) within round for cross-sections. For the panel we add household-lineage fixed effects and cluster by lineage:
+We estimate trends with log PFP-N = α + β·t + ε, t = year − 2010, using survey weights. Standard errors are clustered by enumeration area (EA) within round for cross-sections. For the panel we add household-lineage fixed effects and cluster by lineage:
 
-`fixest::feols(log_pfp ~ decade, weights = ~w_cs, cluster = ~ea_w)`
+`fixest::feols(log_pfp ~ year_t, weights = ~w_cs, cluster = ~ea_w)`
 
-`fixest::feols(log_pfp ~ decade | panel_case_id, weights = ~w_panel, cluster = ~panel_case_id)`
+`fixest::feols(log_pfp ~ year_t | panel_case_id, weights = ~w_panel, cluster = ~panel_case_id)`
 
-We report 100(e^^β^^ − 1), the percent change per decade [@berge2018]. Round means are back-transformed geometric means. The same models are fitted to log yield and log N rate, so the PFP-N trend can be split into its two parts. We decompose the variance of log PFP-N with a linear mixed model with crossed random intercepts for round, district, EA and household [@bates2015]. A spatial generalized additive model with round effects, a smooth surface of longitude and latitude, an EA random effect and heavy-tailed (scaled-t) errors checks whether round differences survive control for location [@wood2017]. For the shelling ratio we rebuilt the full sample for each ratio, because the ratio changes yields and so the yield cap and the area rules.
+We report 100(e^^β^^ − 1), the percent change per year [@berge2018]. Round means are back-transformed geometric means. The same models are fitted to log yield and log N rate, so the PFP-N trend can be split into its two parts. We decompose the variance of log PFP-N with a linear mixed model with crossed random intercepts for round, district, EA and household [@bates2015]. A spatial generalized additive model with round effects, a smooth surface of longitude and latitude, an EA random effect and heavy-tailed (scaled-t) errors checks whether round differences survive control for location [@wood2017]. For the shelling ratio we rebuilt the full sample for each ratio, because the ratio changes yields and so the yield cap and the area rules.
 
-## 3.6 Agronomic efficiency
+## 3.6 Controlled trend
+
+To ask whether weather, management or location explain the trend, we added two tiers of controls. Tier 1, available in every round:
+- the Standardised Precipitation-Evapotranspiration Index (SPEI) [@vicenteserrano2010] for January–March of the plot's own season, and its square;
+- growing degree days between the plot's own planting and harvest dates (base 10 °C, cap 30 °C);
+- organic fertilizer;
+- the month of planting (the 2010 round did not ask the half of the month; a half-month control was tested on 2013–2024 as a check);
+- improved seed.
+
+Weather came from CHIRPS rainfall and TerraClimate evapotranspiration and temperature, averaged to a 0.1° (about 10 km) grid [@funk2015chirps; @abatzoglou2018]. The index was chosen among nine (SPI, SPEI and rainfall anomaly over January–February, January–March and December–April) by leave-one-season-out prediction of log yield, under a rule fixed in advance (among indices within 0.5% of the lowest error, prefer SPEI, then the shorter window). Tier 2, recorded only in 2013, 2019 and 2024, adds:
+- the crop left in the field before planting;
+- cultivation in the previous season;
+- burning before planting;
+- removal of residues;
+- tillage.
+
+The main model has round fixed effects and a spatial random field ω(s) with Matérn correlation, fitted with sdmTMB [@anderson2025sdmtmb; @lindgren2011]:
+
+`sdmTMB(log_pfp ~ 0 + factor(wave) + spei + I(spei^2) + gdd + OM_used + plant_period + improved, mesh, spatial = "on", weights = w)`
+
+The field sits at the mean of each district's surveyed EA coordinates in every round, because the 2024 round has no EA coordinates; the field therefore absorbs differences between districts, with an estimated range of 130–200 km, and EA locations are used only in a check on 2010–2019. The per-year trend is the least-squares slope through the round effects, and the change 2010–2024 is the difference between the last and first round effects. A second model, used only for a map, replaces the round effects by continuous time with a spatially varying slope (`spatial_varying = ~0 + t`). Design-based checks use `feols` with the same controls, with and without district fixed effects, and, for the panel, household fixed effects without a spatial field.
+
+## 3.7 Agronomic efficiency
 
 AE is the slope of yield on N rate among plots of the same round, comparing fertilized plots with unfertilized plots. We fitted three versions in the cross-sections: a regression with controls (plot area, organic manure, hybrid seed, region and round fixed effects); the same after nearest-neighbour propensity-score matching with replacement (caliper 0.2 standard deviations) [@ho2011]; and the same after entropy balancing [@hainmueller2012; @greifer2025]. AE from survey data is not an experimental response. Farmers who use fertilizer differ from those who do not in ways not observed, and the slope averages over N rates. But the method is identical in every round, which is what a trend requires.
 
-## 3.7 The published series
+## 3.8 The published series
 
 We transcribed the seven points of [@!burke2022stoten] (Fig. 2) from the text of the article, with reported ranges, and refitted its implied linear trend, leaving out one study at a time.
 
@@ -104,27 +127,31 @@ The main sample holds 15,185 plots: 11,622 plots of 9,910 households in 2,288 EA
 
 ## 4.2 PFP-N over time
 
-Survey-weighted geometric mean PFP-N in the cross-sections was 25.0 kg kg^^−1^^ in 2010, 23.2 in 2013, 18.5 in 2016, 22.1 in 2019 and 19.2 in 2024 (Fig. 2). The linear trend is −15.5% per decade (95% CI −20.7 to −10.0); unweighted −12.8% (−17.0 to −8.3). The pattern is not a steady decline. The two low rounds, 2016 and 2024, followed El Niño seasons: 2015/16 was a severe drought in southern Africa [@archer2017], and 2023/24 also brought widespread drought [REFERENCE NEEDED: peer-reviewed source on the 2023/24 drought in Malawi]. In the spatial model, 2013 and 2019 did not differ from 2010, while 2016 and 2024 were 14% and 17% lower (Supplementary Table 19).
+Survey-weighted geometric mean PFP-N in the cross-sections was 25.0 kg kg^^−1^^ in 2010, 23.2 in 2013, 18.5 in 2016, 22.1 in 2019 and 19.2 in 2024 (Fig. 2). The linear trend is −1.67% per year (95% CI −2.29 to −1.05); unweighted −1.36% (−1.85 to −0.86). The pattern is not a steady decline. The two low rounds, 2016 and 2024, followed El Niño seasons: 2015/16 was a severe drought in southern Africa [@archer2017], and 2023/24 also brought widespread drought [REFERENCE NEEDED: peer-reviewed source on the 2023/24 drought in Malawi]. Round effects in the spatial models are in section 4.3.
 
-Yield, not N, moved. Yield fell 16.3% per decade (−21.5 to −10.7) and N rates did not change (−0.9%, −5.1 to +3.5; Supplementary Fig. 6). By region, PFP-N fell in the Central Region (31.5 to 20.9 kg kg^^−1^^ between 2010 and 2024), did not fall in the North (16.2 and 17.2), and in the South was lower only in the drought rounds (Fig. 2).
+Yield, not N, moved. Yield fell 1.76% per year (−2.39 to −1.13) and N rates did not change (−0.09%, −0.52 to +0.34; Supplementary Fig. 6). By region, PFP-N fell in the Central Region (31.5 to 20.9 kg kg^^−1^^ between 2010 and 2024), did not fall in the North (16.2 and 17.2), and in the South was lower only in the drought rounds (Fig. 2).
 
-Within households, the decline is weaker. With household fixed effects and panel weights PFP-N changed by −9.1% per decade (−20.0 to +3.4); unweighted, −16.5% (−24.3 to −7.8). Panel households reduced their N rate by 11.4% per decade (−19.2 to −2.8) while their yields fell, so the two parts of the ratio moved in the same direction.
+Within households, the decline is weaker. With household fixed effects and panel weights PFP-N changed by −0.94% per year (−2.20 to +0.33); unweighted, −1.78% (−2.74 to −0.81). Panel households reduced their N rate by 1.20% per year (−2.11 to −0.28) while their yields fell, so the two parts of the ratio moved in the same direction.
+
+## 4.3 Weather, management and location
+
+The controls do not explain the fall (Fig. 7). On the 11,381 cross-section plots with every tier 1 control, PFP-N fell by 2.16% per year (−2.53 to −1.78) with the controls and by 2.06% (−2.39 to −1.73) without them, or 29% (−33 to −24) and 27% (−31 to −23) between 2010 and 2024. The SPEI for January–March tied for the best of nine weather indices at predicting yields in seasons left out of the fit and was chosen by the rule fixed in advance; it improved that prediction by less than 1% (Supplementary Table 24), and its effect on PFP-N was small and uncertain (Supplementary Table 28). Organic fertilizer was associated with 17% higher PFP-N, and planting in November or later with 12–34% lower PFP-N than planting before November. Neither changed over time enough to move the trend. A half-month planting control on 2013–2024 plots gave the same trend as the month (−2.39% and −2.38% per year). In the spatial and district fixed-effects models, 2013 was 4% below 2010 (not significant), 2019 9–11% below, and 2016 and 2024 26–29% below; without spatial or district terms, 2016 and 2024 were 20–26% below (Supplementary Table 27). In the three rounds that recorded land preparation, adding the crop left in the field before planting, residue burning or removal and tillage gave −2.74% per year (−3.31 to −2.16), against −2.38% without them. The design-based check with district fixed effects gave −2.16% (−2.75 to −1.57). Within panel households the controlled trend was −0.48% per year (−1.97 to +1.03), not significant. The trend was not uniform in space. A model with a spatially varying slope placed the fall in the Central Region and around the southern end of Lake Malawi, with little change in the North and much of the South (Fig. 8a). Its average local trend, −1.75% per year (−4.38 to +0.96), did not exclude zero.
 
 Variation between years is small compared with variation between farms (Fig. 3). Plots account for 55% of the variance of log PFP-N, households for 25%, EAs for 11%, districts for 7% and rounds for 1.3%.
 
-## 4.3 Processing choices
+## 4.4 Processing choices
 
-The ladder shows how the verdict depends on processing (Fig. 4a). With label units only (L1), PFP-N rose by 11.4% per decade (+5.5 to +17.7). Adding World Bank conversion (L2) gave no significant trend (−5.0%). Area rules, caps and the N window (L3) gave −10.8%, and the restriction to sole maize (L4) −15.5%. Dropping flagged plots and outliers (L5) gave an increase of 8.3% (+2.4 to +14.5). On the main sample, using GPS area only gave −15.3%. Using the planted share gave −3.5% (not significant), label units only +4.2% (not significant), and dropping unshelled harvests +6.8% (+0.5 to +13.4; panel +12.3%, not significant). Dropping only unshelled harvests measured in ox-carts gave +4.6% (−1.6 to +11.0; panel +8.8%, −6.8 to +26.9), neither significant. Both are robustness checks; the main specification keeps all plots.
+The ladder shows how the verdict depends on processing (Fig. 4a). With label units only (L1), PFP-N rose by 1.09% per year (+0.53 to +1.65). Adding World Bank conversion (L2) gave no significant trend (−0.51%). Area rules, caps and the N window (L3) gave −1.14%, and the restriction to sole maize (L4) −1.67%. Dropping flagged plots and outliers (L5) gave an increase of 0.80% (+0.24 to +1.36). On the main sample, using GPS area only gave −1.65%. Using the planted share gave −0.35% (not significant), label units only +0.41% (not significant), and dropping unshelled harvests +0.66% (+0.05 to +1.27; panel +1.17%, not significant). Dropping only unshelled harvests measured in ox-carts gave +0.45% (−0.16 to +1.05; panel +0.84%, −0.70 to +2.41), neither significant. Both are robustness checks; the main specification keeps all plots. With the tier 1 controls the two checks again showed no significant trend (+0.48% and +0.36% per year; Fig. 8b).
 
-The conversion of unshelled maize is the largest single choice. Unshelled harvests made up 29% of main-sample plots in 2010 and 31% in 2013 but 7% in 2024, and 81% of them were measured in ox-carts (Supplementary Fig. 2). Rebuilding the sample for shelling ratios from 0.45 to 1.0 moved the cross-section trend from −5.4% per decade (−10.7 to +0.2) to −20.8% (−26.0 to −15.2). It moved the panel trend from +2.0% to −13.8%; the panel interval excluded zero only for ratios of 0.95 and above (Fig. 4b; Supplementary Fig. 4). Comparing unshelled with shelled plots in the same EA and year locates the problem (Supplementary Fig. 9). Unshelled harvests measured in 50 kg bags imply 0.91 kg of grain per kg of World Bank cob weight (0.83–0.99), consistent with measured shelling ratios. Those measured in ox-carts imply 0.34 (0.33–0.36), half of any physical value. Either farmers over-report the cob volume of their ox-carts or the ox-cart factor is too high. We keep all plots and the 0.75 ratio as the main specification and treat the exclusion of unshelled harvests as robustness checks. Without unshelled ox-cart harvests, PFP-N shows no significant trend at any shelling ratio: +4.6% per decade (−1.6 to +11.0) in the cross-sections and +8.8% (−6.8 to +26.9) in the panel at the main ratio.
+The conversion of unshelled maize is the largest single choice. Unshelled harvests made up 29% of main-sample plots in 2010 and 31% in 2013 but 7% in 2024, and 81% of them were measured in ox-carts (Supplementary Fig. 2). Rebuilding the sample for shelling ratios from 0.45 to 1.0 moved the cross-section trend from −0.56% per year (−1.13 to +0.02) to −2.30% (−2.96 to −1.63). It moved the panel trend from +0.20% to −1.48%; the panel interval excluded zero only for ratios of 0.95 and above (Fig. 4b; Supplementary Fig. 4). Comparing unshelled with shelled plots in the same EA and year locates the problem (Supplementary Fig. 9). Unshelled harvests measured in 50 kg bags imply 0.91 kg of grain per kg of World Bank cob weight (0.83–0.99), consistent with measured shelling ratios. Those measured in ox-carts imply 0.34 (0.33–0.36), half of any physical value. Either farmers over-report the cob volume of their ox-carts or the ox-cart factor is too high. We keep all plots and the 0.75 ratio as the main specification and treat the exclusion of unshelled harvests as robustness checks. Without unshelled ox-cart harvests, PFP-N shows no significant trend at any shelling ratio: +0.45% per year (−0.16 to +1.05) in the cross-sections and +0.84% (−0.70 to +2.41) in the panel at the main ratio.
 
 Rounding is pervasive. Of the N quantities, 58% are exact multiples of 11.5 kg, the N in one 50 kg bag of 23:21:0 fertilizer. Of converted harvests, 69% are exact multiples of 50 kg. About a fifth of plots fall on only five values of PFP-N (Supplementary Fig. 5, Table 18).
 
-## 4.4 Combining sources
+## 4.5 Combining sources
 
-Median PFP-N in measured sources is about 2.5 times that in farmer-reported ones: 53.0 kg kg^^−1^^ in crop cuts, 55.2 in on-farm trials and 55.3 in on-station trials, against 21.7 in the national surveys, 14.9 in RHoMIS and 15.6 in other surveys (Fig. 5b). The published series has a slope of −4.35 kg kg^^−1^^ per decade through seven points. Dropping single studies moves it between −3.72 (without the crop-cut study) and −7.38 (without the earliest survey). Our survey means sit above most of the published points for the same years and show no decline of the published size (Fig. 5a).
+Median PFP-N in measured sources is about 2.5 times that in farmer-reported ones: 53.0 kg kg^^−1^^ in crop cuts, 55.2 in on-farm trials and 55.3 in on-station trials, against 21.7 in the national surveys, 14.9 in RHoMIS and 15.6 in other surveys (Fig. 5b). The published series has a slope of −0.44 kg kg^^−1^^ per year through seven points. Dropping single studies moves it between −0.37 (without the crop-cut study) and −0.74 (without the earliest survey). Our survey means sit above most of the published points for the same years and show no decline of the published size (Fig. 5a).
 
-## 4.5 Agronomic efficiency
+## 4.6 Agronomic efficiency
 
 AE rose over the period (Fig. 6). Unadjusted, it was 8.1 kg grain per kg N in 2010 (95% CI 7.0–9.3), 9.0 in 2013, 9.1 in 2016, 10.0 in 2019 and 10.8 in 2024 (9.7–12.0). After matching, AE was 8.9 in 2010 and 11.3 in 2024; after entropy balancing 8.2 and 11.1. Covariates were close to exactly balanced after entropy balancing, and the largest standardised difference after matching was 0.09 (Supplementary Fig. 8). Trial AE was higher, 31.5 kg kg^^−1^^ on farm and 20.0 on station.
 
@@ -132,7 +159,7 @@ AE rose over the period (Fig. 6). Unadjusted, it was 8.1 kg grain per kg N in 20
 
 ## 5.1 What the surveys show
 
-The national surveys show a moderate fall in maize PFP-N across cross-sections between 2010 and 2024, but not a decline in response to N. The fall is carried by yield; it is concentrated in one region and in two drought seasons; within households it is not significant once panel weights are applied; and in a robustness check that leaves out unshelled harvests measured in ox-carts, whose conversion the data themselves contradict, it is no longer significant. AE, estimated the same way in each round, rose. Low average responses remain a concern for fertilizer profitability [@burke2020; @burke2022wd], but a low response and a falling one have different policy implications.
+The national surveys show a moderate fall in maize PFP-N across cross-sections between 2010 and 2024, about 2% per year, but not a decline in response to N. Controls for weather, management and location do not remove the fall. The fall is carried by yield; it is concentrated in one region and in two drought seasons; within households it is not significant once panel weights are applied; and in a robustness check that leaves out unshelled harvests measured in ox-carts, whose conversion the data themselves contradict, it is no longer significant. AE, estimated the same way in each round, rose. Low average responses remain a concern for fertilizer profitability [@burke2020; @burke2022wd], but a low response and a falling one have different policy implications.
 
 ## 5.2 Why the published series declines
 
@@ -148,11 +175,11 @@ Every analysis of these surveys makes the choices we logged, whether or not it r
 
 ## 5.5 Limitations
 
-PFP-N is an average product. It falls when N rates rise even if the response is unchanged, and it mixes the yield a plot would give without N with the response to N. We address this with AE, which is estimated from cross-sectional comparison, not from experiments. Unobserved differences between fertilizer users and non-users could bias its level, although there is no evident reason for that bias to grow over time. Five rounds give limited power to separate a trend from weather shocks; we do not model rainfall directly, and the drought interpretation of 2016 and 2024 rests on regional evidence [@archer2017] [REFERENCE NEEDED for 2023/24]. The shelling ratio comes from Zambian trials and crop cuts. The husk share is an assumption. And whether IHS "unshelled" harvests include husks is not documented. The sensitivity analysis covers this uncertainty but does not remove it.
+PFP-N is an average product. It falls when N rates rise even if the response is unchanged, and it mixes the yield a plot would give without N with the response to N. We address this with AE, which is estimated from cross-sectional comparison, not from experiments. Unobserved differences between fertilizer users and non-users could bias its level, although there is no evident reason for that bias to grow over time. Five rounds give limited power to separate a trend from weather shocks. Our weather controls are monthly and on a 10 km grid; they did not explain the low 2016 and 2024 rounds, so they may miss dry spells within the season, and the drought interpretation of those rounds rests partly on regional evidence [@archer2017] [REFERENCE NEEDED for 2023/24]. The 2024 round has only district locations, so its weather and spatial field are at district level. The shelling ratio comes from Zambian trials and crop cuts. The husk share is an assumption. And whether IHS "unshelled" harvests include husks is not documented. The sensitivity analysis covers this uncertainty but does not remove it.
 
 # 6. Conclusion
 
-Five rounds of Malawi's national surveys, processed with every choice logged, do not support the claim that maize yield response to N has been declining. PFP-N fell moderately across cross-sections, through lower yields that were concentrated in one region and coincided with drought years. The fall is fragile within households and under plausible conversion choices, and the agronomic efficiency of N rose. Claims about trends in fertilizer response should rest on the same measurement repeated over time, with documented conversions and sensitivity ranges. Malawi's surveys make that possible.
+Five rounds of Malawi's national surveys, processed with every choice logged, do not support the claim that maize yield response to N has been declining. PFP-N fell moderately across cross-sections, by about 2% per year even after controlling for weather, management and location, through lower yields that were concentrated in one region and in two low rounds. The fall is fragile within households and under plausible conversion choices, and the agronomic efficiency of N rose. Claims about trends in fertilizer response should rest on the same measurement repeated over time, with documented conversions and sensitivity ranges. Malawi's surveys make that possible.
 
 # CRediT authorship contribution statement
 
@@ -190,6 +217,10 @@ IHS and IHPS microdata are available from the World Bank Microdata Library [@ihs
 
 **Fig. 6.** Agronomic efficiency of N on farmers' fields by round and method, against trials.
 
+**Fig. 7.** Change from 2010 (%, 95% CI) in PFP-N, yield and N rate by round, from a spatial model with round effects and a spatial random field (sdmTMB, survey weights); blue, no controls; orange, controls for water balance (SPEI January–March), growing degree days, organic fertilizer, planting month and improved seed. Solid symbols, CI excludes zero. Text, per-year trend.
+
+**Fig. 8.** (a) Local trend of PFP-N (% per year) from a model with a spatially varying slope. (b) Per-year trend of PFP-N by estimator and robustness check, without controls (blue), with tier 1 controls (orange) and with tier 2 controls on 2013–2024 (green).
+
 \newpage
 
 [[FIG:figures/Fig1_data_map.png|160]]
@@ -215,3 +246,11 @@ IHS and IHPS microdata are available from the World Bank Microdata Library [@ihs
 [[FIG:figures/Fig6_agronomic_efficiency.png|160]]
 
 **Fig. 6.**
+
+[[FIG:figures/Fig7_controlled_trend.png|160]]
+
+**Fig. 7.**
+
+[[FIG:figures/Fig8_local_trend_and_checks.png|160]]
+
+**Fig. 8.**
