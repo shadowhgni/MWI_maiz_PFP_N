@@ -41,3 +41,6 @@ __pycache__/
 .env
 *.key
 .cdsapirc
+
+# interim analysis files (plot keys, household IDs): never commit
+pfpn_manuscript/interim/

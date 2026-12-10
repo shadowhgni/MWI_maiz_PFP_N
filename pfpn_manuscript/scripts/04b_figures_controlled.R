@@ -7,7 +7,7 @@
 #          Model 1 (sdmTMB: round effects + spatial random field, IHS weights).
 #          Blue = no controls, orange = tier 1 controls (rainfall/water stress
 #          SPEI Jan-Mar, growing degree days, organic fertiliser, planting
-#          half-month, improved seed), on the same plots. Solid symbol = CI
+#          month, improved seed), on the same plots. Solid symbol = CI
 #          excludes 0; open = it does not. Text = per-year trend (% per year).
 #   Fig 8  (a) Local trend of PFP-N (% per year) from Model 2 (spatially
 #          varying slope), cells within config svc_map_max_km (60 km) of a field location;
@@ -21,7 +21,7 @@
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/04b_figures_controlled.R")   (after 03c)
 # Needs   install.packages(c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork",
-#           "sf", "terra", "ragg", "tibble"))
+#           "sf", "terra", "ragg", "tibble", "scales"))
 #         base packages: grDevices, grid, stats. Font Arial (Windows default).
 # ==============================================================================
 
@@ -74,7 +74,7 @@ tr <- tb("C1_controlled_trend.csv") |>
   dplyr::mutate(spec = factor(spec_lab[controls], spec_lab), outcome = factor(outcome, out_lev),
                 txt = sprintf("%s: %+.2f%% per year (%+.2f to %+.2f)", spec, pct, pct_low, pct_high))
 lab <- tr |> dplyr::arrange(outcome, spec) |> dplyr::group_by(outcome) |>
-  dplyr::mutate(y = max(w$pct_high, na.rm = TRUE) * c(1.18, 1.04)[dplyr::row_number()]) |> dplyr::ungroup()
+  dplyr::mutate(y = max(w$pct_high, na.rm = TRUE) * c(1.50, 1.32)[dplyr::row_number()]) |> dplyr::ungroup()
 g7 <- ggplot2::ggplot(w, ggplot2::aes(x, pct, colour = spec)) +
   ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3) +
   ggplot2::geom_errorbar(ggplot2::aes(ymin = pct_low, ymax = pct_high), width = 0, linewidth = 0.5, na.rm = TRUE) +
@@ -104,6 +104,7 @@ g8a <- ggplot2::ggplot() +
   theme_pub() + ggplot2::theme(axis.line = ggplot2::element_blank(), panel.grid.major.y = ggplot2::element_blank(),
                                legend.position = "inside", legend.position.inside = c(0.02, 0.02), legend.justification = c(0, 0))
 c1 <- tb("C1_controlled_trend.csv") |> dplyr::filter(outcome == "PFP-N", quantity %in% c("per-year trend", "per-year trend (mean of local slopes)")) |>
+  dplyr::mutate(model = ifelse(grepl("2013-2024", controls), paste(model, "(2013-2024 rounds)"), model)) |>
   dplyr::transmute(row = paste0(model, " | ", controls), controls, pct, pct_low, pct_high, group = "Estimator")
 c5 <- tb("C5_robustness_controlled.csv") |>
   dplyr::mutate(check = ifelse(check == "no district fixed effects", "district fixed effects removed", paste(check, "(district FE)"))) |>

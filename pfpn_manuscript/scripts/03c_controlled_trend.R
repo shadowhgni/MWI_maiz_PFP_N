@@ -36,7 +36,8 @@
 #     household lineage (no spatial field needed: within-household change).
 #   Robustness (fixest, per-year trend, controls): rungs L1-L5, S6, S8, EA-located
 #     plots only, district-mean climate for every plot, each other climate index,
-#     plots whose season is known.
+#     planting half-month instead of month (2013-2024 plots with the half known),
+#     no district fixed effects, unweighted.
 # Reads   pfpn_manuscript/interim/analysis_plots.rds, survey_covariates.rds (01c),
 #         climate_covariates.rds (01d); pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds
 # Writes  pfpn_manuscript/tables/C1_controlled_trend.csv     per-year and 2010->2024 change
