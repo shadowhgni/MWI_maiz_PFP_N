@@ -79,14 +79,12 @@ g7 <- ggplot2::ggplot(w, ggplot2::aes(x, pct, colour = spec)) +
   ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3) +
   ggplot2::geom_errorbar(ggplot2::aes(ymin = pct_low, ymax = pct_high), width = 0, linewidth = 0.5, na.rm = TRUE) +
   ggplot2::geom_point(ggplot2::aes(shape = sig), size = 1.9, fill = "white", stroke = 0.6) +
-  ggplot2::geom_text(data = lab, ggplot2::aes(x = 2009.2, y = y, label = txt, colour = spec), hjust = 0, size = 1.85,
-                     family = fam, show.legend = FALSE) +
+
   ggplot2::facet_wrap(~outcome, nrow = 1) +
   ggplot2::scale_colour_manual(values = spec_col, name = NULL) +
   ggplot2::scale_shape_manual(values = c(`CI excludes 0` = 16, `CI includes 0` = 21, `reference (2010)` = 4), name = NULL) +
   ggplot2::scale_x_continuous(breaks = c(2010, 2013, 2016, 2019, 2024), limits = c(2009, 2025)) +
-  ggplot2::labs(x = "Survey year (end of the rainy season, e.g. 2010 = 2009/10)",
-                y = "Change from 2010 (%), 95% CI\nsdmTMB with spatial random field") +
+  ggplot2::labs(x = "Survey year", y = "Change from 2010 (%)") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", panel.spacing.x = ggplot2::unit(4, "mm"))
 save_fig(g7, "Fig7_controlled_trend", h_mm = 85)
 
@@ -103,18 +101,42 @@ g8a <- ggplot2::ggplot() +
   ggplot2::coord_sf(expand = FALSE) + ggplot2::labs(x = NULL, y = NULL, tag = "a") +
   theme_pub() + ggplot2::theme(axis.line = ggplot2::element_blank(), panel.grid.major.y = ggplot2::element_blank(),
                                legend.position = "inside", legend.position.inside = c(0.02, 0.02), legend.justification = c(0, 0))
+# short row labels; full definitions are in the figure caption
+est_lab <- c("Model 1 sdmTMB, spatial field" = "Spatial model (main)",
+             "Model 1 sdmTMB, spatial field (2013-2024 rounds)" = "Spatial model, 2013-2024",
+             "Model 1 sdmTMB, spatial field on EA coordinates" = "Spatial model, EA field, 2010-2019",
+             "fixest, district fixed effects" = "Round effects, district FE",
+             "fixest, district fixed effects (2013-2024 rounds)" = "Round effects, district FE, 2013-2024",
+             "fixest, district fixed effects (continuous year)" = "Linear year, district FE",
+             "fixest, no district effects" = "Round effects, no district FE",
+             "fixest, no district effects (continuous year)" = "Linear year, no district FE",
+             "fixest panel, household fixed effects (continuous year)" = "Panel, household FE",
+             "Model 2 sdmTMB, spatially varying slope" = "Varying-slope model, mean")
+idx_lab <- function(x) { x <- sub("^climate index ", "", x)
+  w <- c(JF = "Jan-Feb", JFM = "Jan-Mar", DJFMA = "Dec-Apr")[sub("^.*_", "", x)]
+  paste(c(spei = "SPEI", spi = "SPI", anom = "Rain anomaly")[sub("_.*$", "", x)], w) }
+rob_lab <- function(x) dplyr::case_when(
+  grepl("^rung L1", x) ~ "L1 Label units", grepl("^rung L2", x) ~ "L2 + Conversion factors",
+  grepl("^rung L3", x) ~ "L3 + Error corrections", grepl("^rung L4", x) ~ "L4 Main sample",
+  grepl("^rung L5", x) ~ "L5 + Outliers dropped", grepl("^S6", x) ~ "S6 No unshelled",
+  grepl("^S8", x) ~ "S8 No ox-cart cobs", grepl("EA coordinates", x) ~ "EA-located plots",
+  grepl("^planting month", x) ~ "Planting month, 2013-2024", grepl("half-month known", x) ~ "Planting half-month, 2013-2024",
+  grepl("half unknown", x) ~ "Planting half-month, all rounds", grepl("district-mean", x) ~ "District-mean weather",
+  x == "no district fixed effects" ~ "No district FE", x == "unweighted" ~ "Unweighted",
+  grepl("^climate index", x) ~ idx_lab(x), .default = x)
 c1 <- tb("C1_controlled_trend.csv") |> dplyr::filter(outcome == "PFP-N", quantity %in% c("per-year trend", "per-year trend (mean of local slopes)")) |>
-  dplyr::mutate(model = ifelse(grepl("2013-2024", controls), paste(model, "(2013-2024 rounds)"), model)) |>
-  dplyr::transmute(row = paste0(model, " | ", controls), controls, pct, pct_low, pct_high, group = "Estimator")
+  dplyr::mutate(model = ifelse(grepl("2013-2024", controls), paste(model, "(2013-2024 rounds)"), model),
+                lab = unname(est_lab[model])) |>
+  dplyr::transmute(lab, controls, pct, pct_low, pct_high, group = "Estimators")
+stopifnot(!anyNA(c1$lab))
 c5 <- tb("C5_robustness_controlled.csv") |>
-  dplyr::mutate(check = ifelse(check == "no district fixed effects", "district fixed effects removed", paste(check, "(district FE)"))) |>
-  dplyr::transmute(row = paste0(check, " | ", controls), controls, pct, pct_low, pct_high, group = "Robustness (fixest)")
+  dplyr::transmute(lab = rob_lab(check), controls, pct, pct_low, pct_high, group = "Checks (district FE)")
 fb <- dplyr::bind_rows(c1, c5) |>
   dplyr::mutate(spec = ifelse(grepl("^uncontrolled", controls), "No controls", ifelse(grepl("tier 2", controls), "Controls (tier 2, 2013-2024)", "Controls (tier 1)")),
                 sig = ifelse(pct_high < 0 | pct_low > 0, "CI excludes 0", "CI includes 0"),
-                lab = sub(" \\| .*$", "", row)) |>
-  dplyr::filter(spec != "No controls" | group == "Estimator")
-fb$lab <- factor(paste(fb$group, fb$lab, sep = ": "), levels = rev(unique(paste(fb$group, fb$lab, sep = ": "))))
+                group = factor(group, c("Estimators", "Checks (district FE)"))) |>
+  dplyr::filter(spec != "No controls" | group == "Estimators")
+fb$lab <- factor(fb$lab, levels = rev(unique(fb$lab)))
 g8b <- ggplot2::ggplot(fb, ggplot2::aes(pct, lab, colour = spec)) +
   ggplot2::geom_vline(xintercept = 0, colour = ink2, linewidth = 0.3) +
   ggplot2::geom_errorbarh(ggplot2::aes(xmin = pct_low, xmax = pct_high), height = 0, linewidth = 0.45,
@@ -123,10 +145,11 @@ g8b <- ggplot2::ggplot(fb, ggplot2::aes(pct, lab, colour = spec)) +
   ggplot2::scale_colour_manual(values = c(`No controls` = col[["blue"]], `Controls (tier 1)` = col[["orange"]],
                                           `Controls (tier 2, 2013-2024)` = "#00b894"), name = NULL) +
   ggplot2::scale_shape_manual(values = c(`CI excludes 0` = 16, `CI includes 0` = 21), name = NULL) +
-  ggplot2::labs(x = "Trend of PFP-N (% per year), 95% CI", y = NULL, tag = "b") +
+  ggplot2::facet_grid(group ~ ., scales = "free_y", space = "free_y") +
+  ggplot2::labs(x = "Trend in PFP-N (% per year)", y = NULL, tag = "b") +
   ggplot2::guides(colour = ggplot2::guide_legend(nrow = 2)) +
   theme_pub() + ggplot2::theme(legend.position = "bottom", legend.box = "vertical", legend.justification = "right", panel.grid.major.y = ggplot2::element_blank(),
-                               axis.text.y = ggplot2::element_text(size = 5.2))
-save_fig(g8a + g8b + patchwork::plot_layout(widths = c(0.55, 1)), "Fig8_local_trend_and_checks", h_mm = 140)
+                               axis.text.y = ggplot2::element_text(size = 6), strip.text.y = ggplot2::element_text(size = 6, face = "bold", angle = 0, hjust = 0))
+save_fig(g8a + g8b + patchwork::plot_layout(widths = c(0.8, 1)), "Fig8_local_trend_and_checks", h_mm = 140)
 
 # ------------------------------- END OF SCRIPT --------------------------------

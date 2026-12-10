@@ -74,8 +74,8 @@ save_fig <- function(g, name, w_mm = 183, h_mm = 100) {
   ggplot2::ggsave(pdf, g, width = w_mm, height = h_mm, units = "mm", device = grDevices::cairo_pdf, bg = "white")
   say("written ", png, " and .pdf")
 }
-wave_lab <- c(`2010` = "2010\n(2009/10)", `2013` = "2013\n(2012/13)", `2016` = "2016\n(2015/16)",
-              `2019` = "2019\n(2018/19)", `2024` = "2024\n(2023/24)")
+wave_lab <- c(`2010` = "2010", `2013` = "2013", `2016` = "2016",
+              `2019` = "2019", `2024` = "2024")
 
 d <- readRDS(p(cfg$paths$interim, "analysis_plots.rds"))
 stopifnot(all(c("unit_group", "flag_unshelled", "L4") %in% names(d)))
@@ -95,7 +95,7 @@ gs1 <- ggplot2::ggplot(hu, ggplot2::aes(factor(wave), share, fill = route)) +
   ggplot2::scale_fill_manual(values = c(col[["blue"]], col[["aqua"]], "#bdbdbd"), name = NULL) +
   ggplot2::scale_x_discrete(labels = wave_lab) +
   ggplot2::scale_y_continuous(labels = scales::label_percent(), expand = ggplot2::expansion(c(0, 0.01))) +
-  ggplot2::labs(x = "Survey (season)", y = "Share of maize plot harvests") +
+  ggplot2::labs(x = "Survey year", y = "Share of maize plot harvests") +
   theme_pub() + ggplot2::theme(legend.position = "right")
 save_fig(gs1, "FigS1_harvest_conversion_route", w_mm = 140, h_mm = 65)
 
@@ -108,7 +108,7 @@ gs2 <- ggplot2::ggplot(us, ggplot2::aes(factor(wave), share, fill = unit_group))
   ggplot2::scale_fill_manual(values = unname(col[c("orange", "blue", "aqua", "yellow")]), name = "Unit of the\nunshelled harvest") +
   ggplot2::scale_x_discrete(labels = wave_lab) +
   ggplot2::scale_y_continuous(labels = scales::label_percent(), expand = ggplot2::expansion(c(0, 0.02))) +
-  ggplot2::labs(x = "Survey (season)", y = "Share of main-sample plots\nwith an unshelled harvest") +
+  ggplot2::labs(x = "Survey year", y = "Share of main-sample plots\nwith an unshelled harvest") +
   theme_pub()
 save_fig(gs2, "FigS2_unshelled_by_unit", w_mm = 120, h_mm = 65)
 
@@ -124,11 +124,10 @@ gs3 <- ggplot2::ggplot(ev, ggplot2::aes(median, lab, colour = setting)) +
   ggplot2::geom_vline(xintercept = imp_all, colour = ink2, linewidth = 0.3, linetype = "13") +
   ggplot2::geom_errorbarh(ggplot2::aes(xmin = q25, xmax = q75), height = 0, linewidth = 0.5) +
   ggplot2::geom_point(size = 1.8) +
-  ggplot2::annotate("text", x = c(cfg$harvest$shelling_ratio, imp_all), y = 0.5, vjust = -0.3, hjust = 1.05, size = 1.9, family = fam,
-                    label = c("main assumption (cob in husk)", "implied by survey"), colour = c(ink, ink2)) +
+
   ggplot2::scale_colour_manual(values = unname(col[c("blue", "orange", "aqua", "magenta")]), name = NULL) +
   ggplot2::scale_x_continuous(limits = c(0.4, 1), breaks = seq(0.4, 1, 0.1)) +
-  ggplot2::labs(x = "Grain / cob weight (median, interquartile range)", y = NULL) +
+  ggplot2::labs(x = "Grain / cob weight", y = NULL) +
   theme_pub() + ggplot2::theme(legend.position = "bottom", panel.grid.major.y = ggplot2::element_blank())
 save_fig(gs3, "FigS3_shelling_ratio_evidence", h_mm = 80)
 
@@ -181,7 +180,7 @@ gs6 <- ggplot2::ggplot(wl, ggplot2::aes(x, gmean, colour = design)) +
   ggplot2::scale_colour_manual(values = c(`Cross-sections` = col[["blue"]], `IHPS panel` = col[["orange"]]), name = NULL) +
   ggplot2::scale_x_continuous(breaks = c(2010, 2013, 2016, 2019, 2024), labels = wave_lab) +
   ggplot2::expand_limits(y = 0) +
-  ggplot2::labs(x = "Survey (season)", y = "Geometric mean, 95% CI") +
+  ggplot2::labs(x = "Survey year", y = "Geometric mean") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", axis.text.x = ggplot2::element_text(size = 5))
 save_fig(gs6, "FigS6_yield_and_N_rate", h_mm = 70)
 
@@ -237,13 +236,10 @@ gs9 <- ggplot2::ggplot(imp2, ggplot2::aes(implied_grain_per_wb_cob, unshelled_un
   ggplot2::geom_vline(xintercept = cfg$harvest$shelling_ratio, colour = ink, linewidth = 0.3) +
   ggplot2::geom_errorbarh(ggplot2::aes(xmin = implied_low, xmax = implied_high), height = 0, colour = col[["blue"]], linewidth = 0.5) +
   ggplot2::geom_point(colour = col[["blue"]], size = 1.8) +
-  ggplot2::geom_text(ggplot2::aes(x = implied_high, label = paste0("  ", unshelled_plots, " unshelled plots")), hjust = 0,
-                     size = 1.9, family = fam, colour = ink2) +
-  ggplot2::scale_x_continuous(limits = c(0.2, 1.15), breaks = seq(0.2, 1, 0.2)) +
-  ggplot2::labs(x = "Grain per kg of World Bank cob weight implied by the survey\n(shaded: measured in trials and crop cuts, husk included)",
-                y = "Unit of the unshelled harvest", caption = note_s9) +
-  theme_pub() + ggplot2::theme(panel.grid.major.y = ggplot2::element_blank(),
-                               plot.caption = ggplot2::element_text(size = 5.5, colour = ink2, hjust = 0))
+  ggplot2::scale_x_continuous(limits = c(0.2, 1), breaks = seq(0.2, 1, 0.2)) +
+  ggplot2::labs(x = "Implied grain per kg of cob weight", y = NULL) +
+  theme_pub() + ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())
+message("Fig S9 caption note: ", note_s9)   # units left out of the plot, for the caption
 save_fig(gs9, "FigS9_implied_ratio_by_unit", w_mm = 120, h_mm = 55)
 
 # ---- Supplementary tables workbook ----------------------------------------------

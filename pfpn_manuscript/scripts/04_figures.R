@@ -84,8 +84,8 @@ save_fig <- function(g, name, w_mm = 183, h_mm = 110) {
   ggplot2::ggsave(pdf, g, width = w_mm, height = h_mm, units = "mm", device = grDevices::cairo_pdf, bg = "white")
   say("written ", png, " and .pdf")
 }
-wave_lab <- c(`2010` = "2010\n(2009/10)", `2013` = "2013\n(2012/13)", `2016` = "2016\n(2015/16)",
-              `2019` = "2019\n(2018/19)", `2024` = "2024\n(2023/24)")
+wave_lab <- c(`2010` = "2010", `2013` = "2013", `2016` = "2016",
+              `2019` = "2019", `2024` = "2024")
 pct_txt <- function(e, lo, hi) sprintf("%+.2f%% per year (%+.2f to %+.2f)", e, lo, hi)
 
 # ---- Data ---------------------------------------------------------------------
@@ -129,7 +129,7 @@ g1b <- ggplot2::ggplot(n_w, ggplot2::aes(factor(wave), n, fill = design)) +
   ggplot2::scale_fill_manual(values = c(col[["blue"]], col[["orange"]]), name = NULL) +
   ggplot2::scale_x_discrete(labels = wave_lab) +
   ggplot2::scale_y_continuous(expand = ggplot2::expansion(c(0, 0.05)), labels = scales::label_comma()) +
-  ggplot2::labs(x = "Survey (season)", y = "Maize plots in main sample", tag = "b") +
+  ggplot2::labs(x = "Survey year", y = "Maize plots in main sample", tag = "b") +
   theme_pub() + ggplot2::theme(legend.position = "top")
 save_fig(g1a + g1b + patchwork::plot_layout(widths = c(0.75, 1)), "Fig1_data_map", h_mm = 120)
 
@@ -169,7 +169,7 @@ readr::write_csv(f2, p(cfg$paths$tables, "Fig2_wave_contrasts.csv"))
 f2 <- f2 |> dplyr::mutate(area = factor(area, c("Malawi", "North", "Central", "South")),
                           design = factor(design, c("Cross-sections", "IHPS panel")),
                           x = wave + ifelse(design == "IHPS panel", 0.45, 0),
-                          shape = ifelse(sig, "differs from 2010", "does not differ from 2010"))
+                          shape = dplyr::case_when(wave == 2010 ~ "reference (2010)", sig ~ "differs from 2010", .default = "does not differ from 2010"))
 # fitted trend line (cross-sections): gm(2010) scaled by exp(b * year_t), with slope band
 tr <- f2 |> dplyr::filter(design == "Cross-sections") |>
   dplyr::group_by(area) |>
@@ -185,14 +185,12 @@ g2 <- ggplot2::ggplot(f2, ggplot2::aes(x, gm, colour = design)) +
   ggplot2::geom_line(data = tr, ggplot2::aes(wave, fit), inherit.aes = FALSE, colour = col[["blue"]], linetype = "22", linewidth = 0.4) +
   ggplot2::geom_errorbar(ggplot2::aes(ymin = lo, ymax = hi), width = 0, linewidth = 0.5) +
   ggplot2::geom_point(ggplot2::aes(shape = shape), size = 2, fill = "white", stroke = 0.6) +
-  ggplot2::geom_text(data = lab2, ggplot2::aes(x, y, label = txt, colour = design), hjust = 0, vjust = 1, size = 1.9, lineheight = 0.95,
-                     family = fam, show.legend = FALSE) +
   ggplot2::facet_wrap(~area, nrow = 1) +
   ggplot2::scale_colour_manual(values = c(`Cross-sections` = col[["blue"]], `IHPS panel` = col[["orange"]]), name = NULL) +
-  ggplot2::scale_shape_manual(values = c(`differs from 2010` = 16, `does not differ from 2010` = 21), name = NULL) +
+  ggplot2::scale_shape_manual(values = c(`differs from 2010` = 16, `does not differ from 2010` = 21, `reference (2010)` = 4), name = NULL) +
   ggplot2::scale_x_continuous(breaks = c(2010, 2013, 2016, 2019, 2024), limits = c(2009, 2025)) +
-  ggplot2::scale_y_continuous(limits = c(0, 56), expand = ggplot2::expansion(c(0, 0.02))) +
-  ggplot2::labs(x = "Survey year (end of the rainy season, e.g. 2010 = 2009/10)", y = "PFP-N (kg grain per kg N)\ngeometric mean, 95% CI") +
+  ggplot2::scale_y_continuous(limits = c(0, 36), expand = ggplot2::expansion(c(0, 0.02))) +
+  ggplot2::labs(x = "Survey year", y = "PFP-N (kg grain per kg N)") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", panel.spacing.x = ggplot2::unit(4, "mm"))
 save_fig(g2, "Fig2_pfpn_by_wave", h_mm = 80)
 
@@ -219,7 +217,16 @@ save_fig(g3, "Fig3_variance_decomposition", w_mm = 120, h_mm = 55)
 # ==============================================================================
 lad <- tb("ladder_trend_verdicts.csv") |> dplyr::filter(weighted) |>
   dplyr::mutate(design = ifelse(grepl("panel", design), "IHPS panel, household FE", "Cross-sections"),
-                label = stringr::str_replace(model, " \\(main\\)", " (MAIN)"),
+                # short labels; full definitions are in the figure caption
+                label = dplyr::case_when(
+                  startsWith(model, "L1") ~ "L1 Label units", startsWith(model, "L2") ~ "L2 + Conversion factors",
+                  startsWith(model, "L3") ~ "L3 + Error corrections", startsWith(model, "L4") ~ "L4 + Sole maize (main)",
+                  startsWith(model, "L5") ~ "L5 + Outliers dropped", startsWith(model, "S1") ~ "S1 GPS area",
+                  startsWith(model, "S2") ~ "S2 Planted share", startsWith(model, "S3") ~ "S3 Factors, all units",
+                  startsWith(model, "S4") ~ "S4 Label units", startsWith(model, "S7") ~ "S7 GPS households",
+                  startsWith(model, "S6") ~ "S6 No unshelled", startsWith(model, "S8") ~ "S8 No ox-cart cobs",
+                  startsWith(model, "S5") ~ sub("^S5 shelling ratio ([0-9.]+).*$", "S5 Shelling \\1", model),
+                  .default = model),
                 grp = dplyr::case_when(rung %in% paste0("L", 1:5) ~ "Cumulative ladder",
                                        .default = "Sensitivity on the main sample (L4)"),
                 sig = pct_low > 0 | pct_high < 0)
@@ -247,15 +254,11 @@ imp <- tb("S_unshelled_implied_ratio.csv") |> dplyr::filter(unshelled_unit == "a
 trial_rng <- c(0.68, 0.86)   # decisions/2026-12-08_H2_revisit.md, addendum 2 (with ~10% husk)
 g4b <- ggplot2::ggplot(ss, ggplot2::aes(shelling_ratio, pct_per_year, colour = design, fill = design, linetype = sample)) +
   ggplot2::annotate("rect", xmin = trial_rng[1], xmax = trial_rng[2], ymin = -Inf, ymax = Inf, fill = "#efefef") +
-  ggplot2::annotate("label", x = mean(trial_rng), y = Inf, vjust = 1.1, size = 1.9, family = fam, colour = ink2, fill = "#efefef", linewidth = 0,
-                    label = "measured in trials\nand crop cuts") +
+
   ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3) +
   ggplot2::geom_vline(xintercept = cfg$harvest$shelling_ratio, colour = ink, linewidth = 0.3) +
   ggplot2::geom_vline(xintercept = imp$implied_grain_per_wb_cob, colour = ink2, linewidth = 0.3, linetype = "13") +
-  ggplot2::annotate("text", x = imp$implied_grain_per_wb_cob, y = -Inf, vjust = -0.4, hjust = -0.05, size = 1.9,
-                    family = fam, colour = ink2, label = "implied by the\nsurvey (all units)") +
-  ggplot2::annotate("text", x = cfg$harvest$shelling_ratio, y = -Inf, vjust = -0.4, hjust = -0.05, size = 1.9,
-                    family = fam, colour = ink, label = "main") +
+
   ggplot2::geom_ribbon(data = ss |> dplyr::filter(sample == "all L4 plots"),
                        ggplot2::aes(ymin = pct_low, ymax = pct_high), alpha = 0.15, colour = NA) +
   ggplot2::geom_line(linewidth = 0.6) +
@@ -295,10 +298,9 @@ src <- tb("H4_pfp_by_source.csv") |>
 g5b <- ggplot2::ggplot(src, ggplot2::aes(median, group, colour = kind)) +
   ggplot2::geom_errorbarh(ggplot2::aes(xmin = q25, xmax = q75), height = 0, linewidth = 0.5) +
   ggplot2::geom_point(size = 1.8) +
-  ggplot2::geom_text(ggplot2::aes(x = q75, label = paste0("  n = ", scales::label_comma()(n))), hjust = 0, size = 1.9,
-                     family = fam, colour = ink2, show.legend = FALSE) +
+
   ggplot2::scale_colour_manual(values = c(`farmer-reported` = col[["blue"]], measured = col[["aqua"]]), name = NULL) +
-  ggplot2::scale_x_continuous(expand = ggplot2::expansion(c(0.02, 0.25))) +
+  ggplot2::scale_x_continuous(expand = ggplot2::expansion(c(0.02, 0.05))) +
   ggplot2::labs(x = "PFP-N (kg grain per kg N), median and interquartile range", y = NULL, tag = "b") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", panel.grid.major.y = ggplot2::element_blank(),
                                plot.margin = ggplot2::margin(4, 8, 4, 4, "mm"))
@@ -327,18 +329,17 @@ g6 <- ggplot2::ggplot(sv, ggplot2::aes(wave, estimate, colour = model)) +
   ggplot2::geom_rect(data = trl, ggplot2::aes(xmin = -Inf, xmax = Inf, ymin = ci_low, ymax = ci_high),
                      inherit.aes = FALSE, fill = "#efefef") +
   ggplot2::geom_hline(data = trl, ggplot2::aes(yintercept = estimate), colour = ink2, linewidth = 0.3, linetype = "22") +
-  ggplot2::geom_text(data = trl, ggplot2::aes(x = 0.5, y = estimate, label = paste0(model, ", median (95% CI)")),
-                     inherit.aes = FALSE, hjust = 0, vjust = -0.5, size = 1.9, family = fam, colour = ink2) +
+
   ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3) +
   ggplot2::geom_errorbar(ggplot2::aes(ymin = ci_low, ymax = ci_high), width = 0, linewidth = 0.5,
                          position = ggplot2::position_dodge(width = 0.55)) +
   ggplot2::geom_point(ggplot2::aes(shape = ifelse(sig, "95% CI excludes 0", "95% CI includes 0")), size = 1.8, fill = "white",
                       position = ggplot2::position_dodge(width = 0.55)) +
   ggplot2::scale_colour_manual(values = unname(col[c("blue", "orange", "aqua")]), name = "Farmers' fields (IHS)") +
-  ggplot2::scale_shape_manual(values = c(`95% CI excludes 0` = 16, `95% CI includes 0` = 21), name = NULL) +
-  ggplot2::scale_x_discrete(labels = c(wave_lab, pooled = "All waves")) +
+  ggplot2::scale_shape_manual(values = c(`95% CI excludes 0` = 16, `95% CI includes 0` = 21), name = NULL, guide = "none") +
+  ggplot2::scale_x_discrete(labels = c(wave_lab, pooled = "All rounds")) +
   ggplot2::scale_y_continuous(limits = c(0, NA), expand = ggplot2::expansion(c(0, 0.05))) +
-  ggplot2::labs(x = "Survey (season)", y = "Agronomic efficiency of N\n(extra kg grain per kg N, 95% CI)") +
+  ggplot2::labs(x = "Survey year", y = "Agronomic efficiency of N\n(kg grain per kg N)") +
   theme_pub() + ggplot2::theme(legend.position = "right")
 save_fig(g6, "Fig6_agronomic_efficiency", h_mm = 75)
 
