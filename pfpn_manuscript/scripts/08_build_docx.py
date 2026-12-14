@@ -51,6 +51,7 @@ def load_refs():
     refs = {}
     for r in csv.DictReader((MS / "params" / "references_crossref.csv").open(encoding="utf-8")):
         r["fallback_citation"] = fb.get(r["key"], {}).get("fallback_citation", r["fallback_citation"])
+        r["fallback_elsevier"] = fb.get(r["key"], {}).get("fallback_elsevier", "")
         refs[r["key"]] = r
     for k, r in fb.items():            # rows added after the last Crossref check
         if k not in refs:
@@ -61,6 +62,29 @@ def load_refs():
 
 def clean(t):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", t or ""))).strip()
+
+
+SMALL = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "into", "of", "on", "or", "the", "to", "with"}
+
+
+def decap(s):
+    """Text stored in capitals by the publisher (e.g. Crossref 'REVIEW OF ...') -> title case; other text unchanged."""
+    letters = [c for c in s if c.isalpha()]
+    if not letters or sum(c.isupper() for c in letters) / len(letters) < 0.8:
+        return s
+    words = s.lower().split(" ")
+    out = []
+    for i, w in enumerate(words):
+        if i > 0 and w in SMALL:
+            out.append(w)
+        else:
+            out.append("-".join(p[:1].upper() + p[1:] for p in w.split("-")))
+    return " ".join(out)
+
+
+def end_stop(title):
+    """'Title. ' unless the title already ends with ? or ! (avoids '?.')."""
+    return title + (" " if title[-1:] in "?!" else ". ")
 
 
 def initials(given, style):
@@ -75,7 +99,7 @@ def authors_list(r):
         if not a:
             continue
         fam, _, giv = a.partition(", ")
-        out.append((clean(fam), clean(giv)))
+        out.append((decap(clean(fam)), decap(clean(giv))))
     return out
 
 
@@ -89,7 +113,27 @@ def fallback_label(text):
     fams = [n.split(",")[0].strip() for n in names if not re.fullmatch(r"([A-Z]\.\s*)+", n.strip())]
     if len(fams) == 2 and "&" in head:
         return f"{fams[0]} and {fams[1]}", y
+    if len(fams) > 2:
+        return f"{fams[0]} et al.", y
     return fams[0] if fams else head, y
+
+
+def elsevier_label(text):
+    """In-text label from a Harvard fallback 'Family, I.I., Family, I.I., 2024. Title...' or 'Org, Org, 2025. Title'."""
+    m = re.match(r"(.*?), ((?:19|20)\d\d(?:–(?:19|20)\d\d)?\.|n\.d\.)", text)
+    if not m:
+        return None
+    au, y = m.group(1), m.group(2) if m.group(2) == "n.d." else m.group(2).rstrip(".")
+    fams = re.findall(r"(?:^|, )([A-Z][^,]*?), (?:[A-Z]\.)+", au)
+    if "et al" in au:
+        return f"{(fams or [au.split(',')[0]])[0]} et al.", y
+    if not fams:
+        fams = [x.strip() for x in au.split(", ") if x.strip()]
+    if len(fams) == 1:
+        return fams[0], y
+    if len(fams) == 2:
+        return f"{fams[0]} and {fams[1]}", y
+    return f"{fams[0]} et al.", y
 
 
 def in_text_label(r):
@@ -103,19 +147,19 @@ def in_text_label(r):
         if len(au) == 2:
             return f"{au[0][0]} and {au[1][0]}", y
         return f"{au[0][0]} et al.", y
-    return fallback_label(r["fallback_citation"])
+    return (r.get("fallback_elsevier") and elsevier_label(r["fallback_elsevier"])) or fallback_label(r["fallback_citation"])
 
 
 def format_ref(r, style):
     if r["status"] != "found":
-        txt = r["fallback_citation"]
+        txt = (r.get("fallback_elsevier") if style == "elsevier" else "") or r["fallback_citation"]
         if not txt:
             raise SystemExit(f"reference {r['key']}: DOI not found on Crossref and no fallback citation")
         return [(txt, "")]
     au = authors_list(r)
-    title = clean(r["title"]).rstrip(".")
+    title = re.sub(r"\s+([:;,])", r"\1", decap(clean(r["title"]))).rstrip(".")
     jour = clean(r["journal"])
-    vol, pages, year, doi = r["volume"], r["pages"], r["year"], r["doi"]
+    vol, pages, year, doi = r["volume"], re.sub(r"(?<=\d)-(?=\d)", "–", r["pages"] or ""), r["year"], r["doi"]
     if style == "nature":
         names = [f"{f}, {initials(g, style)}" for f, g in au]
         if len(names) > 5:
@@ -126,7 +170,7 @@ def format_ref(r, style):
             a = names[0] if names else clean(r["publisher"])
         if r["type"] == "book" or not jour:
             return [(f"{a} {title} ({clean(r['publisher'])}, {year}).", "")]
-        runs = [(f"{a} {title}. ", ""), (jour, "i"), (" ", "")]
+        runs = [(f"{a} {end_stop(title)}", ""), (jour, "i"), (" ", "")]
         if vol:
             runs.append((vol, "b"))
         runs.append((f", {pages} ({year}).", "") if pages else (f" ({year}).", ""))
@@ -136,10 +180,10 @@ def format_ref(r, style):
     a = ", ".join(names) if names else clean(r["publisher"])
     lab = r.get("_suffix", "")
     if r["type"] == "book" or not jour:
-        return [(f"{a}, {year}{lab}. {title}. {clean(r['publisher'])}. https://doi.org/{doi}", "")]
+        return [(f"{a}, {year}{lab}. {end_stop(title)}{clean(r['publisher'])}. https://doi.org/{doi}", "")]
     tail = f" {vol}" if vol else ""
     tail += f", {pages}" if pages else ""
-    return [(f"{a}, {year}{lab}. {title}. ", ""), (jour, "i"), (f"{tail}. https://doi.org/{doi}", "")]
+    return [(f"{a}, {year}{lab}. {end_stop(title)}", ""), (jour, "i"), (f"{tail}. https://doi.org/{doi}", "")]
 
 
 # ---------------------------------------------------------------- docx helpers
@@ -196,10 +240,18 @@ def add_inline(par, text):
             continue
         if tok.startswith("**"):
             par.add_run(tok[2:-2]).bold = True
-        elif tok.startswith("^^"):
-            par.add_run(tok[2:-2]).font.superscript = True
-        elif tok.startswith("~~"):
-            par.add_run(tok[2:-2]).font.subscript = True
+        elif tok.startswith("^^") or tok.startswith("~~"):
+            # super/subscript; *...* inside is italic (e.g. "~~round(*i*)~~" in an equation)
+            for part in re.split(r"(\*[^*]+\*)", tok[2:-2]):
+                if not part:
+                    continue
+                ital = part.startswith("*") and part.endswith("*") and len(part) > 2
+                run = par.add_run(part[1:-1] if ital else part)
+                run.italic = True if ital else None
+                if tok.startswith("^^"):
+                    run.font.superscript = True
+                else:
+                    run.font.subscript = True
         elif tok.startswith("*"):
             par.add_run(tok[1:-1]).italic = True
         else:

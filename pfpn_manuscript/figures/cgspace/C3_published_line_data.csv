@@ -1,0 +1,17 @@
+study,period_start,period_end,mid,point,series,year,ae,lo,hi,line,x,y
+Wiyo & Feyen,1984,1995,1989.5,14.1,published,NA,NA,NA,NA,NA,NA,NA
+Chibwana et al.,2002,2006,2004,10.8,published,NA,NA,NA,NA,NA,NA,NA
+Holden & Lunduka,2006,2009,2007.5,9,published,NA,NA,NA,NA,NA,NA,NA
+2008-10 national survey (3 studies),2008,2010,2009,5.75,published,NA,NA,NA,NA,NA,NA,NA
+Snapp et al. (monocrop),2008,2010,2009,5.3,published,NA,NA,NA,NA,NA,NA,NA
+Snapp et al. (intercrop),2008,2010,2009,8.8,published,NA,NA,NA,NA,NA,NA,NA
+Burke et al.,2014,2018,2016,2.1,published,NA,NA,NA,NA,NA,NA,NA
+NA,NA,NA,NA,NA,"this study, approximate AE-N",2010,8.111551028838901,6.967714649608316,9.255387408069486,NA,NA,NA
+NA,NA,NA,NA,NA,"this study, approximate AE-N",2013,9.029603980031457,7.699958131426085,10.359249828636829,NA,NA,NA
+NA,NA,NA,NA,NA,"this study, approximate AE-N",2016,9.111475453294208,7.923041899075931,10.299909007512486,NA,NA,NA
+NA,NA,NA,NA,NA,"this study, approximate AE-N",2019,10.03329450873345,8.748355184476296,11.318233832990604,NA,NA,NA
+NA,NA,NA,NA,NA,"this study, approximate AE-N",2024,10.81301015132767,9.668402092324811,11.95761821033053,NA,NA,NA
+NA,NA,NA,NA,NA,straight line,NA,NA,NA,NA,All seven published points,1989.5,15.280904921502838
+NA,NA,NA,NA,NA,straight line,NA,NA,NA,NA,All seven published points,2024.6258819236073,0
+NA,NA,NA,NA,NA,straight line,NA,NA,NA,NA,Without the earliest study,2004,10.712329141608052
+NA,NA,NA,NA,NA,straight line,NA,NA,NA,NA,Without the earliest study,2018.5057007477606,0
