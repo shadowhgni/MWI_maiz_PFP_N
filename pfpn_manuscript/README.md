@@ -32,11 +32,13 @@ The processed data are the files in `interim/`. `interim/MANIFEST.csv` (written 
 
 ## Goal 2: only redraw figures, maps and tables (models already run)
 
-1. **PC R**: `Sys.setenv(PFPN_ONLY = "04,04b,04c,04d,04e,05,06"); source("pfpn_manuscript/scripts/run_all.R")`. Takes about 4 minutes.
+1. **PC R**: `Sys.setenv(PFPN_ONLY = "03h,04,04b,04c,04d,04e,04f,05,06"); source("pfpn_manuscript/scripts/run_all.R")`. Takes about 10 minutes (03h about 5).
    - `04` → Figs 1 (map), 3, 5, 6, 7, 8
    - `04b` → Fig 4 (local-trend map, masked to MapSPAM maize) and Supplementary figure SR5 (controlled trend; main Fig 3 until 2026-12-13)
    - `04c` → Supplementary figures SR1–SR4 (N = 0 yields, spatial AE, weather re-test, random forest)
    - `04d` → Fig 2 (maps of median N rate, yield and PFP-N per round; surfaces saved as tif)
+   - `03h` → tables RV1–RV7 (checks asked for in the comments on draft 2026-12-14_09h; needs 03c first)
+   - `04f` → Supplementary figures SR7 (local trend by region) and SR8 (ladder in all orders)
    - `04e` → Supplementary figure SR6 (yield response curves in three areas, four rainfall scenarios) and `figures/report/RC_trend2050` (personal report only)
    - `05` → Supplementary figures S1–S9 (S7 is the GAM map) and `supplement/Supplementary_Tables.xlsx`
    - `06` → `tables/text_numbers.csv`
@@ -72,5 +74,6 @@ Run after Goal 1 or 2. Use a new date in the output names; existing named output
 | 01g | `01g_rain_2050.R` | Jan–Mar rainfall now (local CHIRPS) and in 2050 (CHC-CMIP6 SSP2-4.5 change factors; internet on first run) |
 | 03g | `03g_burke_type.R` | production function in the style of Burke et al. 2022 World Dev. (tables B1_*) |
 | 03f | `03f_response_curves.R` | choice of the response-curve model by spatial CV, curves for three areas × four rainfall scenarios (tables RC*); about 20 min the first time, then the CV is reused from `interim/rc_cv.rds` |
-| 04, 04b, 04c, 04d, 04e, 05, 06 | figure and table scripts | see Goal 2 |
+| 03h | `03h_review_checks.R` | checks for the comments on draft 2026-12-14_09h (tables RV1–RV7; interim/svc_grid_ci.rds for the dots in Fig. 4a) |
+| 04, 04b, 04c, 04d, 04e, 04f, 05, 06 | figure and table scripts | see Goal 2 |
 | — | `08_build_docx.py`, `09_report_annex.py`, `07_check_references.py` | Word files, reference check (Python) |

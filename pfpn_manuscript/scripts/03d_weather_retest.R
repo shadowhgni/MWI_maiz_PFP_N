@@ -27,8 +27,8 @@
 #      cross-validation (k-means blocks, config weather_retest: rf_blocks) and
 #      leave-one-round-out; SHAP values (treeshap) on a subsample: importance
 #      and the year effect net of weather.
-#   controls = tier-1 controls without the climate terms: gdd_100, OM_used,
-#   plant_period, improved (config covariates: tier1).
+#   controls = tier-1 controls without the climate terms: OM_used,
+#   plant_period, improved (config covariates: tier1; GDD removed 2026-12-14).
 # Reads   pfpn_manuscript/interim/analysis_plots.rds, survey_covariates.rds,
 #         climate_covariates.rds (01d), weather_extra.rds (01f)
 # Writes  pfpn_manuscript/tables/W1_loso_all_indices.csv, W2_index_round_fe.csv,
@@ -198,7 +198,7 @@ for (y in names(outs)) for (v in w4_idx) for (fr in c(TRUE, FALSE)) {
 tab(dplyr::bind_rows(w4), "W4_sdmtmb_weather")
 
 # ---- W5 spatial random forest + SHAP -------------------------------------------------------------------------
-feat <- c("X", "Y", "wave", idx_all, "gdd_100", "OM_used", "plant_period", "improved")
+feat <- c("X", "Y", "wave", idx_all, ctrl)        # controls from config covariates: tier1 (owner 2026-12-14: GDD removed, comment 87)
 rf_dat <- dd |> dplyr::mutate(OM_used = as.integer(OM_used), improved = as.integer(improved), plant_period = as.integer(plant_period))
 blk <- stats::kmeans(unique(rf_dat[, c("X", "Y")]), centers = wr$rf_blocks, nstart = 20)
 bk <- tibble::tibble(X = unique(rf_dat[, c("X", "Y")])$X, Y = unique(rf_dat[, c("X", "Y")])$Y, block = blk$cluster)

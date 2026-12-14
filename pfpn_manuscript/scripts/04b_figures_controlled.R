@@ -6,7 +6,7 @@
 #          model, 95% CI) in PFP-N, yield and N rate at each survey round,
 #          Model 1 (sdmTMB: round effects + spatial random field, IHS weights).
 #          Blue = no controls, orange = tier 1 controls (rainfall/water stress
-#          SPEI Jan-Mar, growing degree days, organic fertiliser, planting
+#          SPEI Jan-Mar, organic fertiliser, planting
 #          month, improved seed), on the same plots. Solid symbol = CI
 #          excludes 0; open = it does not. Text = per-year trend (% per year).
 #   Fig 4  (Fig 8 before 2026-12-13) (a) Local trend of PFP-N (% per year) from Model 2 (spatially
@@ -14,7 +14,8 @@
 #          (b) per-year trend of PFP-N with controls across estimators and
 #          robustness checks (solid = CI excludes 0).
 # Reads   pfpn_manuscript/tables/C1_controlled_trend.csv, C2_wave_effects.csv,
-#         C5_robustness_controlled.csv; interim/svc_grid.rds; interim/maize_mask.tif (03e, R7);
+#         C5_robustness_controlled.csv; interim/svc_grid.rds; interim/svc_grid_ci.rds (03h; dots in
+#         Fig 4a = cells whose 95% interval excludes 0); interim/maize_mask.tif (03e, R7);
 #         pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds
 # Writes  pfpn_manuscript/figures/supplement/SR5_controlled_trend.{png,pdf} (main Fig 3 until 2026-12-13),
 #         Fig4_local_trend_and_checks.{png,pdf}, Fig4a_local_trend_masked.csv
@@ -97,13 +98,23 @@ mask <- terra::rast(p(cfg$paths$interim, "maize_mask.tif"))
 n0 <- nrow(svc)
 svc <- svc[!is.na(terra::extract(mask, as.matrix(svc[, c("lon", "lat")]))[, 1]), ]
 message("Fig 8a: ", nrow(svc), " of ", n0, " cells inside the maize mask")
-readr::write_csv(svc[, c("lon", "lat", "pct_year")], file.path(fig_dir, "Fig4a_local_trend_masked.csv"))   # data behind the panel
+# 95% interval of each cell's local trend (03h, RV3; owner comments 95, 123): dots on cells whose interval excludes
+# zero, on every second cell in each direction so that the colour stays readable
+ci <- readRDS(p(cfg$paths$interim, "svc_grid_ci.rds"))
+svc <- svc |> dplyr::left_join(ci |> dplyr::select(lon, lat, pct_low, pct_high, class), by = c("lon", "lat"), relationship = "one-to-one")
+if (anyNA(svc$class)) stop("svc_grid_ci.rds does not match svc_grid.rds: re-run 03h_review_checks.R after 03c")
+readr::write_csv(svc[, c("lon", "lat", "pct_year", "pct_low", "pct_high", "class")], file.path(fig_dir, "Fig4a_local_trend_masked.csv"))   # data behind the panel
+ix <- round((svc$lon - min(svc$lon)) / 0.05); iy <- round((svc$lat - min(svc$lat)) / 0.05)
+dots <- svc[svc$class != "interval includes zero" & ix %% 2 == 0 & iy %% 2 == 0, ] |> dplyr::mutate(key = "95% interval excludes 0")
 lim <- max(abs(stats::quantile(svc$pct_year, c(.02, .98))))
 g8a <- ggplot2::ggplot() +
   ggplot2::geom_raster(data = svc, ggplot2::aes(lon, lat, fill = pct_year)) +
   ggplot2::geom_sf(data = adm1, fill = NA, colour = ink2, linewidth = 0.15) +
+  ggplot2::geom_point(data = dots, ggplot2::aes(lon, lat, shape = key), size = 0.12, colour = ink) +
+  ggplot2::scale_shape_manual(values = c(`95% interval excludes 0` = 16), name = NULL,
+                              guide = ggplot2::guide_legend(override.aes = list(size = 0.8), order = 2)) +
   ggplot2::scale_fill_gradient2(low = "#b2182b", mid = "#f2f2f2", high = "#2166ac", midpoint = 0, limits = c(-lim, lim),
-                                oob = scales::squish, name = "Local trend\nof PFP-N\n(% per year)") +
+                                oob = scales::squish, name = "Local trend\nof PFP-N\n(% per year)", guide = ggplot2::guide_colourbar(order = 1)) +
   ggplot2::scale_x_continuous(breaks = c(33, 34, 35, 36)) +
   ggplot2::coord_sf(expand = FALSE) + ggplot2::labs(x = NULL, y = NULL, tag = "a") +
   theme_pub() + ggplot2::theme(axis.line = ggplot2::element_blank(), panel.grid.major.y = ggplot2::element_blank(),

@@ -28,15 +28,17 @@
 #        now, El Nino         mean of 2016, 2024 seasons
 #        2050, no El Nino     same seasons x CHC-CMIP6 2050 SSP2-4.5 change factors (01g)
 #        2050, El Nino        same
-#      t = 0, other covariates as observed on the plots. Uncertainty: draws from the
+#      t = 0 now; t = (trend_year_2050 - 2017)/10 for 2050 when response: future_time_trend is true (owner,
+#      2026-12-14 15h); other covariates as observed on the plots. Uncertainty: draws from the
 #      fitted model (config response: nsim), averaged over plots per draw.
-#      Owner option C (personal report only): t extrapolated to 2050 with today's rainfall.
+#      Two scales (owner 2026-12-14 16h): yield (additive; personal report) and log(yield)
+#      (proportional year trend; manuscript), config response: curve_scale.
 #   3. Mechanism read-out per area: change El Nino vs no El Nino (and 2050 vs now) in
 #      yield at zero N (intercept), in AE-N at 60 kg N/ha (slope) and in maximum yield.
 # Reads   interim/analysis_plots.rds, survey_covariates.rds (01c), rain_jfm_now_plots.rds and
 #         rain2050_cells.rds (01g); config.yml (response:, rain2050:, climate: model:)
 # Writes  tables/RC1_model_choice.csv (spatial CV), RC2_coefficients.csv, RC3_curves.csv (mean and 95% band
-#         by area, scenario, N), RC4_mechanisms.csv, RC5_curves_trend2050.csv (option C);
+#         by area, scenario, N), RC4_mechanisms.csv on the curve_scale; the same with suffix _additive or _log;
 #         decisions/2026-12-14_03h_revision_decisions.md (choice row appended);
 #         interim/rc_model.rds (chosen model, internal); logs/run_log.txt, logs/errors.csv
 # Run     open R in the project root (PFP_N_MWI/), then
@@ -99,14 +101,14 @@ say("sample: ", nrow(d), " plots (", sum(d$N > 0), " fertilised, ", sum(d$N == 0
 rhs <- "N + N2 + R + R2 + CV + NR + NCV + improved + OM_used + log_area + t"
 f_fix <- stats::as.formula(paste("yield ~", rhs))
 
-fit_one <- function(id, dat) {
+fit_one <- function(id, dat, fml = f_fix) {
   switch(id,
-    M1 = stats::lm(stats::as.formula(paste("yield ~", rhs, "+ region")), dat),
-    M2 = sdmTMB::sdmTMB(f_fix, dat, mesh = sdmTMB::make_mesh(dat, c("X", "Y"), cutoff = cfg$climate$model$mesh_cutoff_km), spatial = "on"),
-    M3 = sdmTMB::sdmTMB(f_fix, dat, mesh = sdmTMB::make_mesh(dat, c("X", "Y"), cutoff = cfg$climate$model$mesh_cutoff_km),
+    M1 = stats::lm(stats::update(fml, . ~ . + region), dat),
+    M2 = sdmTMB::sdmTMB(fml, dat, mesh = sdmTMB::make_mesh(dat, c("X", "Y"), cutoff = cfg$climate$model$mesh_cutoff_km), spatial = "on"),
+    M3 = sdmTMB::sdmTMB(fml, dat, mesh = sdmTMB::make_mesh(dat, c("X", "Y"), cutoff = cfg$climate$model$mesh_cutoff_km),
                         spatial = "on", spatial_varying = ~ 0 + N),
     M4 = { de <- dplyr::mutate(dat, X = Xe, Y = Ye)
-           sdmTMB::sdmTMB(f_fix, de, mesh = sdmTMB::make_mesh(de, c("X", "Y"), cutoff = cfg$climate$model$mesh_cutoff_km),
+           sdmTMB::sdmTMB(fml, de, mesh = sdmTMB::make_mesh(de, c("X", "Y"), cutoff = cfg$climate$model$mesh_cutoff_km),
                           spatial = "on", spatial_varying = ~ 0 + N) },
     M5 = ranger::ranger(yield ~ N + R + CV + improved + OM_used + log_area + t + Xe + Ye, dat,
                         num.trees = cfg$weather_retest$rf_trees, min.node.size = cfg$weather_retest$rf_min_node, seed = cfg$seed))
@@ -163,28 +165,20 @@ if (pick %in% c("M5")) {
   say("random forest chosen for prediction; curves and intervals use the best sdmTMB model ", curve_id, " (forests give no parameter draws)")
   log_err("curves", "model", paste("forest chosen by CV; curves from", curve_id))
 }
-m <- fit_one(curve_id, d)
-saveRDS(m, p(cfg$paths$interim, "rc_model.rds"))
-if (curve_id != "M1") {
-  san <- sdmTMB::sanity(m)
-  if (!isTRUE(san$all_ok)) { log_err("fit", curve_id, "sdmTMB sanity check not all ok"); say("WARNING: sanity() not all ok for ", curve_id) }
-  co <- sdmTMB::tidy(m, conf.int = TRUE)
-} else {
-  co <- tibble::tibble(term = names(stats::coef(m)), estimate = unname(stats::coef(m)), std.error = sqrt(diag(stats::vcov(m))))
-}
-readr::write_csv(dplyr::mutate(co, model = curve_id), p(cfg$paths$tables, "RC2_coefficients.csv"))
-
-# ---- 3. scenarios and curves ---------------------------------------------------------------------
+# ---- 3. scenarios ------------------------------------------------------------------------------------
 if (!file.exists(p(cfg$paths$interim, "rain2050_cells.rds"))) {
   log_err("curves", "rain2050_cells.rds", "missing: run 01g_rain_2050.R when the CHC server answers")
-  stop("model chosen and fitted (RC1, RC2 written); curves need interim/rain2050_cells.rds from 01g_rain_2050.R")
+  stop("model chosen (RC1 written); curves need interim/rain2050_cells.rds from 01g_rain_2050.R")
 }
 cells <- readRDS(p(cfg$paths$interim, "rain2050_cells.rds"))
-# placeholder (owner 2026-12-14): while CHC-CMIP6 cannot be read, 2050 rainfall = today's, so the 2050 curves repeat today's;
-# the year trend is NOT extrapolated (an additive trend of about -270 kg/ha per decade gives negative yields by 2050; option C, RC5, shows it)
+# placeholder (owner 2026-12-14): while CHC-CMIP6 cannot be read, 2050 rainfall = today's.
+# owner 2026-12-14 15h: the 2050 scenarios keep the present coefficients and add the survey-year slope up to
+# config response: trend_year_2050 (response: future_time_trend).
 ph <- "source_2050" %in% names(cells) && any(grepl("placeholder", cells$source_2050))
-t2050 <- 0
-basis <- if (ph) "PLACEHOLDER: 2050 = current rainfall (CHC-CMIP6 not yet read); year at 2017 level" else "CHC-CMIP6 2050 SSP2-4.5 rainfall, year at 2017 level"
+use_t <- isTRUE(rp$future_time_trend)
+t2050 <- if (use_t) (rp$trend_year_2050 - 2017) / 10 else 0
+yr_txt <- if (use_t) paste0("year trend extrapolated to ", rp$trend_year_2050) else "year at 2017 level"
+basis <- if (ph) paste0("PLACEHOLDER: 2050 = current rainfall (CHC-CMIP6 not yet read); ", yr_txt) else paste0("CHC-CMIP6 2050 SSP2-4.5 rainfall, ", yr_txt)
 if (ph) { log_err("curves", "2050", basis); say(basis) }
 scen_cell <- dplyr::bind_rows(
   cells |> dplyr::summarise(R = mean(rain_JFM) / 100, CV = mean(dekcv_JFM), .by = c(cell, el_nino)) |> dplyr::mutate(when = "now"),
@@ -194,67 +188,88 @@ centres <- tibble::tibble(area = names(rp$areas), lon = vapply(rp$areas, `[`, 0,
 ck <- to_km(centres$lon, centres$lat)
 ngrid <- seq(rp$n_grid[1], rp$n_grid[2], by = rp$n_grid[3])
 plots_cell <- d |> dplyr::filter(!is.na(cell))
-draws_curve <- function(nd, ids, sims) {   # mean over plots of each draw, per id (area x scenario x N)
-  if (curve_id == "M1") {
-    X <- stats::model.matrix(stats::delete.response(stats::terms(m)), nd, xlev = m$xlevels)
-    B <- MASS_free_mvn(stats::coef(m), stats::vcov(m), sims)
-    S <- X %*% t(B)
-  } else {
-    nd2 <- if (curve_id == "M4") dplyr::mutate(nd, X = Xe, Y = Ye) else nd
-    S <- stats::predict(m, newdata = nd2, nsim = sims)
-  }
-  rowsum(S, ids) / as.vector(table(ids)[rownames(rowsum(S, ids))])
-}
 MASS_free_mvn <- function(mu, V, n) { L <- chol(V); matrix(stats::rnorm(n * length(mu)), n) %*% L + matrix(mu, n, length(mu), byrow = TRUE) }
+sc_list <- c("now, no El Nino", "now, El Nino", "2050, no El Nino", "2050, El Nino")
 
-curves <- list(); mech <- list(); trend <- list()
-for (i in seq_len(nrow(centres))) {
-  inn <- sqrt((plots_cell$Xe - ck[i, 1])^2 + (plots_cell$Ye - ck[i, 2])^2) <= rp$radius_km
-  pa <- plots_cell[inn, ]
-  if (nrow(pa) < 50) { log_err("area", centres$area[i], paste("only", nrow(pa), "plots within radius")); say("WARNING: ", centres$area[i], " has only ", nrow(pa), " plots") }
-  if (nrow(pa) > 400) pa <- pa[sample(nrow(pa), 400), ]
-  base <- pa |> dplyr::select(cell, improved, OM_used, log_area, region, X, Y, Xe, Ye)
-  sc_list <- c("now, no El Nino", "now, El Nino", "2050, no El Nino", "2050, El Nino")
-  nd <- tidyr::expand_grid(base |> dplyr::mutate(pid = dplyr::row_number()), scenario = sc_list, N = ngrid) |>
-    dplyr::left_join(scen_cell[, c("cell", "scenario", "R", "CV")], by = c("cell", "scenario"), relationship = "many-to-one") |>
-    dplyr::mutate(t = ifelse(startsWith(scenario, "2050"), t2050, 0), N2 = N^2 / 100, R2 = R^2, NR = N * R / 100, NCV = N * CV / 100)
-  if (anyNA(nd$R)) { log_err("scenario", centres$area[i], "cells without scenario rainfall"); nd <- nd[!is.na(nd$R), ] }
-  ids <- paste(nd$scenario, nd$N, sep = "|")
-  S <- draws_curve(nd, ids, rp$nsim)
-  rid <- do.call(rbind, strsplit(rownames(S), "|", fixed = TRUE))
-  cur <- tibble::tibble(area = centres$area[i], scenario = rid[, 1], N = as.numeric(rid[, 2]),
-                        yield = rowMeans(S), low = apply(S, 1, stats::quantile, .025), high = apply(S, 1, stats::quantile, .975),
-                        plots = nrow(pa))
-  curves[[i]] <- cur
-  # mechanism read-out per draw
-  get <- function(sc, n) S[paste(sc, n, sep = "|"), ]
-  met <- function(sc) list(y0 = get(sc, 0), ae60 = (get(sc, 60) - get(sc, 0)) / 60,
-                           ymax = apply(S[startsWith(rownames(S), paste0(sc, "|")), ], 2, max))
-  comp <- list(c("now, El Nino", "now, no El Nino"), c("2050, no El Nino", "now, no El Nino"), c("2050, El Nino", "now, El Nino"))
-  for (cp in comp) {
-    A <- met(cp[1]); Bm <- met(cp[2])
-    for (mm in c("y0", "ae60", "ymax")) {
-      dlt <- A[[mm]] - Bm[[mm]]
-      mech[[length(mech) + 1]] <- tibble::tibble(area = centres$area[i], contrast = paste(cp[1], "vs", cp[2]),
-                                                 metric = c(y0 = "yield at zero N (intercept, kg/ha)", ae60 = "AE-N at 60 kg N/ha (slope, kg/kg)",
-                                                            ymax = "maximum yield 0-150 kg N (plateau, kg/ha)")[[mm]],
-                                                 difference = mean(dlt), low = stats::quantile(dlt, .025), high = stats::quantile(dlt, .975))
-    }
+# ---- 4. curves on two scales (owner 2026-12-14 16h) ----------------------------------------------------------
+# additive: yield (kg/ha) is modelled directly; the year slope is a constant shift in kg/ha, so a long
+#           extrapolation can give yields below zero (kept, flagged and logged).
+# log:      the same predictors for log(yield); the year slope is a proportional change, yields stay positive.
+#           Back-transformed per plot as exp(eta + phi^2 / 2) (mean of a log-normal), then averaged over plots.
+# config response: curve_scale = the scale of the manuscript figure (files RC2-RC4 without suffix); the other
+# scale is written with the suffix _additive or _log (personal report).
+run_scale <- function(sc) {
+  set.seed(cfg$seed)
+  fml <- if (sc == "log") stats::update(f_fix, log(yield) ~ .) else f_fix
+  m <- fit_one(curve_id, d, fml)
+  suf <- if (sc == rp$curve_scale) "" else paste0("_", sc)
+  saveRDS(m, p(cfg$paths$interim, paste0("rc_model", suf, ".rds")))
+  if (curve_id != "M1") {
+    san <- sdmTMB::sanity(m)
+    if (!isTRUE(san$all_ok)) { log_err("fit", paste(curve_id, sc), "sdmTMB sanity check not all ok"); say("WARNING: sanity() not all ok for ", curve_id, " (", sc, ")") }
+    co <- sdmTMB::tidy(m, conf.int = TRUE)
+    phi <- if (sc == "log") sdmTMB::tidy(m, effects = "ran_pars") |> dplyr::filter(term == "phi") |> dplyr::pull(estimate) else 0
+  } else {
+    co <- tibble::tibble(term = names(stats::coef(m)), estimate = unname(stats::coef(m)), std.error = sqrt(diag(stats::vcov(m))))
+    phi <- if (sc == "log") stats::sigma(m) else 0
   }
-  # option C (personal report): trend extrapolated to 2050, today's rainfall
-  ndc <- nd |> dplyr::filter(startsWith(scenario, "now")) |> dplyr::mutate(t = (rp$trend_year_2050 - 2017) / 10, scenario = sub("now", "trend 2050", scenario))
-  Sc <- draws_curve(ndc, paste(ndc$scenario, ndc$N, sep = "|"), rp$nsim)
-  rc2 <- do.call(rbind, strsplit(rownames(Sc), "|", fixed = TRUE))
-  trend[[i]] <- tibble::tibble(area = centres$area[i], scenario = rc2[, 1], N = as.numeric(rc2[, 2]), yield = rowMeans(Sc),
-                               low = apply(Sc, 1, stats::quantile, .025), high = apply(Sc, 1, stats::quantile, .975))
-  say(centres$area[i], ": ", nrow(pa), " plots; curves done; elapsed ", el(), " min")
+  readr::write_csv(dplyr::mutate(co, model = curve_id, scale = sc), p(cfg$paths$tables, paste0("RC2_coefficients", suf, ".csv")))
+  draws_curve <- function(nd, ids, sims) {   # mean over plots of each draw, per id (scenario x N), on the kg/ha scale
+    if (curve_id == "M1") {
+      X <- stats::model.matrix(stats::delete.response(stats::terms(m)), nd, xlev = m$xlevels)
+      S <- X %*% t(MASS_free_mvn(stats::coef(m), stats::vcov(m), sims))
+    } else {
+      nd2 <- if (curve_id == "M4") dplyr::mutate(nd, X = Xe, Y = Ye) else nd
+      S <- stats::predict(m, newdata = nd2, nsim = sims)
+    }
+    if (sc == "log") S <- exp(S + phi^2 / 2)
+    rowsum(S, ids) / as.vector(table(ids)[rownames(rowsum(S, ids))])
+  }
+  curves <- list(); mech <- list()
+  for (i in seq_len(nrow(centres))) {
+    inn <- sqrt((plots_cell$Xe - ck[i, 1])^2 + (plots_cell$Ye - ck[i, 2])^2) <= rp$radius_km
+    pa <- plots_cell[inn, ]
+    if (nrow(pa) < 50) { log_err("area", centres$area[i], paste("only", nrow(pa), "plots within radius")); say("WARNING: ", centres$area[i], " has only ", nrow(pa), " plots") }
+    if (nrow(pa) > 400) pa <- pa[sample(nrow(pa), 400), ]
+    base <- pa |> dplyr::select(cell, improved, OM_used, log_area, region, X, Y, Xe, Ye)
+    nd <- tidyr::expand_grid(base |> dplyr::mutate(pid = dplyr::row_number()), scenario = sc_list, N = ngrid) |>
+      dplyr::left_join(scen_cell[, c("cell", "scenario", "R", "CV")], by = c("cell", "scenario"), relationship = "many-to-one") |>
+      dplyr::mutate(t = ifelse(startsWith(scenario, "2050"), t2050, 0), N2 = N^2 / 100, R2 = R^2, NR = N * R / 100, NCV = N * CV / 100)
+    if (anyNA(nd$R)) { log_err("scenario", centres$area[i], "cells without scenario rainfall"); nd <- nd[!is.na(nd$R), ] }
+    S <- draws_curve(nd, paste(nd$scenario, nd$N, sep = "|"), rp$nsim)
+    rid <- do.call(rbind, strsplit(rownames(S), "|", fixed = TRUE))
+    curves[[i]] <- tibble::tibble(area = centres$area[i], scenario = rid[, 1], N = as.numeric(rid[, 2]),
+                                  yield = rowMeans(S), low = apply(S, 1, stats::quantile, .025), high = apply(S, 1, stats::quantile, .975),
+                                  plots = nrow(pa))
+    get <- function(s, n) S[paste(s, n, sep = "|"), ]
+    met <- function(s) list(y0 = get(s, 0), ae60 = (get(s, 60) - get(s, 0)) / 60,
+                            ymax = apply(S[startsWith(rownames(S), paste0(s, "|")), ], 2, max))
+    comp <- list(c("now, El Nino", "now, no El Nino"), c("2050, no El Nino", "now, no El Nino"), c("2050, El Nino", "now, El Nino"))
+    for (cp in comp) {
+      A <- met(cp[1]); Bm <- met(cp[2])
+      for (mm in c("y0", "ae60", "ymax")) {
+        dlt <- A[[mm]] - Bm[[mm]]
+        mech[[length(mech) + 1]] <- tibble::tibble(area = centres$area[i], contrast = paste(cp[1], "vs", cp[2]),
+                                                   metric = c(y0 = "yield at zero N (intercept, kg/ha)", ae60 = "AE-N at 60 kg N/ha (slope, kg/kg)",
+                                                              ymax = "maximum yield 0-150 kg N (plateau, kg/ha)")[[mm]],
+                                                   difference = mean(dlt), low = stats::quantile(dlt, .025), high = stats::quantile(dlt, .975))
+      }
+    }
+    say(sc, " scale, ", centres$area[i], ": ", nrow(pa), " plots; curves done; elapsed ", el(), " min")
+  }
+  mech <- dplyr::bind_rows(mech) |> dplyr::mutate(ci_excludes_0 = low > 0 | high < 0, scale = sc)
+  curves <- dplyr::bind_rows(curves) |> dplyr::mutate(below_zero = yield < 0, scale = sc)
+  if (any(curves$below_zero)) {
+    nz <- curves |> dplyr::filter(below_zero) |> dplyr::summarise(n_max = max(N), .by = c(area, scenario))
+    msg <- paste0(sc, " scale: predicted yield < 0 (year trend to ", rp$trend_year_2050, "): ",
+                  paste0(nz$area, " / ", nz$scenario, " up to N = ", nz$n_max, collapse = "; "))
+    log_err("curves", "2050", msg); say("WARNING: ", msg)
+  }
+  readr::write_csv(dplyr::mutate(curves, future_basis = basis), p(cfg$paths$tables, paste0("RC3_curves", suf, ".csv")))
+  readr::write_csv(dplyr::mutate(mech, future_basis = basis), p(cfg$paths$tables, paste0("RC4_mechanisms", suf, ".csv")))
+  print(as.data.frame(mech), digits = 3)
 }
-mech <- dplyr::bind_rows(mech) |>
-  dplyr::mutate(ci_excludes_0 = low > 0 | high < 0)
-readr::write_csv(dplyr::mutate(dplyr::bind_rows(curves), future_basis = basis), p(cfg$paths$tables, "RC3_curves.csv"))
-readr::write_csv(dplyr::mutate(mech, future_basis = basis), p(cfg$paths$tables, "RC4_mechanisms.csv"))
-readr::write_csv(dplyr::bind_rows(trend), p(cfg$paths$tables, "RC5_curves_trend2050.csv"))
-print(as.data.frame(mech), digits = 3)
+if (!rp$curve_scale %in% c("log", "additive")) stop("config response: curve_scale must be log or additive", call. = FALSE)
+for (sc in c(rp$curve_scale, setdiff(c("log", "additive"), rp$curve_scale))) run_scale(sc)
 say("done in ", el(), " min")
-
 # ------------------------------- END OF SCRIPT --------------------------------

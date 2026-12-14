@@ -20,14 +20,16 @@
 #          trials and crop cuts; dotted = ratio implied by the survey itself.
 #   Fig 7  Mixing sources. (a) The published Malawi series redrawn from Burke et
 #          al. 2022 (STOTEN, Fig. 2 points; vertical bars = ranges reported)
-#          with the IHS wave means of this study; (b) PFP-N by data source
-#          (median, interquartile range); (c) slope of the published series with
-#          each study left out.
+#          with the IHS wave means of this study; (b) PFP-N against N rate:
+#          national surveys and crop cuts as lines with interquartile bands
+#          (plots within +/-15% of each rate), points at the rates tested in
+#          trials, trials as points with interquartile bars (linear N axis).
 #   Fig 8  Agronomic efficiency of N (AE, extra kg grain per kg N) in farmers'
 #          fields by wave and balancing method, against trials.
 # Reads   pfpn_manuscript/params/config.yml, params/stoten2022_points.csv
 #         pfpn_manuscript/tables/*.csv (from 03_analyses.R, 03b_shelling_sensitivity.R;
-#         R4_pfp_by_n_rate.csv from 03e_revision_checks.R for Fig 7b)
+#         R4_pfp_by_n_rate.csv from 03e_revision_checks.R and RV7_pfp_windows.csv
+#         from 03h_review_checks.R for Fig 7b)
 #         pfpn_manuscript/interim/analysis_plots.rds (plot level, from 02; not in git)
 #         pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds (GADM 4.1 level 1)
 # Writes  pfpn_manuscript/figures/Fig1_data_map.{png,pdf} ... Fig8_agronomic_efficiency.{png,pdf} (Figs 3-4 in 04b; numbers follow first citation, 2026-12-13)
@@ -109,14 +111,17 @@ reg_poly <- adm1 |> dplyr::group_by(region) |> dplyr::summarise(.groups = "drop"
 ea <- d |> dplyr::filter(!is.na(lat), !is.na(lon)) |>
   dplyr::summarise(lat = stats::median(lat), lon = stats::median(lon), plots = dplyr::n(), .by = c(wave, ea_id)) |>
   dplyr::mutate(round = factor(wave, sort(unique(wave)))) |> dplyr::arrange(wave)
-year_col <- stats::setNames(unname(col[c("blue", "orange", "aqua", "yellow", "magenta")]), levels(ea$round))
+year_col <- stats::setNames(c(col[["blue"]], col[["orange"]], col[["aqua"]], "#8e44ad", col[["yellow"]]), levels(ea$round))
 g1a <- ggplot2::ggplot() +
   ggplot2::geom_sf(data = reg_poly, fill = "#f4f4f4", colour = ink2, linewidth = 0.3) +
   ggplot2::geom_sf(data = adm1, fill = NA, colour = "#cfcfcf", linewidth = 0.15) +
-  ggplot2::geom_point(data = ea, ggplot2::aes(lon, lat, fill = round, shape = round == "2024"), colour = "white", stroke = 0.2, size = 1.3) +
+  # owner comment 121 (2026-12-14): small translucent EA points so overlaps show; 2024 has district locations only
+  # (no EA coordinates), drawn as larger outlined triangles at the district location
+  ggplot2::geom_point(data = dplyr::filter(ea, round != "2024"), ggplot2::aes(lon, lat, fill = round), shape = 21, colour = "transparent", stroke = 0, size = 1.0, alpha = 0.55) +
+  ggplot2::geom_point(data = dplyr::filter(ea, round == "2024"), ggplot2::aes(lon, lat, fill = round), shape = 24, colour = ink, stroke = 0.3, size = 1.7, alpha = 0.9) +
   ggplot2::scale_fill_manual(values = year_col, name = "Survey year",
-                             guide = ggplot2::guide_legend(override.aes = list(shape = c(21, 21, 21, 21, 24), size = 1.8))) +
-  ggplot2::scale_shape_manual(values = c(`FALSE` = 21, `TRUE` = 24), guide = "none") +
+                             guide = ggplot2::guide_legend(override.aes = list(shape = c(21, 21, 21, 21, 24), size = c(1.6, 1.6, 1.6, 1.6, 1.8),
+                                                                               alpha = 1, colour = c("transparent", "transparent", "transparent", "transparent", ink)))) +
   # region names placed in empty space (Lake Malawi, outside the border) so no EA point hides them
   ggplot2::annotate("text", x = c(35.0, 35.0, 35.45), y = c(-10.9, -12.9, -16.4), label = c("North", "Central", "South"),
                     size = 2.3, colour = ink2, fontface = "italic", family = fam, hjust = 0) +
@@ -303,31 +308,32 @@ g5a <- ggplot2::ggplot() +
   ggplot2::scale_x_continuous(breaks = seq(1985, 2025, 10)) +
   ggplot2::labs(x = "Season (end year)", y = "Maize response to N (kg grain per kg N)", tag = "a") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", legend.direction = "vertical")
-# (b) PFP-N against N rate (owner comment 99): surveys and crop cuts binned by N rate (median, IQR), trials at the
-# rates they tested (R4_pfp_by_n_rate.csv, 03e). Bins below 10 kg N/ha and with fewer than 10 plots are not drawn.
-r4 <- tb("R4_pfp_by_n_rate.csv") |>
-  dplyr::filter(n >= 10, N_mid >= 10) |>
-  dplyr::mutate(src = dplyr::case_when(group == "National surveys (IHS)" ~ "National surveys (IHS)",
-                                       group == "Crop cuts (EiA 2022)" ~ "Crop cuts (EiA 2022)",
-                                       grepl("On-farm", group) ~ "On-farm trials", grepl("On-station", group) ~ "On-station trials"),
-                src = factor(src, c("National surveys (IHS)", "Crop cuts (EiA 2022)", "On-farm trials", "On-station trials"))) |>
-  dplyr::filter(!is.na(src))
-readr::write_csv(r4, p(cfg$paths$figures, "Fig7b_pfp_by_n_rate.csv"))   # data behind the panel
+# (b) PFP-N against N rate (owner comments 99, 124, 2026-12-14): national surveys and EiA crop cuts as lines with
+# interquartile bands, from plots within +/-15% of each N rate (RV7_pfp_windows.csv, 03h); points on the lines at the
+# N rates tested in trials, so that every source is compared at the same rates; trials as points with interquartile
+# bars (R4_pfp_by_n_rate.csv, 03e). Linear N axis; PFP-N on a log axis because it falls roughly as 1/N.
+rv7 <- tb("RV7_pfp_windows.csv") |> dplyr::filter(drawn) |>
+  dplyr::transmute(src = group, kind, N_mid = N_centre, n, median, q25, q75)
+r4t <- tb("R4_pfp_by_n_rate.csv") |> dplyr::filter(kind == "trial, tested rate", n >= 10) |>
+  dplyr::transmute(src = ifelse(grepl("On-farm", group), "On-farm trials", "On-station trials"), kind = "trial", N_mid, n, median, q25, q75)
+src_lv <- c("National surveys (IHS)", "Crop cuts (EiA 2022)", "On-farm trials", "On-station trials")
+r7 <- dplyr::bind_rows(rv7, r4t) |> dplyr::mutate(src = factor(src, src_lv))
+readr::write_csv(r7, p(cfg$paths$figures, "Fig7b_pfp_by_n_rate.csv"))   # data behind the panel
 src_col <- c(`National surveys (IHS)` = col[["blue"]], `Crop cuts (EiA 2022)` = col[["aqua"]],
              `On-farm trials` = col[["orange"]], `On-station trials` = ink)
-# surveys: line + interquartile band across N-rate bins; crop cuts and trials: points with interquartile bars (owner, 2026-12-14)
-r4s <- r4 |> dplyr::filter(src == "National surveys (IHS)"); r4t <- r4 |> dplyr::filter(src != "National surveys (IHS)")
-g5b <- ggplot2::ggplot(r4, ggplot2::aes(N_mid, median, colour = src, shape = src)) +
-  ggplot2::geom_ribbon(data = r4s, ggplot2::aes(ymin = q25, ymax = q75), fill = col[["blue"]], alpha = 0.15, colour = NA) +
-  ggplot2::geom_line(data = r4s, linewidth = 0.6) +
-  ggplot2::geom_linerange(data = r4t, ggplot2::aes(ymin = q25, ymax = q75), linewidth = 0.45,
-                          position = ggplot2::position_dodge(width = 0.04)) +
-  ggplot2::geom_point(size = 1.6, fill = "white", stroke = 0.6, position = ggplot2::position_dodge(width = 0.04)) +
-  ggplot2::scale_colour_manual(values = src_col, name = NULL) +
+ln <- r7 |> dplyr::filter(kind == "grid (line)"); pt <- r7 |> dplyr::filter(kind == "trial rate (point)"); tr <- r7 |> dplyr::filter(kind == "trial")
+g5b <- ggplot2::ggplot(mapping = ggplot2::aes(N_mid, median, colour = src, fill = src, shape = src)) +
+  ggplot2::geom_ribbon(data = ln, ggplot2::aes(ymin = q25, ymax = q75), alpha = 0.15, colour = NA) +
+  ggplot2::geom_line(data = ln, linewidth = 0.6) +
+  ggplot2::geom_point(data = pt, size = 1.5) +
+  ggplot2::geom_linerange(data = tr, ggplot2::aes(ymin = q25, ymax = q75), linewidth = 0.45, position = ggplot2::position_dodge(width = 4)) +
+  ggplot2::geom_point(data = tr, size = 1.6, fill = "white", stroke = 0.6, position = ggplot2::position_dodge(width = 4)) +
+  ggplot2::scale_colour_manual(values = src_col, name = NULL, drop = FALSE) +
+  ggplot2::scale_fill_manual(values = src_col, name = NULL, drop = FALSE) +
   ggplot2::scale_shape_manual(values = c(`National surveys (IHS)` = 16, `Crop cuts (EiA 2022)` = 15,
-                                         `On-farm trials` = 21, `On-station trials` = 24), name = NULL) +
-  ggplot2::scale_x_log10(breaks = c(10, 20, 50, 100, 200)) + ggplot2::scale_y_log10() +
-  ggplot2::labs(x = "N rate (kg N per ha, log scale)", y = "PFP-N (kg kg⁻¹, log scale)", tag = "b") +
+                                         `On-farm trials` = 21, `On-station trials` = 24), name = NULL, drop = FALSE) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 150, 25), limits = c(10, 155)) + ggplot2::scale_y_log10() +
+  ggplot2::labs(x = "N rate (kg N per ha)", y = "PFP-N (kg kg⁻¹, log scale)", tag = "b") +
   ggplot2::guides(colour = ggplot2::guide_legend(nrow = 2)) +
   theme_pub() + ggplot2::theme(legend.position = "bottom", plot.margin = ggplot2::margin(4, 8, 4, 4, "mm"))
 loo <- tb("H4_stoten_slope_leave_one_out.csv") |>

@@ -30,11 +30,13 @@
 #     01g : 01g_rain_2050.R            Jan-Mar rain now + 2050 SSP2-4.5 -> interim/rain2050_*.rds (internet on first run)
 #     03g : 03g_burke_type.R           Burke-type production-function AE -> tables B1_*
 #     03f : 03f_response_curves.R      model choice + N response curves  -> tables RC*  (~20 min)
+#     03h : 03h_review_checks.R        checks for the owner's comments on draft 2026-12-14_09h -> tables RV1-RV7 (~5 min)
 #     04  : 04_figures.R               Figs 1, 3, 5, 6, 7, 8 (maps included)
 #     04b : 04b_figures_controlled.R   Fig 4 (local-trend map), Supplementary Fig SR5 (controlled trend)
 #     04c : 04c_figures_revision.R     Supplementary Figs SR1-SR4
 #     04d : 04d_figures_descriptive_maps.R Fig 2 (median N rate, yield, PFP-N maps)
 #     04e : 04e_figures_response_curves.R  Supplementary Fig SR6 (response curves), report figure RC_trend2050
+#     04f : 04f_figures_review.R           Supplementary Figs SR7 (local trend by region), SR8 (ladder orders)
 #     05  : 05_supplement.R            Supplementary Figs S1-S9 + Supplementary_Tables.xlsx
 #     06  : 06_text_numbers.R          numbers quoted in the text
 # Reads   pfpn_compiled/pfpn_unified.rds and pfpn_compiled/lsms_maize_plotcrop.rds
@@ -82,12 +84,12 @@ log_error <- function(step, file, err) {
 }
 
 steps <- data.frame(
-  id = c("01", "01b", "02", "03", "03b", "01c", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "04", "04b", "04c", "04d", "04e", "05", "06"),
+  id = c("01", "01b", "02", "03", "03b", "01c", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "04", "04b", "04c", "04d", "04e", "04f", "05", "06"),
   file = c("01_area_rules.R", "01b_harvest_units.R", "02_build_sample.R", "03_analyses.R", "03b_shelling_sensitivity.R",
            "01c_survey_covariates.R", "01d_climate_covariates.R", "01e_select_climate_index.R", "03c_controlled_trend.R",
            "00_get_chirps_dekadal.R", "00_get_soilgrids_mwi.R", "01f_weather_extra.R", "03e_revision_checks.R",
-           "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R",
-           "04_figures.R", "04b_figures_controlled.R", "04c_figures_revision.R", "04d_figures_descriptive_maps.R", "04e_figures_response_curves.R",
+           "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R",
+           "04_figures.R", "04b_figures_controlled.R", "04c_figures_revision.R", "04d_figures_descriptive_maps.R", "04e_figures_response_curves.R", "04f_figures_review.R",
            "05_supplement.R", "06_text_numbers.R"),
   stringsAsFactors = FALSE)
 stopifnot(all(file.exists(scr(steps$file))))

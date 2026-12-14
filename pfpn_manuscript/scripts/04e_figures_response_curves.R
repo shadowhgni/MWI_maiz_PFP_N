@@ -7,15 +7,15 @@
 #     a  locator map: the three areas (circles of config response: radius_km)
 #     b-d  predicted yield (kg/ha) against N rate (0-150 kg N/ha) in North, Central
 #          and South: now without El Nino (2010, 2013, 2019 rainfall), now with El
-#          Nino (2016, 2024), 2050 without and with El Nino (same seasons x CHC-CMIP6
-#          2050 SSP2-4.5 change factors). Lines = mean over the area's plots,
+#          Nino (2016, 2024), 2050 without and with El Nino (today's rainfall until
+#          CHC-CMIP6 is read, survey-year trend to 2050; log-yield model). Lines = mean over the area's plots,
 #          bands = 95% interval of model draws (03f).
-#   Figure RC_trend2050 (personal report only, owner option C): the same areas,
-#     today's rainfall, survey-year trend extrapolated to 2050, against now.
-# Reads   pfpn_manuscript/tables/RC3_curves.csv, RC5_curves_trend2050.csv (03f);
+#   Figure RC_curves_additive (personal report only): the same curves from the model of
+#     yield itself (additive year trend), against the manuscript's log-yield curves.
+# Reads   pfpn_manuscript/tables/RC3_curves.csv, RC3_curves_additive.csv (03f);
 #         pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds; config.yml (response:)
 # Writes  pfpn_manuscript/figures/supplement/SR6_response_curves.{png,pdf} (+ _data.csv, _areas.gpkg)
-#         pfpn_manuscript/figures/report/RC_trend2050.{png,pdf}
+#         pfpn_manuscript/figures/report/RC_curves_additive.{png,pdf} (+ _data.csv)
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/04e_figures_response_curves.R")   (seconds), after 03f
 # Needs   install.packages(c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork", "sf", "terra", "ragg", "tibble"))
@@ -87,22 +87,14 @@ gc_ <- ggplot2::ggplot(cu, ggplot2::aes(N, yield, colour = scen, fill = scen, li
   theme_pub() + ggplot2::theme(legend.position = "bottom", panel.spacing.x = ggplot2::unit(4, "mm"))
 save_fig(ga + gc_ + patchwork::plot_layout(widths = c(0.28, 1)), file.path(sup_dir, "SR6_response_curves"), 183, 80)
 
-# ---- option C (personal report): survey-year trend extrapolated to 2050, today's rainfall --------
-tr <- tb("RC5_curves_trend2050.csv") |>
-  dplyr::bind_rows(tb("RC3_curves.csv") |> dplyr::filter(startsWith(scenario, "now"))) |>
-  dplyr::mutate(area = factor(area, area_lev),
-                when = ifelse(startsWith(scenario, "trend"), "2050 (year trend, today's rainfall)", "Now"),
-                en = ifelse(grepl("no El Nino", scenario), "no El Niño", "El Niño"),
-                scen = factor(paste0(when, ", ", en)))
-gt <- ggplot2::ggplot(tr, ggplot2::aes(N, yield, colour = en, fill = en, linetype = when)) +
-  ggplot2::geom_ribbon(ggplot2::aes(ymin = low, ymax = high), alpha = 0.10, colour = NA) +
-  ggplot2::geom_line(linewidth = 0.6) +
-  ggplot2::facet_wrap(~area, nrow = 1) +
-  ggplot2::scale_colour_manual(values = c(`no El Niño` = col[["blue"]], `El Niño` = col[["orange"]]), name = NULL) +
-  ggplot2::scale_fill_manual(values = c(`no El Niño` = col[["blue"]], `El Niño` = col[["orange"]]), name = NULL) +
-  ggplot2::scale_linetype_manual(values = c(Now = "solid", `2050 (year trend, today's rainfall)` = "22"), name = NULL) +
-  ggplot2::labs(x = "N rate (kg N per ha)", y = "Predicted maize yield (kg per ha)") +
-  theme_pub() + ggplot2::theme(legend.position = "bottom")
-save_fig(gt, file.path(rep_dir, "RC_trend2050"), 183, 75)
-
+# ---- personal report: the same curves on the additive yield scale (owner 2026-12-14 16h) --------------
+# RC3_curves_additive.csv (03f): yield modelled directly, so the year slope to 2050 is a constant shift in kg/ha
+# and curves can go below zero (dotted zero line); the manuscript figure above uses the log scale.
+other <- setdiff(c("log", "additive"), rp$curve_scale)
+ca <- tb(paste0("RC3_curves_", other, ".csv")) |>
+  dplyr::mutate(area = factor(area, area_lev), scen = factor(sc_lab[match(scenario, sc_lev)], sc_lab))
+stopifnot(!anyNA(ca$scen), !anyNA(ca$area))
+readr::write_csv(ca, file.path(rep_dir, paste0("RC_curves_", other, "_data.csv")))
+gt <- ggplot2::`%+%`(gc_, ca) + ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3, linetype = "dotted") + ggplot2::labs(tag = NULL)
+save_fig(gt, file.path(rep_dir, paste0("RC_curves_", other)), 183, 75)
 # ------------------------------- END OF SCRIPT --------------------------------

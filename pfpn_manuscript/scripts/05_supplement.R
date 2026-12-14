@@ -303,7 +303,19 @@ tabs <- list(
   pfp_by_n          = list(tb("R4_pfp_by_n_rate.csv"), "PFP-N by N-rate bin and source; trials at their tested rates (03e; Fig. 7b)"),
   trial_ae_season   = list(tb("R5_trial_ae_by_season.csv"), "Trial agronomic efficiency by season, El Nino vs other seasons (03e)"),
   ae_spatial        = list(tb("R6_ae_spatial_soil.csv"), "AE by matching under five spatial designs, with soil covariates (03e)"),
-  ae_spatial_balance = list(tb("R6_ae_balance.csv"), "Covariate balance of the spatial AE designs (03e)"))
+  ae_spatial_balance = list(tb("R6_ae_balance.csv"), "Covariate balance of the spatial AE designs (03e)"),
+  # owner comments on draft 2026-12-14_09h (03h_review_checks.R)
+  median_ci         = list(tb("RV1_median_ci_by_round.csv"), "National medians and geometric means of N rate, yield and PFP-N by round, EA-bootstrap 95% CI (03h)"),
+  gdd_models        = list(dplyr::bind_rows(tb("RV2_gdd_models.csv"), tb("RV2_gdd_variation.csv"), tb("RV2_controls_missing.csv")),
+                           "Growing degree days: trend with and without GDD, GDD coefficient, AIC, variation of GDD and missing covariates (03h)"),
+  svc_regions       = list(tb("RV3_svc_regions.csv"), "Mean local trend of PFP-N by region and differences between regions, 500 draws of the varying-slope model (03h)"),
+  ladder_shapley    = list(dplyr::bind_rows(tb("RV4_ladder_shapley.csv"), tb("RV4_ladder_subsets.csv")),
+                           "Robustness ladder in all orders: Shapley value and range of each decision, and trend for each of the 16 combinations (03h)"),
+  shelling_eia      = list(tb("RV5_shelling_eia_malawi.csv"), "Grain-to-cob ratio, Excellence in Agronomy 2022 survey, Malawi (03h)"),
+  stoten_zero       = list(tb("RV8_stoten_line_zero.csv"), "Straight line through the published series: year of zero response and value predicted for 2024 (03h)"),
+  ae_drought        = list(tb("RV6_ae_drought.csv"), "Approximate AE in El Nino and other rounds, and linear trend in AE (03h)"),
+  pfp_windows       = list(dplyr::bind_rows(tb("RV7_pfp_windows.csv"), tb("R4_pfp_by_n_rate.csv") |> dplyr::filter(grepl("trial", kind))),
+                           "PFP-N within +/-15% of each N rate (surveys, crop cuts) and trials at their tested rates (03h, 03e; Fig. 7b)"))
 id_cols <- c("hhid", "plot_id", "case_id", "panel_case_id", "lat", "lon", "latitude", "longitude", "ea_id", "X", "Y")
 for (nm in names(tabs)) if (any(names(tabs[[nm]][[1]]) %in% id_cols)) stop("table ", nm, " contains ID or GPS columns")
 num <- rd(p("pfpn_manuscript", "params", "supplement_numbering.csv")) |> dplyr::filter(kind == "ST") |> dplyr::arrange(number)

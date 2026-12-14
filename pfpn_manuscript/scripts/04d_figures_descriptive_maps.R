@@ -11,7 +11,8 @@
 #     2. TPS fitted to log(median) at the EA (or district) locations, weighted by the
 #        number of plots, smoothing chosen by generalised cross-validation (fields::Tps)
 #     3. surface predicted on a 0.05 deg grid, back-transformed (exp), shown only
-#        inside the maize mask (03e, R7) and within 60 km of a surveyed location
+#        inside Malawi's land border, inside the maize mask (03e, R7) and within
+#        60 km of a surveyed location
 #   One colour scale per variable for all rounds (so rounds can be compared), one
 #   legend per column, a scale bar once.
 # Reads   pfpn_manuscript/interim/analysis_plots.rds, interim/maize_mask.tif (03e);
@@ -67,6 +68,9 @@ adm1 <- sf::st_as_sf(terra::unwrap(readRDS(p(cfg$paths$gadm, "gadm41_MWI_1_pk.rd
 mask <- terra::rast(p(cfg$paths$interim, "maize_mask.tif"))
 g <- terra::rast(terra::ext(terra::vect(adm1)), resolution = 0.05, crs = "EPSG:4326")
 gm <- terra::resample(mask, g, method = "near")
+# owner comment 122 (2026-12-14): the MapSPAM mask reaches into Zambia, Mozambique and Lake Malawi; keep only cells
+# whose centre lies inside Malawi's land border so that colours sit inside the district borders drawn on top
+gm <- terra::mask(gm, terra::vect(adm1))
 gp <- terra::as.data.frame(gm, xy = TRUE, na.rm = TRUE)[, c("x", "y")]
 loc_all <- unique(med[, c("lon", "lat")])
 near <- function(px, py, lx, ly) vapply(seq_along(px), function(i) min(sqrt(((lx - px[i]) * 111 * cos(py[i] * pi / 180))^2 + ((ly - py[i]) * 111)^2)), numeric(1))

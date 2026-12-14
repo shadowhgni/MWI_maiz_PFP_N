@@ -1,0 +1,7 @@
+quantity,pct_year,low,high,p_below_zero,cells,share_cells_decline,share_cells_increase,panel,lab,sig
+"mean local slope, Central",-3.4298970505756476,-6.865227737738621,0.2502759668751908,0.966,1336,0.36676646706586824,NA,Mean local trend,Central,95% interval includes 0
+"mean local slope, North",-0.04872642793976034,-3.783107870927771,3.5736986231213352,0.504,1160,0,NA,Mean local trend,North,95% interval includes 0
+"mean local slope, South",-2.2125501180620955,-5.869280120533061,1.3556096708196463,0.872,1180,0.3364406779661017,NA,Mean local trend,South,95% interval includes 0
+"difference, Central minus North",-3.333538356600352,-4.463439228186472,-2.254091613561404,1,NA,NA,NA,Difference between regions,Central minus North,95% interval excludes 0
+"difference, Central minus South",-1.090925455193037,-2.2101230108780068,-0.05435800582688221,0.98,NA,NA,NA,Difference between regions,Central minus South,95% interval excludes 0
+"difference, North minus South",2.352497704208778,0.7906354735899956,3.757530179367597,0,NA,NA,NA,Difference between regions,North minus South,95% interval excludes 0

@@ -7,9 +7,9 @@
 
 **No robust evidence that maize response to nitrogen is declining in Malawi's maize fields**
 
-D-G J M Hougni [co-authors to be confirmed]. DRAFT 2026-12-14, for internal review.
+D-G J M Hougni [co-authors to be confirmed]. DRAFT for internal review.
 
-This file contains Supplementary Note 1, Supplementary Figs. 1–14 and the titles of Supplementary Tables 1–49. The tables themselves are provided in the workbook Supplementary_Tables.xlsx, one sheet per table (sheet ST01 holds Supplementary Table 1, and so on). All tables are aggregates; none contains household identifiers or coordinates. Items are numbered in the order in which the main text first cites them.
+This file contains Supplementary Note 1, Supplementary Figs. 1–17 and the titles of Supplementary Tables 1–56. The tables themselves are provided in the workbook Supplementary_Tables.xlsx, one sheet per table (sheet ST01 holds Supplementary Table 1, and so on). All tables are aggregates; none contains household identifiers or coordinates. Items are numbered in the order in which the main text first cites them.
 
 # Supplementary Note
 
@@ -21,7 +21,7 @@ Harvest. Shelling ratio for unshelled harvests: 0.75 kg grain per kg of World Ba
 
 Sample filters. N rate between 10 and 300 kg N ha^^−1^^. Robust outliers: |z| > 4 on log PFP-N within each survey round, with z computed from the median and the median absolute deviation.
 
-Covariates. Plots planted from August onwards belong to the season ending the following year. Planting day set to the 8th or 23rd for the first or second half of the month and to the 15th where the half was not recorded. Durations from planting to harvest outside 60–300 days were set to missing. Growing degree days with a base of 10 °C and a ceiling of 30 °C.
+Covariates. Plots planted from August onwards belong to the season ending the following year. Planting day set to the 8th or 23rd for the first or second half of the month and to the 15th where the half was not recorded. Durations from planting to harvest outside 60–300 days were set to missing. Growing degree days with a base of 10 °C and a ceiling of 30 °C (tested, not retained in the main model).
 
 Weather. 0.1° grid; baseline 1991–2020 for SPI, SPEI and rainfall anomalies; windows January–February, January–March and December–April (monthly indices), January–March and December–March (dekadal indices), January–March and November–April (aridity index); dry dekad: less than 20 mm.
 
@@ -37,7 +37,11 @@ Weather re-test and random forest. Random forest with 500 trees and minimum node
 
 [[FIG:figures/supplement/SR5_controlled_trend.png|165]]
 
-**[[SF#ctrl_trend]] | Change in PFP-N, yield and N rate relative to 2010, with and without covariates.** Change from 2010 (%, 95% CI) in each round from a spatial model with round effects and a spatial random field (survey weights, *n* = 11,381 cross-section plots). Blue, no covariates; orange, tier 1 covariates (January–March SPEI and its square, growing degree days between planting and harvest, organic fertilizer, planting month and improved seed). Crosses, reference round; filled circles, CI excludes zero; open circles, CI includes zero. Per-year trends (least-squares slope through the round effects; % per year, 95% CI), without and with covariates: PFP-N −2.06 (−2.39 to −1.73) and −2.16 (−2.53 to −1.78); yield −2.20 (−2.53 to −1.87) and −2.23 (−2.61 to −1.86); N rate −0.14 (−0.40 to +0.13) and −0.08 (−0.38 to +0.22).
+**[[SF#ctrl_trend]] | Change in PFP-N, yield and N rate relative to 2010, with and without covariates.** Change from 2010 (%, 95% CI) in each round from a spatial model with round effects and a spatial random field (survey weights, *n* = 11,609 cross-section plots). Blue, no covariates; orange, tier 1 covariates (January–March SPEI and its square, organic fertilizer, planting month and improved seed). Crosses, reference round; filled circles, CI excludes zero; open circles, CI includes zero. Per-year trends (least-squares slope through the round effects; % per year, 95% CI), without and with covariates: PFP-N −2.11 (−2.43 to −1.78) and −2.16 (−2.53 to −1.79); yield −2.20 (−2.53 to −1.88) and −2.23 (−2.60 to −1.86); N rate −0.10 (−0.36 to +0.17) and −0.08 (−0.37 to +0.22).
+
+[[FIG:figures/supplement/SR6_response_curves.png|165]]
+
+**[[SF#resp_curves]] | Predicted yield response to N in three areas.** **a**, Areas: survey plots within 60 km of Mzimba (North), Lilongwe (Central) and Zomba–Machinga (South). **b**, Predicted maize yield (kg ha^^−1^^) against N rate, mean over the area's plots (up to 400 per area), with 95% bands from 300 draws of the model. Model structure chosen among a spatial random forest and two spatial models by spatial-block cross-validation: sdmTMB with a spatial random field and a spatially varying N slope (district locations), fitted to log yield: log(yield) = b~0~ + b~1~N + b~2~N^^2^^ + c~1~R + c~2~R^^2^^ + c~3~CV + d~1~N×R + d~2~N×CV + improved seed + organic fertilizer + log plot area + f*t*, where R is January–March rainfall, CV the coefficient of variation of its nine dekads and *t* the survey year (centred on 2017). Predictions are back-transformed per plot as exp(η + σ^^2^^/2) and then averaged. Solid lines, today: mean rainfall of the 2010, 2013 and 2019 seasons (blue, no El Niño) or of 2016 and 2024 (orange, El Niño), *t* at 2017. Dashed lines, 2050: the same rainfall and coefficients with the survey-year trend (−22% per decade) extended to 2050; projected 2050 rainfall was not yet available.
 
 [[FIG:figures/supplement/SR3_weather_retest.png|165]]
 
@@ -91,6 +95,13 @@ Weather re-test and random forest. Random forest with 500 trees and minimum node
 
 **[[SF#gam]] | Persistent spatial pattern of PFP-N.** Smooth surface of longitude and latitude from a generalized additive model of log PFP-N with survey-round effects and an EA random effect, expressed as the percentage above or below the national level. White lines, regional boundaries.
 
+[[FIG:figures/supplement/SR7_local_trend_regions.png|165]]
+
+**[[SF#svc_regions]] | Local trend of PFP-N by region.** **a**, Mean of the local trends of Fig. 4a over the mapped cells of each region (% per year; median and 95% interval of 500 draws of the spatially varying slope and of its mean). **b**, Differences between regions (percentage points per year). Filled symbols, interval excludes zero; open symbols, interval includes zero.
+
+[[FIG:figures/supplement/SR8_ladder_orders.png|165]]
+
+**[[SF#ladder_orders]] | Order of the robustness ladder.** **a**, Trend of PFP-N (% per year) as the four decisions (H, World Bank conversion factors; M, area corrections, yield caps and N window; S, sole maize only; F, flagged plots and robust outliers removed) are added one at a time, starting from label units only (L1), for all 24 orders (grey) and for the order used in the paper (black). **b**, Effect of each decision on the trend (percentage points per year): average over the 24 orders (Shapley value; black point), effect in the order used in the paper (orange cross) and range across orders (grey bar).
 \newpage
 
 # Supplementary Tables
@@ -103,7 +114,11 @@ Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 
 [[ST#maps_medians]]. National median N rate, maize yield and PFP-N by survey round, with the numbers of plots and of locations (numbers behind Fig. 2).
 
+[[ST#median_ci]]. National median and geometric mean of N rate, maize yield and PFP-N by survey round, with 95% confidence intervals from 1,000 bootstrap resamples of EAs, on the plots of the maps of Fig. 2.
+
 [[ST#climate_round]]. Mean of each of the 18 weather indices by survey round.
+
+[[ST#gdd_models]]. Growing degree days: trend of PFP-N with and without growing degree days in the spatial model, coefficient of growing degree days and AIC; variation of growing degree days by round; plots lacking a covariate.
 
 [[ST#ctrl_covariates]]. Coefficients of the covariates in the spatial model of log PFP-N (equation 1).
 
@@ -137,6 +152,8 @@ Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 
 [[ST#shelling_evidence]]. Measured grain-to-cob weight ratios in trials and crop cuts.
 
+[[ST#shelling_eia]]. Grain-to-cob weight ratio in the 2022 Excellence in Agronomy survey in Kasungu and Lilongwe, Malawi.
+
 [[ST#shelling_sens]]. Trend of PFP-N for each shelling ratio, with the sample rebuilt from raw data (estimates per decade; divide by 10 for per year).
 
 [[ST#implied_ratio]]. Survey-implied grain per kilogram of World Bank cob weight, by harvest unit.
@@ -147,15 +164,19 @@ Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 
 [[ST#sources]]. PFP-N by data source.
 
-[[ST#pfp_by_n]]. PFP-N by N-rate class and data source; trials at their tested rates.
+[[ST#pfp_windows]]. PFP-N (median and interquartile range) of national-survey and crop-cut plots within ±15% of each N rate, and of trials at their tested rates.
 
 [[ST#burke_type]]. Approximate agronomic efficiency and marginal product of N from a quadratic production function with a soil-carbon threshold and EA effects, in the style of Burke et al. (2022, World Development): by round in the cross-sections and pooled within panel households, with 95% CI from 200 EA bootstrap resamples and the soil-carbon threshold.
 
 [[ST#stoten_loo]]. Slope of the published Malawi series when each study is omitted.
 
+[[ST#stoten_zero]]. Straight line through the published Malawi series: slope, year at which it reaches zero response (95% interval from 10,000 draws of the line coefficients) and value predicted for 2024, for all seven points and without the earliest studies.
+
 [[ST#ae]]. Approximate agronomic efficiency of N in the surveys (three estimators, by round and pooled; unfertilized plots as the zero-N counterfactual) and in trials.
 
 [[ST#ae_spatial]]. Agronomic efficiency under five spatial matching designs with soil covariates.
+
+[[ST#ae_drought]]. Approximate agronomic efficiency of N in the El Niño rounds (2016, 2024) and in the other rounds, by estimator, and linear trend in AE across rounds.
 
 [[ST#unfert]]. Yields and organic fertilizer use on unfertilized and fertilized plots, by survey round.
 
@@ -170,6 +191,8 @@ Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 [[ST#area_rules]]. Plots affected by each plot-area rule.
 
 [[ST#sample_ladder]]. Plots, households and median PFP-N by data source, survey round and ladder rung.
+
+[[ST#ladder_shapley]]. Robustness ladder in all orders: average effect of each decision over the 24 orders (Shapley value), smallest and largest effect, effect in the order used in the paper, and the trend for each of the 16 combinations of decisions.
 
 [[ST#wave_levels]]. Survey-weighted geometric means by survey round, for Malawi and its regions.
 
@@ -190,6 +213,8 @@ Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 [[ST#ctrl_waves]]. Survey-round effects relative to 2010, with and without covariates (numbers behind [[SF:ctrl_trend]]).
 
 [[ST#ctrl_svc]]. Summary of the spatially varying trend (Fig. 4a).
+
+[[ST#svc_regions]]. Mean local trend of PFP-N in each region and differences between regions, from 500 draws of the spatially varying slope.
 
 [[ST#ae_balance]]. Covariate balance for agronomic efficiency.
 
