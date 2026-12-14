@@ -1,0 +1,151 @@
+# ==============================================================================
+# run_all.R - rebuild the whole PFP-N manuscript pipeline, in order, from the
+#             compiled survey data to every table, figure, map and the Word files
+# ------------------------------------------------------------------------------
+# What it does
+#   Runs each step script below with source() in its own environment, in the
+#   order of their inputs and outputs, prints "step i of N, elapsed, step time"
+#   and logs it to logs/run_log.txt. A failing step is written to logs/errors.csv
+#   and stops the run (later steps need its outputs), naming the step to resume
+#   from. At the end it writes pfpn_manuscript/interim/MANIFEST.csv: every
+#   processed (plot-level) data file with size, date and md5, and the step that
+#   writes it. The Python steps (Word documents) are printed as commands to run
+#   after this script, because R does not call Python here.
+#
+#   Steps (id: script - what it produces)
+#     01  : 01_area_rules.R            plot-area rules             -> interim/area_rules_plots.rds
+#     01b : 01b_harvest_units.R        harvest unit conversion     -> interim/harvest_wb_kg.rds
+#     02  : 02_build_sample.R          replay of decisions, ladder -> interim/analysis_plots.rds (MAIN PROCESSED DATA)
+#     03  : 03_analyses.R              trends, variance, sources, AE -> tables H*, interim/models.rds
+#     03b : 03b_shelling_sensitivity.R rebuild per shelling ratio  -> interim/sens/*.rds, tables S_*
+#     01c : 01c_survey_covariates.R    planting, seed, residues    -> interim/survey_covariates.rds
+#     01d : 01d_climate_covariates.R   SPEI/SPI/rain, GDD          -> interim/climate_covariates.rds
+#     01e : 01e_select_climate_index.R choice of main index        -> tables/S_climate_index_selection.csv
+#     03c : 03c_controlled_trend.R     sdmTMB controlled trend     -> tables C*, interim/svc_grid.rds   (~15 min)
+#     00a : 00_get_chirps_dekadal.R    download 240 dekadal rasters (once; skipped if present)
+#     00b : 00_get_soilgrids_mwi.R     SoilGrids for Malawi (once; skipped if present)
+#     01f : 01f_weather_extra.R        dekadal CV, dry dekads, aridity -> interim/weather_extra.rds
+#     03e : 03e_revision_checks.R      checks R1-R7                -> tables R*, interim/maize_mask.tif
+#     03d : 03d_weather_retest.R       weather re-test, RF + SHAP  -> tables W*, interim/w5_shap.rds  (~30 min)
+#     01g : 01g_rain_2050.R            Jan-Mar rain now + 2050 SSP2-4.5 -> interim/rain2050_*.rds (internet on first run)
+#     03g : 03g_burke_type.R           Burke-type production-function AE -> tables B1_*
+#     03f : 03f_response_curves.R      model choice + N response curves  -> tables RC*  (~20 min)
+#     04  : 04_figures.R               Figs 1, 3, 5, 6, 7, 8 (maps included)
+#     04b : 04b_figures_controlled.R   Fig 4 (local-trend map), Supplementary Fig SR5 (controlled trend)
+#     04c : 04c_figures_revision.R     Supplementary Figs SR1-SR4
+#     04d : 04d_figures_descriptive_maps.R Fig 2 (median N rate, yield, PFP-N maps)
+#     04e : 04e_figures_response_curves.R  Supplementary Fig SR6 (response curves), report figure RC_trend2050
+#     05  : 05_supplement.R            Supplementary Figs S1-S9 + Supplementary_Tables.xlsx
+#     06  : 06_text_numbers.R          numbers quoted in the text
+# Reads   pfpn_compiled/pfpn_unified.rds and pfpn_compiled/lsms_maize_plotcrop.rds
+#         (from pfpn_scripts/02.pfpn_compile.R), pfpn_compiled/raw/... (LSMS, CHIRPS,
+#         TerraClimate, GADM, CAROB), pfpn_analysis_2/tables/8_aue_estimates.csv
+#         (from pfpn_scripts/04.pfpn_analysis_2.R), MapSPAM rasters (config.yml)
+# Writes  everything the step scripts write (see each header);
+#         pfpn_manuscript/interim/MANIFEST.csv; logs/run_log.txt, logs/errors.csv
+# Run     open R in the project root (PFP_N_MWI/), not as Administrator, then
+#           source("pfpn_manuscript/scripts/run_all.R")                 # all steps
+#         to resume from a step (e.g. after a failure in 03c):
+#           Sys.setenv(PFPN_FROM = "03c"); source("pfpn_manuscript/scripts/run_all.R")
+#         to run only some steps:
+#           Sys.setenv(PFPN_ONLY = "04,04b,04c,05"); source("pfpn_manuscript/scripts/run_all.R")
+#         From a terminal (PowerShell):
+#           & "C:\Program Files\R\R-4.6.1\bin\R.exe" --vanilla -e "source('pfpn_manuscript/scripts/run_all.R')"
+#         Whole run about 1 h 15 min on the owner's PC (03d about 30 min, 03c about 15 min).
+# Needs   install.packages(c("cobalt", "dplyr", "fields", "fixest", "fmesher", "ggplot2", "haven", "here",
+#           "lme4", "MatchIt", "mgcv", "patchwork", "purrr", "ragg", "ranger", "readr", "scales",
+#           "sdmTMB", "sf", "SPEI", "stringr", "terra", "tibble", "tidyr", "treeshap", "WeightIt",
+#           "writexl", "yaml"))   (all installed on the owner's PC, checked 2026-12-13)
+#         (each step checks its own packages in its first second and names any missing one);
+#         base packages: stats, utils, tools. Internet only for steps 00a, 00b and the first run of 01g.
+#         OneDrive must be running if the inputs are online-only files.
+# ==============================================================================
+
+rm(list = ls())
+
+pkgs <- c("here", "yaml", "tools")
+miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
+
+scr <- function(f) here::here("pfpn_manuscript", "scripts", f)
+cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+dir.create(here::here("logs"), showWarnings = FALSE)
+log_line <- function(...) {
+  msg <- paste0(format(Sys.time(), "%Y-%m-%dT%H:%M:%S"), " [run_all] ", ...)
+  message(msg); cat(msg, "\n", file = here::here("logs", "run_log.txt"), append = TRUE)
+}
+log_error <- function(step, file, err) {
+  f <- here::here("logs", "errors.csv")
+  if (!file.exists(f)) cat("time,skill,step,unit,file,error\n", file = f)
+  cat(sprintf("%s,run_all,%s,,%s,\"%s\"\n", format(Sys.time(), "%Y-%m-%dT%H:%M:%S"), step, file,
+              gsub("\"", "'", gsub("[\r\n]+", " ", err))), file = f, append = TRUE)
+}
+
+steps <- data.frame(
+  id = c("01", "01b", "02", "03", "03b", "01c", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "04", "04b", "04c", "04d", "04e", "05", "06"),
+  file = c("01_area_rules.R", "01b_harvest_units.R", "02_build_sample.R", "03_analyses.R", "03b_shelling_sensitivity.R",
+           "01c_survey_covariates.R", "01d_climate_covariates.R", "01e_select_climate_index.R", "03c_controlled_trend.R",
+           "00_get_chirps_dekadal.R", "00_get_soilgrids_mwi.R", "01f_weather_extra.R", "03e_revision_checks.R",
+           "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R",
+           "04_figures.R", "04b_figures_controlled.R", "04c_figures_revision.R", "04d_figures_descriptive_maps.R", "04e_figures_response_curves.R",
+           "05_supplement.R", "06_text_numbers.R"),
+  stringsAsFactors = FALSE)
+stopifnot(all(file.exists(scr(steps$file))))
+
+# downloads run once: skipped when their outputs are already on disk
+dek_dir  <- here::here(cfg$climate$chirps_dekadal_dir)
+soil_ok  <- all(file.exists(here::here(c(cfg$revision$soil_soc, cfg$revision$soil_clay, cfg$revision$soil_ph))))
+skip_dl  <- c(`00a` = dir.exists(dek_dir) && length(list.files(dek_dir, pattern = "\\.tif\\.gz$")) >= 240, `00b` = soil_ok)
+
+from <- Sys.getenv("PFPN_FROM", ""); only <- Sys.getenv("PFPN_ONLY", "")
+run <- rep(TRUE, nrow(steps))
+if (nzchar(from)) {
+  if (!from %in% steps$id) stop("PFPN_FROM = '", from, "' is not a step id: ", paste(steps$id, collapse = ", "), call. = FALSE)
+  run <- seq_len(nrow(steps)) >= match(from, steps$id)
+}
+if (nzchar(only)) {
+  ids <- trimws(strsplit(only, ",")[[1]])
+  bad <- setdiff(ids, steps$id)
+  if (length(bad) > 0) stop("PFPN_ONLY has unknown step ids: ", paste(bad, collapse = ", "), call. = FALSE)
+  run <- steps$id %in% ids
+}
+for (k in names(skip_dl)) if (skip_dl[[k]] && run[steps$id == k] && !nzchar(only)) {
+  run[steps$id == k] <- FALSE; log_line("step ", k, " skipped: its downloads are already on disk")
+}
+
+t0 <- Sys.time(); todo <- which(run)
+log_line("starting ", length(todo), " of ", nrow(steps), " steps", if (nzchar(from)) paste0(" from ", from) else "")
+for (j in seq_along(todo)) {
+  i <- todo[j]; t1 <- Sys.time()
+  log_line("step ", j, " of ", length(todo), " [", steps$id[i], "] ", steps$file[i], " ...")
+  ok <- tryCatch({ source(scr(steps$file[i]), local = new.env(parent = globalenv())); TRUE },
+                 error = function(e) { log_error(steps$id[i], steps$file[i], conditionMessage(e)); e })
+  if (!isTRUE(ok)) {
+    stop("step ", steps$id[i], " (", steps$file[i], ") failed: ", conditionMessage(ok),
+         "\nFix it, then resume with: Sys.setenv(PFPN_FROM = \"", steps$id[i], "\"); source(\"pfpn_manuscript/scripts/run_all.R\")",
+         call. = FALSE)
+  }
+  el <- as.numeric(difftime(Sys.time(), t0, units = "mins")); st <- as.numeric(difftime(Sys.time(), t1, units = "mins"))
+  log_line("step ", j, " of ", length(todo), " [", steps$id[i], "] done in ", round(st, 1), " min; elapsed ", round(el, 1),
+           " min; steps left ", length(todo) - j)
+}
+
+# ---- manifest of the processed (plot-level) data --------------------------------------------
+writer <- c(area_rules_plots.rds = "01", harvest_wb_kg.rds = "01b", analysis_plots.rds = "02", models.rds = "03",
+            survey_covariates.rds = "01c", climate_covariates.rds = "01d", svc_grid.rds = "03c", weather_extra.rds = "01f",
+            r3_yield_by_group.rds = "03e", maize_mask.tif = "03e", w5_shap.rds = "03d")
+fi <- list.files(here::here(cfg$paths$interim), recursive = TRUE, full.names = TRUE)
+fi <- fi[!grepl("MANIFEST\\.csv$", fi)]
+man <- data.frame(file = sub(paste0("^", here::here(), "/"), "", fi), bytes = file.size(fi),
+                  modified = format(file.mtime(fi), "%Y-%m-%d %H:%M"), md5 = unname(tools::md5sum(fi)),
+                  written_by_step = ifelse(basename(fi) %in% names(writer), writer[basename(fi)],
+                                           ifelse(grepl("/sens/", fi), "03b", "")),
+                  stringsAsFactors = FALSE)
+utils::write.csv(man, here::here(cfg$paths$interim, "MANIFEST.csv"), row.names = FALSE)
+log_line("manifest of ", nrow(man), " processed files written to ", file.path(cfg$paths$interim, "MANIFEST.csv"))
+log_line("all done in ", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), " min. Word files: run, in PowerShell from the project root:")
+message("  python pfpn_manuscript/scripts/08_build_docx.py \"NF_analysis_PFPN_Malawi:<date>.NF_analysis_PFPN_Malawi\" \"NF_analysis_PFPN_Malawi_SI:<date>.NF_analysis_PFPN_Malawi_SI\"\n",
+        "  python pfpn_manuscript/scripts/09_report_annex.py <date>_CGSpace_report:<date>_CGSpace_report\n",
+        "  python pfpn_manuscript/scripts/09_report_annex.py <date>_personal_report:<date>_personal_report")
+
+# ------------------------------- END OF SCRIPT --------------------------------

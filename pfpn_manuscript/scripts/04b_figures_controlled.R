@@ -2,22 +2,22 @@
 # 04b_figures_controlled.R - figures of the controlled trend (03c_controlled_trend.R)
 # ------------------------------------------------------------------------------
 # What it does (183 mm wide, 7 pt, same style as 04_figures.R)
-#   Fig 7  Controlled trend. Change from 2010 (%, back-transformed from the log
+#   Fig 3  Controlled trend (Fig 7 before the 2026-12-13 renumbering by citation order). Change from 2010 (%, back-transformed from the log
 #          model, 95% CI) in PFP-N, yield and N rate at each survey round,
 #          Model 1 (sdmTMB: round effects + spatial random field, IHS weights).
 #          Blue = no controls, orange = tier 1 controls (rainfall/water stress
 #          SPEI Jan-Mar, growing degree days, organic fertiliser, planting
 #          month, improved seed), on the same plots. Solid symbol = CI
 #          excludes 0; open = it does not. Text = per-year trend (% per year).
-#   Fig 8  (a) Local trend of PFP-N (% per year) from Model 2 (spatially
+#   Fig 4  (Fig 8 before 2026-12-13) (a) Local trend of PFP-N (% per year) from Model 2 (spatially
 #          varying slope), cells within config svc_map_max_km (60 km) of a field location;
 #          (b) per-year trend of PFP-N with controls across estimators and
 #          robustness checks (solid = CI excludes 0).
 # Reads   pfpn_manuscript/tables/C1_controlled_trend.csv, C2_wave_effects.csv,
-#         C5_robustness_controlled.csv; interim/svc_grid.rds;
+#         C5_robustness_controlled.csv; interim/svc_grid.rds; interim/maize_mask.tif (03e, R7);
 #         pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds
-# Writes  pfpn_manuscript/figures/Fig7_controlled_trend.{png,pdf},
-#         Fig8_local_trend_and_checks.{png,pdf}
+# Writes  pfpn_manuscript/figures/supplement/SR5_controlled_trend.{png,pdf} (main Fig 3 until 2026-12-13),
+#         Fig4_local_trend_and_checks.{png,pdf}, Fig4a_local_trend_masked.csv
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/04b_figures_controlled.R")   (after 03c)
 # Needs   install.packages(c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork",
@@ -62,7 +62,7 @@ spec_lab <- c(uncontrolled = "No controls", `tier 1` = "Controls (tier 1)")
 spec_col <- c(`No controls` = col[["blue"]], `Controls (tier 1)` = col[["orange"]])
 out_lev <- c("PFP-N", "Yield", "N rate")
 
-# ---- Fig 7 -------------------------------------------------------------------------------------
+# ---- Fig 3 (controlled trend) -------------------------------------------------------------------------------------
 w <- tb("C2_wave_effects.csv") |>
   dplyr::filter(model == "Model 1 sdmTMB", controls %in% names(spec_lab)) |>
   dplyr::mutate(spec = factor(spec_lab[controls], spec_lab), outcome = factor(outcome, out_lev),
@@ -86,11 +86,18 @@ g7 <- ggplot2::ggplot(w, ggplot2::aes(x, pct, colour = spec)) +
   ggplot2::scale_x_continuous(breaks = c(2010, 2013, 2016, 2019, 2024), limits = c(2009, 2025)) +
   ggplot2::labs(x = "Survey year", y = "Change from 2010 (%)") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", panel.spacing.x = ggplot2::unit(4, "mm"))
-save_fig(g7, "Fig7_controlled_trend", h_mm = 85)
+save_fig(g7, "supplement/SR5_controlled_trend", h_mm = 85)   # moved to the Supplement (owner D3, 2026-12-14)
 
-# ---- Fig 8 -------------------------------------------------------------------------------------
+# ---- Fig 4 (local trend and checks) -------------------------------------------------------------------------------------
 adm1 <- sf::st_as_sf(terra::unwrap(readRDS(p(cfg$paths$gadm, "gadm41_MWI_1_pk.rds"))))
 svc <- readRDS(p(cfg$paths$interim, "svc_grid.rds"))
+# maize mask (owner comment 122): keep cells where MapSPAM maize harvested area >= revision: maize_mask_min_share
+# of the cell (mean of MapSPAM 2010, 2017, 2020; written by 03e_revision_checks.R, R7)
+mask <- terra::rast(p(cfg$paths$interim, "maize_mask.tif"))
+n0 <- nrow(svc)
+svc <- svc[!is.na(terra::extract(mask, as.matrix(svc[, c("lon", "lat")]))[, 1]), ]
+message("Fig 8a: ", nrow(svc), " of ", n0, " cells inside the maize mask")
+readr::write_csv(svc[, c("lon", "lat", "pct_year")], file.path(fig_dir, "Fig4a_local_trend_masked.csv"))   # data behind the panel
 lim <- max(abs(stats::quantile(svc$pct_year, c(.02, .98))))
 g8a <- ggplot2::ggplot() +
   ggplot2::geom_raster(data = svc, ggplot2::aes(lon, lat, fill = pct_year)) +
@@ -150,6 +157,6 @@ g8b <- ggplot2::ggplot(fb, ggplot2::aes(pct, lab, colour = spec)) +
   ggplot2::guides(colour = ggplot2::guide_legend(nrow = 2)) +
   theme_pub() + ggplot2::theme(legend.position = "bottom", legend.box = "vertical", legend.justification = "right", panel.grid.major.y = ggplot2::element_blank(),
                                axis.text.y = ggplot2::element_text(size = 6), strip.text.y = ggplot2::element_text(size = 6, face = "bold", angle = 0, hjust = 0))
-save_fig(g8a + g8b + patchwork::plot_layout(widths = c(0.8, 1)), "Fig8_local_trend_and_checks", h_mm = 140)
+save_fig(g8a + g8b + patchwork::plot_layout(widths = c(0.8, 1)), "Fig4_local_trend_and_checks", h_mm = 140)
 
 # ------------------------------- END OF SCRIPT --------------------------------

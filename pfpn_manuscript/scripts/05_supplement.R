@@ -23,8 +23,13 @@
 #   S8 Covariate balance for agronomic efficiency (standardised mean differences
 #      before and after matching / entropy balancing).
 #   S9 Survey-implied grain per World Bank cob weight, by harvest unit.
+#   (Figure file names keep these S1-S9 labels; their Supplementary Fig. numbers in the
+#   manuscript follow first citation and are listed in params/supplement_numbering.csv.)
 #   Tables: one workbook, one sheet per table (aggregates only, no IDs or GPS),
 #   with a README sheet listing each table, its source script and its meaning.
+#   Sheets are ST01, ST02, ... = Supplementary Table 1, 2, ... in the order of first
+#   citation in the Nature Food source (params/supplement_numbering.csv, written by
+#   08_build_docx.py); the script stops if a cited table has no source csv.
 # Reads   pfpn_manuscript/params/config.yml, params/shelling_ratio_evidence.csv
 #         pfpn_manuscript/tables/*.csv; pfpn_manuscript/decisions/pfpn_decision_log.csv
 #         pfpn_manuscript/interim/analysis_plots.rds, interim/models.rds (not in git)
@@ -33,7 +38,8 @@
 #         pfpn_manuscript/supplement/Supplementary_Tables.xlsx
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/05_supplement.R")
-#         after 02, 03, 03b, 01c, 01d, 01e, 03c and 04.
+#         after 02, 03, 03b, 01c, 01d, 01e, 03c, 03d, 03e, 04 and 08_build_docx.py (numbering).
+#         Also reads params/supplement_numbering.csv and tables W*_*.csv, R*_*.csv.
 # Needs   install.packages(c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork", "sf",
 #                            "terra", "ragg", "scales", "mgcv", "writexl", "tibble", "stringr", "tidyr"))
 #         base packages: grDevices, stats, utils. Font Arial.
@@ -243,43 +249,69 @@ message("Fig S9 caption note: ", note_s9)   # units left out of the plot, for th
 save_fig(gs9, "FigS9_implied_ratio_by_unit", w_mm = 120, h_mm = 55)
 
 # ---- Supplementary tables workbook ----------------------------------------------
+# Tables are keyed by the [[ST:key]] tags of the Nature Food source (drafts/src/NF_analysis_PFPN_Malawi.md).
+# Their numbers come from params/supplement_numbering.csv, written by 08_build_docx.py in the order in which
+# the manuscript first cites each table (2026-12-13). Sheets are named ST01, ST02, ... in that order.
+rd <- function(f) readr::read_csv(f, show_col_types = FALSE)
 tabs <- list(
-  S1_decision_log     = list(readr::read_csv(p(cfg$paths$decisions, "pfpn_decision_log.csv"), show_col_types = FALSE),
-                             "Owner's cleaning decisions, replayed by 02_build_sample.R (decisions/pfpn_decision_log.csv)"),
-  S2_sample_ladder    = list(tb("sample_ladder.csv"), "Plots, households and median PFP-N per source, wave and ladder rung (02)"),
-  S3_decision_effects = list(tb("decision_effects.csv"), "Rows changed by each decision (02)"),
-  S4_wb_maize_factors = list(tb("S_wb_maize_factors.csv"), "World Bank kg per unit, shelled vs unshelled maize (03b)"),
-  S5_shelling_evidence = list(readr::read_csv(p("pfpn_manuscript", "params", "shelling_ratio_evidence.csv"), show_col_types = FALSE),
-                              "Grain / cob weight in the owner's trials and crop cuts (params/shelling_ratio_evidence.csv)"),
-  S6_trend_models     = list(tb("H1_trend_models.csv"), "Wave levels and trends: PFP-N, yield, N rate; cross-sections and panel (03)"),
-  S7_wave_levels      = list(tb("H1_wave_levels.csv"), "Geometric means by wave, Malawi and regions (03)"),
-  S8_wave_contrasts   = list(tb("Fig2_wave_contrasts.csv"), "Numbers behind Fig. 2 (04)"),
-  S9_variance         = list(tb("H3_variance_decomposition.csv"), "Variance decomposition of log PFP-N (03)"),
-  S10_ladder          = list(tb("ladder_trend_verdicts.csv"), "Trend per ladder rung and sensitivity (03)"),
-  S11_shelling_sens   = list(tb("S_shelling_sensitivity.csv"), "Trend per shelling ratio, full rebuild (03b; estimate and pct_per_decade are per decade: per year = estimate / 10)"),
-  S12_implied_ratio   = list(tb("S_unshelled_implied_ratio.csv"), "Survey-implied grain per World Bank cob weight, by unit (03b)"),
-  S13_sources         = list(tb("H4_pfp_by_source.csv"), "PFP-N by data source (03)"),
-  S14_stoten_points   = list(readr::read_csv(p(cfg$paths$stoten_points), show_col_types = FALSE),
-                             "Points of Burke et al. 2022 STOTEN Fig. 2 as reported in its text (params/stoten2022_points.csv)"),
-  S15_stoten_loo      = list(tb("H4_stoten_slope_leave_one_out.csv"), "Slope of the published series, leave one out (03)"),
-  S16_ae              = list(tb("H5_agronomic_efficiency.csv"), "Agronomic efficiency of N: survey and trials (03)"),
-  S17_ae_balance      = list(tb("H5_balance.csv"), "Covariate balance for AE (03)"),
-  S18_heaping         = list(tb("S_heaping.csv"), "Rounding of N and harvest quantities (03)"),
-  S19_gam             = list(tb("S_gam_spatial.csv"), "Spatial GAM of log PFP-N (03)"),
-  S20_harvest_units   = list(tb("harvest_units_by_wave.csv"), "Harvest units and conversion route by wave (01b)"),
-  S21_area_rules      = list(tb("area_rules_summary.csv"), "Plot-area rules: plots per rule (01)"),
-  S22_covariates      = list(tb("S_covariates_by_round.csv"), "Survey covariates by round: season, planting, duration, seed, residue, tillage (01c)"),
-  S23_climate         = list(tb("S_climate_by_round.csv"), "Climate indices and growing degree days by round, location source (01d)"),
-  S24_climate_select  = list(tb("S_climate_index_selection.csv"), "Choice of the climate index: leave-one-season-out RMSE of log yield and log PFP-N (01e)"),
-  S25_ctrl_sample     = list(tb("C0_sample_controlled.csv"), "Plots per round in the controlled models (03c)"),
-  S26_ctrl_trend      = list(tb("C1_controlled_trend.csv"), "Controlled trend: per-year trend and change 2010-2024, all estimators (03c)"),
-  S27_ctrl_waves      = list(tb("C2_wave_effects.csv"), "Round effects relative to 2010, with and without controls (03c; numbers behind Fig. 7)"),
-  S28_ctrl_covariates = list(tb("C3_covariate_effects.csv"), "Coefficients of the controls in Model 1 (03c)"),
-  S29_ctrl_spatial    = list(tb("C4_spatial_parameters.csv"), "Spatial random field: range and SD, Model 1 (03c)"),
-  S30_ctrl_robust     = list(tb("C5_robustness_controlled.csv"), "Controlled per-year trend of PFP-N under robustness checks (03c)"),
-  S31_ctrl_svc        = list(tb("C6_svc_slope_summary.csv"), "Model 2: spatially varying trend, map summary (03c)"))
-id_cols <- c("hhid", "plot_id", "case_id", "panel_case_id", "lat", "lon", "latitude", "longitude", "ea_id")
+  decision_log      = list(rd(p(cfg$paths$decisions, "pfpn_decision_log.csv")), "Owner's cleaning decisions, replayed by 02_build_sample.R (decisions/pfpn_decision_log.csv)"),
+  sample_ladder     = list(tb("sample_ladder.csv"), "Plots, households and median PFP-N per source, wave and ladder rung (02)"),
+  decision_effects  = list(tb("decision_effects.csv"), "Rows changed by each decision (02)"),
+  wb_factors        = list(tb("S_wb_maize_factors.csv"), "World Bank kg per unit, shelled vs unshelled maize (03b)"),
+  shelling_evidence = list(rd(p("pfpn_manuscript", "params", "shelling_ratio_evidence.csv")), "Grain / cob weight in the owner's trials and crop cuts (params/shelling_ratio_evidence.csv)"),
+  trend_models      = list(tb("H1_trend_models.csv"), "Wave levels and trends: PFP-N, yield, N rate; cross-sections and panel (03)"),
+  wave_levels       = list(tb("H1_wave_levels.csv"), "Geometric means by wave, Malawi and regions (03)"),
+  wave_contrasts    = list(tb("Fig2_wave_contrasts.csv"), "Numbers behind Fig. 3 (04)"),
+  variance          = list(tb("H3_variance_decomposition.csv"), "Variance decomposition of log PFP-N (03; Fig. 5)"),
+  ladder            = list(tb("ladder_trend_verdicts.csv"), "Trend per ladder rung and sensitivity (03; Fig. 6a)"),
+  shelling_sens     = list(tb("S_shelling_sensitivity.csv"), "Trend per shelling ratio, full rebuild (03b; estimate and pct_per_decade are per decade: per year = estimate / 10)"),
+  implied_ratio     = list(tb("S_unshelled_implied_ratio.csv"), "Survey-implied grain per World Bank cob weight, by unit (03b)"),
+  sources           = list(tb("H4_pfp_by_source.csv"), "PFP-N by data source (03)"),
+  stoten_points     = list(rd(p(cfg$paths$stoten_points)), "Points of Burke et al. 2022 STOTEN Fig. 2 as reported in its text (params/stoten2022_points.csv)"),
+  stoten_loo        = list(tb("H4_stoten_slope_leave_one_out.csv"), "Slope of the published series, leave one out (03)"),
+  ae                = list(tb("H5_agronomic_efficiency.csv"), "Approximate agronomic efficiency of N: survey and trials (03; Fig. 8)"),
+  burke_type        = list(tb("B1_burke_type_ae.csv"), "Production-function AE and marginal product in the style of Burke et al. 2022 WD, with soil-carbon threshold (03g; Fig. 8)"),
+  maps_medians      = list(rd(p(cfg$paths$figures, "Fig2_descriptive_maps_medians.csv")), "National medians of N rate, yield and PFP-N by round; plots and locations (04d; Fig. 2)"),
+  ae_balance        = list(tb("H5_balance.csv"), "Covariate balance for AE (03)"),
+  heaping           = list(tb("S_heaping.csv"), "Rounding of N and harvest quantities (03)"),
+  gam               = list(tb("S_gam_spatial.csv"), "Spatial GAM of log PFP-N (03)"),
+  harvest_units     = list(tb("harvest_units_by_wave.csv"), "Harvest units and conversion route by wave (01b)"),
+  area_rules        = list(tb("area_rules_summary.csv"), "Plot-area rules: plots per rule (01)"),
+  covariates        = list(tb("S_covariates_by_round.csv"), "Survey covariates by round: season, planting, duration, seed, residue, tillage (01c)"),
+  climate_location  = list(tb("S_climate_by_round.csv"), "Climate indices and growing degree days by round, and how each plot was located (01d)"),
+  climate_round     = list(tb("W0_index_round_means.csv"), "All 18 weather indices: mean by survey round on the controlled sample (01d, 01f, 03d)"),
+  index_selection   = list(tb("S_climate_index_selection.csv"), "Choice of the main climate index, fixed in advance: leave-one-season-out RMSE (01e)"),
+  index_loso        = list(tb("W1_loso_all_indices.csv"), "All 18 indices: leave-one-round-out prediction of log yield and log PFP-N (03d)"),
+  ctrl_sample       = list(tb("C0_sample_controlled.csv"), "Plots per round in the controlled models (03c)"),
+  ctrl_trend        = list(tb("C1_controlled_trend.csv"), "Controlled trend: per-year trend and change 2010-2024, all estimators (03c)"),
+  ctrl_waves        = list(tb("C2_wave_effects.csv"), "Round effects relative to 2010, with and without controls (03c; numbers behind the Supplementary figure of the controlled trend)"),
+  ctrl_covariates   = list(tb("C3_covariate_effects.csv"), "Coefficients of the controls in Model 1 (03c)"),
+  ctrl_spatial      = list(tb("C4_spatial_parameters.csv"), "Spatial random field: range and SD, Model 1 (03c)"),
+  ctrl_robust       = list(tb("C5_robustness_controlled.csv"), "Controlled per-year trend of PFP-N under robustness checks (03c; Fig. 4b)"),
+  ctrl_svc          = list(tb("C6_svc_slope_summary.csv"), "Model 2: spatially varying trend, map summary (03c; Fig. 4a)"),
+  weather_retest    = list(tb("W2_index_round_fe.csv"), "Each weather index with round and district fixed effects: effect from the 10th to the 90th percentile, joint test (03d)"),
+  weather_linear    = list(tb("W3_index_linear_time.csv"), "Each weather index with a linear time trend instead of round effects: index effect and remaining trend (03d)"),
+  weather_residuals = list(tb("W3_round_residuals.csv"), "Mean residual of each round after the linear-time model, by index (03d)"),
+  weather_pairs     = list(tb("W3_pairs.csv"), "All pairs of weather indices, linear-time model: joint tests, trend and round residuals (03d)"),
+  sdmtmb_weather    = list(tb("W4_sdmtmb_weather.csv"), "Leading weather indices in the spatial model, with round effects or linear time (03d)"),
+  rf                = list(tb("W5_rf_cv.csv"), "Spatial random forest: out-of-sample RMSE and R2, spatial-block and leave-one-round-out validation (03d)"),
+  rf_shap           = list(dplyr::bind_rows(tb("W5_rf_shap_importance.csv"), tb("W5_rf_shap_year.csv")),
+                           "Random forest SHAP: mean |SHAP| per feature, and year vs weather contributions by round (03d)"),
+  sample_overlap    = list(tb("R2_cs_panel_overlap.csv"), "Plots shared by the cross-sections and the panel, by round (03e)"),
+  medians           = list(tb("R1_medians_bootstrap.csv"), "Medians and geometric means with EA-bootstrap 95% CI; share of plots at the median (03e)"),
+  unfert            = list(tb("R3_unfertilised_plots.csv"), "Unfertilised (N = 0) sole-maize plots: yields and management by round (03e)"),
+  pfp_by_n          = list(tb("R4_pfp_by_n_rate.csv"), "PFP-N by N-rate bin and source; trials at their tested rates (03e; Fig. 7b)"),
+  trial_ae_season   = list(tb("R5_trial_ae_by_season.csv"), "Trial agronomic efficiency by season, El Nino vs other seasons (03e)"),
+  ae_spatial        = list(tb("R6_ae_spatial_soil.csv"), "AE by matching under five spatial designs, with soil covariates (03e)"),
+  ae_spatial_balance = list(tb("R6_ae_balance.csv"), "Covariate balance of the spatial AE designs (03e)"))
+id_cols <- c("hhid", "plot_id", "case_id", "panel_case_id", "lat", "lon", "latitude", "longitude", "ea_id", "X", "Y")
 for (nm in names(tabs)) if (any(names(tabs[[nm]][[1]]) %in% id_cols)) stop("table ", nm, " contains ID or GPS columns")
+num <- rd(p("pfpn_manuscript", "params", "supplement_numbering.csv")) |> dplyr::filter(kind == "ST") |> dplyr::arrange(number)
+miss_t <- setdiff(num$key, names(tabs)); extra_t <- setdiff(names(tabs), num$key)
+if (length(miss_t) > 0) stop("cited in the manuscript but no table: ", paste(miss_t, collapse = ", "), call. = FALSE)
+if (length(extra_t) > 0) say("tables not cited in the manuscript (left out of the workbook): ", paste(extra_t, collapse = ", "))
+tabs <- stats::setNames(tabs[num$key], sprintf("ST%02d", num$number))
+for (i in seq_along(tabs)) tabs[[i]][[2]] <- paste0("Supplementary Table ", num$number[i], " [", num$key[i], "]. ", tabs[[i]][[2]])
 # writexl writes plain, valid sheets (openxlsx 4.2.9 left sheet links to a drawing it never wrote,
 # which made Excel offer to repair the file)
 readme <- tibble::tibble(

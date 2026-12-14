@@ -1,0 +1,13 @@
+outcome,features,cv,rmse,r2
+PFP-N,all,spatial blocks,0.9317312183634,0.04882945125868032
+PFP-N,all,leave one round out,0.9611525859400057,-0.012189383762922779
+PFP-N,no_weather,spatial blocks,0.9323880716234748,0.047487863271733266
+PFP-N,no_weather,leave one round out,0.9403413612435553,0.03116866066688395
+PFP-N,no_year,spatial blocks,0.9330537741163669,0.04612723654220352
+PFP-N,no_year,leave one round out,NA,NA
+Yield,all,spatial blocks,0.921265293938381,0.046960189755106296
+Yield,all,leave one round out,0.94022019440962,0.007339431358743931
+Yield,no_weather,spatial blocks,0.919516731925444,0.05057449664200886
+Yield,no_weather,leave one round out,0.9349588894226869,0.018417851943422936
+Yield,no_year,spatial blocks,0.9230655696535579,0.04323181569248047
+Yield,no_year,leave one round out,NA,NA

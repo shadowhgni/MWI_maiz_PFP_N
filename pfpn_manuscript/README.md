@@ -1,0 +1,76 @@
+# pfpn_manuscript: maize PFP-N in Malawi, 2010–2024
+
+Everything needed to rebuild the Nature Food manuscript, its Supplementary Information, the CGSpace report and the personal report: data processing, models, tables, figures and maps. Updated 2026-12-13.
+
+All commands are run on the owner's PC, from the project root `PFP_N_MWI/`, in **PC R** (R 4.6.1, not as Administrator) or **PowerShell** (Python). No HPC is needed. OneDrive must be running, because some inputs are online-only files.
+
+## Folders
+
+| Folder | Contents | In git? |
+|---|---|---|
+| `params/` | `config.yml` (all paths, thresholds, options), reference lists, `supplement_numbering.csv` | yes |
+| `decisions/` | owner's cleaning-decision log and decision notes | yes |
+| `scripts/` | all R and Python scripts (below) | yes |
+| `interim/` | **processed plot-level data** (contain household IDs and GPS) and `MANIFEST.csv` | **no** (private) |
+| `tables/` | aggregate result tables (csv, no IDs) | yes |
+| `figures/`, `figures/supplement/` | main and supplementary figures and maps (png, pdf, plus the csv behind each) | yes |
+| `supplement/` | `Supplementary_Tables.xlsx` | yes |
+| `drafts/src/`, `reports/src/` | Markdown sources of the manuscript, SI and reports | yes |
+| `drafts/`, `reports/` | built Word files (dated) | yes |
+
+The processed data are the files in `interim/`. `interim/MANIFEST.csv` (written by `run_all.R`) lists each file with its size, date, md5 and the step that writes it. The main analysis file is `interim/analysis_plots.rds` (one row per plot, all ladder flags L1–L5).
+
+## Goal 1: rebuild everything (data, models, tables, figures, maps)
+
+1. **PC R**, once: install the packages listed in the header of `scripts/run_all.R`.
+2. **Upstream inputs** must exist (they come from the older pipeline in `pfpn_scripts/`):
+   - `pfpn_compiled/pfpn_unified.rds` and `pfpn_compiled/lsms_maize_plotcrop.rds` (from `pfpn_scripts/02.pfpn_compile.R`);
+   - `pfpn_analysis_2/tables/8_aue_estimates.csv` (from `pfpn_scripts/04.pfpn_analysis_2.R`).
+   If they are missing, run those two scripts first, in PC R.
+3. **PC R**: `source("pfpn_manuscript/scripts/run_all.R")`. Takes about 1 h 15 min. It prints "step i of N", the step time and the elapsed time, and logs to `logs/run_log.txt`. The two download steps (CHIRPS dekadal, SoilGrids) run only if their files are missing, and they need internet. Step `01g` reads the CHC-CMIP6 2050 rainfall change factors over the internet on its first run (91 small files, saved one by one in `pfpn_compiled/raw/covariates/chc_cmip6/days/`); the Climate Hazards Center server is sometimes unreachable for hours: then `01g` stops with a message, and re-running it later resumes from the files already saved.
+4. If a step fails, the message names the step. Fix it, then resume: `Sys.setenv(PFPN_FROM = "<step id>"); source("pfpn_manuscript/scripts/run_all.R")`. Failures are also listed in `logs/errors.csv`.
+
+## Goal 2: only redraw figures, maps and tables (models already run)
+
+1. **PC R**: `Sys.setenv(PFPN_ONLY = "04,04b,04c,04d,04e,05,06"); source("pfpn_manuscript/scripts/run_all.R")`. Takes about 4 minutes.
+   - `04` → Figs 1 (map), 3, 5, 6, 7, 8
+   - `04b` → Fig 4 (local-trend map, masked to MapSPAM maize) and Supplementary figure SR5 (controlled trend; main Fig 3 until 2026-12-13)
+   - `04c` → Supplementary figures SR1–SR4 (N = 0 yields, spatial AE, weather re-test, random forest)
+   - `04d` → Fig 2 (maps of median N rate, yield and PFP-N per round; surfaces saved as tif)
+   - `04e` → Supplementary figure SR6 (yield response curves in three areas, four rainfall scenarios) and `figures/report/RC_trend2050` (personal report only)
+   - `05` → Supplementary figures S1–S9 (S7 is the GAM map) and `supplement/Supplementary_Tables.xlsx`
+   - `06` → `tables/text_numbers.csv`
+
+## Goal 3: build the Word documents
+
+Run after Goal 1 or 2. Use a new date in the output names; existing named outputs are never overwritten.
+
+1. **PowerShell**: `python pfpn_manuscript/scripts/08_build_docx.py "NF_analysis_PFPN_Malawi:<date>.NF_analysis_PFPN_Malawi" "NF_analysis_PFPN_Malawi_SI:<date>.NF_analysis_PFPN_Malawi_SI"`. This builds the manuscript first, which also renumbers the supplementary items in citation order (`params/supplement_numbering.csv`), then the SI.
+2. If the supplementary numbering changed, **PC R**: `Sys.setenv(PFPN_ONLY = "05"); source("pfpn_manuscript/scripts/run_all.R")`, so that the workbook sheets follow the new numbers.
+3. **PowerShell**: `python pfpn_manuscript/scripts/09_report_annex.py <date>_CGSpace_report:<date>_CGSpace_report`
+4. **PowerShell**: `python pfpn_manuscript/scripts/09_report_annex.py <date>_personal_report:<date>_personal_report` (attaches every table and figure in annexes).
+5. Optional, **PowerShell**: `python pfpn_manuscript/scripts/07_check_references.py` re-checks all DOIs on Crossref after adding references to `params/references.csv`.
+
+## Step list (what each script does)
+
+| Step | Script | Produces |
+|---|---|---|
+| 01 | `01_area_rules.R` | plot-area rules |
+| 01b | `01b_harvest_units.R` | harvest unit conversion |
+| 02 | `02_build_sample.R` | replay of cleaning decisions, ladder L1–L5 → `interim/analysis_plots.rds` |
+| 03 | `03_analyses.R` | trends, variance, sources, AE (tables H*) |
+| 03b | `03b_shelling_sensitivity.R` | full rebuild per shelling ratio (tables S_*) |
+| 01c | `01c_survey_covariates.R` | planting date, seed, residues, tillage |
+| 01d | `01d_climate_covariates.R` | SPI, SPEI, rainfall, GDD per plot |
+| 01e | `01e_select_climate_index.R` | choice of main climate index |
+| 03c | `03c_controlled_trend.R` | sdmTMB controlled trend and checks (tables C*) |
+| 00a | `00_get_chirps_dekadal.R` | download of CHIRPS dekadal rasters |
+| 00b | `00_get_soilgrids_mwi.R` | SoilGrids SOC, clay, pH for Malawi |
+| 01f | `01f_weather_extra.R` | dekadal rain CV, dry dekads, aridity index |
+| 03e | `03e_revision_checks.R` | checks R1–R7 (tables R*, maize mask) |
+| 03d | `03d_weather_retest.R` | weather re-test and random forest + SHAP (tables W*) |
+| 01g | `01g_rain_2050.R` | Jan–Mar rainfall now (local CHIRPS) and in 2050 (CHC-CMIP6 SSP2-4.5 change factors; internet on first run) |
+| 03g | `03g_burke_type.R` | production function in the style of Burke et al. 2022 World Dev. (tables B1_*) |
+| 03f | `03f_response_curves.R` | choice of the response-curve model by spatial CV, curves for three areas × four rainfall scenarios (tables RC*); about 20 min the first time, then the CV is reused from `interim/rc_cv.rds` |
+| 04, 04b, 04c, 04d, 04e, 05, 06 | figure and table scripts | see Goal 2 |
+| — | `08_build_docx.py`, `09_report_annex.py`, `07_check_references.py` | Word files, reference check (Python) |

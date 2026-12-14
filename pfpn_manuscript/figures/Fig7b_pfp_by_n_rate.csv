@@ -1,0 +1,27 @@
+kind,group,bin,N_mid,n,median,q25,q75,src
+"survey, binned N rate",National surveys (IHS),"[60,90)",75.5851733874965,2562,18.608696031274263,10.869565217391305,29.652173913043477,National surveys (IHS)
+"survey, binned N rate",National surveys (IHS),"[10,20)",15.301525544697547,1005,43.47826086956522,22.52252252252252,81.52173913043478,National surveys (IHS)
+"survey, binned N rate",National surveys (IHS),"[45,60)",53.11610743121245,1673,22.23913043478261,13.47826086956522,39.130434782608695,National surveys (IHS)
+"survey, binned N rate",National surveys (IHS),"[90,150)",113.66847547489604,2210,15.217391304347826,9.7565221371858,25.111482720178373,National surveys (IHS)
+"survey, binned N rate",National surveys (IHS),"[30,45)",37.88949182496535,1787,26.08695652173913,15.456282847587197,44.47826086956522,National surveys (IHS)
+"survey, binned N rate",National surveys (IHS),"[20,30)",25.14789291029957,1349,32.608695652173914,18.54450658241414,55.59782608695652,National surveys (IHS)
+"survey, binned N rate",National surveys (IHS),"[150,1e+03]",182.68148155284433,1036,13.043478260869565,7.246376811594203,20.28985507246377,National surveys (IHS)
+"survey, binned N rate",Crop cuts (EiA 2022),"[90,150)",115.4501176266495,26,28.3797094627756,23.088013461600355,39.10804363426894,Crop cuts (EiA 2022)
+"survey, binned N rate",Crop cuts (EiA 2022),"[60,90)",75.4252359048505,35,42.17223291661587,33.019563873174924,52.65747124848873,Crop cuts (EiA 2022)
+"survey, binned N rate",Crop cuts (EiA 2022),"[10,20)",13.330907739197151,12,181.7863543618353,133.66211029345752,244.15653975733784,Crop cuts (EiA 2022)
+"survey, binned N rate",Crop cuts (EiA 2022),"[20,30)",23.969724752724147,12,122.52377805664224,93.62316078855469,141.97639112277537,Crop cuts (EiA 2022)
+"survey, binned N rate",Crop cuts (EiA 2022),"[30,45)",35.2329713015502,20,85.5524640952743,53.29361520904209,96.67517818917372,Crop cuts (EiA 2022)
+"survey, binned N rate",Crop cuts (EiA 2022),"[45,60)",52.998794674081154,14,52.62175851841428,46.03893591645091,60.915717838528224,Crop cuts (EiA 2022)
+"trial, tested rate",On-farm trials,NA,69,1069,56.26086956521739,40.81159420289855,71.71014492753623,On-farm trials
+"trial, tested rate",On-station trials,NA,69,82,58.20289855072464,33.39855072463768,67.83333333333334,On-station trials
+"trial, tested rate",On-farm trials,NA,92,145,43.83695652173913,33.45652173913044,61.26086956521739,On-farm trials
+"trial, tested rate",On-farm trials,NA,100,976,26.315,16.07,44.87499999999999,On-farm trials
+"trial, tested rate",On-farm trials,NA,120,28,36.79166666666667,26.708333333333332,44.479166666666664,On-farm trials
+"trial, tested rate",On-station trials,NA,92,171,62.20652173913044,39.31521739130435,76.46195652173913,On-station trials
+"trial, tested rate",On-station trials,NA,130,48,33.5206138829696,16.583823022774734,55.53230393819324,On-station trials
+"trial, tested rate",On-station trials,NA,100,240,20.915,12.257500000000002,39.485,On-station trials
+"trial, tested rate",On-station trials,NA,80,36,43.75,28.75,51.5625,On-station trials
+"trial, tested rate",On-farm trials,NA,34,324,86.4043429710145,54.879127449275366,118.28022150724638,On-farm trials
+"trial, tested rate",On-farm trials,NA,80,16,46.875,43.125,53.75,On-farm trials
+"trial, tested rate",On-farm trials,NA,46,810,91.06521739130434,66.04891304347827,121.19021739130434,On-farm trials
+"trial, tested rate",On-farm trials,NA,23,138,53.69565217391305,19.1304347826087,80.34782608695653,On-farm trials

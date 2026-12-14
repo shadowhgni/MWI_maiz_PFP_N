@@ -24,6 +24,8 @@ Reads   pfpn_manuscript/drafts/src/<name>.md, pfpn_manuscript/params/references_
 Writes  pfpn_manuscript/drafts/<name>.docx
 Run     from the project root (PFP_N_MWI/):
             python pfpn_manuscript/scripts/08_build_docx.py NF_analysis_PFPN_Malawi
+        or, to write a dated copy and never overwrite an existing file:
+            python pfpn_manuscript/scripts/08_build_docx.py NF_analysis_PFPN_Malawi:2026-12-13.NF_analysis_PFPN_Malawi
 Needs   Python 3.9+, python-docx (pip install python-docx).
 """
 import csv
@@ -205,7 +207,13 @@ def add_inline(par, text):
 
 
 def add_table(d, rows):
-    cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows if not re.fullmatch(r"\|?[\s:|-]+\|?", r.strip())]
+    # "\|" inside a cell is a literal pipe (e.g. a fixest formula "y ~ x | fe")
+    cells = [[c.strip().replace("\x00", "|") for c in r.strip().replace("\\|", "\x00").strip("|").split("|")]
+             for r in rows if not re.fullmatch(r"\|?[\s:|-]+\|?", r.strip())]
+    bad = [r for r in cells if len(r) != len(cells[0])]
+    if bad:
+        raise SystemExit(f"table row has {len(bad[0])} cells, header has {len(cells[0])} "
+                         f"(escape a pipe inside a cell as \\|): {' | '.join(bad[0])[:200]}")
     t = d.add_table(rows=len(cells), cols=len(cells[0]))
     t.style = "Table Grid"
     for i, row in enumerate(cells):
@@ -221,12 +229,48 @@ def add_table(d, rows):
     d.add_paragraph()
 
 
+# ---------------------------------------------------------------- supplementary numbering
+SUPP_MAP = MS / "params" / "supplement_numbering.csv"
+SUPP_KIND = {"ST": "Supplementary Table", "SF": "Supplementary Fig.", "SN": "Supplementary Note"}
+
+
+def number_supplement(body, mode):
+    """[[ST:key]], [[SF:key]], [[SN:key]] -> 'Supplementary Table n' etc.
+    mode 'define' (the manuscript): numbers by order of first citation, each kind separately, and writes
+    params/supplement_numbering.csv. mode 'use' (the Supplementary Information file): reads that csv.
+    A heading form [[ST#key]] gives the bare label for item titles in the SI file."""
+    pat = re.compile(r"\[\[(ST|SF|SN)([:#])([\w.\-]+)\]\]")
+    if not pat.search(body):
+        return body
+    if mode == "define":
+        num, seen = {}, {"ST": 0, "SF": 0, "SN": 0}
+        for kind, _, key in pat.findall(body):
+            if (kind, key) not in num:
+                seen[kind] += 1
+                num[(kind, key)] = seen[kind]
+        with SUPP_MAP.open("w", encoding="utf-8", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["kind", "key", "number", "label"])
+            for (kind, key), n in num.items():
+                w.writerow([kind, key, n, f"{SUPP_KIND[kind]} {n}"])
+        print(f"supplement numbering written: {SUPP_MAP} ({len(num)} items)")
+    else:
+        if not SUPP_MAP.exists():
+            raise SystemExit("params/supplement_numbering.csv missing: build the manuscript (supplement_numbering: define) first")
+        num = {(r["kind"], r["key"]): int(r["number"]) for r in csv.DictReader(SUPP_MAP.open(encoding="utf-8"))}
+    missing = sorted({f"{k}:{key}" for k, _, key in pat.findall(body) if (k, key) not in num})
+    if missing:
+        raise SystemExit("supplementary items not cited in the manuscript: " + ", ".join(missing))
+    return pat.sub(lambda m: f"{SUPP_KIND[m.group(1)]} {num[(m.group(1), m.group(3))]}", body)
+
+
 # ---------------------------------------------------------------- build
-def build(name):
+def build(name, out_name=None):
     src = (MS / "drafts" / "src" / f"{name}.md").read_text(encoding="utf-8")
     meta = dict(re.findall(r"^% (\w+): (.*)$", src, flags=re.M))
     style = meta.get("style", "nature")
     body = re.sub(r"^%.*\n", "", src, flags=re.M)
+    body = number_supplement(body, meta.get("supplement_numbering", "").strip())
     refs = load_refs()
 
     # citation order / labels
@@ -346,7 +390,9 @@ def build(name):
             para.append(ln)
         i += 1
     flush()
-    out = MS / "drafts" / f"{name}.docx"
+    out = MS / "drafts" / f"{out_name or name}.docx"
+    if out_name and out.exists():
+        raise SystemExit(f"{out} exists: choose another output name (outputs are never overwritten when named)")
     d.save(out)
     print(f"written {out}")
     print("words per section:")
@@ -361,5 +407,7 @@ def build(name):
 
 
 if __name__ == "__main__":
+    # an argument "src:out" reads drafts/src/<src>.md and writes drafts/<out>.docx (e.g. a dated copy)
     for nm in sys.argv[1:] or ["NF_analysis_PFPN_Malawi"]:
-        build(nm)
+        src, _, outn = nm.partition(":")
+        build(src, outn or None)

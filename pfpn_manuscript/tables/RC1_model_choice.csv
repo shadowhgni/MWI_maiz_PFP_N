@@ -1,0 +1,6 @@
+model,rmse,failed_blocks,label,complexity,rmse_vs_best_pct,chosen
+M3,1138.589400191871,0,"sdmTMB, spatial field + spatially varying N slope (district)",3,0,TRUE
+M5,1139.7812671113068,0,random forest (ranger) with coordinates,5,0.1,FALSE
+M1,1143.0477007886602,0,"linear model, region effects",1,0.39,FALSE
+M2,1175.5927953701387,0,"sdmTMB, spatial field (district locations)",2,3.25,FALSE
+M4,1176.763288095272,0,"sdmTMB, spatial field + varying N slope (EA locations)",4,3.35,FALSE

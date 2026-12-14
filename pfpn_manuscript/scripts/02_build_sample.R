@@ -123,8 +123,14 @@ dec_dir <- p(cfg$paths$decisions)
 log <- utils::read.csv(file.path(dec_dir, "pfpn_decision_log.csv"), stringsAsFactors = FALSE)
 if (any(grepl("claude|anthropic|\\bai\\b|bot|agent|model", log$decided_by, ignore.case = TRUE))) stop("decided_by must be a person")
 source(file.path(dec_dir, "pfpn_cleaning.R"), local = TRUE)
-funs <- unique(stringr::str_match(log$code_ref, "fun=([A-Za-z0-9_]+)")[, 2])
-if (anyNA(funs)) stop("decision log row without fun=")
+# rows that change nothing (keep, flag, query_field_team) carry no function and are only recorded
+no_change <- grepl("action=(keep|flag|query_field_team)\\b", log$code_ref)
+say("decision log: ", nrow(log), " rows, ", sum(no_change), " without data change (",
+    paste(log$issue_id[no_change], collapse = ", "), ")")
+funs <- stringr::str_match(log$code_ref[!no_change], "fun=([A-Za-z0-9_]+)")[, 2]
+if (anyNA(funs)) stop("decision log row that changes data but has no fun=: ",
+                      paste(log$issue_id[!no_change][is.na(funs)], collapse = ", "))
+funs <- unique(funs)
 d <- d0
 eff <- list()
 for (f in funs) {
