@@ -92,6 +92,17 @@ Read: EndNote PDFs (ichami2019, lundberg2017, snapp2014), Hansen 2000 PDF from t
 | white2010, hughes2019 | partly: "little or no bias" when missingness does not depend on the outcome given covariates; nothing on sample size | "whatever the sample size" removed; efficiency caveat added |
 | ngwira2013 | not supported: CA vs conventional tillage, no difference in soil organic carbon | removed from the soil-decline sentence |
 
-Still not read (paywalled, no open copy found): snapp1998, shepherd2015, kosmowski2021, carletto2013 (abstract read earlier), kilic2017, vanlauwe2015 (in EndNote, no PDF). shapley1953 cited only for the definition. No peer-reviewed source exists for the World Bank unshelled factors.
+Read later (PDFs supplied by the owner, 15 Dec, 23h):
+
+| Key | Verdict | Change made |
+|---|---|---|
+| snapp1998 | supported: residues burnt in Central and North, continuous maize without fallow, soil carbon depleted against natural vegetation, widespread N deficiency | none |
+| shepherd2015 | supported: few trend data on land health; lack of systematic ground monitoring | none |
+| kosmowski2021 | supported: crop cuts deviate from full-plot harvests, with non-classical bias | none |
+| kilic2017 | supported: missing GPS areas are a non-random subset | none |
+| carletto2013 | supported, more precisely: GPS area strengthens the inverse relationship (Uganda) | "changes it" -> "strengthens it" |
+| vanlauwe2015 (correspondence) | supported for degradation as a mechanism of non-responsive soils and for targeting fertilizer to responsive soils with organic inputs and lime; for the soil-decline sentence only in general terms (nutrient mining once fallows end) | none; it is cited there with three other sources |
+
+All cited references have now been read except shapley1953 (cited only for the definition). No peer-reviewed source exists for the World Bank unshelled factors.
 
 Correction: an earlier version of this list named ten keys (zingore2007soil, vanlauwe2011nue, mtambanengwe2005organic, kurwakumire2014maize, sommer2018carbon, bationo2007soc, kihara2016macro, carletto2022handbook, deininger2012diaries, littlerubin2019missing) that the 21h manuscript does not cite; they are only candidates in drafts/2026-12-15_literature_candidates.csv.
