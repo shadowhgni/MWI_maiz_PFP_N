@@ -80,8 +80,10 @@ New drafts: `drafts/2026-12-15_21h.NF_analysis_PFPN_Malawi.docx` and `…_SI.doc
 
 ## References I could not verify
 
-- **Abstract not read**, so the wording of my citations is from memory: zingore2007soil, vanlauwe2011nue, vanlauwe2015, mtambanengwe2005organic, kurwakumire2014maize, sommer2018carbon, bationo2007soc, kihara2016macro, carletto2022handbook, deininger2012diaries, littlerubin2019missing.
+- Correction (15 Dec, 21h): an earlier version of this list named ten keys (zingore2007soil, vanlauwe2011nue, mtambanengwe2005organic, kurwakumire2014maize, sommer2018carbon, bationo2007soc, kihara2016macro, carletto2022handbook, deininger2012diaries, littlerubin2019missing). The 21h manuscript does not cite them; they are only candidates in drafts/2026-12-15_literature_candidates.csv.
+- **vanlauwe2015**: abstract not read; in EndNote (#703) without PDF.
 - **New this round**, found on Crossref by DOI (title and year match), but the content was not read: ngwira2013, snapp1998, hengl2015, shepherd2015, ichami2019, kosmowski2021, carletto2013, kilic2017, white2010, hughes2019, shapley1953, hansen2000.
-- **lundberg2017** (NeurIPS 2017): has no DOI and was not checked online.
-- **snapp2014**: its DOI is not on Crossref (AgEcon).
+- **lundberg2017** (NeurIPS 2017): has no DOI; in EndNote with PDF (#5037), not yet read.
+- **snapp2014**: its DOI is not on Crossref (AgEcon); in EndNote with PDF (#5009).
+- EndNote check (index of 15 Dec, 20:48): also in the library are hengl2015 (#182, no PDF) and ichami2019 (#252, with PDF; EndNote year 2018, Crossref 2019). The other ten new keys are not in the library.
 - **No peer-reviewed source exists** for the World Bank unshelled factors; only the WB data files and dictionary.
