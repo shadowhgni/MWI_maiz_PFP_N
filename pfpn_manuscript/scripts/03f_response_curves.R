@@ -15,7 +15,7 @@
 #      Choice among the owner's candidates only (config response: curve_candidates; M1, M2 = baselines).
 #      Predictors (yield in kg/ha; N in kg/ha, 0 for unfertilised plots):
 #        yield = b0 + b1 N + b2 N^2 + c1 R + c2 R^2 + c3 CV + d1 N x R + d2 N x CV
-#                + e1 improved + e2 OM_used + e3 log(area) + f t + [spatial terms] + error
+#                + e1 OPV + e1h hybrid + e2 OM_used + e3 log(area) + f t + [spatial terms] + error
 #        R  = total Jan-Mar CHIRPS rainfall (100 mm), CV = coefficient of variation of the
 #        nine Jan-Mar dekads (unevenness), t = (year - 2017) / 10 (linear time; 2017 = centre)
 #      c1, c2, c3 shift the intercept (yield at zero N); d1, d2 change the slope and
@@ -70,7 +70,7 @@ el <- function() round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1)
 
 # ---- 1. data: cross-section sole-maize plots, fertilised (main sample) + unfertilised --------
 a  <- readRDS(p(cfg$paths$interim, "analysis_plots.rds"))
-sv <- readRDS(p(cfg$paths$interim, "survey_covariates.rds"))[, c(key, "improved")]
+sv <- readRDS(p(cfg$paths$interim, "survey_covariates.rds"))[, c(key, "improved", "seed")]
 rn <- readRDS(p(cfg$paths$interim, "rain_jfm_now_plots.rds"))[, c(key, "clim_loc", "cell", "rain_JFM", "dekcv_JFM")]
 ea <- a |> dplyr::filter(geo_level %in% "EA (modified coordinates)", !is.na(lat), !is.na(lon))
 dist_xy <- ea |> dplyr::distinct(adm2, lat, lon) |> dplyr::summarise(dlat = mean(lat), dlon = mean(lon), .by = adm2)
@@ -82,6 +82,9 @@ d <- a |>
   dplyr::mutate(N = dplyr::if_else(N_kg > 0, N_rate, 0), N2 = N^2 / 100, R = rain_JFM / 100, R2 = R^2, CV = dekcv_JFM,
                 NR = N * R / 100, NCV = N * CV / 100, t = (wave - 2017) / 10,
                 improved = as.numeric(dplyr::coalesce(as.logical(improved), as.logical(hybrid), FALSE)),
+                # seed classes (owner 2026-12-15, comment C46); unmatched plots: hybrid flag of the compile, else local
+                seed = dplyr::coalesce(as.character(seed), dplyr::if_else(as.logical(hybrid) %in% TRUE, "hybrid", "local")),
+                seed_OPV = as.numeric(seed == "OPV"), seed_hybrid = as.numeric(seed == "hybrid"),
                 OM_used = as.numeric(dplyr::coalesce(as.logical(OM_used), FALSE)), log_area = log(area_ha),
                 region = factor(region),
                 ea_lat = dplyr::if_else(clim_loc %in% "EA", lat, dlat), ea_lon = dplyr::if_else(clim_loc %in% "EA", lon, dlon))
@@ -92,13 +95,13 @@ to_km <- function(lon, lat) {
 }
 k_d <- to_km(d$dlon, d$dlat); k_e <- to_km(d$ea_lon, d$ea_lat)
 d$X <- k_d[, 1]; d$Y <- k_d[, 2]; d$Xe <- k_e[, 1]; d$Ye <- k_e[, 2]
-need <- c("yield", "N", "R", "CV", "improved", "OM_used", "log_area", "X", "Y", "Xe", "Ye", "region")
+need <- c("yield", "N", "R", "CV", "seed_OPV", "seed_hybrid", "OM_used", "log_area", "X", "Y", "Xe", "Ye", "region")
 bad <- !stats::complete.cases(d[, need])
 if (any(bad)) { log_err("sample", "incomplete", paste(sum(bad), "plots without rainfall or location: excluded")); say("excluded (no rainfall / location): ", sum(bad)) }
 d <- d[!bad, ]
 say("sample: ", nrow(d), " plots (", sum(d$N > 0), " fertilised, ", sum(d$N == 0), " unfertilised), rounds ", paste(sort(unique(d$wave)), collapse = ", "))
 
-rhs <- "N + N2 + R + R2 + CV + NR + NCV + improved + OM_used + log_area + t"
+rhs <- "N + N2 + R + R2 + CV + NR + NCV + seed_OPV + seed_hybrid + OM_used + log_area + t"
 f_fix <- stats::as.formula(paste("yield ~", rhs))
 
 fit_one <- function(id, dat, fml = f_fix) {
@@ -110,7 +113,7 @@ fit_one <- function(id, dat, fml = f_fix) {
     M4 = { de <- dplyr::mutate(dat, X = Xe, Y = Ye)
            sdmTMB::sdmTMB(fml, de, mesh = sdmTMB::make_mesh(de, c("X", "Y"), cutoff = cfg$climate$model$mesh_cutoff_km),
                           spatial = "on", spatial_varying = ~ 0 + N) },
-    M5 = ranger::ranger(yield ~ N + R + CV + improved + OM_used + log_area + t + Xe + Ye, dat,
+    M5 = ranger::ranger(yield ~ N + R + CV + seed_OPV + seed_hybrid + OM_used + log_area + t + Xe + Ye, dat,
                         num.trees = cfg$weather_retest$rf_trees, min.node.size = cfg$weather_retest$rf_min_node, seed = cfg$seed))
 }
 pred_one <- function(id, m, nd) {
@@ -231,7 +234,7 @@ run_scale <- function(sc) {
     pa <- plots_cell[inn, ]
     if (nrow(pa) < 50) { log_err("area", centres$area[i], paste("only", nrow(pa), "plots within radius")); say("WARNING: ", centres$area[i], " has only ", nrow(pa), " plots") }
     if (nrow(pa) > 400) pa <- pa[sample(nrow(pa), 400), ]
-    base <- pa |> dplyr::select(cell, improved, OM_used, log_area, region, X, Y, Xe, Ye)
+    base <- pa |> dplyr::select(cell, seed_OPV, seed_hybrid, OM_used, log_area, region, X, Y, Xe, Ye)
     nd <- tidyr::expand_grid(base |> dplyr::mutate(pid = dplyr::row_number()), scenario = sc_list, N = ngrid) |>
       dplyr::left_join(scen_cell[, c("cell", "scenario", "R", "CV")], by = c("cell", "scenario"), relationship = "many-to-one") |>
       dplyr::mutate(t = ifelse(startsWith(scenario, "2050"), t2050, 0), N2 = N^2 / 100, R2 = R^2, NR = N * R / 100, NCV = N * CV / 100)

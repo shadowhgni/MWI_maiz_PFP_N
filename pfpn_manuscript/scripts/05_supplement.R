@@ -30,7 +30,7 @@
 #   Sheets are ST01, ST02, ... = Supplementary Table 1, 2, ... in the order of first
 #   citation in the Nature Food source (params/supplement_numbering.csv, written by
 #   08_build_docx.py); the script stops if a cited table has no source csv.
-# Reads   pfpn_manuscript/params/config.yml, params/shelling_ratio_evidence.csv
+# Reads   pfpn_manuscript/params/config.yml, tables/RV5_shelling_eia_samples.csv (03h)
 #         pfpn_manuscript/tables/*.csv; pfpn_manuscript/decisions/pfpn_decision_log.csv
 #         pfpn_manuscript/interim/analysis_plots.rds, interim/models.rds (not in git)
 #         pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds
@@ -119,22 +119,21 @@ gs2 <- ggplot2::ggplot(us, ggplot2::aes(factor(wave), share, fill = unit_group))
 save_fig(gs2, "FigS2_unshelled_by_unit", w_mm = 120, h_mm = 65)
 
 # ---- S3 shelling ratio evidence ----------------------------------------------
-ev  <- readr::read_csv(p("pfpn_manuscript", "params", "shelling_ratio_evidence.csv"), show_col_types = FALSE) |>
-  dplyr::mutate(lab = paste0(source, ifelse(is.na(samples), "", paste0(" (n = ", samples, ")"))),
-                lab = factor(lab, rev(lab)))
+# owner 2026-12-15 (comments C4, C84): Malawi only - EiA 2022/23 crop cuts (per-sample ratios from 03h, RV5);
+# the Zambian trial and crop-cut evidence (params/shelling_ratio_evidence.csv) is no longer used
+ev  <- tb("RV5_shelling_eia_samples.csv")
 imp <- tb("S_unshelled_implied_ratio.csv")
 imp_all <- imp$implied_grain_per_wb_cob[imp$unshelled_unit == "all units"]
-gs3 <- ggplot2::ggplot(ev, ggplot2::aes(median, lab, colour = setting)) +
+gs3 <- ggplot2::ggplot(ev, ggplot2::aes(ratio, fill = district, colour = district)) +
+  ggplot2::geom_histogram(binwidth = 0.025, boundary = 0, alpha = 0.55, position = "identity", linewidth = 0.2) +
   ggplot2::geom_vline(xintercept = cfg$harvest$shelling_ratio, colour = ink, linewidth = 0.4) +
-  ggplot2::geom_vline(xintercept = cfg$harvest$shelling_ratio / 0.9 * c(1), colour = ink2, linewidth = 0.3, linetype = "22") +
   ggplot2::geom_vline(xintercept = imp_all, colour = ink2, linewidth = 0.3, linetype = "13") +
-  ggplot2::geom_errorbarh(ggplot2::aes(xmin = q25, xmax = q75), height = 0, linewidth = 0.5) +
-  ggplot2::geom_point(size = 1.8) +
+  ggplot2::scale_fill_manual(values = unname(col[c("blue", "orange")]), name = NULL) +
 
-  ggplot2::scale_colour_manual(values = unname(col[c("blue", "orange", "aqua", "magenta")]), name = NULL) +
-  ggplot2::scale_x_continuous(limits = c(0.4, 1), breaks = seq(0.4, 1, 0.1)) +
-  ggplot2::labs(x = "Grain / cob weight", y = NULL) +
-  theme_pub() + ggplot2::theme(legend.position = "bottom", panel.grid.major.y = ggplot2::element_blank())
+  ggplot2::scale_colour_manual(values = unname(col[c("blue", "orange")]), name = NULL) +
+  ggplot2::scale_x_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.1)) +
+  ggplot2::labs(x = "Grain / cob weight", y = "Samples") +
+  theme_pub() + ggplot2::theme(legend.position = "bottom")
 save_fig(gs3, "FigS3_shelling_ratio_evidence", h_mm = 80)
 
 # ---- S4 shelling sensitivity, full -------------------------------------------
@@ -237,8 +236,11 @@ imp2 <- imp |> dplyr::filter(unshelled_plots >= 100) |>
 note_s9 <- paste0("Not shown (< 100 plots, see Table S12): ",
                   paste0(small_units$unshelled_unit, " (n = ", small_units$unshelled_plots, ", ",
                          sprintf("%.2f", small_units$implied_grain_per_wb_cob), ")", collapse = "; "))
+rv5_band <- unlist(tb("RV5_shelling_eia_malawi.csv")[1, c("q25", "q75")])
 gs9 <- ggplot2::ggplot(imp2, ggplot2::aes(implied_grain_per_wb_cob, unshelled_unit)) +
-  ggplot2::annotate("rect", xmin = 0.68, xmax = 0.86, ymin = -Inf, ymax = Inf, fill = "#efefef") +
+  # grey band = interquartile range of the Malawi EiA 2022 grain-to-cob ratios (03h RV5); was the Zambian trial range
+  # 0.68-0.86 before owner comments C4/C84 (2026-12-15)
+  ggplot2::annotate("rect", xmin = rv5_band[1], xmax = rv5_band[2], ymin = -Inf, ymax = Inf, fill = "#efefef") +
   ggplot2::geom_vline(xintercept = cfg$harvest$shelling_ratio, colour = ink, linewidth = 0.3) +
   ggplot2::geom_errorbarh(ggplot2::aes(xmin = implied_low, xmax = implied_high), height = 0, colour = col[["blue"]], linewidth = 0.5) +
   ggplot2::geom_point(colour = col[["blue"]], size = 1.8) +
@@ -257,8 +259,9 @@ tabs <- list(
   decision_log      = list(rd(p(cfg$paths$decisions, "pfpn_decision_log.csv")), "Owner's cleaning decisions, replayed by 02_build_sample.R (decisions/pfpn_decision_log.csv)"),
   sample_ladder     = list(tb("sample_ladder.csv"), "Plots, households and median PFP-N per source, wave and ladder rung (02)"),
   decision_effects  = list(tb("decision_effects.csv"), "Rows changed by each decision (02)"),
+  carob_studies     = list(tb("T_carob_studies.csv"), "CAROB data sets (trials and surveys) used for Malawi maize, with data DOI, citation and original publication (03j; owner comment C18)"),
   wb_factors        = list(tb("S_wb_maize_factors.csv"), "World Bank kg per unit, shelled vs unshelled maize (03b)"),
-  shelling_evidence = list(rd(p("pfpn_manuscript", "params", "shelling_ratio_evidence.csv")), "Grain / cob weight in the owner's trials and crop cuts (params/shelling_ratio_evidence.csv)"),
+  shelling_evidence = list(tb("RV5_shelling_eia_by_district.csv"), "Grain-to-cob ratio by district, EiA 2022/23 crop cuts, Malawi (03h; replaces the Zambian evidence, owner 2026-12-15)"),
   trend_models      = list(tb("H1_trend_models.csv"), "Wave levels and trends: PFP-N, yield, N rate; cross-sections and panel (03)"),
   wave_levels       = list(tb("H1_wave_levels.csv"), "Geometric means by wave, Malawi and regions (03)"),
   wave_contrasts    = list(tb("Fig2_wave_contrasts.csv"), "Numbers behind Fig. 3 (04)"),
@@ -270,11 +273,13 @@ tabs <- list(
   stoten_points     = list(rd(p(cfg$paths$stoten_points)), "Points of Burke et al. 2022 STOTEN Fig. 2 as reported in its text (params/stoten2022_points.csv)"),
   stoten_loo        = list(tb("H4_stoten_slope_leave_one_out.csv"), "Slope of the published series, leave one out (03)"),
   ae                = list(tb("H5_agronomic_efficiency.csv"), "Approximate agronomic efficiency of N: survey and trials (03; Fig. 8)"),
+  # owner 2026-12-15: GAM (C40), GDD (C61) and pairs of weather indices (C63/C77) removed from the SI
+  burke_threshold   = list(tb("B1_burke_type_threshold_sens.csv"), "Production-function AE and marginal product at the chosen soil-carbon threshold and at 10 and 20 g/kg (03g; owner comment C80)"),
+  oxcart_options    = list(dplyr::bind_rows(tb("RV12_oxcart_options.csv"), tb("RV12_oxcart_counts.csv")), "Unshelled ox-cart harvests: trends with regional factors, without these plots, and with the North/South factor in the Central Region; plots per wave and region (03k; owner comment C69)"),
   burke_type        = list(tb("B1_burke_type_ae.csv"), "Production-function AE and marginal product in the style of Burke et al. 2022 WD, with soil-carbon threshold (03g; Fig. 8)"),
   maps_medians      = list(rd(p(cfg$paths$figures, "Fig2_descriptive_maps_medians.csv")), "National medians of N rate, yield and PFP-N by wave; plots and locations (04d; Fig. 2)"),
   ae_balance        = list(tb("H5_balance.csv"), "Covariate balance for AE (03)"),
   heaping           = list(tb("S_heaping.csv"), "Rounding of N and harvest quantities (03)"),
-  gam               = list(tb("S_gam_spatial.csv"), "Spatial GAM of log PFP-N (03)"),
   harvest_units     = list(tb("harvest_units_by_wave.csv"), "Harvest units and conversion route by wave (01b)"),
   area_rules        = list(tb("area_rules_summary.csv"), "Plot-area rules: plots per rule (01)"),
   covariates        = list(tb("S_covariates_by_round.csv"), "Survey covariates by wave: season, planting, duration, seed, residue, tillage (01c)"),
@@ -292,7 +297,6 @@ tabs <- list(
   weather_retest    = list(tb("W2_index_round_fe.csv"), "Each weather index with wave and district fixed effects: effect from the 10th to the 90th percentile, joint test (03d)"),
   weather_linear    = list(tb("W3_index_linear_time.csv"), "Each weather index with a linear time trend instead of wave effects: index effect and remaining trend (03d)"),
   weather_residuals = list(tb("W3_round_residuals.csv"), "Mean residual of each wave after the linear-time model, by index (03d)"),
-  weather_pairs     = list(tb("W3_pairs.csv"), "All pairs of weather indices, linear-time model: joint tests, trend and wave residuals (03d)"),
   sdmtmb_weather    = list(tb("W4_sdmtmb_weather.csv"), "Leading weather indices in the spatial model, with wave effects or linear time (03d)"),
   rf                = list(tb("W5_rf_cv.csv"), "Spatial random forest: out-of-sample RMSE and R2, spatial-block and leave-one-wave-out validation (03d)"),
   rf_shap           = list(dplyr::bind_rows(tb("W5_rf_shap_importance.csv"), tb("W5_rf_shap_year.csv")),
@@ -306,8 +310,6 @@ tabs <- list(
   ae_spatial_balance = list(tb("R6_ae_balance.csv"), "Covariate balance of the spatial AE designs (03e)"),
   # owner comments on draft 2026-12-14_09h (03h_review_checks.R)
   median_ci         = list(tb("RV1_median_ci_by_round.csv"), "National medians and geometric means of N rate, yield and PFP-N by wave, EA-bootstrap 95% CI (03h)"),
-  gdd_models        = list(dplyr::bind_rows(tb("RV2_gdd_models.csv"), tb("RV2_gdd_variation.csv"), tb("RV2_controls_missing.csv")),
-                           "Growing degree days: trend with and without GDD, GDD coefficient, AIC, variation of GDD and missing covariates (03h)"),
   svc_regions       = list(tb("RV3_svc_regions.csv"), "Mean local trend of PFP-N by region and differences between regions, 500 draws of the varying-slope model (03h)"),
   ladder_shapley    = list(dplyr::bind_rows(tb("RV4_ladder_shapley.csv"), tb("RV4_ladder_subsets.csv")),
                            "Robustness ladder in all orders: Shapley value and range of each decision, and trend for each of the 16 combinations (03h)"),

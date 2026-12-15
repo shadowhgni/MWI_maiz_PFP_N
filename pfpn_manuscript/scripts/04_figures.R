@@ -229,13 +229,13 @@ lad <- tb("ladder_trend_verdicts.csv") |> dplyr::filter(weighted) |>
   dplyr::mutate(design = ifelse(grepl("panel", design), "IHPS panel, household FE", "Cross-sections"),
                 # short labels; full definitions are in the figure caption
                 label = dplyr::case_when(
-                  startsWith(model, "L1") ~ "L1 Label units", startsWith(model, "L2") ~ "L2 + Conversion factors",
-                  startsWith(model, "L3") ~ "L3 + Error corrections", startsWith(model, "L4") ~ "L4 + Sole maize (main)",
-                  startsWith(model, "L5") ~ "L5 + Outliers dropped", startsWith(model, "S1") ~ "S1 GPS area",
-                  startsWith(model, "S2") ~ "S2 Planted share", startsWith(model, "S3") ~ "S3 Factors, all units",
-                  startsWith(model, "S4") ~ "S4 Label units", startsWith(model, "S7") ~ "S7 GPS households",
-                  startsWith(model, "S6") ~ "S6 No unshelled", startsWith(model, "S8") ~ "S8 No ox-cart cobs",
-                  startsWith(model, "S5") ~ sub("^S5 shelling ratio ([0-9.]+).*$", "S5 Shelling \\1", model),
+                  startsWith(model, "L1") ~ "L1 (label units)", startsWith(model, "L2") ~ "L2 (+ conversion factors)",
+                  startsWith(model, "L3") ~ "L3 (+ error corrections)", startsWith(model, "L4") ~ "L4 (+ sole maize; main)",
+                  startsWith(model, "L5") ~ "L5 (+ flags and outliers dropped)", startsWith(model, "S1") ~ "S1 (GPS area)",
+                  startsWith(model, "S2") ~ "S2 (planted share)", startsWith(model, "S3") ~ "S3 (factors, all units)",
+                  startsWith(model, "S4") ~ "S4 (label units)", startsWith(model, "S7") ~ "S7 (GPS households)",
+                  startsWith(model, "S6") ~ "S6 (no unshelled)", startsWith(model, "S8") ~ "S8 (no ox-cart cobs)",
+                  startsWith(model, "S5") ~ sub("^S5 shelling ratio ([0-9.]+).*$", "S5 (shelling \\1)", model),
                   .default = model),
                 grp = dplyr::case_when(rung %in% paste0("L", 1:5) ~ "Cumulative ladder",
                                        .default = "Sensitivity on the main sample (L4)"),
@@ -261,7 +261,11 @@ ss  <- tb("S_shelling_sensitivity.csv") |> dplyr::filter(weighted, sample != "al
                 # 03b estimates are per decade: convert to per year (b / 10)
                 pct_per_year = 100 * (exp(estimate / 10) - 1), pct_low = 100 * (exp(ci_low / 10) - 1), pct_high = 100 * (exp(ci_high / 10) - 1))
 imp <- tb("S_unshelled_implied_ratio.csv") |> dplyr::filter(unshelled_unit == "all units")
-trial_rng <- c(0.68, 0.86)   # decisions/2026-12-08_H2_revisit.md, addendum 2 (with ~10% husk)
+# grey band = interquartile range of the grain-to-cob ratio in the Malawi EiA 2022 crop cuts (03h RV5); owner 2026-12-15
+# (comments C4, C84): Malawi data only, the Zambian trial range (0.68-0.86) is no longer shown
+rv5 <- tb("RV5_shelling_eia_malawi.csv")
+stopifnot(nrow(rv5) == 1)
+trial_rng <- c(rv5$q25, rv5$q75)
 g4b <- ggplot2::ggplot(ss, ggplot2::aes(shelling_ratio, pct_per_year, colour = design, fill = design, linetype = sample)) +
   ggplot2::annotate("rect", xmin = trial_rng[1], xmax = trial_rng[2], ymin = -Inf, ymax = Inf, fill = "#efefef") +
 

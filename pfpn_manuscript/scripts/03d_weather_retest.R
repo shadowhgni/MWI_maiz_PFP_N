@@ -28,7 +28,7 @@
 #      leave-one-round-out; SHAP values (treeshap) on a subsample: importance
 #      and the year effect net of weather.
 #   controls = tier-1 controls without the climate terms: OM_used,
-#   plant_period, improved (config covariates: tier1; GDD removed 2026-12-14).
+#   plant_period, seed (config covariates: tier1; GDD removed 2026-12-14).
 # Reads   pfpn_manuscript/interim/analysis_plots.rds, survey_covariates.rds,
 #         climate_covariates.rds (01d), weather_extra.rds (01f)
 # Writes  pfpn_manuscript/tables/W1_loso_all_indices.csv, W2_index_round_fe.csv,
@@ -80,13 +80,14 @@ idx_all <- c(idx_old, idx_new)
 ea <- a |> dplyr::filter(geo_level %in% "EA (modified coordinates)", !is.na(lat), !is.na(lon))
 dist_xy <- ea |> dplyr::distinct(adm2, lat, lon) |> dplyr::summarise(dlat = mean(lat), dlon = mean(lon), .by = adm2)
 d <- a |> dplyr::filter(!panel, L4) |>
-  dplyr::left_join(sv |> dplyr::select(dplyr::all_of(key), plant_period, improved), by = key, relationship = "one-to-one") |>
+  dplyr::left_join(sv |> dplyr::select(dplyr::all_of(key), plant_period, improved, seed), by = key, relationship = "one-to-one") |>
   dplyr::left_join(cl |> dplyr::select(dplyr::all_of(key), gdd, dplyr::all_of(idx_old)), by = key, relationship = "one-to-one") |>
   dplyr::left_join(wx |> dplyr::select(dplyr::all_of(key), dplyr::all_of(idx_new)), by = key, relationship = "one-to-one") |>
   dplyr::left_join(dist_xy, by = "adm2", relationship = "many-to-one") |>
   dplyr::mutate(t = wave - 2010, t10 = t / 10, log_yield = log(yield), ea_w = paste(source, ea_id),
                 OM_used = dplyr::coalesce(as.logical(OM_used), FALSE), gdd_100 = gdd / 100,
-                plant_period = factor(plant_period), improved = as.logical(improved))
+                plant_period = factor(plant_period), improved = as.logical(improved),
+                seed = factor(seed, levels = c("local", "OPV", "hybrid")))
 km <- terra::project(terra::vect(cbind(d$dlon, d$dlat), crs = "EPSG:4326"), cfg$climate$model$crs)
 d$X <- terra::crds(km)[, 1] / 1000; d$Y <- terra::crds(km)[, 2] / 1000
 ctrl <- setdiff(unlist(cfg$covariates$tier1), c("clim", "clim2"))
@@ -199,7 +200,7 @@ tab(dplyr::bind_rows(w4), "W4_sdmtmb_weather")
 
 # ---- W5 spatial random forest + SHAP -------------------------------------------------------------------------
 feat <- c("X", "Y", "wave", idx_all, ctrl)        # controls from config covariates: tier1 (owner 2026-12-14: GDD removed, comment 87)
-rf_dat <- dd |> dplyr::mutate(OM_used = as.integer(OM_used), improved = as.integer(improved), plant_period = as.integer(plant_period))
+rf_dat <- dd |> dplyr::mutate(OM_used = as.integer(OM_used), improved = as.integer(improved), seed = as.integer(seed), plant_period = as.integer(plant_period))
 blk <- stats::kmeans(unique(rf_dat[, c("X", "Y")]), centers = wr$rf_blocks, nstart = 20)
 bk <- tibble::tibble(X = unique(rf_dat[, c("X", "Y")])$X, Y = unique(rf_dat[, c("X", "Y")])$Y, block = blk$cluster)
 rf_dat <- rf_dat |> dplyr::left_join(bk, by = c("X", "Y"), relationship = "many-to-one")

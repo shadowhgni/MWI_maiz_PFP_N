@@ -30,10 +30,10 @@ area_rules:
 
 # Harvest conversion (decision H2r, owner DH, 2026-12-09)
 harvest:
-  shelling_ratio: 0.75              # grain / unshelled cob weight; owner's trial and crop-cut data, husk ~10%
+  shelling_ratio: 0.77              # grain / unshelled cob weight; owner 2026-12-15 (comments C4, C84): median of the EiA 2022 Malawi crop cuts (Chiduwa et al. 2026, dataverse; RV5 = 0.767); was 0.75 (Zambian data)
   shelling_ratio_robust: [0.6, 0.85, 1.0]   # robustness rungs (1.0 = cobs counted as grain, old H2 a)
   robustness_unshelled: [all unshelled dropped (S6), unshelled ox-cart harvests dropped (S8)]  # H2r-b: robustness only, main = all L4 plots
-  sensitivity_grid: [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0]  # 03b: full rebuild per ratio
+  sensitivity_grid: [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.77, 0.8, 0.85, 0.9, 0.95, 1.0]  # 03b: full rebuild per ratio
 
 # Sample filters (same as pfpn_scripts/04.pfpn_analysis_2.R)
 filters:
@@ -82,7 +82,7 @@ covariates:
   residue_rounds: [2013, 2019, 2024]   # residue fate / burning comparable (2016 asked only on cover-crop plots)
   # model terms (03c): clim = climate index (climate: main_index), clim2 = its square, gdd_100 = GDD / 100,
   # plant_period = planting month (2010 has no half-month; plant_half is a 2013-2024 check)
-  tier1: [clim, clim2, OM_used, plant_period, improved]   # owner 2026-12-14 (comment 87): gdd_100 removed (RV2: no effect on the trend, not significant, AIC lower without); put it back to restore the earlier model
+  tier1: [clim, clim2, OM_used, plant_period, seed]   # seed = local (reference) / OPV / hybrid, owner 2026-12-15 (comment C46); was improved (binary);   # owner 2026-12-14 (comment 87): gdd_100 removed (RV2: no effect on the trend, not significant, AIC lower without); put it back to restore the earlier model
   tier2_extra: [cover_left, cultivated_prev, burned, residue_removed, tillage]   # residue_removed = residue_fate "removed" (retained = reference; burned separate)
 
 # Climate covariates (01d_climate_covariates.R; index chosen by 01e_select_climate_index.R)
@@ -91,7 +91,7 @@ climate:
   terraclimate: pfpn_compiled/raw/covariates/terraclimate/terraclimate_%s_MWI_1981_latest.nc  # %s = pet, tmax, tmin
   first_month: 1981-01-01
   grid_res_deg: 0.1                 # about 10 x 10 km (owner request)
-  baseline: [1991, 2020]            # WMO normal for SPI / SPEI fitting and rainfall anomaly
+  baseline: [1981, 2020]            # SPI / SPEI fitting and rainfall anomaly; owner 2026-12-15 (comment C56): whole CHIRPS record to 2020; was the WMO normal 1991-2020
   windows:                          # name: [last month, number of months]
     JF: [2, 2]
     JFM: [3, 3]
@@ -149,6 +149,7 @@ response:                           # 03f_response_curves.R: yield ~ N rate curv
 burke_type:                         # 03g_burke_type.R: Burke et al. (2022, World Dev.) style production function
   soc_grid_q: [0.15, 0.85, 0.02]    # SOC threshold searched between these quantiles (step), min SSE
   boot_B: 200                       # bootstrap replicates (clustered by EA) for AE and MPP intervals
+  soc_fixed: [10, 20]               # owner comment C80 (2026-12-15): AE also at these fixed SOC thresholds (g/kg)
 review:                             # 03h_review_checks.R: owner comments of 2026-12-14 (draft 09h), decisions/2026-12-14_13h_review_decisions.md
   boot_B: 999                       # bootstrap replicates (EAs resampled within round) for the round medians (comment 80)
   svc_nsim: 500                     # draws of the spatially varying time slope (comments 95, 123)

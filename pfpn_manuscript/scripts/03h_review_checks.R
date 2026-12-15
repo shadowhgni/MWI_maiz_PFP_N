@@ -107,7 +107,7 @@ idx <- cfg$climate$main_index
 ea <- a |> dplyr::filter(geo_level %in% "EA (modified coordinates)", !is.na(lat), !is.na(lon))
 dist_xy <- ea |> dplyr::distinct(adm2, lat, lon) |> dplyr::summarise(dlat = mean(lat), dlon = mean(lon), .by = adm2)
 d <- a |>
-  dplyr::left_join(sv |> dplyr::select(dplyr::all_of(key), plant_period, improved), by = key, relationship = "one-to-one") |>
+  dplyr::left_join(sv |> dplyr::select(dplyr::all_of(key), plant_period, improved, seed), by = key, relationship = "one-to-one") |>
   dplyr::left_join(cl |> dplyr::select(dplyr::all_of(key), clim_loc, gdd, dplyr::all_of(idx)), by = key, relationship = "one-to-one") |>
   dplyr::left_join(dist_xy, by = "adm2", relationship = "many-to-one") |>
   dplyr::mutate(OM_used = dplyr::coalesce(as.logical(OM_used), FALSE), clim = .data[[idx]], clim2 = clim^2, gdd_100 = gdd / 100,
@@ -168,7 +168,7 @@ sg <- readRDS(p(cfg$paths$interim, "svc_grid.rds"))
 gxy <- terra::crds(terra::project(terra::vect(cbind(sg$lon, sg$lat), crs = "EPSG:4326"), cfg$climate$model$crs), df = TRUE) / 1000
 cs_m2 <- m2$data
 nd <- tibble::tibble(lon = sg$lon, lat = sg$lat, X = gxy$x, Y = gxy$y, t10 = 0, clim = 0, clim2 = 0, gdd_100 = mean(cs_m2$gdd_100),
-                     OM_used = FALSE, improved = FALSE,
+                     OM_used = FALSE, improved = FALSE, seed = factor("local", levels = levels(cs_m2$seed)),
                      plant_period = factor(names(which.max(table(cs_m2$plant_period))), levels = levels(cs_m2$plant_period)))
 zs <- stats::predict(m2, newdata = nd, nsim = rv$svc_nsim, sims_var = "zeta_s")
 if (is.list(zs) && !is.matrix(zs)) zs <- zs[[1]]
@@ -262,6 +262,14 @@ if (!file.exists(ef)) {
                         median_low = stats::quantile(bmed, .025), median_high = stats::quantile(bmed, .975),
                         note = "air-dry grain weights not recorded (all zero); cob = dehusked ear as weighed in the field")
   tab(rv5, "RV5_shelling_eia_malawi"); print(as.data.frame(rv5))
+  # owner 2026-12-15 (comments C4, C84): the Malawi EiA ratios replace the Zambian evidence; per-sample ratios
+  # (district and ratio only, no farm or household identifiers) for Supplementary Fig. (FigS3) and a summary by district
+  tab(ok |> dplyr::transmute(district = tools::toTitleCase(tolower(district)), ratio), "RV5_shelling_eia_samples")
+  rv5d <- ok |> dplyr::mutate(district = tools::toTitleCase(tolower(district))) |>
+    dplyr::summarise(farms = dplyr::n_distinct(farm), samples = dplyr::n(), median = stats::median(ratio),
+                     q25 = stats::quantile(ratio, .25), q75 = stats::quantile(ratio, .75), .by = district) |>
+    dplyr::arrange(district)
+  tab(rv5d, "RV5_shelling_eia_by_district"); print(as.data.frame(rv5d))
 }
 
 # ---- RV6 AE in El Nino rounds (comment 118) ------------------------------------------------------------------

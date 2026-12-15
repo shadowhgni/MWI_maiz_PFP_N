@@ -2,7 +2,7 @@ name,value,note
 plots_all_maize_with_harvest,63820,"all LSMS/IHPS maize plots with a harvest, 10 sources"
 plots_L1,35302,
 plots_L2,41145,
-plots_L3,38447,
+plots_L3,38445,
 plots_L4,15185,
 plots_L5,12229,
 L4_plots_cs,11622,
@@ -51,10 +51,10 @@ L4_gps_area_pct,89.4,plots with a GPS area
 L4_hybrid_pct,61.5,
 L4_manure_pct,19.8,
 L4_median_N_rate,60.5,kg N per ha
-L4_median_yield,1236,kg per ha
+L4_median_yield,1244,kg per ha
 L4_median_pfp,21.7,kg grain per kg N
 L4_median_area_ha,0.37,
 L4_N_multiple_11.5_pct,58.3,N kg exact multiple of 11.5
-L4_harvest_multiple_50_pct,69.1,harvest kg exact multiple of 50 (after conversion)
-shelling_ratio_main,0.75,
+L4_harvest_multiple_50_pct,69,harvest kg exact multiple of 50 (after conversion)
+shelling_ratio_main,0.77,
 waves,"2010, 2013, 2016, 2019, 2024",

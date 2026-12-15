@@ -15,6 +15,11 @@
 #       - harvest date: middle of the harvest start and end months (ag_g12a/b),
 #         first occurrence after planting; crop duration = harvest - planting.
 #       - improved variety: maize crop code OPV/composite or hybrid, not recycled.
+#       - seed (owner 2026-12-15, comment C46): three classes from the maize crop
+#         code: hybrid (not recycled), OPV (composite/OPV, recycled or not: OPV
+#         seed can be recycled for a few seasons) and local (local maize and
+#         recycled hybrid). A plot with several maize rows takes the highest
+#         class (hybrid > OPV > local).
 #     Tier 2 (2013 onward; residue/burning only where comparable)
 #       - cover_left: a crop (mostly pigeon pea) left on the plot at the end of
 #         the previous season (ag_d58); cultivated_prev: plot cultivated in the
@@ -93,13 +98,15 @@ read_source <- function(r) {
       p_year  = as.numeric(haven::zap_labels(ag_g05b)),
       p_year  = dplyr::if_else(p_year >= 2005 & p_year <= 2026, p_year, NA_real_),
       h_start = mon(ag_g12a), h_end = mon(ag_g12b),
-      improved_row = grepl("HYBRID|COMPOSITE|OPV", crop_lab) & !grepl("RECYCL", crop_lab))
+      improved_row = grepl("HYBRID|COMPOSITE|OPV", crop_lab) & !grepl("RECYCL", crop_lab),
+      seed_rank = dplyr::case_when(grepl("HYBRID", crop_lab) & !grepl("RECYCL", crop_lab) ~ 3L,
+                                   grepl("COMPOSITE|OPV", crop_lab) ~ 2L, .default = 1L))
   gp <- g |>
     dplyr::summarise(
       p_month = p_month[which.min(p_year * 12 + p_month)][1],   # earliest maize planting
       p_year  = p_year[which.min(p_year * 12 + p_month)][1],
       h_start = suppressWarnings(min(h_start, na.rm = TRUE)), h_end = suppressWarnings(max(h_end, na.rm = TRUE)),
-      improved = any(improved_row), n_maize_rows = dplyr::n(), .by = c(hhid, plot_id)) |>
+      improved = any(improved_row), seed_rank = max(seed_rank), n_maize_rows = dplyr::n(), .by = c(hhid, plot_id)) |>
     dplyr::mutate(dplyr::across(c(h_start, h_end), \(x) dplyr::if_else(is.finite(x), x, NA_real_)))
 
   # plot module D
@@ -167,9 +174,10 @@ cov <- cov |>
     dplyr::across(c(residue_fate, burned), \(x) if (is.logical(x)) dplyr::if_else(wave %in% cv$residue_rounds, x, NA)
                                                  else dplyr::if_else(wave %in% cv$residue_rounds, x, NA_character_)),
     tillage = dplyr::case_when(grepl("zero|minimum|ripping|pit", till_lab) ~ "conservation",
-                               grepl("ridg", till_lab) ~ "ridging", !is.na(till_lab) ~ "other")) |>
+                               grepl("ridg", till_lab) ~ "ridging", !is.na(till_lab) ~ "other"),
+    seed = factor(c("local", "OPV", "hybrid")[seed_rank], levels = c("local", "OPV", "hybrid"))) |>
   dplyr::select(source, hhid, plot_id, season_end, plant_date, harvest_date, duration, plant_period, plant_half, half_ok,
-                improved, n_maize_rows, cultivated_prev, cover_left, residue_fate, burned, tillage)
+                improved, seed, n_maize_rows, cultivated_prev, cover_left, residue_fate, burned, tillage)
 
 # ---- join check on the analysis sample -----------------------------------------
 ap <- readRDS(here::here(cfg$paths$interim, "analysis_plots.rds"))
@@ -197,6 +205,7 @@ tab <- chk |>
     pct_season_other = pc(!season_end[!is.na(season_end)] %in% (wave[1] - 0:1)),
     pct_season_unknown = pc(is.na(season_end)),
     pct_OM_used = pc(OM_used), pct_improved = pc(improved),
+    pct_seed_hybrid = pc(seed == "hybrid"), pct_seed_OPV = pc(seed == "OPV"), pct_seed_local = pc(seed == "local"),
     pct_half_month_known = pc(half_ok),
     median_plant_doy_from_1Oct = stats::median(as.numeric(plant_date - as.Date(sprintf("%d-10-01", season_end - 1))), na.rm = TRUE),
     median_duration_days = stats::median(duration, na.rm = TRUE), pct_duration_known = pc(!is.na(duration)),

@@ -171,6 +171,10 @@ ae <- a |> dplyr::filter(!panel, sole, !is.na(yield), yield > 0, !is.na(area_ha)
   dplyr::mutate(treat = as.integer(N_kg > 0), N_rate0 = dplyr::if_else(treat == 1, N_rate, 0), log_area = log(area_ha),
                 OM_used = dplyr::coalesce(as.logical(OM_used), FALSE), hybrid = dplyr::coalesce(as.logical(hybrid), FALSE),
                 has_ea = geo_level %in% "EA (modified coordinates)" & !is.na(lat) & !is.na(lon))
+# seed type (owner 2026-12-15, comment C46): local / OPV / hybrid from 01c; unmatched plots: compile hybrid flag, else local
+ae <- ae |> dplyr::left_join(readRDS(p(cfg$paths$interim, "survey_covariates.rds"))[, c(key, "seed")], by = key, relationship = "one-to-one") |>
+  dplyr::mutate(seed = dplyr::coalesce(as.character(seed), dplyr::if_else(hybrid, "hybrid", "local")),
+                seed_OPV = as.numeric(seed == "OPV"), seed_hybrid = as.numeric(seed == "hybrid"))
 xy <- cbind(ae$lon, ae$lat)
 for (s in names(srs)) {                                # a coordinate matrix returns one value column (no ID)
   ok <- ae$has_ea; ae[[s]] <- NA_real_
@@ -187,9 +191,9 @@ grd <- terra::rast(terra::ext(32.5, 36.0, -17.2, -9.3), resolution = cfg$climate
 ae$cell <- ifelse(ae$has_ea, terra::cellFromXY(grd, cbind(ae$lon, ae$lat)), NA_integer_)
 say("R6 AE sample: ", sum(ae$treat), " fertilised, ", sum(ae$treat == 0), " unfertilised; with EA location: ", sum(ae$has_ea))
 
-ps_f <- treat ~ log_area + OM_used + hybrid + soc + clay + ph
+ps_f <- treat ~ log_area + OM_used + seed_OPV + seed_hybrid + soc + clay + ph
 fit_ae <- function(dat, wts, design, w_lab) {
-  m <- fixest::feols(yield ~ N_rate0 + log_area + OM_used + hybrid + soc + clay + ph | wave + region, dat, weights = wts, cluster = ~ea_w)
+  m <- fixest::feols(yield ~ N_rate0 + log_area + OM_used + seed_OPV + seed_hybrid + soc + clay + ph | wave + region, dat, weights = wts, cluster = ~ea_w)
   ct <- fixest::coeftable(m); ci <- stats::confint(m)
   tibble::tibble(design = design, wave = w_lab, estimate = ct["N_rate0", 1], ci_low = ci["N_rate0", 1], ci_high = ci["N_rate0", 2],
                  treated_used = sum(dat$treat == 1 & (if (is.null(wts)) TRUE else dat$.w > 0)),
@@ -229,7 +233,7 @@ for (dn in names(designs)) {
     res[[length(res) + 1]] <- dplyr::bind_rows(fit_ae(dat, NULL, paste(dn, "| unadjusted"), w_lab),
                                                fit_ae(md, ~.w, paste(dn, "| matched"), w_lab))
     smd <- function(x, t, wt) { m1 <- stats::weighted.mean(x[t == 1], wt[t == 1]); m0 <- stats::weighted.mean(x[t == 0], wt[t == 0]); (m1 - m0) / stats::sd(x[t == 1]) }
-    covs <- c("log_area", "OM_used", "hybrid", "soc", "clay", "ph")
+    covs <- c("log_area", "OM_used", "seed_OPV", "seed_hybrid", "soc", "clay", "ph")
     bal[[length(bal) + 1]] <- tibble::tibble(design = dn, wave = w_lab, covariate = covs,
       smd_before = vapply(covs, function(cv) smd(as.numeric(dat[[cv]]), dat$treat, rep(1, nrow(dat))), numeric(1)),
       smd_after = vapply(covs, function(cv) smd(as.numeric(md[[cv]]), md$treat, md$.w), numeric(1)))

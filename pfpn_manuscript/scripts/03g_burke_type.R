@@ -10,7 +10,7 @@
 #   of squared errors), field effects (correlated random effects) and controls.
 #   They report the "average treatment effect" of N per kg (kg grain / kg N).
 #   Here, as close as the national surveys allow:
-#     yield = b0 + b1 N + b2 N^2 + c1 improved + c2 OM_used + c3 log(area) + c4 rain_JFM
+#     yield = b0 + b1 N + b2 N^2 + c1 OPV + c1h hybrid + c2 OM_used + c3 log(area) + c4 rain_JFM
 #             + location effect + error,   separately on low- and high-SOC soils
 #   - soil regime: SoilGrids 0-5 cm soil organic carbon (SOC, g/kg) at the plot
 #     location stands in for their POXC (not measured in the surveys); threshold
@@ -28,6 +28,7 @@
 # Writes  pfpn_manuscript/tables/B1_burke_type_ae.csv     (AE-N and MPP per round and design)
 #         pfpn_manuscript/tables/B1_burke_type_coefs.csv  (coefficients per round and regime)
 #         pfpn_manuscript/tables/B1_burke_type_threshold.csv (SSE over the SOC grid)
+#         pfpn_manuscript/tables/B1_burke_type_threshold_sens.csv (AE per round at fixed SOC thresholds)
 #         logs/run_log.txt, logs/errors.csv
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/03g_burke_type.R")     (about 2-5 min)
@@ -58,7 +59,7 @@ set.seed(cfg$seed); t0 <- Sys.time(); key <- c("source", "hhid", "plot_id")
 # ---- 1. sample: sole maize, fertilised plots of the main sample + unfertilised plots (as the AE analysis)
 a  <- readRDS(p(cfg$paths$interim, "analysis_plots.rds"))
 cl <- readRDS(p(cfg$paths$interim, "climate_covariates.rds"))[, c(key, "rain_mm_JFM")]
-sv <- readRDS(p(cfg$paths$interim, "survey_covariates.rds"))[, c(key, "improved")]
+sv <- readRDS(p(cfg$paths$interim, "survey_covariates.rds"))[, c(key, "improved", "seed")]
 d <- a |>
   dplyr::left_join(cl, by = key, relationship = "one-to-one") |>
   dplyr::left_join(sv, by = key, relationship = "one-to-one") |>
@@ -66,6 +67,9 @@ d <- a |>
   dplyr::mutate(N = dplyr::if_else(N_kg > 0, N_rate, 0), N2 = N^2, log_area = log(area_ha),
                 OM_used = as.numeric(dplyr::coalesce(as.logical(OM_used), FALSE)),
                 improved = as.numeric(dplyr::coalesce(as.logical(improved), as.logical(hybrid), FALSE)),
+                # seed classes (owner 2026-12-15, comment C46); unmatched plots: hybrid flag of the compile, else local
+                seed = dplyr::coalesce(as.character(seed), dplyr::if_else(as.logical(hybrid) %in% TRUE, "hybrid", "local")),
+                seed_OPV = as.numeric(seed == "OPV"), seed_hybrid = as.numeric(seed == "hybrid"),
                 rain100 = rain_mm_JFM / 100, ea_w = paste(source, ea_id))
 soc <- terra::rast(p(cfg$revision$soil_soc))
 d$soc <- terra::extract(soc, cbind(d$lon, d$lat))[, 1]
@@ -78,7 +82,7 @@ d <- d[!drop, ]
 cs <- d[!d$panel, ]; pn <- d[d$panel, ]
 say("cross-sections: ", nrow(cs), " plots (", sum(cs$N > 0), " fertilised); panel: ", nrow(pn), " plots")
 
-ctrl <- "improved + OM_used + log_area + rain100"
+ctrl <- "seed_OPV + seed_hybrid + OM_used + log_area + rain100"
 f_cs <- stats::as.formula(paste("yield ~ N + N2 +", ctrl, "| ea_w"))
 
 # ---- 2. SOC threshold: grid search, minimum total SSE of the two-regime model (pooled cross-sections, round x EA effects)
@@ -102,7 +106,7 @@ eff <- function(dat, f) {                     # fit per regime; average over fer
     s <- dat[dat$hi == r, ]
     m <- fixest::feols(f, s, notes = FALSE, warn = FALSE)
     b <- stats::coef(m)
-    fz <- s[s$N > 0 & stats::complete.cases(s[, c("improved", "OM_used", "log_area", "rain100")]), ]
+    fz <- s[s$N > 0 & stats::complete.cases(s[, c("seed_OPV", "seed_hybrid", "OM_used", "log_area", "rain100")]), ]
     w <- dplyr::coalesce(fz$w_cs, fz$w_panel, 1)
     out[[length(out) + 1]] <- data.frame(w = w, ae = b[["N"]] + b[["N2"]] * fz$N, mpp = b[["N"]] + 2 * b[["N2"]] * fz$N)
     co[[length(co) + 1]] <- tibble::tibble(regime = if (r) "high SOC" else "low SOC", term = names(b), estimate = unname(b),
@@ -138,7 +142,7 @@ for (w in sort(unique(cs$wave))) {
 }
 
 # ---- 5. panel, correlated random effects (Mundlak means by household lineage), round effects ---
-mv <- c("N", "N2", "improved", "OM_used", "log_area", "rain100")
+mv <- c("N", "N2", "seed_OPV", "seed_hybrid", "OM_used", "log_area", "rain100")
 pn <- pn |> dplyr::mutate(dplyr::across(dplyr::all_of(mv), ~ mean(.x, na.rm = TRUE), .names = "m_{.col}"), .by = panel_case_id)
 f_cre <- stats::as.formula(paste("yield ~ N + N2 +", ctrl, "+", paste0("m_", mv, collapse = " + "), "| wave"))
 e <- eff(pn, f_cre); ci <- boot(pn, f_cre, bc$boot_B, "panel_case_id")
@@ -148,6 +152,22 @@ res[[length(res) + 1]] <- tibble::tibble(design = "panel, correlated random effe
                                          plots = nrow(pn), fertilised = sum(pn$N > 0), soc_threshold = h)
 coefs[[length(coefs) + 1]] <- e$coefs |> dplyr::mutate(design = "panel CRE", wave = "pooled")
 say("panel CRE: AE-N ", round(e$ae, 2), ", MPP ", round(e$mpp, 2))
+
+# ---- 6. sensitivity to the SOC threshold (owner comment C80, 2026-12-15): fixed round thresholds -------------
+# point estimates per round (no bootstrap) at the chosen threshold and at config burke_type: soc_fixed (g/kg)
+sens <- list()
+for (hh in c(h, unlist(bc$soc_fixed))) {
+  for (w in sort(unique(cs$wave))) {
+    dw <- cs[cs$wave == w, ]; dw$hi <- dw$soc > hh
+    if (min(table(factor(dw$hi, c(FALSE, TRUE)))) < 50) { log_err("soc_threshold", paste(hh, w), "fewer than 50 plots in a regime: not estimated"); next }
+    e <- tryCatch(eff(dw, f_cs), error = function(err) { log_err("soc_threshold", paste(hh, w), conditionMessage(err)); NULL })
+    if (is.null(e)) next
+    sens[[length(sens) + 1]] <- tibble::tibble(soc_threshold = hh, chosen = hh == h, wave = w, ae = e$ae, mpp = e$mpp,
+                                               plots_low = sum(!dw$hi), plots_high = sum(dw$hi))
+  }
+}
+readr::write_csv(dplyr::bind_rows(sens), p(cfg$paths$tables, "B1_burke_type_threshold_sens.csv"))
+print(as.data.frame(dplyr::bind_rows(sens)))
 
 out <- dplyr::bind_rows(res)
 readr::write_csv(out, p(cfg$paths$tables, "B1_burke_type_ae.csv"))

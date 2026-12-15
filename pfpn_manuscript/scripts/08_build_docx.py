@@ -344,6 +344,38 @@ SUPP_MAP = MS / "params" / "supplement_numbering.csv"
 SUPP_KIND = {"ST": "Supplementary Table", "SF": "Supplementary Fig.", "SN": "Supplementary Note"}
 
 
+def order_supplement(body, num):
+    """SI file only (owner 2026-12-15: 'put all figures in chrono order in Suppl'): within each run of
+    consecutive item blocks, sort the blocks by their number, so that figures and tables appear in the SI in
+    the order in which the main text cites them, whatever their order in the source md.
+    A figure block is '[[FIG:...]]' + blank line + the caption paragraph that holds [[SF#key]]; a table block
+    is the paragraph that starts with [[ST#key]]. Anything else (headings, notes, page breaks) is a fixed
+    boundary and is not moved."""
+    paras = body.split("\n\n")
+    blocks, i = [], 0
+    while i < len(paras):   # glue each [[FIG:...]] paragraph to its caption
+        if paras[i].lstrip().startswith("[[FIG:") and i + 1 < len(paras) and "[[SF#" in paras[i + 1]:
+            blocks.append(paras[i] + "\n\n" + paras[i + 1]); i += 2
+        else:
+            blocks.append(paras[i]); i += 1
+
+    def key_of(b):
+        m = re.search(r"\[\[(SF|ST)#([\w.\-]+)\]\]", b)
+        if m and (b.lstrip().startswith("[[FIG:") or b.lstrip().startswith("[[ST#")):
+            return num.get((m.group(1), m.group(2)), 10 ** 6)
+        return None
+
+    out, run = [], []
+    for b in blocks + [None]:
+        k = key_of(b) if b is not None else None
+        if k is not None:
+            run.append((k, b)); continue
+        out.extend(x for _, x in sorted(run, key=lambda r: r[0])); run = []
+        if b is not None:
+            out.append(b)
+    return "\n\n".join(out)
+
+
 def number_supplement(body, mode):
     """[[ST:key]], [[SF:key]], [[SN:key]] -> 'Supplementary Table n' etc.
     mode 'define' (the manuscript): numbers by order of first citation, each kind separately, and writes
@@ -371,6 +403,8 @@ def number_supplement(body, mode):
     missing = sorted({f"{k}:{key}" for k, _, key in pat.findall(body) if (k, key) not in num})
     if missing:
         raise SystemExit("supplementary items not cited in the manuscript: " + ", ".join(missing))
+    if mode == "use":
+        body = order_supplement(body, num)
     return pat.sub(lambda m: f"{SUPP_KIND[m.group(1)]} {num[(m.group(1), m.group(3))]}", body)
 
 

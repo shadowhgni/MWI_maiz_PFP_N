@@ -8,7 +8,7 @@
 #   main_index, chosen in 01e) and clim^2; gdd = growing degree days planting ->
 #   harvest (per 100 degC days); OM_used (organic fertiliser); plant_period
 #   (month of planting; half-month is not asked in 2010, so it is a 2013-2024
-#   check); improved (hybrid / OPV seed). Term lists: config covariates: tier1, tier2_extra.
+#   check); seed (local / OPV / hybrid; owner 2026-12-15, was improved = hybrid or OPV). Term lists: config covariates: tier1, tier2_extra.
 #   Tier 2 controls (2013, 2019, 2024 only): cover_left (crop left in the field
 #   before planting, the previous-crop proxy), cultivated_prev (plot cultivated
 #   last season), burned (residue or field burned before planting),
@@ -16,7 +16,7 @@
 #
 #   Model 1 (main inference), sdmTMB with a spatial random field omega(s)
 #   (Matern, SPDE mesh, cutoff from config) and IHS cross-section weights:
-#       y ~ 0 + factor(wave) + clim + clim^2 + gdd + OM_used + plant_period + improved + omega(s)
+#       y ~ 0 + factor(wave) + clim + clim^2 + gdd + OM_used + plant_period + seed + omega(s)
 #     R: sdmTMB::sdmTMB(y ~ 0 + factor(wave) + ..., data, mesh, spatial = "on", weights = w)
 #     Field location (config field_location): district = mean of the district's surveyed
 #     EA coordinates, for every round, because 2024 has no EA coordinates (with EA
@@ -89,7 +89,7 @@ cl_idx <- grep("^(spi|spei|anom)_", names(cl), value = TRUE)
 ea <- a |> dplyr::filter(geo_level %in% "EA (modified coordinates)", !is.na(lat), !is.na(lon))
 dist_xy <- ea |> dplyr::distinct(adm2, lat, lon) |> dplyr::summarise(dlat = mean(lat), dlon = mean(lon), .by = adm2)
 d <- a |>
-  dplyr::left_join(sv |> dplyr::select(dplyr::all_of(key), plant_period, plant_half, improved, cover_left, cultivated_prev, residue_fate, burned, tillage),
+  dplyr::left_join(sv |> dplyr::select(dplyr::all_of(key), plant_period, plant_half, improved, seed, cover_left, cultivated_prev, residue_fate, burned, tillage),
                    by = key, relationship = "one-to-one") |>
   dplyr::left_join(cl |> dplyr::select(dplyr::all_of(key), season, season_imputed, clim_loc, gdd, dplyr::all_of(cl_idx)),
                    by = key, relationship = "one-to-one") |>
@@ -203,6 +203,17 @@ for (spec in c("uncontrolled", "tier 1")) {
     dplyr::mutate(outcome = "PFP-N", controls = paste(spec, "(2010-2019 rounds, EA located)"), plots = nrow(cs_ea), sanity_ok = attr(m, "sanity_ok"))
   say("Model 1 EA-field check ", spec, " done")
 }
+# same plots (2010-2019, EA located) with the field at district locations, as in the main model (owner comment C69,
+# 2026-12-15): isolates the effect of the field location from the effect of dropping 2024
+cs_ead <- cs1 |> dplyr::filter(clim_loc == "EA") |> dplyr::mutate(w = w_cs / mean(w_cs))
+for (spec in c("uncontrolled", "tier 1")) {
+  m <- fit_sdm(cs_ead, "log_pfp", if (spec == "uncontrolled") "" else rhs1, "district field, EA-located plots (2010-2019)")
+  wb <- wave_b_sdm(m)
+  L <- rbind(0, cbind(-1, diag(length(wb$b) - 1))); Vd <- L %*% wb$V %*% t(L); bd <- as.numeric(L %*% wb$b)
+  res[[length(res) + 1]] <- contr(bd, Vd, wb$yrs, "Model 1 sdmTMB, spatial field on district locations") |>
+    dplyr::mutate(outcome = "PFP-N", controls = paste(spec, "(2010-2019 rounds, EA located)"), plots = nrow(cs_ead), sanity_ok = attr(m, "sanity_ok"))
+  say("Model 1 district-field check on EA-located plots ", spec, " done")
+}
 # covariate effects and spatial parameters
 cov_tab <- purrr::imap(m1, function(m, k) sdmTMB::tidy(m, conf.int = TRUE) |> dplyr::filter(!grepl("^factor\\(wave\\)", term)) |>
                          dplyr::mutate(fit = k)) |> dplyr::bind_rows()
@@ -264,7 +275,7 @@ loc <- unique(cs1[, c("X", "Y")])
 nn <- vapply(seq_len(nrow(gxy)), function(i) min(sqrt((loc$X - gxy$x[i])^2 + (loc$Y - gxy$y[i])^2)), numeric(1))
 keep <- nn <= cfg$climate$model$svc_map_max_km
 nd <- tibble::tibble(lon = gp$x[keep], lat = gp$y[keep], X = gxy$x[keep], Y = gxy$y[keep], t10 = 0,
-                     clim = 0, clim2 = 0, gdd_100 = mean(cs1$gdd_100), OM_used = FALSE, improved = FALSE,
+                     clim = 0, clim2 = 0, gdd_100 = mean(cs1$gdd_100), OM_used = FALSE, improved = FALSE, seed = factor("local", levels = levels(cs1$seed)),
                      plant_period = factor(names(which.max(table(cs1$plant_period))), levels = levels(cs1$plant_period)))
 pr <- stats::predict(m2, newdata = nd)
 zcol <- grep("^zeta_s", names(pr), value = TRUE)[1]

@@ -61,12 +61,18 @@ wb_nat <- wb |> dplyr::summarise(kg_wb_nat = mean(kg_wb), .by = c(crop, unit, co
 stopifnot(!anyDuplicated(wb[c("region", "crop", "unit", "cond")]))
 
 # ---- 2. Maize plot-crops (sole), current and WB conversion --------------------
+# region from adm1, else from the district (2010 adm1 does not name the region; same rule as 02_build_sample.R,
+# fixed 2026-12-15: before, all 2010 plots fell back to the national-mean factor in this diagnostic)
+dist <- readr::read_csv(p("pfpn_manuscript", "params", "mwi_district_region.csv"), show_col_types = FALSE) |>
+  dplyr::distinct(key, region_dist = region)
 x <- readRDS(p("pfpn_compiled", "lsms_maize_plotcrop.rds")) |>
   dplyr::filter(stringr::str_starts(crop_stand, "sole"), !is.na(harvest_qty), harvest_qty > 0) |>
+  dplyr::mutate(dkey = stringr::str_remove_all(stringr::str_remove_all(tolower(adm2), "non-city|city|[^a-z]"), "noncity")) |>
+  dplyr::left_join(dist, by = c("dkey" = "key"), relationship = "many-to-one") |>
   dplyr::mutate(region = dplyr::case_when(stringr::str_detect(toupper(adm1), "NORTH") ~ "NORTH",
                                           stringr::str_detect(toupper(adm1), "CENT") ~ "CENTRAL",
                                           stringr::str_detect(toupper(adm1), "SOUTH") ~ "SOUTH",
-                                          .default = NA_character_),
+                                          .default = region_dist),
                 crop_n = norm(crop_label), unit = norm(harvest_unit), cond = cond_key(harvest_condition)) |>
   dplyr::left_join(wb, by = c("region", "crop_n" = "crop", "unit", "cond"), relationship = "many-to-one") |>
   dplyr::left_join(wb_nat, by = c("crop_n" = "crop", "unit", "cond"), relationship = "many-to-one") |>

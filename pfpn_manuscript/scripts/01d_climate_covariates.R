@@ -11,9 +11,9 @@
 #        spi   Standardised Precipitation Index (gamma fit, SPEI::spi)
 #        spei  Standardised Precipitation-Evapotranspiration Index on
 #              rainfall - pet (log-logistic fit, SPEI::spei)
-#        anom  rainfall anomaly = window rainfall - 1991-2020 mean, in 100 mm
+#        anom  rainfall anomaly = window rainfall - baseline mean (config climate: baseline), in 100 mm
 #      windows JF (Jan-Feb), JFM (Jan-Mar), DJFMA (Dec-Apr), all ending in the
-#      season year; distributions fitted on the 1991-2020 baseline.
+#      season year; distributions fitted on the config climate: baseline period (1981-2020 since 2026-12-15).
 #   3. Growing degree days (GDD) of each plot between its own planting and
 #      harvest dates (01c): daily rate per month = max(0, (min(tmax, 30) +
 #      max(tmin, 10)) / 2 - 10), times the days of that month in the season
@@ -120,7 +120,9 @@ for (w in names(cc$windows)) {
   tot <- stats::filter(P, rep(1, k), sides = 1)                        # rolling k-month sum (month x cell)
   tot <- matrix(tot, nrow = nrow(P))
   in_bl <- rows[yrs[rows] >= bl[1] & yrs[rows] <= bl[2]]
-  nrm <- colMeans(tot[in_bl, , drop = FALSE])
+  # a window that starts before January 1981 (e.g. DJFMA of the 1981 season needs December 1980,
+  # before CHIRPS starts) is incomplete (NA) and left out of the baseline mean
+  nrm <- colMeans(tot[in_bl, , drop = FALSE], na.rm = TRUE)
   for (r in rows) idx[[length(idx) + 1]] <- tibble::tibble(
     cell = cells, season = yrs[r], window = w,
     spi = as.numeric(sp[r, ]), spei = as.numeric(se[r, ]), anom = (tot[r, ] - nrm) / 100, rain_mm = tot[r, ])

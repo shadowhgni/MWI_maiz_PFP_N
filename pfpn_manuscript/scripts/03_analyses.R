@@ -18,7 +18,7 @@
 #       fertilised vs unfertilised sole-maize plots made comparable by
 #       (a) propensity-score nearest-neighbour matching, (b) entropy balancing;
 #       AE = slope of yield on N rate in the balanced sample:
-#         yield ~ N_rate + log_area + OM_used + hybrid | wave + region
+#         yield ~ N_rate + log_area + OM_used + seed | wave + region   (seed: local / OPV / hybrid)
 #       compared with trial AE (pfpn_analysis_2/tables/8_aue_estimates.csv)
 #   S   heaping of reported quantities; spatial GAM of log PFP-N (supplement)
 # Reads   pfpn_manuscript/interim/analysis_plots.rds (02_build_sample.R)
@@ -219,20 +219,26 @@ say("H4 done")
 ae_d <- cs |>
   dplyr::filter(sole, !is.na(yield), yield > 0, !is.na(area_ha), (N_kg == 0) | L4) |>
   dplyr::mutate(treat = as.integer(N_kg > 0), N_rate0 = dplyr::if_else(treat == 1, N_rate, 0)) |>
-  dplyr::filter(!is.na(region), is.finite(log_area))
+  dplyr::filter(!is.na(region), is.finite(log_area)) |>
+  # seed type (owner 2026-12-15, comment C46): local / OPV / hybrid from 01c (run before this step);
+  # plots without a crop-module match: hybrid flag of the compile, else local
+  dplyr::left_join(readRDS(p(cfg$paths$interim, "survey_covariates.rds"))[, c("source", "hhid", "plot_id", "seed")],
+                   by = c("source", "hhid", "plot_id"), relationship = "one-to-one") |>
+  dplyr::mutate(seed = factor(dplyr::coalesce(as.character(seed), dplyr::if_else(hybrid %in% TRUE, "hybrid", "local")),
+                              levels = c("local", "OPV", "hybrid")))
 say("AE sample: ", sum(ae_d$treat), " fertilised, ", sum(ae_d$treat == 0), " unfertilised")
 ae_fit <- function(dat, wts, label) {
-  m <- fixest::feols(yield ~ N_rate0 + log_area + OM_used + hybrid | wave + region, dat, weights = wts, cluster = ~ea_w)
+  m <- fixest::feols(yield ~ N_rate0 + log_area + OM_used + seed | wave + region, dat, weights = wts, cluster = ~ea_w)
   ci_tab(m, label) |> dplyr::filter(term == "N_rate0")
 }
 ae_res <- list(); bal <- list()
 for (w in c(sort(unique(ae_d$wave)), 0L)) {
   dat <- if (w == 0) ae_d else ae_d |> dplyr::filter(wave == w)
   lab_w <- if (w == 0) "pooled" else as.character(w)
-  mm <- MatchIt::matchit(treat ~ log_area + OM_used + hybrid + region, data = dat, method = "nearest", distance = "glm",
+  mm <- MatchIt::matchit(treat ~ log_area + OM_used + seed + region, data = dat, method = "nearest", distance = "glm",
                          caliper = cfg$ae$caliper_sd, std.caliper = TRUE, exact = if (w == 0) ~wave else NULL, replace = TRUE)
   md <- dat |> dplyr::mutate(.w = mm$weights) |> dplyr::filter(.w > 0)
-  f_eb <- if (w == 0) treat ~ log_area + OM_used + hybrid + region + factor(wave) else treat ~ log_area + OM_used + hybrid + region
+  f_eb <- if (w == 0) treat ~ log_area + OM_used + seed + region + factor(wave) else treat ~ log_area + OM_used + seed + region
   wb <- WeightIt::weightit(f_eb, data = dat, method = "ebal", estimand = "ATT")
   ed <- dat |> dplyr::mutate(.w = wb$weights)
   ae_res[[length(ae_res) + 1]] <- dplyr::bind_rows(

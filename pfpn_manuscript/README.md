@@ -32,22 +32,26 @@ The processed data are the files in `interim/`. `interim/MANIFEST.csv` (written 
 
 ## Goal 2: only redraw figures, maps and tables (models already run)
 
-1. **PC R**: `Sys.setenv(PFPN_ONLY = "03h,04,04b,04c,04d,04e,04f,05,06"); source("pfpn_manuscript/scripts/run_all.R")`. Takes about 10 minutes (03h about 5).
+1. **PC R**: `Sys.setenv(PFPN_ONLY = "03h,03i,03j,03k,04,04b,04c,04d,04e,04f,04h,05,06"); source("pfpn_manuscript/scripts/run_all.R")`. Takes about 15 minutes (03h about 5).
    - `04` → Figs 1 (map), 3, 5, 6, 7, 8
    - `04b` → Fig 4 (local-trend map, masked to MapSPAM maize) and Supplementary figure SR5 (controlled trend; main Fig 3 until 2026-12-13)
    - `04c` → Supplementary figures SR1–SR4 (N = 0 yields, spatial AE, weather re-test, random forest)
    - `04d` → Fig 2 (maps of median N rate, yield and PFP-N per round; surfaces saved as tif)
    - `03h` → tables RV1–RV7 (checks asked for in the comments on draft 2026-12-14_09h; needs 03c first)
+   - `03i` → tables RV9–RV11 (nested variance, PFP-N curve fits, response shapes)
+   - `03j` → `tables/T_carob_studies.csv` (CAROB data sets for Malawi maize; SI table carob_studies)
+   - `03k` → tables RV12_oxcart_* (unshelled ox-cart options A/B/C by region; note `drafts/2026-12-15_19h_oxcart_option_B_note.md`)
+   - `04h` → `figures/report/R23_1`–`R23_5` (Fig. 7b on log and linear axes, response shapes, linear-axis yields; R23_1, R23_3 and R23_4 are SI figures)
    - `04f` → Supplementary figures SR7 (local trend by region) and SR8 (ladder in all orders)
    - `04e` → Supplementary figure SR6 (yield response curves in three areas, four rainfall scenarios) and `figures/report/RC_trend2050` (personal report only)
-   - `05` → Supplementary figures S1–S9 (S7 is the GAM map) and `supplement/Supplementary_Tables.xlsx`
+   - `05` → Supplementary figures S1–S9 (S3 = Malawi EiA shelling ratios; S7, the GAM map, is no longer in the SI) and `supplement/Supplementary_Tables.xlsx`
    - `06` → `tables/text_numbers.csv`
 
 ## Goal 3: build the Word documents
 
 Run after Goal 1 or 2. Use a new date in the output names; existing named outputs are never overwritten.
 
-1. **PowerShell**: `python pfpn_manuscript/scripts/08_build_docx.py "NF_analysis_PFPN_Malawi:<date>.NF_analysis_PFPN_Malawi" "NF_analysis_PFPN_Malawi_SI:<date>.NF_analysis_PFPN_Malawi_SI"`. This builds the manuscript first, which also renumbers the supplementary items in citation order (`params/supplement_numbering.csv`), then the SI.
+1. **PowerShell**: `python pfpn_manuscript/scripts/08_build_docx.py "NF_analysis_PFPN_Malawi:<date>.NF_analysis_PFPN_Malawi" "NF_analysis_PFPN_Malawi_SI:<date>.NF_analysis_PFPN_Malawi_SI"`. This builds the manuscript first, which also renumbers the supplementary items in citation order (`params/supplement_numbering.csv`), then the SI, in which figures and tables are sorted by their number whatever their order in the SI source file.
 2. If the supplementary numbering changed, **PC R**: `Sys.setenv(PFPN_ONLY = "05"); source("pfpn_manuscript/scripts/run_all.R")`, so that the workbook sheets follow the new numbers.
 3. **PowerShell** (Word installed and closed on the template): `python pfpn_manuscript/scripts/10_sfp_report.py <date>_CGSpace_report:<date>_CGSpace_report`, and the same for `<date>_CGSpace_report_AI` (the AI-use report). This puts the report in the CGIAR SFP report template (`params/templates/`, path in `config.yml` `paths:sfp_template`), updates the contents page and writes a PDF next to the .docx for checking. Before publishing: replace the template cover photo and its credit (`% sfp_photo:`), and add the CGSpace handle to the citation.
 4. **PowerShell**: `python pfpn_manuscript/scripts/09_report_annex.py <date>_personal_report:<date>_personal_report` (attaches every table and figure in annexes).
@@ -62,8 +66,8 @@ Run after Goal 1 or 2. Use a new date in the output names; existing named output
 | 02 | `02_build_sample.R` | replay of cleaning decisions, ladder L1–L5 → `interim/analysis_plots.rds` |
 | 03 | `03_analyses.R` | trends, variance, sources, AE (tables H*) |
 | 03b | `03b_shelling_sensitivity.R` | full rebuild per shelling ratio (tables S_*) |
-| 01c | `01c_survey_covariates.R` | planting date, seed, residues, tillage |
-| 01d | `01d_climate_covariates.R` | SPI, SPEI, rainfall, GDD per plot |
+| 01c | `01c_survey_covariates.R` | planting month, seed type (local, OPV, hybrid), residues, tillage |
+| 01d | `01d_climate_covariates.R` | SPI, SPEI, rainfall anomaly per plot (baseline 1981-2020) |
 | 01e | `01e_select_climate_index.R` | choice of main climate index |
 | 03c | `03c_controlled_trend.R` | sdmTMB controlled trend and checks (tables C*) |
 | 00a | `00_get_chirps_dekadal.R` | download of CHIRPS dekadal rasters |
@@ -75,5 +79,8 @@ Run after Goal 1 or 2. Use a new date in the output names; existing named output
 | 03g | `03g_burke_type.R` | production function in the style of Burke et al. 2022 World Dev. (tables B1_*) |
 | 03f | `03f_response_curves.R` | choice of the response-curve model by spatial CV, curves for three areas × four rainfall scenarios (tables RC*); about 20 min the first time, then the CV is reused from `interim/rc_cv.rds` |
 | 03h | `03h_review_checks.R` | checks for the comments on draft 2026-12-14_09h (tables RV1–RV7; interim/svc_grid_ci.rds for the dots in Fig. 4a) |
-| 04, 04b, 04c, 04d, 04e, 04f, 05, 06 | figure and table scripts | see Goal 2 |
+| 03i | `03i_review_23h.R` | checks for the 2026-12-14_20h draft (tables RV9–RV11) |
+| 03j | `03j_carob_studies.R` | CAROB studies table (T_carob_studies) |
+| 03k | `03k_oxcart_options.R` | ox-cart conversion options (RV12_oxcart_*) |
+| 04, 04b, 04c, 04d, 04e, 04f, 04h, 05, 06 | figure and table scripts | see Goal 2 |
 | — | `08_build_docx.py`, `09_report_annex.py`, `10_sfp_report.py`, `07_check_references.py` | Word files (10: CGSpace reports in the SFP template), reference check (Python) |

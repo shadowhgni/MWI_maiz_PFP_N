@@ -5,9 +5,9 @@
 #   Fig 3  Controlled trend (Fig 7 before the 2026-12-13 renumbering by citation order). Change from 2010 (%, back-transformed from the log
 #          model, 95% CI) in PFP-N, yield and N rate at each survey round,
 #          Model 1 (sdmTMB: round effects + spatial random field, IHS weights).
-#          Blue = no controls, orange = tier 1 controls (rainfall/water stress
+#          Blue = unadjusted, orange = covariate-adjusted (tier 1: rainfall/water stress
 #          SPEI Jan-Mar, organic fertiliser, planting
-#          month, improved seed), on the same plots. Solid symbol = CI
+#          month, seed type), on the same plots. Solid symbol = CI
 #          excludes 0; open = it does not. Text = per-year trend (% per year).
 #   Fig 4  (Fig 8 before 2026-12-13) (a) Local trend of PFP-N (% per year) from Model 2 (spatially
 #          varying slope), cells within config svc_map_max_km (60 km) of a field location;
@@ -59,8 +59,9 @@ save_fig <- function(g, name, w_mm = 183, h_mm = 90) {
   ggplot2::ggsave(file.path(fig_dir, paste0(name, ".pdf")), g, width = w_mm, height = h_mm, units = "mm", device = grDevices::cairo_pdf, bg = "white")
   message("written ", file.path(fig_dir, paste0(name, ".png")), " and .pdf")
 }
-spec_lab <- c(uncontrolled = "No controls", `tier 1` = "Controls (tier 1)")
-spec_col <- c(`No controls` = col[["blue"]], `Controls (tier 1)` = col[["orange"]])
+# owner 2026-12-15 (comment C64): "unadjusted" vs "covariate-adjusted" instead of no controls / controls
+spec_lab <- c(uncontrolled = "Unadjusted", `tier 1` = "Covariate-adjusted")
+spec_col <- c(Unadjusted = col[["blue"]], `Covariate-adjusted` = col[["orange"]])
 out_lev <- c("PFP-N", "Yield", "N rate")
 
 # ---- Fig 3 (controlled trend) -------------------------------------------------------------------------------------
@@ -123,6 +124,7 @@ g8a <- ggplot2::ggplot() +
 est_lab <- c("Model 1 sdmTMB, spatial field" = "Spatial model (main)",
              "Model 1 sdmTMB, spatial field (2013-2024 rounds)" = "Spatial model, 2013-2024",
              "Model 1 sdmTMB, spatial field on EA coordinates" = "Spatial model, EA field, 2010-2019",
+             "Model 1 sdmTMB, spatial field on district locations" = "Spatial model, district field, 2010-2019 (same plots)",
              "fixest, district fixed effects" = "Wave effects, district FE",
              "fixest, district fixed effects (2013-2024 rounds)" = "Wave effects, district FE, 2013-2024",
              "fixest, district fixed effects (continuous year)" = "Linear year, district FE",
@@ -134,10 +136,10 @@ idx_lab <- function(x) { x <- sub("^climate index ", "", x)
   w <- c(JF = "Jan-Feb", JFM = "Jan-Mar", DJFMA = "Dec-Apr")[sub("^.*_", "", x)]
   paste(c(spei = "SPEI", spi = "SPI", anom = "Rain anomaly")[sub("_.*$", "", x)], w) }
 rob_lab <- function(x) dplyr::case_when(
-  grepl("^rung L1", x) ~ "L1 Label units", grepl("^rung L2", x) ~ "L2 + Conversion factors",
-  grepl("^rung L3", x) ~ "L3 + Error corrections", grepl("^rung L4", x) ~ "L4 Main sample",
-  grepl("^rung L5", x) ~ "L5 + Outliers dropped", grepl("^S6", x) ~ "S6 No unshelled",
-  grepl("^S8", x) ~ "S8 No ox-cart cobs", grepl("EA coordinates", x) ~ "EA-located plots",
+  grepl("^rung L1", x) ~ "L1 (label units)", grepl("^rung L2", x) ~ "L2 (+ conversion factors)",
+  grepl("^rung L3", x) ~ "L3 (+ error corrections)", grepl("^rung L4", x) ~ "L4 (+ sole maize; main)",
+  grepl("^rung L5", x) ~ "L5 (+ flags and outliers dropped)", grepl("^S6", x) ~ "S6 (no unshelled)",
+  grepl("^S8", x) ~ "S8 (no ox-cart cobs)", grepl("EA coordinates", x) ~ "EA-located plots",
   grepl("^planting month", x) ~ "Planting month, 2013-2024", grepl("half-month known", x) ~ "Planting half-month, 2013-2024",
   grepl("half unknown", x) ~ "Planting half-month, all waves", grepl("district-mean", x) ~ "District-mean weather",
   x == "no district fixed effects" ~ "No district FE", x == "unweighted" ~ "Unweighted",
@@ -148,20 +150,23 @@ c1 <- tb("C1_controlled_trend.csv") |> dplyr::filter(outcome == "PFP-N", quantit
   dplyr::transmute(lab, controls, pct, pct_low, pct_high, group = "Estimators")
 stopifnot(!anyNA(c1$lab))
 c5 <- tb("C5_robustness_controlled.csv") |>
+  # owner 2026-12-15 (comment C43): the planting half-month is not used (2010 lacks it; checks dropped from the figure)
+  dplyr::filter(!grepl("half-month|half unknown", check)) |>
   dplyr::transmute(lab = rob_lab(check), controls, pct, pct_low, pct_high, group = "Checks (district FE)")
 fb <- dplyr::bind_rows(c1, c5) |>
-  dplyr::mutate(spec = ifelse(grepl("^uncontrolled", controls), "No controls", ifelse(grepl("tier 2", controls), "Controls (tier 2, 2013-2024)", "Controls (tier 1)")),
+  # owner 2026-12-15 (comments C53, C64): tier 2 covariates no longer reported (list deleted from Methods)
+  dplyr::filter(!grepl("tier 2", controls)) |>
+  dplyr::mutate(spec = ifelse(grepl("^uncontrolled", controls), "Unadjusted", "Covariate-adjusted"),
                 sig = ifelse(pct_high < 0 | pct_low > 0, "CI excludes 0", "CI includes 0"),
                 group = factor(group, c("Estimators", "Checks (district FE)"))) |>
-  dplyr::filter(spec != "No controls" | group == "Estimators")
+  dplyr::filter(spec != "Unadjusted" | group == "Estimators")
 fb$lab <- factor(fb$lab, levels = rev(unique(fb$lab)))
 g8b <- ggplot2::ggplot(fb, ggplot2::aes(pct, lab, colour = spec)) +
   ggplot2::geom_vline(xintercept = 0, colour = ink2, linewidth = 0.3) +
   ggplot2::geom_errorbarh(ggplot2::aes(xmin = pct_low, xmax = pct_high), height = 0, linewidth = 0.45,
                           position = ggplot2::position_dodge(width = 0.6)) +
   ggplot2::geom_point(ggplot2::aes(shape = sig), size = 1.5, fill = "white", stroke = 0.5, position = ggplot2::position_dodge(width = 0.6)) +
-  ggplot2::scale_colour_manual(values = c(`No controls` = col[["blue"]], `Controls (tier 1)` = col[["orange"]],
-                                          `Controls (tier 2, 2013-2024)` = "#00b894"), name = NULL) +
+  ggplot2::scale_colour_manual(values = spec_col, name = NULL) +
   ggplot2::scale_shape_manual(values = c(`CI excludes 0` = 16, `CI includes 0` = 21), name = NULL) +
   ggplot2::facet_grid(group ~ ., scales = "free_y", space = "free_y") +
   ggplot2::labs(x = "Trend in PFP-N (% per year)", y = NULL, tag = "b") +

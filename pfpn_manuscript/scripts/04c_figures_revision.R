@@ -132,7 +132,7 @@ save_fig(g3a + g3b + patchwork::plot_layout(widths = c(1.2, 1)), "SR3_weather_re
 # ---- SR4 spatial random forest + SHAP -------------------------------------------------------------
 flab <- function(x) dplyr::case_when(x == "wave" ~ "Survey year", x == "X" ~ "Easting", x == "Y" ~ "Northing",
                                      x == "gdd_100" ~ "Growing degree days", x == "OM_used" ~ "Organic fertilizer",
-                                     x == "plant_period" ~ "Planting month", x == "improved" ~ "Improved seed", .default = ilab(x))
+                                     x == "plant_period" ~ "Planting month", x == "improved" ~ "Improved seed", x == "seed" ~ "Seed type", .default = ilab(x))
 si <- tb("W5_rf_shap_importance.csv") |> dplyr::group_by(outcome) |> dplyr::slice_max(mean_abs_shap, n = 12) |> dplyr::ungroup() |>
   dplyr::mutate(lab = flab(feature))
 g4a <- ggplot2::ggplot(si, ggplot2::aes(mean_abs_shap, stats::reorder(paste(lab, outcome, sep = "___"), mean_abs_shap))) +
