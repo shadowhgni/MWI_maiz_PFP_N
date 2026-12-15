@@ -53,7 +53,7 @@ Run after Goal 1 or 2. Use a new date in the output names; existing named output
 
 1. **PowerShell**: `python pfpn_manuscript/scripts/08_build_docx.py "NF_analysis_PFPN_Malawi:<date>.NF_analysis_PFPN_Malawi" "NF_analysis_PFPN_Malawi_SI:<date>.NF_analysis_PFPN_Malawi_SI"`. This builds the manuscript first, which also renumbers the supplementary items in citation order (`params/supplement_numbering.csv`), then the SI, in which figures and tables are sorted by their number whatever their order in the SI source file.
 2. If the supplementary numbering changed, **PC R**: `Sys.setenv(PFPN_ONLY = "05"); source("pfpn_manuscript/scripts/run_all.R")`, so that the workbook sheets follow the new numbers.
-3. **PowerShell** (Word installed and closed on the template): `python pfpn_manuscript/scripts/10_sfp_report.py <date>_CGSpace_report:<date>_CGSpace_report`, and the same for `<date>_CGSpace_report_AI` (the AI-use report). This puts the report in the CGIAR SFP report template (`params/templates/`, path in `config.yml` `paths:sfp_template`), updates the contents page and writes a PDF next to the .docx for checking. Before publishing: replace the template cover photo and its credit (`% sfp_photo:`), and add the CGSpace handle to the citation.
+3. **PowerShell** (Word installed and closed on the template): `python pfpn_manuscript/scripts/10_sfp_report.py <date>_CGSpace_report:<date>_CGSpace_report`, and the same for `<date>_CGSpace_report_AI` (the AI-use report). This puts the report in the CGIAR SFP report template (`params/templates/`, path in `config.yml` `paths:sfp_template`), updates the contents page and writes a PDF next to the .docx for checking. Before publishing: replace the template cover photo and its credit (`% sfp_photo:`), and add the CGSpace handle to the citation. The CGSpace figures come from `04g` (C1–C4; C4 maps the local trend with the districts of the Burke et al. panel, names in `config.yml` `burke_type:sample_districts`) and `04i` (A1, workflow diagram of the AI-use report); the main report also uses Fig. 1 and Fig. 2 of the paper.
 4. **PowerShell**: `python pfpn_manuscript/scripts/09_report_annex.py <date>_personal_report:<date>_personal_report` (attaches every table and figure in annexes).
 5. Optional, **PowerShell**: `python pfpn_manuscript/scripts/07_check_references.py` re-checks all DOIs on Crossref after adding references to `params/references.csv`.
 
@@ -82,5 +82,6 @@ Run after Goal 1 or 2. Use a new date in the output names; existing named output
 | 03i | `03i_review_23h.R` | checks for the 2026-12-14_20h draft (tables RV9–RV11) |
 | 03j | `03j_carob_studies.R` | CAROB studies table (T_carob_studies) |
 | 03k | `03k_oxcart_options.R` | ox-cart conversion options (RV12_oxcart_*) |
+| 04i | `04i_figure_ai_workflow.R` | workflow diagram of the CGSpace AI-use report (figures/cgspace/A1_*) |
 | 04, 04b, 04c, 04d, 04e, 04f, 04h, 05, 06 | figure and table scripts | see Goal 2 |
 | — | `08_build_docx.py`, `09_report_annex.py`, `10_sfp_report.py`, `07_check_references.py` | Word files (10: CGSpace reports in the SFP template), reference check (Python) |

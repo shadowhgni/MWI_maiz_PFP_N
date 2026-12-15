@@ -12,23 +12,29 @@
 #              straight line extended until it reaches zero, for all seven points and
 #              without the earliest study, against this study's approximate AE-N by round
 #              (unadjusted regression, 95% CI) and the trial AE-N (on-station, on-farm).
+#   Figure C4  local trend of PFP-N from the varying-slope model (cells of Fig. 4a of the paper) with the
+#              districts of the Burke et al. research panel outlined: shows that their sample sits where the
+#              decline is steepest. Table T_svc_burke_districts.csv: cells, mean local trend and share of cells
+#              whose 95% interval is below zero, inside those districts and in the rest of Malawi.
 #   Tables for the report text: T_region_rounds.csv (PFP-N by region and round, survey-
 #   weighted geometric mean and 95% CI) and T_ae_rounds.csv (AE-N by round, three methods).
 # Reads   pfpn_manuscript/interim/analysis_plots.rds (02/03), pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds,
 #         tables/RV1_median_ci_by_round.csv, H1_wave_levels.csv, H5_agronomic_efficiency.csv,
-#         RV8_stoten_line_zero.csv (03, 03h), params/stoten2022_points.csv; config.yml
+#         RV8_stoten_line_zero.csv (03, 03h), params/stoten2022_points.csv; config.yml (burke_type: sample_districts);
+#         figures/Fig4a_local_trend_masked.csv (04b)
 # Writes  pfpn_manuscript/figures/cgspace/C1_district_pfpn_map.{png,pdf} (+ _data.csv, .gpkg: district
 #         polygons and medians, no plot or household data), C2_index_by_round.{png,pdf} (+ _data.csv),
-#         C3_published_line.{png,pdf} (+ _data.csv); tables/T_region_rounds.csv, T_ae_rounds.csv
+#         C3_published_line.{png,pdf} (+ _data.csv), C4_local_trend_burke.{png,pdf} (+ _data.csv: grid cells, no
+#         plot data); tables/T_region_rounds.csv, T_ae_rounds.csv, T_svc_burke_districts.csv
 # Run     open R in the project root (PFP_N_MWI/), then
-#           source("pfpn_manuscript/scripts/04g_figures_cgspace.R")   (seconds), after 03 and 03h
-# Needs   install.packages(c("dplyr", "readr", "yaml", "here", "ggplot2", "sf", "terra", "ragg", "tibble", "tidyr"))
+#           source("pfpn_manuscript/scripts/04g_figures_cgspace.R")   (seconds), after 03, 03h and 04b
+# Needs   install.packages(c("dplyr", "readr", "yaml", "here", "ggplot2", "sf", "terra", "ragg", "tibble", "tidyr", "scales"))
 #         base packages: stats, grDevices, grid, tools, utils; font Arial
 # ==============================================================================
 
 rm(list = ls())
 
-pkgs <- c("dplyr", "readr", "yaml", "here", "ggplot2", "sf", "terra", "ragg", "tibble", "tidyr")
+pkgs <- c("dplyr", "readr", "yaml", "here", "ggplot2", "sf", "terra", "ragg", "tibble", "tidyr", "scales")
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
@@ -151,5 +157,49 @@ stopifnot(nrow(aet) == 15)
 readr::write_csv(aet, p(cfg$paths$tables, "T_ae_rounds.csv"))
 print(as.data.frame(wl), digits = 3); print(as.data.frame(aet), digits = 3)
 print(sf::st_drop_geometry(mp)[, c("NAME_1", "plots", "median_pfp")], digits = 3)
+
+# ---- C4 local trend with the Burke et al. panel districts ---------------------------------------------------
+# cells of the varying-slope map (Fig. 4a: maize mask, 95% interval from 500 draws) assigned to districts
+svc <- readr::read_csv(p(cfg$paths$figures, "Fig4a_local_trend_masked.csv"), show_col_types = FALSE)
+bd <- cfg$burke_type$sample_districts
+if (!all(key(bd) %in% adm$k)) stop("burke_type: sample_districts not in GADM: ", paste(bd[!key(bd) %in% adm$k], collapse = ", "))
+pts <- sf::st_as_sf(svc, coords = c("lon", "lat"), crs = sf::st_crs(adm), remove = FALSE)
+hit <- sf::st_join(pts, adm[, c("NAME_1", "k")], join = sf::st_intersects, left = TRUE)
+if (nrow(hit) != nrow(svc)) stop("C4: a grid cell fell in two districts")
+n_out <- sum(is.na(hit$k))
+if (n_out > 0) log_err("C4", "grid cells", paste(n_out, "cells outside GADM districts (lake shore) left out of the summary"))
+hit <- hit[!is.na(hit$k), ] |> sf::st_drop_geometry() |>
+  dplyr::mutate(group = ifelse(k %in% key(bd), "Burke et al. panel districts", "Rest of Malawi"),
+                below = class != "interval includes zero" & pct_high < 0)
+sm <- dplyr::bind_rows(hit, dplyr::mutate(hit, group = "Malawi")) |>
+  dplyr::summarise(cells = dplyr::n(), mean_trend = mean(pct_year), median_trend = stats::median(pct_year),
+                   share_below_zero = mean(below), .by = group)
+sm_d <- hit |> dplyr::filter(group == "Burke et al. panel districts") |>
+  dplyr::summarise(cells = dplyr::n(), mean_trend = mean(pct_year), median_trend = stats::median(pct_year),
+                   share_below_zero = mean(below), .by = NAME_1) |> dplyr::rename(group = NAME_1)
+tsv <- dplyr::bind_rows(sm, sm_d)
+readr::write_csv(tsv, p(cfg$paths$tables, "T_svc_burke_districts.csv"))
+readr::write_csv(hit[, c("lon", "lat", "pct_year", "pct_low", "pct_high", "class", "NAME_1", "group")], file.path(out, "C4_local_trend_burke_data.csv"))
+ixx <- round((svc$lon - min(svc$lon)) / 0.05); iyy <- round((svc$lat - min(svc$lat)) / 0.05)
+dots <- svc[svc$class != "interval includes zero" & ixx %% 2 == 0 & iyy %% 2 == 0, ] |> dplyr::mutate(key = "95% interval excludes 0")
+lim <- max(abs(stats::quantile(svc$pct_year, c(.02, .98))))
+bpol <- adm[adm$k %in% key(bd), ] |> dplyr::mutate(key = "Districts of the Burke et al. panel")
+g4 <- ggplot2::ggplot() +
+  ggplot2::geom_raster(data = svc, ggplot2::aes(lon, lat, fill = pct_year)) +
+  ggplot2::geom_sf(data = adm, fill = NA, colour = ink2, linewidth = 0.15) +
+  ggplot2::geom_sf(data = bpol, ggplot2::aes(linetype = key), fill = NA, colour = ink, linewidth = 0.7) +
+  ggplot2::geom_point(data = dots, ggplot2::aes(lon, lat, shape = key), size = 0.12, colour = ink) +
+  ggplot2::scale_shape_manual(values = c(`95% interval excludes 0` = 16), name = NULL,
+                              guide = ggplot2::guide_legend(override.aes = list(size = 0.8), order = 2)) +
+  ggplot2::scale_linetype_manual(values = c(`Districts of the Burke et al. panel` = "solid"), name = NULL,
+                                 guide = ggplot2::guide_legend(order = 3, override.aes = list(fill = NA))) +
+  ggplot2::scale_fill_gradient2(low = "#b2182b", mid = "#f2f2f2", high = "#2166ac", midpoint = 0, limits = c(-lim, lim),
+                                oob = scales::squish, name = "Local trend\nof PFP-N\n(% per year)", guide = ggplot2::guide_colourbar(order = 1)) +
+  ggplot2::scale_x_continuous(breaks = c(33, 34, 35, 36)) +
+  ggplot2::coord_sf(expand = FALSE) + ggplot2::labs(x = NULL, y = NULL) +
+  theme_pub() + ggplot2::theme(axis.line = ggplot2::element_blank(), panel.grid.major.y = ggplot2::element_blank(),
+                               legend.position = "right", legend.key.size = grid::unit(4, "mm"))
+save_fig(g4, file.path(out, "C4_local_trend_burke"), 120, 140)
+print(as.data.frame(tsv), digits = 3)
 
 # ------------------------------- END OF SCRIPT --------------------------------

@@ -471,6 +471,8 @@ def fill(tpl_path, built_path, out_docx, meta, abbr, glos, ack):
                 set_size(p, 40)
             elif t == meta.get("sfp_subtitle", "").strip() and len(t) > 40:
                 set_size(p, 28)
+            elif t == repl["Author 1 | Author 2 | Author 3"].strip() and len(t) > 50:
+                set_size(p, 16)               # long author lists: 8 pt, so that the date line stays inside the box
             elif t == repl["Back Page"] and len(t) > 12:
                 set_size(p, 56 if len(t) <= 30 else 40)
 

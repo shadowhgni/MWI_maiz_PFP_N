@@ -150,6 +150,10 @@ burke_type:                         # 03g_burke_type.R: Burke et al. (2022, Worl
   soc_grid_q: [0.15, 0.85, 0.02]    # SOC threshold searched between these quantiles (step), min SSE
   boot_B: 200                       # bootstrap replicates (clustered by EA) for AE and MPP intervals
   soc_fixed: [10, 20]               # owner comment C80 (2026-12-15): AE also at these fixed SOC thresholds (g/kg)
+  # districts of the Africa RISING panel used by Burke et al. (2020, 2022 WD): Machinga is named in the text of
+  # Burke et al. 2022 WD; Dedza and Ntcheu read from their Fig. 1 (fields between Lilongwe and the south end of
+  # Lake Malawi) and the Africa RISING Malawi sites. 04g_figures_cgspace.R, figure C4 (owner 2026-12-15 22h)
+  sample_districts: [Dedza, Ntcheu, Machinga]
 review:                             # 03h_review_checks.R: owner comments of 2026-12-14 (draft 09h), decisions/2026-12-14_13h_review_decisions.md
   boot_B: 999                       # bootstrap replicates (EAs resampled within round) for the round medians (comment 80)
   svc_nsim: 500                     # draws of the spatially varying time slope (comments 95, 123)
