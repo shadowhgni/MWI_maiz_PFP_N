@@ -69,7 +69,7 @@ g1 <- ggplot2::ggplot(y0, ggplot2::aes(wave, yield, fill = group)) +
   ggplot2::scale_y_log10(breaks = c(30, 100, 300, 1000, 3000, 10000)) +
   ggplot2::scale_fill_manual(values = c(`N = 0` = col[["grey"]], `N > 0 (main sample)` = col[["blue"]]), name = NULL) +
   ggplot2::scale_colour_manual(values = c(`N = 0` = ink, `N > 0 (main sample)` = col[["blue"]]), name = NULL) +
-  ggplot2::labs(x = "Survey year", y = "Maize yield (kg per ha, log scale)") +
+  ggplot2::labs(x = "Survey year", y = "Maize yield (kg ha⁻¹, log scale)") +
   theme_pub() + ggplot2::theme(legend.position = "bottom")
 save_fig(g1, "SR1_yield_unfertilised", q, h_mm = 75)
 
@@ -84,7 +84,7 @@ g2 <- ggplot2::ggplot(ae, ggplot2::aes(wave, estimate, colour = design)) +
   ggplot2::geom_point(size = 1.4, position = ggplot2::position_dodge(width = 0.65)) +
   ggplot2::scale_colour_manual(values = c(col[["blue"]], col[["orange"]], col[["aqua"]], ink, col[["grey"]]), name = NULL) +
   ggplot2::scale_y_continuous(limits = c(0, NA), expand = ggplot2::expansion(c(0, 0.05))) +
-  ggplot2::labs(x = "Survey year", y = "Agronomic efficiency of N (kg grain per kg N)") +
+  ggplot2::labs(x = "Survey year", y = "Agronomic efficiency of N (kg kg⁻¹)") +
   theme_pub() + ggplot2::theme(legend.position = "bottom")
 save_fig(g2, "SR2_ae_spatial", ae, h_mm = 75)
 
@@ -99,14 +99,14 @@ ilab <- function(x) {
 e <- dplyr::bind_rows(tb("W2_index_round_fe.csv"), tb("W3_index_linear_time.csv") |> dplyr::filter(index != "none")) |>
   dplyr::filter(outcome == "PFP-N", !is.na(eff_pct)) |>
   dplyr::mutate(lab = ilab(index), sig = ifelse(eff_low > 0 | eff_high < 0, "CI excludes 0", "CI includes 0"),
-                design = factor(design, c("round FE + district FE", "linear time + district FE"), c("Round effects", "Linear time")))
+                design = factor(design, c("round FE + district FE", "linear time + district FE"), c("Wave effects", "Linear time")))
 e$lab <- factor(e$lab, levels = rev(sort(unique(e$lab))))
 g3a <- ggplot2::ggplot(e, ggplot2::aes(eff_pct, lab, colour = design, shape = sig)) +
   ggplot2::geom_vline(xintercept = 0, colour = ink2, linewidth = 0.3) +
   ggplot2::geom_errorbar(ggplot2::aes(xmin = eff_low, xmax = eff_high), width = 0, linewidth = 0.4, orientation = "y",
                          position = ggplot2::position_dodge(width = 0.6)) +
   ggplot2::geom_point(size = 1.3, fill = "white", stroke = 0.5, position = ggplot2::position_dodge(width = 0.6)) +
-  ggplot2::scale_colour_manual(values = c(`Round effects` = col[["blue"]], `Linear time` = col[["orange"]]), name = NULL) +
+  ggplot2::scale_colour_manual(values = c(`Wave effects` = col[["blue"]], `Linear time` = col[["orange"]]), name = NULL) +
   ggplot2::scale_shape_manual(values = sig_shape, name = NULL) +
   ggplot2::labs(x = "Change in PFP-N, 10th to 90th percentile of the index (%)", y = NULL, tag = "a") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", legend.box = "vertical", panel.grid.major.y = ggplot2::element_blank())
@@ -123,7 +123,7 @@ g3b <- ggplot2::ggplot(rl, ggplot2::aes(wave, resid, colour = lab, shape = lab))
   ggplot2::scale_colour_manual(values = c(ink, col[["blue"]], col[["orange"]], col[["aqua"]]), name = NULL) +
   ggplot2::scale_shape_manual(values = c(4, 16, 17, 15), name = NULL) +
   ggplot2::scale_x_continuous(breaks = c(2010, 2013, 2016, 2019, 2024)) +
-  ggplot2::labs(x = "Survey year", y = "Mean residual of the round (%)", tag = "b") +
+  ggplot2::labs(x = "Survey year", y = "Mean residual of the wave (%)", tag = "b") +
   ggplot2::guides(colour = ggplot2::guide_legend(ncol = 1)) +
   theme_pub() + ggplot2::theme(legend.position = "bottom")
 save_fig(g3a + g3b + patchwork::plot_layout(widths = c(1.2, 1)), "SR3_weather_retest",

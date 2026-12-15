@@ -24,7 +24,7 @@
 #          national surveys and crop cuts as lines with interquartile bands
 #          (plots within +/-15% of each rate), points at the rates tested in
 #          trials, trials as points with interquartile bars (linear N axis).
-#   Fig 8  Agronomic efficiency of N (AE, extra kg grain per kg N) in farmers'
+#   Fig 8  Agronomic efficiency of N (AE, extra kg kg⁻¹) in farmers'
 #          fields by wave and balancing method, against trials.
 # Reads   pfpn_manuscript/params/config.yml, params/stoten2022_points.csv
 #         pfpn_manuscript/tables/*.csv (from 03_analyses.R, 03b_shelling_sensitivity.R;
@@ -198,7 +198,7 @@ g2 <- ggplot2::ggplot(f2, ggplot2::aes(x, gm, colour = design)) +
   ggplot2::scale_shape_manual(values = c(`differs from 2010` = 16, `does not differ from 2010` = 21, `reference (2010)` = 4), name = NULL) +
   ggplot2::scale_x_continuous(breaks = c(2010, 2013, 2016, 2019, 2024), limits = c(2009, 2025)) +
   ggplot2::scale_y_continuous(limits = c(0, 36), expand = ggplot2::expansion(c(0, 0.02))) +
-  ggplot2::labs(x = "Survey year", y = "PFP-N (kg grain per kg N)") +
+  ggplot2::labs(x = "Survey year", y = "PFP-N (kg kg⁻¹)") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", panel.spacing.x = ggplot2::unit(4, "mm"))
 save_fig(g2, "Fig3_pfpn_by_wave", h_mm = 80)   # Fig 3 since the descriptive maps (04d) became Fig 2 (owner D3, 2026-12-14)
 
@@ -206,7 +206,9 @@ save_fig(g2, "Fig3_pfpn_by_wave", h_mm = 80)   # Fig 3 since the descriptive map
 # Fig 5 - variance decomposition
 # ==============================================================================
 vd <- tb("H3_variance_decomposition.csv") |>
-  dplyr::mutate(level = factor(level, c("Plot (residual)", "Household", "Enumeration area", "District", "Wave")),
+  # each plot is observed once, so the plot level cannot be separated from residual error (owner C68, 2026-12-14_23h)
+  dplyr::mutate(level = factor(level, c("Plot (residual)", "Household", "Enumeration area", "District", "Wave"),
+                               c("Plot and residual", "Household", "Enumeration area", "District", "Survey wave")),
                 sample = factor(sample, rev(unique(sample))))
 g3 <- ggplot2::ggplot(vd, ggplot2::aes(share_pct, sample, fill = level)) +
   ggplot2::geom_col(width = 0.6, colour = "white", linewidth = 0.4) +
@@ -276,7 +278,7 @@ g4b <- ggplot2::ggplot(ss, ggplot2::aes(shelling_ratio, pct_per_year, colour = d
                              guide = "none") +
   ggplot2::scale_linetype_manual(values = c(`all L4 plots` = "solid", `unshelled ox-cart harvests dropped` = "22"),
                                  labels = c("All plots (band = 95% CI)", "Ox-cart cobs dropped"), name = NULL) +
-  ggplot2::labs(x = "Shelling ratio (kg grain per kg cobs)", y = "Trend in PFP-N (% per year)", tag = "b") +
+  ggplot2::labs(x = "Shelling ratio (kg grain kg⁻¹ cobs)", y = "Trend in PFP-N (% per year)", tag = "b") +
   ggplot2::guides(colour = ggplot2::guide_legend(ncol = 1), linetype = ggplot2::guide_legend(ncol = 1)) +
   theme_pub() + ggplot2::theme(legend.position = "bottom", legend.box = "vertical", legend.key.width = ggplot2::unit(5, "mm"),
                                plot.margin = ggplot2::margin(2, 4, 2, 2, "mm"))
@@ -306,12 +308,12 @@ g5a <- ggplot2::ggplot() +
   ggplot2::scale_colour_manual(values = stats::setNames(c(ink, col[["blue"]], col[["orange"]]), ser_lab), name = NULL) +
   ggplot2::scale_shape_manual(values = stats::setNames(c(16, 17, 18), ser_lab), name = NULL) +
   ggplot2::scale_x_continuous(breaks = seq(1985, 2025, 10)) +
-  ggplot2::labs(x = "Season (end year)", y = "Maize response to N (kg grain per kg N)", tag = "a") +
+  ggplot2::labs(x = "Season (end year)", y = "Maize response to N (kg kg⁻¹)", tag = "a") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", legend.direction = "vertical")
 # (b) PFP-N against N rate (owner comments 99, 124, 2026-12-14): national surveys and EiA crop cuts as lines with
 # interquartile bands, from plots within +/-15% of each N rate (RV7_pfp_windows.csv, 03h); points on the lines at the
 # N rates tested in trials, so that every source is compared at the same rates; trials as points with interquartile
-# bars (R4_pfp_by_n_rate.csv, 03e). Linear N axis; PFP-N on a log axis because it falls roughly as 1/N.
+# bars (R4_pfp_by_n_rate.csv, 03e). Both axes linear (owner C73, 2026-12-14_23h).
 rv7 <- tb("RV7_pfp_windows.csv") |> dplyr::filter(drawn) |>
   dplyr::transmute(src = group, kind, N_mid = N_centre, n, median, q25, q75)
 r4t <- tb("R4_pfp_by_n_rate.csv") |> dplyr::filter(kind == "trial, tested rate", n >= 10) |>
@@ -332,8 +334,10 @@ g5b <- ggplot2::ggplot(mapping = ggplot2::aes(N_mid, median, colour = src, fill 
   ggplot2::scale_fill_manual(values = src_col, name = NULL, drop = FALSE) +
   ggplot2::scale_shape_manual(values = c(`National surveys (IHS)` = 16, `Crop cuts (EiA 2022)` = 15,
                                          `On-farm trials` = 21, `On-station trials` = 24), name = NULL, drop = FALSE) +
-  ggplot2::scale_x_continuous(breaks = seq(0, 150, 25), limits = c(10, 155)) + ggplot2::scale_y_log10() +
-  ggplot2::labs(x = "N rate (kg N per ha)", y = "PFP-N (kg kg⁻¹, log scale)", tag = "b") +
+  # owner C73 (2026-12-14_23h): linear PFP-N axis; the log-axis and log-log versions go to the personal report (04h)
+  ggplot2::scale_x_continuous(breaks = seq(0, 150, 25), limits = c(10, 155)) +
+  ggplot2::scale_y_continuous(limits = c(0, NA), expand = ggplot2::expansion(c(0, 0.03))) +
+  ggplot2::labs(x = "N rate (kg N ha⁻¹)", y = "PFP-N (kg kg⁻¹)", tag = "b") +
   ggplot2::guides(colour = ggplot2::guide_legend(nrow = 2)) +
   theme_pub() + ggplot2::theme(legend.position = "bottom", plot.margin = ggplot2::margin(4, 8, 4, 4, "mm"))
 loo <- tb("H4_stoten_slope_leave_one_out.csv") |>
@@ -344,7 +348,7 @@ g5c <- ggplot2::ggplot(loo, ggplot2::aes(slope_per_year, dropped)) +
   ggplot2::geom_vline(xintercept = 0, colour = ink2, linewidth = 0.3) +
   ggplot2::geom_segment(ggplot2::aes(x = 0, xend = slope_per_year, yend = dropped), colour = "#bdbdbd", linewidth = 0.4) +
   ggplot2::geom_point(colour = ink, size = 1.6) +
-  ggplot2::labs(x = "Slope of the published series\n(kg grain per kg N per year)", y = NULL, tag = "c") +
+  ggplot2::labs(x = "Slope of the published series\n(kg kg⁻¹ yr⁻¹)", y = NULL, tag = "c") +
   theme_pub() + ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())
 # panel c (leave-one-out slopes) removed (owner D1, 2026-12-14); numbers stay in H4_stoten_slope_leave_one_out.csv
 save_fig((g5a | g5b) + patchwork::plot_layout(widths = c(1, 1.1)), "Fig7_mixing_sources", h_mm = 95)
@@ -357,16 +361,20 @@ ae <- tb("H5_agronomic_efficiency.csv")
 bk <- tb("B1_burke_type_ae.csv") |> dplyr::filter(measure == "AE-N (average effect)", grepl("cross-section", design)) |>
   dplyr::transmute(model = "production function (Burke-type)", wave = as.character(wave), estimate, ci_low, ci_high)
 ae_lev <- c("unadjusted regression", "propensity-score matching", "entropy balancing", "production function (Burke-type)")
-sv <- ae |> dplyr::filter(!grepl("trials", wave)) |> dplyr::select(model, wave, estimate, ci_low, ci_high) |>
+# owner C74 (2026-12-14_23h): no pooled column; on-farm trials dotted and on-station trials dashed, with n in the legend
+sv <- ae |> dplyr::filter(!grepl("trials", wave), wave != "pooled") |> dplyr::select(model, wave, estimate, ci_low, ci_high) |>
   dplyr::bind_rows(bk) |>
   dplyr::mutate(model = factor(model, ae_lev),
-                wave = factor(wave, c("2010", "2013", "2016", "2019", "2024", "pooled")),
+                wave = factor(wave, c("2010", "2013", "2016", "2019", "2024")),
                 sig = ci_low > 0 | ci_high < 0)
-trl <- ae |> dplyr::filter(grepl("trials", wave))
+trl <- ae |> dplyr::filter(grepl("trials", wave)) |>
+  dplyr::mutate(trial = sprintf("%s (n = %s)", model, format(n, big.mark = ",", trim = TRUE)))
+trl_lt <- stats::setNames(c("13", "42"), trl$trial[match(c("On-farm trials", "On-station trials"), trl$model)])
 g6 <- ggplot2::ggplot(sv, ggplot2::aes(wave, estimate, colour = model)) +
   ggplot2::geom_rect(data = trl, ggplot2::aes(xmin = -Inf, xmax = Inf, ymin = ci_low, ymax = ci_high),
-                     inherit.aes = FALSE, fill = "#efefef") +
-  ggplot2::geom_hline(data = trl, ggplot2::aes(yintercept = estimate), colour = ink2, linewidth = 0.3, linetype = "22") +
+                     inherit.aes = FALSE, fill = "#efefef", alpha = 0.7) +
+  ggplot2::geom_hline(data = trl, ggplot2::aes(yintercept = estimate, linetype = trial), colour = ink2, linewidth = 0.4) +
+  ggplot2::scale_linetype_manual(values = trl_lt, name = "Trials (median, 95% CI)") +
 
   ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3) +
   ggplot2::geom_errorbar(ggplot2::aes(ymin = ci_low, ymax = ci_high), width = 0, linewidth = 0.5,
@@ -375,10 +383,11 @@ g6 <- ggplot2::ggplot(sv, ggplot2::aes(wave, estimate, colour = model)) +
                       position = ggplot2::position_dodge(width = 0.7)) +
   ggplot2::scale_colour_manual(values = unname(col[c("blue", "orange", "aqua", "yellow")]), name = "Farmers' fields (IHS)") +
   ggplot2::scale_shape_manual(values = c(`95% CI excludes 0` = 16, `95% CI includes 0` = 21), name = NULL, guide = "none") +
-  ggplot2::scale_x_discrete(labels = c(wave_lab, pooled = "All rounds")) +
+  ggplot2::scale_x_discrete(labels = wave_lab) +
   ggplot2::scale_y_continuous(limits = c(0, NA), expand = ggplot2::expansion(c(0, 0.05))) +
-  ggplot2::labs(x = "Survey year", y = "Approximate agronomic efficiency of N\n(kg grain per kg N)") +
-  theme_pub() + ggplot2::theme(legend.position = "right")
+  ggplot2::labs(x = "Survey year", y = "Approximate agronomic efficiency of N\n(kg kg⁻¹)") +
+  ggplot2::guides(colour = ggplot2::guide_legend(order = 1), linetype = ggplot2::guide_legend(order = 2)) +
+  theme_pub() + ggplot2::theme(legend.position = "right", legend.key.width = grid::unit(7, "mm"))
 save_fig(g6, "Fig8_agronomic_efficiency", h_mm = 75)
 
 say("all main figures written to ", fig_dir)

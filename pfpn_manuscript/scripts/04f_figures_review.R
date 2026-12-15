@@ -84,8 +84,8 @@ g8a <- ggplot2::ggplot(o, ggplot2::aes(step, pct_year, group = order_id)) +
   ggplot2::geom_line(data = dplyr::filter(o, !main_order), colour = "#bdbdbd", linewidth = 0.35) +
   ggplot2::geom_line(data = dplyr::filter(o, main_order), colour = ink, linewidth = 0.7) +
   ggplot2::geom_point(data = dplyr::filter(o, main_order), colour = ink, size = 1.4) +
-  ggplot2::scale_x_continuous(breaks = 0:4, labels = c("L1", "1", "2", "3", "4")) +
-  ggplot2::labs(x = "Decisions applied (L1 = none)", y = "Trend in PFP-N (% per year)", tag = "a") +
+  ggplot2::scale_x_continuous(breaks = 0:4, labels = c("0 (L1)", "1", "2", "3", "4 (L5)")) +
+  ggplot2::labs(x = "Decisions added", y = "Trend in PFP-N (% per year)", tag = "a") +
   theme_pub() + ggplot2::theme(panel.grid.major.x = ggplot2::element_blank(), panel.grid.major.y = ggplot2::element_line(colour = grid_col, linewidth = 0.25))
 pts8 <- dplyr::bind_rows(dplyr::transmute(sh, lab, x = shapley_pct_points, kind = "Average over 24 orders"),
                          dplyr::transmute(sh, lab, x = effect_in_main_order, kind = "Order used in the paper"))

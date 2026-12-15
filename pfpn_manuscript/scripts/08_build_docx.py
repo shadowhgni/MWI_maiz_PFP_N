@@ -13,7 +13,7 @@ What it does
     Markdown subset
       first line "% style: nature|elsevier"; "% title: ..."; "% wordcount: Heading A | Heading B"
       (sections counted as main text); "# ", "## ", "### " headings; blank-line separated
-      paragraphs; "- " bullets; pipe tables (first row = header); **bold**, *italic*;
+      paragraphs; "- " bullets; "1. " numbered items (one per line); pipe tables (first row = header); **bold**, *italic*;
       citations [@key] or [@key1; @key2], narrative [@!key] -> "Burke et al. (2022b)"; figures [[FIG:relative/path.png|width_mm]];
       a line "\\newpage" for a page break; a line "[[REFERENCES]]" where the list goes.
     References come from params/references_crossref.csv (07_check_references.py). A key that
@@ -80,6 +80,62 @@ def decap(s):
         else:
             out.append("-".join(p[:1].upper() + p[1:] for p in w.split("-")))
     return " ".join(out)
+
+
+# proper nouns kept capitalised by sentence_case() (owner comment C72, 2026-12-14_23h)
+PROPER = {"Africa", "African", "Africa's", "Malawi", "Malawi's", "Malawian", "Zambia", "Zambian", "Zimbabwe", "Mozambique",
+          "Uganda", "Kenya", "Kenyan", "Ethiopia", "Ethiopian", "Tanzania", "Nigeria", "Ghana", "Rwanda", "Saharan", "Sahara",
+          "Asia", "Asian", "Europe", "European", "India", "China", "Gaussian", "Markov", "Bayesian", "Matérn", "Shapley",
+          "El", "Niño", "Nino", "Mulvaney", "Khan", "Ellsworth", "Google", "Earth", "English", "Monte", "Carlo"}
+
+
+KEEP_PHRASES = ["Journal of Environmental Quality"]   # journal names quoted inside a title
+
+
+def sentence_case(s):
+    """Nature reference style: article titles in sentence case. The first word keeps its capital; later words written
+    'Capitalised' are lower-cased unless they are proper nouns (PROPER), acronyms or mixed case (PFP-N, sdmTMB, DSSAT),
+    or single letters (initials)."""
+    keep = [k for k in KEEP_PHRASES if k in s]
+    if keep:
+        for i, k in enumerate(keep):
+            s = s.replace(k, f"\x00{i}\x00")
+        s = sentence_case(s)
+        for i, k in enumerate(keep):
+            s = s.replace(f"\x00{i}\x00", k)
+        return s
+    out, first, italic = [], True, False
+    for tok in re.split(r"(\s+)", s):
+        if tok.isspace() or not tok:
+            out.append(tok)
+            continue
+        if "<i>" in tok:
+            italic = True          # a journal or software name inside a title keeps its case
+        if tok[:1] in "“\"" and not italic:
+            first = True           # a title quoted inside a title starts with a capital
+        if italic or first:
+            out.append(tok)
+            first = False
+            if "</i>" in tok:
+                italic = False
+            # later parts of a hyphenated first word follow the rule below
+            if not italic and re.search(r"[-‐]", tok) and len(out) == 1:
+                head, *rest = re.split(r"([-‐])", tok)
+                out[-1] = head + "".join(x if x in "-‐" else (x[:1].lower() + x[1:] if x[1:] == x[1:].lower() else x) for x in rest)
+            continue
+        new = []
+        for p in re.split(r"([-‐])", tok):
+            core = re.sub(r"^[^\wÀ-ÿ]+|[^\wÀ-ÿ’']+$", "", p)
+            base = re.split(r"[’']", core)[0]
+            if core == "A" and p == core:
+                p = "a"
+            elif (len(base) > 1 and base[0].isupper() and base[1:] == base[1:].lower() and base not in PROPER):
+                p = p.replace(base, base[0].lower() + base[1:], 1)
+            new.append(p)
+        out.append("".join(new))
+        if tok[-1:] in "?!":
+            first = True           # a new sentence inside the title starts with a capital
+    return "".join(out)
 
 
 def end_stop(title):
@@ -161,6 +217,8 @@ def format_ref(r, style):
     jour = clean(r["journal"])
     vol, pages, year, doi = r["volume"], re.sub(r"(?<=\d)-(?=\d)", "–", r["pages"] or ""), r["year"], r["doi"]
     if style == "nature":
+        if r["type"] != "book" and jour:
+            title = sentence_case(title)
         names = [f"{f}, {initials(g, style)}" for f, g in au]
         if len(names) > 5:
             a = names[0] + " et al."
@@ -317,7 +375,9 @@ def number_supplement(body, mode):
 
 
 # ---------------------------------------------------------------- build
-def build(name, out_name=None):
+def build(name, out_name=None, out_path=None):
+    """out_path (optional): write the docx there instead of drafts/<out_name>.docx (used by 10_sfp_report.py
+    for an intermediate body file); refuses to overwrite as well."""
     src = (MS / "drafts" / "src" / f"{name}.md").read_text(encoding="utf-8")
     meta = dict(re.findall(r"^% (\w+): (.*)$", src, flags=re.M))
     style = meta.get("style", "nature")
@@ -408,6 +468,9 @@ def build(name, out_name=None):
             flush(); d.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
         elif ln.startswith("- "):
             flush(); add_inline(d.add_paragraph(style="List Bullet"), ln[2:].strip())
+        elif re.match(r"\d+\. ", ln):
+            # "1. text" lines: a numbered list (each line one item; before 2026-12-15 they ran into one paragraph)
+            flush(); add_inline(d.add_paragraph(style="List Number"), re.sub(r"^\d+\.\s+", "", ln).strip())
         elif ln.startswith("|"):
             flush()
             rows = []
@@ -442,8 +505,8 @@ def build(name, out_name=None):
             para.append(ln)
         i += 1
     flush()
-    out = MS / "drafts" / f"{out_name or name}.docx"
-    if out_name and out.exists():
+    out = pathlib.Path(out_path) if out_path else MS / "drafts" / f"{out_name or name}.docx"
+    if (out_name or out_path) and out.exists():
         raise SystemExit(f"{out} exists: choose another output name (outputs are never overwritten when named)")
     d.save(out)
     print(f"written {out}")

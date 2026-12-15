@@ -83,7 +83,7 @@ gc_ <- ggplot2::ggplot(cu, ggplot2::aes(N, yield, colour = scen, fill = scen, li
   ggplot2::scale_linetype_manual(values = sc_lty, name = NULL) +
   ggplot2::scale_x_continuous(breaks = seq(0, 150, 50), expand = ggplot2::expansion(c(0, 0.02))) +
   ggplot2::scale_y_continuous(labels = function(x) format(x, big.mark = ",")) +
-  ggplot2::labs(x = "N rate (kg N per ha)", y = "Predicted maize yield (kg per ha)", tag = "b") +
+  ggplot2::labs(x = "N rate (kg N ha⁻¹)", y = "Predicted maize yield (kg ha⁻¹)", tag = "b") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", panel.spacing.x = ggplot2::unit(4, "mm"))
 save_fig(ga + gc_ + patchwork::plot_layout(widths = c(0.28, 1)), file.path(sup_dir, "SR6_response_curves"), 183, 80)
 

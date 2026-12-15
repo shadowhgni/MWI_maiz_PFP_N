@@ -46,6 +46,7 @@
 # Writes  everything the step scripts write (see each header);
 #         pfpn_manuscript/interim/MANIFEST.csv; logs/run_log.txt, logs/errors.csv
 # Run     open R in the project root (PFP_N_MWI/), not as Administrator, then
+#           here::i_am("pfpn_manuscript/scripts/run_all.R")             # set the right path
 #           source("pfpn_manuscript/scripts/run_all.R")                 # all steps
 #         to resume from a step (e.g. after a failure in 03c):
 #           Sys.setenv(PFPN_FROM = "03c"); source("pfpn_manuscript/scripts/run_all.R")
@@ -147,7 +148,7 @@ utils::write.csv(man, here::here(cfg$paths$interim, "MANIFEST.csv"), row.names =
 log_line("manifest of ", nrow(man), " processed files written to ", file.path(cfg$paths$interim, "MANIFEST.csv"))
 log_line("all done in ", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), " min. Word files: run, in PowerShell from the project root:")
 message("  python pfpn_manuscript/scripts/08_build_docx.py \"NF_analysis_PFPN_Malawi:<date>.NF_analysis_PFPN_Malawi\" \"NF_analysis_PFPN_Malawi_SI:<date>.NF_analysis_PFPN_Malawi_SI\"\n",
-        "  python pfpn_manuscript/scripts/09_report_annex.py <date>_CGSpace_report:<date>_CGSpace_report\n",
+        "  python pfpn_manuscript/scripts/10_sfp_report.py <date>_CGSpace_report:<date>_CGSpace_report\n",
         "  python pfpn_manuscript/scripts/09_report_annex.py <date>_personal_report:<date>_personal_report")
 
 # ------------------------------- END OF SCRIPT --------------------------------

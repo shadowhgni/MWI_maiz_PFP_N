@@ -9,6 +9,7 @@ paths:
   logs: logs
   stoten_points: pfpn_manuscript/params/stoten2022_points.csv
   gadm: pfpn_compiled/raw/gadm                     # GADM level 1 for Malawi (geodata cache)
+  sfp_template: pfpn_manuscript/params/templates/SFP_Report_Template_SFP_standardised.docx  # CGIAR SFP report template (owner, 2026-12-15); used by 10_sfp_report.py
 
 focus_crop: maize
 

@@ -1,0 +1,57 @@
+table_now,key,title,proposal,reason
+ST01,sample_overlap,"Plots shared by the cross-sections and the panel, by wave (03e)",merge into sample_ladder,overlap counts only
+ST02,medians,Medians and geometric means with EA-bootstrap 95% CI; share of plots at the median (03e),merge into median_ci,"same medians, other columns"
+ST03,maps_medians,"National medians of N rate, yield and PFP-N by wave; plots and locations (04d; Fig. 2)",merge into median_ci,"same medians, plus plot counts"
+ST04,median_ci,"National medians and geometric means of N rate, yield and PFP-N by wave, EA-bootstrap 95% CI (03h)",keep,national medians with CIs quoted in Results; ST02/ST03 merged into it
+ST05,climate_round,"All 18 weather indices: mean by survey wave on the controlled sample (01d, 01f, 03d)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST06,gdd_models,"Growing degree days: trend with and without GDD, GDD coefficient, AIC, variation of GDD and missing covariates (03h)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST07,ctrl_covariates,Coefficients of the controls in Model 1 (03c),keep,coefficients of the main model (organic fertilizer P)
+ST08,weather_retest,"Each weather index with wave and district fixed effects: effect from the 10th to the 90th percentile, joint test (03d)",keep,every weather index tested: main weather result
+ST09,weather_linear,Each weather index with a linear time trend instead of wave effects: index effect and remaining trend (03d),co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST10,weather_residuals,"Mean residual of each wave after the linear-time model, by index (03d)",keep,2016 shortfall quoted with Fig. 3
+ST11,weather_pairs,"All pairs of weather indices, linear-time model: joint tests, trend and wave residuals (03d)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST12,sdmtmb_weather,"Leading weather indices in the spatial model, with wave effects or linear time (03d)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST13,index_loso,All 18 indices: leave-one-wave-out prediction of log yield and log PFP-N (03d),co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST14,rf,"Spatial random forest: out-of-sample RMSE and R2, spatial-block and leave-one-wave-out validation (03d)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST15,rf_shap,"Random forest SHAP: mean |SHAP| per feature, and year vs weather contributions by round (03d)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST16,trend_models,"Wave levels and trends: PFP-N, yield, N rate; cross-sections and panel (03)",keep,"survey-weighted trends of PFP-N, yield, N rate"
+ST17,svc_regions,"Mean local trend of PFP-N by region and differences between regions, 500 draws of the varying-slope model (03h)",keep,regional differences in local trend (Fig. 4a)
+ST18,ctrl_trend,"Controlled trend: per-year trend and change 2010-2024, all estimators (03c)",keep,"main trend results, all estimators"
+ST19,ctrl_robust,Controlled per-year trend of PFP-N under robustness checks (03c; Fig. 4b),keep,Fig. 4b numbers
+ST20,variance,Variance decomposition of log PFP-N (03; Fig. 5),keep,Fig. 5 numbers
+ST21,ladder,Trend per ladder rung and sensitivity (03; Fig. 6a),keep,Fig. 6a numbers
+ST22,wb_factors,"World Bank kg per unit, shelled vs unshelled maize (03b)",keep,conversion factors behind the largest decision
+ST23,shelling_evidence,Grain / cob weight in the owner's trials and crop cuts (params/shelling_ratio_evidence.csv),keep,evidence for the main shelling ratio; shelling_eia merged into it
+ST24,shelling_eia,"Grain-to-cob ratio, Excellence in Agronomy 2022 survey, Malawi (03h)",merge into shelling_evidence,one row
+ST25,shelling_sens,"Trend per shelling ratio, full rebuild (03b; estimate and pct_per_decade are per decade: per year = estimate / 10)",keep,Fig. 6b numbers; key sensitivity
+ST26,implied_ratio,"Survey-implied grain per World Bank cob weight, by unit (03b)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST27,heaping,Rounding of N and harvest quantities (03),co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST28,stoten_points,Points of Burke et al. 2022 STOTEN Fig. 2 as reported in its text (params/stoten2022_points.csv),keep,the transcribed published series (Fig. 7a)
+ST29,sources,PFP-N by data source (03),keep,"PFP-N by data source, quoted in Results"
+ST30,pfp_windows,"PFP-N within +/-15% of each N rate (surveys, crop cuts) and trials at their tested rates (03h, 03e; Fig. 7b)",keep,Fig. 7b numbers
+ST31,burke_type,"Production-function AE and marginal product in the style of Burke et al. 2022 WD, with soil-carbon threshold (03g; Fig. 8)",keep,"production-function AE, comparison with Burke et al."
+ST32,stoten_loo,"Slope of the published series, leave one out (03)",keep,robustness of the published slope; stoten_zero merged into it
+ST33,stoten_zero,Straight line through the published series: year of zero response and value predicted for 2024 (03h),merge into stoten_loo,three rows; the year-of-zero-response argument
+ST34,ae,Approximate agronomic efficiency of N: survey and trials (03; Fig. 8),keep,Fig. 8 numbers
+ST35,ae_spatial,"AE by matching under five spatial designs, with soil covariates (03e)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST36,ae_drought,"Approximate AE in El Nino and other waves, and linear trend in AE (03h)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST37,unfert,Unfertilised (N = 0) sole-maize plots: yields and management by wave (03e),co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST38,trial_ae_season,"Trial agronomic efficiency by season, El Nino vs other seasons (03e)",keep,El Niño vs other seasons in trials
+ST39,harvest_units,Harvest units and conversion route by wave (01b),co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST40,decision_log,"Owner's cleaning decisions, replayed by 02_build_sample.R (decisions/pfpn_decision_log.csv)",keep,reproducibility: every cleaning decision
+ST41,decision_effects,Rows changed by each decision (02),co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST42,area_rules,Plot-area rules: plots per rule (01),co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST43,sample_ladder,"Plots, households and median PFP-N per source, wave and ladder rung (02)",keep,"sample counts quoted in Results (plots, households, EAs); move the totals of sample_overlap here"
+ST44,ladder_shapley,"Robustness ladder in all orders: Shapley value and range of each decision, and trend for each of the 16 combinations (03h)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST45,wave_levels,"Geometric means by wave, Malawi and regions (03)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST46,wave_contrasts,Numbers behind Fig. 3 (04),co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST47,gam,Spatial GAM of log PFP-N (03),co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST48,covariates,"Survey covariates by wave: season, planting, duration, seed, residue, tillage (01c)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST49,climate_location,"Climate indices and growing degree days by wave, and how each plot was located (01d)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST50,index_selection,"Choice of the main climate index, fixed in advance: leave-one-season-out RMSE (01e)",keep,shows the weather index was fixed in advance
+ST51,ctrl_spatial,"Spatial random field: range and SD, Model 1 (03c)",keep,spatial field range and SD quoted in Methods
+ST52,ctrl_sample,Plots per wave in the controlled models (03c),keep,plots per wave in the main model
+ST53,ctrl_waves,"Wave effects relative to 2010, with and without controls (03c; numbers behind the Supplementary figure of the controlled trend)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST54,ctrl_svc,"Model 2: spatially varying trend, map summary (03c; Fig. 4a)",co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook
+ST55,ae_balance,Covariate balance for AE (03),keep,balance of the matching estimators: reviewers will ask
+ST56,ae_spatial_balance,Covariate balance of the spatial AE designs (03e),co-author dossier,supporting detail; text citation to be removed or pointed to the full workbook

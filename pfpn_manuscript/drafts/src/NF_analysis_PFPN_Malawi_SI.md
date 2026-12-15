@@ -15,11 +15,11 @@ This file contains Supplementary Note 1, Supplementary Figs. 1–17 and the titl
 
 ## [[SN#thresholds]]. Thresholds and options used to build the sample
 
-Plot area. GPS and farmer-reported areas were considered to disagree when they differed by more than a factor of 3. A yield was plausible when it lay between one-quarter and four times the reference yield, defined as the median GPS-based yield of plots in the same survey round whose two area measurements agreed (at least 10 such plots required). A recorded GPS area was tested for a unit confusion (square metres recorded as hectares or acres, and the reverse) and accepted as corrected when the corrected area lay within a factor of 2 of the reported area. Plot areas above 200 ha and yields above 12,000 kg ha^^−1^^ were set to missing.
+Plot area. GPS and farmer-reported areas were considered to disagree when they differed by more than a factor of 3. A yield was plausible when it lay between one-quarter and four times the reference yield, defined as the median GPS-based yield of plots in the same survey wave whose two area measurements agreed (at least 10 such plots required). A recorded GPS area was tested for a unit confusion (square metres recorded as hectares or acres, and the reverse) and accepted as corrected when the corrected area lay within a factor of 2 of the reported area. Plot areas above 200 ha and yields above 12,000 kg ha^^−1^^ were set to missing.
 
-Harvest. Shelling ratio for unshelled harvests: 0.75 kg grain per kg of World Bank unshelled (cob) weight; robustness values 0.60, 0.85 and 1.00; full rebuilds for every ratio from 0.45 to 1.00 in steps of 0.05.
+Harvest. Shelling ratio for unshelled harvests: 0.75 kg grain kg^^−1^^ World Bank unshelled (cob) weight; robustness values 0.60, 0.85 and 1.00; full rebuilds for every ratio from 0.45 to 1.00 in steps of 0.05.
 
-Sample filters. N rate between 10 and 300 kg N ha^^−1^^. Robust outliers: |z| > 4 on log PFP-N within each survey round, with z computed from the median and the median absolute deviation.
+Sample filters. N rate between 10 and 300 kg N ha^^−1^^. Robust outliers: |z| > 4 on log PFP-N within each survey wave, with z computed from the median and the median absolute deviation.
 
 Covariates. Plots planted from August onwards belong to the season ending the following year. Planting day set to the 8th or 23rd for the first or second half of the month and to the 15th where the half was not recorded. Durations from planting to harvest outside 60–300 days were set to missing. Growing degree days with a base of 10 °C and a ceiling of 30 °C (tested, not retained in the main model).
 
@@ -37,23 +37,23 @@ Weather re-test and random forest. Random forest with 500 trees and minimum node
 
 [[FIG:figures/supplement/SR5_controlled_trend.png|165]]
 
-**[[SF#ctrl_trend]] | Change in PFP-N, yield and N rate relative to 2010, with and without covariates.** Change from 2010 (%, 95% CI) in each round from a spatial model with round effects and a spatial random field (survey weights, *n* = 11,609 cross-section plots). Blue, no covariates; orange, tier 1 covariates (January–March SPEI and its square, organic fertilizer, planting month and improved seed). Crosses, reference round; filled circles, CI excludes zero; open circles, CI includes zero. Per-year trends (least-squares slope through the round effects; % per year, 95% CI), without and with covariates: PFP-N −2.11 (−2.43 to −1.78) and −2.16 (−2.53 to −1.79); yield −2.20 (−2.53 to −1.88) and −2.23 (−2.60 to −1.86); N rate −0.10 (−0.36 to +0.17) and −0.08 (−0.37 to +0.22).
+**[[SF#ctrl_trend]] | Change in PFP-N, yield and N rate relative to 2010, with and without covariates.** Change from 2010 (%, 95% CI) in each wave from a spatial model with wave effects and a spatial random field (survey weights, *n* = 11,609 cross-section plots). Blue, no covariates; orange, tier 1 covariates (January–March SPEI and its square, organic fertilizer, planting month and improved seed). Crosses, reference wave; filled circles, CI excludes zero; open circles, CI includes zero. Per-year trends (least-squares slope through the wave effects; % per year, 95% CI), without and with covariates: PFP-N −2.11 (−2.43 to −1.78) and −2.16 (−2.53 to −1.79); yield −2.20 (−2.53 to −1.88) and −2.23 (−2.60 to −1.86); N rate −0.10 (−0.36 to +0.17) and −0.08 (−0.37 to +0.22).
 
 [[FIG:figures/supplement/SR6_response_curves.png|165]]
 
-**[[SF#resp_curves]] | Predicted yield response to N in three areas.** **a**, Areas: survey plots within 60 km of Mzimba (North), Lilongwe (Central) and Zomba–Machinga (South). **b**, Predicted maize yield (kg ha^^−1^^) against N rate, mean over the area's plots (up to 400 per area), with 95% bands from 300 draws of the model. Model structure chosen among a spatial random forest and two spatial models by spatial-block cross-validation: sdmTMB with a spatial random field and a spatially varying N slope (district locations), fitted to log yield: log(yield) = b~~0~~ + b~~1~~N + b~~2~~N^^2^^ + c~~1~~R + c~~2~~R^^2^^ + c~~3~~CV + d~~1~~N×R + d~~2~~N×CV + improved seed + organic fertilizer + log plot area + f*t*, where R is January–March rainfall, CV the coefficient of variation of its nine dekads and *t* the survey year (centred on 2017). Predictions are back-transformed per plot as exp(η + σ^^2^^/2) and then averaged. Solid lines, today: mean rainfall of the 2010, 2013 and 2019 seasons (blue, no El Niño) or of 2016 and 2024 (orange, El Niño), *t* at 2017. Dashed lines, 2050: the same rainfall and coefficients with the survey-year trend (−22% per decade) extended to 2050; projected 2050 rainfall was not yet available.
+**[[SF#resp_curves]] | Predicted yield response to N in three areas.** **a**, Areas: survey plots within 60 km of Mzimba (North), Lilongwe (Central) and Zomba–Machinga (South). **b**, Predicted maize yield (kg ha^^−1^^) against N rate, mean over the area's plots (up to 400 per area), with 95% bands from 300 draws of the model. Model structure chosen among a spatial random forest and two spatial models by spatial-block cross-validation: sdmTMB with a spatial random field and a spatially varying N slope (district locations), fitted to log yield: log(yield) = b~~0~~ + b~~1~~N + b~~2~~N^^2^^ + c~~1~~R + c~~2~~R^^2^^ + c~~3~~CV + d~~1~~N×R + d~~2~~N×CV + improved seed + organic fertilizer + log plot area + f*t*, where R is January–March rainfall, CV the coefficient of variation of its nine dekads and *t* the survey year (centred on 2017). Predictions are back-transformed per plot as exp(η + σ^^2^^/2) and then averaged. Solid lines, today: mean rainfall of the 2010, 2013 and 2019 seasons (blue, no El Niño) or of 2016 and 2024 (orange, El Niño), *t* at 2017. Dashed lines, 2050: the same rainfall and coefficients with the survey-year trend (−22% per decade) extended to 2050; projected 2050 rainfall was not yet available. Other response shapes with the same terms gave the same conclusion (El Niño lowers yield without N, not the response to N): an exponential rise to a plateau, 1 − exp(−N/k) with k = 100 kg N ha^^−1^^, fitted better (ΔAIC −35) and a linear-plateau with its plateau at 110 kg N ha^^−1^^ worse (ΔAIC +47) than the quadratic shown.
 
 [[FIG:figures/supplement/SR3_weather_retest.png|165]]
 
-**[[SF#weather_retest]] | Weather indices and the trend in PFP-N.** **a**, Change in PFP-N (%, 95% CI) associated with a move from the 10th to the 90th percentile of each of 18 weather indices, with survey-round and district fixed effects (blue) or with a linear time trend and district fixed effects (orange); linear and quadratic terms of the index, cross-section plots of the controlled sample, survey weights, standard errors clustered by EA × round. Filled symbols, CI excludes zero; open symbols, CI includes zero. SPEI, Standardised Precipitation-Evapotranspiration Index; SPI, Standardised Precipitation Index; dekadal rain CV, coefficient of variation of 10-day rainfall totals; aridity index, rainfall divided by reference evapotranspiration. **b**, Mean residual of each survey round (%) after the linear-time model without weather (crosses) and with each of the three indices that most reduce the 2016 and 2024 departures.
+**[[SF#weather_retest]] | Weather indices and the trend in PFP-N.** **a**, Change in PFP-N (%, 95% CI) associated with a move from the 10th to the 90th percentile of each of 18 weather indices, with survey-wave and district fixed effects (blue) or with a linear time trend and district fixed effects (orange); linear and quadratic terms of the index, cross-section plots of the controlled sample, survey weights, standard errors clustered by EA × wave. Filled symbols, CI excludes zero; open symbols, CI includes zero. SPEI, Standardised Precipitation-Evapotranspiration Index; SPI, Standardised Precipitation Index; dekadal rain CV, coefficient of variation of 10-day rainfall totals; aridity index, rainfall divided by reference evapotranspiration. **b**, Mean residual of each survey wave (%) after the linear-time model without weather (crosses) and with each of the three indices that most reduce the 2016 and 2024 departures.
 
 [[FIG:figures/supplement/SR4_rf_shap.png|165]]
 
-**[[SF#rf_shap]] | Spatial random forest.** **a**, Mean absolute SHAP value of the 12 most important predictors of log PFP-N and log yield (random forest with projected coordinates, survey year, 18 weather indices and management covariates; 500 trees; SHAP values on 1,500 randomly sampled plots). **b**, Mean SHAP contribution (%) of the survey year and of all weather indices together, by survey round.
+**[[SF#rf_shap]] | Spatial random forest.** **a**, Mean absolute SHAP value of the 12 most important predictors of log PFP-N and log yield (random forest with projected coordinates, survey year, 18 weather indices and management covariates; 500 trees; SHAP values on 1,500 randomly sampled plots). **b**, Mean SHAP contribution (%) of the survey year and of all weather indices together, by survey wave.
 
 [[FIG:figures/supplement/FigS6_yield_and_N_rate.png|165]]
 
-**[[SF#pfp_yield_n]] | PFP-N, yield and N rate by survey round.** Survey-weighted geometric means with 95% CI for the cross-sections (blue; *n* = 11,622 plots) and the IHPS panel (orange; *n* = 3,563 plots).
+**[[SF#pfp_yield_n]] | PFP-N, yield and N rate by survey wave.** Survey-weighted geometric means with 95% CI for the cross-sections (blue; *n* = 11,622 plots) and the IHPS panel (orange; *n* = 3,563 plots).
 
 [[FIG:figures/supplement/FigS3_shelling_ratio_evidence.png|165]]
 
@@ -65,7 +65,7 @@ Weather re-test and random forest. Random forest with 500 trees and minimum node
 
 [[FIG:figures/supplement/FigS9_implied_ratio_by_unit.png|120]]
 
-**[[SF#implied_ratio]] | Grain per kilogram of World Bank cob weight implied by the survey, by harvest unit.** Estimates (95% CI) from a regression of log yield on an unshelled indicator with EA × round fixed effects. Grey band, measured ratios allowing for husks (0.68–0.86); vertical line, main assumption (0.75). Units with fewer than 100 unshelled plots are omitted and reported in [[ST:implied_ratio]].
+**[[SF#implied_ratio]] | Grain per kilogram of World Bank cob weight implied by the survey, by harvest unit.** Estimates (95% CI) from a regression of log yield on an unshelled indicator with EA × wave fixed effects. Grey band, measured ratios allowing for husks (0.68–0.86); vertical line, main assumption (0.75). Units with fewer than 100 unshelled plots are omitted and reported in [[ST:implied_ratio]].
 
 [[FIG:figures/supplement/FigS5_heaping.png|165]]
 
@@ -73,27 +73,27 @@ Weather re-test and random forest. Random forest with 500 trees and minimum node
 
 [[FIG:figures/supplement/SR1_yield_unfertilised.png|165]]
 
-**[[SF#yield_unfert]] | Yields of unfertilized and fertilized plots.** Distribution of maize yield (log scale) on sole-maize plots without N (grey) and on main-sample fertilized plots (blue), by survey round; points and bars, median and interquartile range. Unfertilized plots, *n* = 4,991; fertilized plots, *n* = 11,622.
+**[[SF#yield_unfert]] | Yields of unfertilized and fertilized plots.** Distribution of maize yield (log scale) on sole-maize plots without N (grey) and on main-sample fertilized plots (blue), by survey wave; points and bars, median and interquartile range. Unfertilized plots, *n* = 4,991; fertilized plots, *n* = 11,622.
 
 [[FIG:figures/supplement/FigS8_ae_balance.png|165]]
 
-**[[SF#ae_balance]] | Covariate balance for agronomic efficiency.** Absolute standardized mean difference between fertilized and unfertilized plots before (grey) and after (blue) propensity-score matching and entropy balancing, by survey round. Dashed line, 0.1.
+**[[SF#ae_balance]] | Covariate balance for agronomic efficiency.** Absolute standardized mean difference between fertilized and unfertilized plots before (grey) and after (blue) propensity-score matching and entropy balancing, by survey wave. Dashed line, 0.1.
 
 [[FIG:figures/supplement/SR2_ae_spatial.png|165]]
 
-**[[SF#ae_spatial]] | Agronomic efficiency with spatially restricted comparisons.** AE (95% CI) by survey round and pooled, after propensity-score matching with comparison plots restricted to the same region, the same district, the same 0.1° cell, or a distance of 50 or 100 km, with soil organic carbon, clay and pH (0–5 cm) added to the propensity model. Distance-based designs exclude 2024, which has no EA coordinates.
+**[[SF#ae_spatial]] | Agronomic efficiency with spatially restricted comparisons.** AE (95% CI) by survey wave and pooled, after propensity-score matching with comparison plots restricted to the same region, the same district, the same 0.1° cell, or a distance of 50 or 100 km, with soil organic carbon, clay and pH (0–5 cm) added to the propensity model. Distance-based designs exclude 2024, which has no EA coordinates.
 
 [[FIG:figures/supplement/FigS1_harvest_conversion_route.png|140]]
 
-**[[SF#conversion_route]] | Conversion of harvest quantities to kilograms.** Share of maize plot harvests in each survey round converted from a unit label that states a weight (blue), converted with a World Bank factor (green), or not convertible (grey).
+**[[SF#conversion_route]] | Conversion of harvest quantities to kilograms.** Share of maize plot harvests in each survey wave converted from a unit label that states a weight (blue), converted with a World Bank factor (green), or not convertible (grey).
 
 [[FIG:figures/supplement/FigS2_unshelled_by_unit.png|120]]
 
-**[[SF#unshelled_units]] | Unshelled harvests by unit.** Share of main-sample plots with an unshelled harvest, by survey round and unit (ox-cart, 50 kg bag, kilogram, other).
+**[[SF#unshelled_units]] | Unshelled harvests by unit.** Share of main-sample plots with an unshelled harvest, by survey wave and unit (ox-cart, 50 kg bag, kilogram, other).
 
 [[FIG:figures/supplement/FigS7_spatial_surface.png|89]]
 
-**[[SF#gam]] | Persistent spatial pattern of PFP-N.** Smooth surface of longitude and latitude from a generalized additive model of log PFP-N with survey-round effects and an EA random effect, expressed as the percentage above or below the national level. White lines, regional boundaries.
+**[[SF#gam]] | Persistent spatial pattern of PFP-N.** Smooth surface of longitude and latitude from a generalized additive model of log PFP-N with survey-wave effects and an EA random effect, expressed as the percentage above or below the national level. White lines, regional boundaries.
 
 [[FIG:figures/supplement/SR7_local_trend_regions.png|165]]
 
@@ -101,42 +101,42 @@ Weather re-test and random forest. Random forest with 500 trees and minimum node
 
 [[FIG:figures/supplement/SR8_ladder_orders.png|165]]
 
-**[[SF#ladder_orders]] | Order of the robustness ladder.** **a**, Trend of PFP-N (% per year) as the four decisions (H, World Bank conversion factors; M, area corrections, yield caps and N window; S, sole maize only; F, flagged plots and robust outliers removed) are added one at a time, starting from label units only (L1), for all 24 orders (grey) and for the order used in the paper (black). **b**, Effect of each decision on the trend (percentage points per year): average over the 24 orders (Shapley value; black point), effect in the order used in the paper (orange cross) and range across orders (grey bar).
+**[[SF#ladder_orders]] | Order of the robustness ladder.** **a**, Trend of PFP-N (% per year) as four decisions are added one at a time: H, World Bank conversion factors; M, area corrections, yield caps and N window; S, sole maize only; F, flagged plots and robust outliers removed. Every path starts at the trend of the sample built from label units only (L1, step 0) and ends at the trend with all four decisions applied (step 4, the strict sample L5). Each step to the right adds one more decision, so a path passes through three intermediate combinations, and the four decisions can be added in 24 different orders; each grey path is one order, and the black path is the order used in the paper (H, M, S, F, i.e. rungs L2–L5). Where paths diverge, the effect of a decision depends on which decisions were applied before it. **b**, Effect of each decision on the trend (percentage points per year): average over the 24 orders (Shapley value; black point), effect in the order used in the paper (orange cross) and range across orders (grey bar).
 \newpage
 
 # Supplementary Tables
 
 Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 
-[[ST#sample_overlap]]. Plots shared by the cross-sections and the panel, by survey round.
+[[ST#sample_overlap]]. Plots shared by the cross-sections and the panel, by survey wave.
 
 [[ST#medians]]. Medians and geometric means of PFP-N, yield, N rate and plot area, with 95% CI from 1,000 bootstrap resamples of EAs, and the share of plots exactly at the median.
 
-[[ST#maps_medians]]. National median N rate, maize yield and PFP-N by survey round, with the numbers of plots and of locations (numbers behind Fig. 2).
+[[ST#maps_medians]]. National median N rate, maize yield and PFP-N by survey wave, with the numbers of plots and of locations (numbers behind Fig. 2).
 
-[[ST#median_ci]]. National median and geometric mean of N rate, maize yield and PFP-N by survey round, with 95% confidence intervals from 1,000 bootstrap resamples of EAs, on the plots of the maps of Fig. 2.
+[[ST#median_ci]]. National median and geometric mean of N rate, maize yield and PFP-N by survey wave, with 95% confidence intervals from 1,000 bootstrap resamples of EAs, on the plots of the maps of Fig. 2.
 
-[[ST#climate_round]]. Mean of each of the 18 weather indices by survey round.
+[[ST#climate_round]]. Mean of each of the 18 weather indices by survey wave.
 
-[[ST#gdd_models]]. Growing degree days: trend of PFP-N with and without growing degree days in the spatial model, coefficient of growing degree days and AIC; variation of growing degree days by round; plots lacking a covariate.
+[[ST#gdd_models]]. Growing degree days: trend of PFP-N with and without growing degree days in the spatial model, coefficient of growing degree days and AIC; variation of growing degree days by wave; plots lacking a covariate.
 
 [[ST#ctrl_covariates]]. Coefficients of the covariates in the spatial model of log PFP-N (equation 1).
 
-[[ST#weather_retest]]. Each weather index with survey-round and district fixed effects: change from the 10th to the 90th percentile and joint test of the linear and quadratic terms.
+[[ST#weather_retest]]. Each weather index with survey-wave and district fixed effects: change from the 10th to the 90th percentile and joint test of the linear and quadratic terms.
 
 [[ST#weather_linear]]. Each weather index with a linear time trend and district fixed effects: index effect and remaining trend.
 
-[[ST#weather_residuals]]. Mean residual of each survey round after the linear-time model, for each index.
+[[ST#weather_residuals]]. Mean residual of each survey wave after the linear-time model, for each index.
 
 [[ST#weather_pairs]]. All 153 pairs of weather indices in the linear-time model: joint tests, trend and residuals of 2016 and 2024.
 
-[[ST#sdmtmb_weather]]. Leading weather indices in the spatial model, with survey-round effects or a linear time trend.
+[[ST#sdmtmb_weather]]. Leading weather indices in the spatial model, with survey-wave effects or a linear time trend.
 
-[[ST#index_loso]]. Prediction of log yield and log PFP-N in survey rounds withheld from estimation, for each of the 18 indices.
+[[ST#index_loso]]. Prediction of log yield and log PFP-N in survey waves withheld from estimation, for each of the 18 indices.
 
-[[ST#rf]]. Spatial random forest: out-of-sample root mean squared error and R^^2^^ under spatial-block and leave-one-round-out validation, with all predictors, without weather and without survey year.
+[[ST#rf]]. Spatial random forest: out-of-sample root mean squared error and R^^2^^ under spatial-block and leave-one-wave-out validation, with all predictors, without weather and without survey year.
 
-[[ST#rf_shap]]. Random forest SHAP values: mean absolute SHAP per predictor, and contributions of survey year and weather by round.
+[[ST#rf_shap]]. Random forest SHAP values: mean absolute SHAP per predictor, and contributions of survey year and weather by wave.
 
 [[ST#trend_models]]. Survey-weighted trends of PFP-N, yield and N rate in the cross-sections and the panel.
 
@@ -166,23 +166,23 @@ Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 
 [[ST#pfp_windows]]. PFP-N (median and interquartile range) of national-survey and crop-cut plots within ±15% of each N rate, and of trials at their tested rates.
 
-[[ST#burke_type]]. Approximate agronomic efficiency and marginal product of N from a quadratic production function with a soil-carbon threshold and EA effects, in the style of Burke et al. (2022, World Development): by round in the cross-sections and pooled within panel households, with 95% CI from 200 EA bootstrap resamples and the soil-carbon threshold.
+[[ST#burke_type]]. Approximate agronomic efficiency and marginal product of N from a quadratic production function with a soil-carbon threshold and EA effects, in the style of Burke et al. (2022, World Development): by wave in the cross-sections and pooled within panel households, with 95% CI from 200 EA bootstrap resamples and the soil-carbon threshold.
 
 [[ST#stoten_loo]]. Slope of the published Malawi series when each study is omitted.
 
 [[ST#stoten_zero]]. Straight line through the published Malawi series: slope, year at which it reaches zero response (95% interval from 10,000 draws of the line coefficients) and value predicted for 2024, for all seven points and without the earliest studies.
 
-[[ST#ae]]. Approximate agronomic efficiency of N in the surveys (three estimators, by round and pooled; unfertilized plots as the zero-N counterfactual) and in trials.
+[[ST#ae]]. Approximate agronomic efficiency of N in the surveys (three estimators, by wave and pooled; unfertilized plots as the zero-N counterfactual) and in trials.
 
 [[ST#ae_spatial]]. Agronomic efficiency under five spatial matching designs with soil covariates.
 
-[[ST#ae_drought]]. Approximate agronomic efficiency of N in the El Niño rounds (2016, 2024) and in the other rounds, by estimator, and linear trend in AE across rounds.
+[[ST#ae_drought]]. Approximate agronomic efficiency of N in the El Niño waves (2016, 2024) and in the other waves, by estimator, and linear trend in AE across waves.
 
-[[ST#unfert]]. Yields and organic fertilizer use on unfertilized and fertilized plots, by survey round.
+[[ST#unfert]]. Yields and organic fertilizer use on unfertilized and fertilized plots, by survey wave.
 
 [[ST#trial_ae_season]]. Agronomic efficiency in trials by season.
 
-[[ST#harvest_units]]. Harvest units and conversion route by survey round.
+[[ST#harvest_units]]. Harvest units and conversion route by survey wave.
 
 [[ST#decision_log]]. Cleaning decisions: evidence, options, decision, rationale and the person who decided.
 
@@ -190,27 +190,27 @@ Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 
 [[ST#area_rules]]. Plots affected by each plot-area rule.
 
-[[ST#sample_ladder]]. Plots, households and median PFP-N by data source, survey round and ladder rung.
+[[ST#sample_ladder]]. Plots, households and median PFP-N by data source, survey wave and ladder rung.
 
 [[ST#ladder_shapley]]. Robustness ladder in all orders: average effect of each decision over the 24 orders (Shapley value), smallest and largest effect, effect in the order used in the paper, and the trend for each of the 16 combinations of decisions.
 
-[[ST#wave_levels]]. Survey-weighted geometric means by survey round, for Malawi and its regions.
+[[ST#wave_levels]]. Survey-weighted geometric means by survey wave, for Malawi and its regions.
 
-[[ST#wave_contrasts]]. Differences from 2010 by survey round, for Malawi and its regions (numbers behind Fig. 3).
+[[ST#wave_contrasts]]. Differences from 2010 by survey wave, for Malawi and its regions (numbers behind Fig. 3).
 
-[[ST#gam]]. Generalized additive model of log PFP-N: smooth of longitude and latitude, round effects and EA random effect.
+[[ST#gam]]. Generalized additive model of log PFP-N: smooth of longitude and latitude, wave effects and EA random effect.
 
-[[ST#covariates]]. Survey covariates by round: planting period, crop duration, seed, residues and tillage.
+[[ST#covariates]]. Survey covariates by wave: planting period, crop duration, seed, residues and tillage.
 
-[[ST#climate_location]]. Main climate indices and growing degree days by round, and the way each plot was located.
+[[ST#climate_location]]. Main climate indices and growing degree days by wave, and the way each plot was located.
 
 [[ST#index_selection]]. Selection of the main climate index by leave-one-season-out prediction, with the rule fixed in advance.
 
-[[ST#ctrl_sample]]. Plots per round in the models with covariates.
+[[ST#ctrl_sample]]. Plots per wave in the models with covariates.
 
 [[ST#ctrl_spatial]]. Range and standard deviation of the spatial random field.
 
-[[ST#ctrl_waves]]. Survey-round effects relative to 2010, with and without covariates (numbers behind [[SF:ctrl_trend]]).
+[[ST#ctrl_waves]]. Survey-wave effects relative to 2010, with and without covariates (numbers behind [[SF:ctrl_trend]]).
 
 [[ST#ctrl_svc]]. Summary of the spatially varying trend (Fig. 4a).
 

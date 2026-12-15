@@ -1,0 +1,57 @@
+table,key,title,rows,columns,empty,identifier_columns,sentences_citing,numbers_cited,numbers_found,numbers_not_found
+ST01,sample_overlap,"Supplementary Table 1 [sample_overlap]. Plots shared by the cross-sections and the panel, by wave (03e)",5,9,False,,2,11,2,9
+ST02,medians,Supplementary Table 2 [medians]. Medians and geometric means with EA-bootstrap 95% CI; share of plots at the median (03e),8,10,False,,1,4,4,0
+ST03,maps_medians,"Supplementary Table 3 [maps_medians]. National medians of N rate, yield and PFP-N by wave; plots and locations (04d; Fig. 2)",5,6,False,,1,9,9,0
+ST04,median_ci,"Supplementary Table 4 [median_ci]. National medians and geometric means of N rate, yield and PFP-N by wave, EA-bootstrap 95% CI (03h)",15,11,False,,1,9,9,0
+ST05,climate_round,"Supplementary Table 5 [climate_round]. All 18 weather indices: mean by survey wave on the controlled sample (01d, 01f, 03d)",5,20,False,,1,3,1,2
+ST06,gdd_models,"Supplementary Table 6 [gdd_models]. Growing degree days: trend with and without GDD, GDD coefficient, AIC, variation of GDD and missing covariates (03h)",16,23,False,,2,7,6,1
+ST07,ctrl_covariates,Supplementary Table 7 [ctrl_covariates]. Coefficients of the controls in Model 1 (03c),74,6,False,,1,9,9,0
+ST08,weather_retest,"Supplementary Table 8 [weather_retest]. Each weather index with wave and district fixed effects: effect from the 10th to the 90th percentile, joint test (03d)",36,13,False,,1,5,5,0
+ST09,weather_linear,Supplementary Table 9 [weather_linear]. Each weather index with a linear time trend instead of wave effects: index effect and remaining trend (03d),38,16,False,,1,5,5,0
+ST10,weather_residuals,"Supplementary Table 10 [weather_residuals]. Mean residual of each wave after the linear-time model, by index (03d)",38,7,False,,1,2,2,0
+ST11,weather_pairs,"Supplementary Table 11 [weather_pairs]. All pairs of weather indices, linear-time model: joint tests, trend and wave residuals (03d)",306,11,False,,1,4,4,0
+ST12,sdmtmb_weather,"Supplementary Table 12 [sdmtmb_weather]. Leading weather indices in the spatial model, with wave effects or linear time (03d)",30,12,False,,1,4,4,0
+ST13,index_loso,Supplementary Table 13 [index_loso]. All 18 indices: leave-one-wave-out prediction of log yield and log PFP-N (03d),38,6,False,,1,4,4,0
+ST14,rf,"Supplementary Table 14 [rf]. Spatial random forest: out-of-sample RMSE and R2, spatial-block and leave-one-wave-out validation (03d)",12,5,False,,1,3,3,0
+ST15,rf_shap,"Supplementary Table 15 [rf_shap]. Random forest SHAP: mean |SHAP| per feature, and year vs weather contributions by round (03d)",58,7,False,,1,3,3,0
+ST16,trend_models,"Supplementary Table 16 [trend_models]. Wave levels and trends: PFP-N, yield, N rate; cross-sections and panel (03)",60,13,False,,1,7,7,0
+ST17,svc_regions,"Supplementary Table 17 [svc_regions]. Mean local trend of PFP-N by region and differences between regions, 500 draws of the varying-slope model (03h)",7,8,False,,2,12,11,1
+ST18,ctrl_trend,"Supplementary Table 18 [ctrl_trend]. Controlled trend: per-year trend and change 2010-2024, all estimators (03c)",83,14,False,,2,8,8,0
+ST19,ctrl_robust,Supplementary Table 19 [ctrl_robust]. Controlled per-year trend of PFP-N under robustness checks (03c; Fig. 4b),44,12,False,,1,1,1,0
+ST20,variance,Supplementary Table 20 [variance]. Variance decomposition of log PFP-N (03; Fig. 5),15,5,False,,1,1,0,1
+ST21,ladder,Supplementary Table 21 [ladder]. Trend per ladder rung and sensitivity (03; Fig. 6a),50,17,False,,1,1,0,1
+ST22,wb_factors,"Supplementary Table 22 [wb_factors]. World Bank kg per unit, shelled vs unshelled maize (03b)",6,12,False,,2,1,1,0
+ST23,shelling_evidence,Supplementary Table 23 [shelling_evidence]. Grain / cob weight in the owner's trials and crop cuts (params/shelling_ratio_evidence.csv),11,11,False,,1,6,5,1
+ST24,shelling_eia,"Supplementary Table 24 [shelling_eia]. Grain-to-cob ratio, Excellence in Agronomy 2022 survey, Malawi (03h)",1,12,False,,1,7,7,0
+ST25,shelling_sens,"Supplementary Table 25 [shelling_sens]. Trend per shelling ratio, full rebuild (03b; estimate and pct_per_decade are per decade: per year = estimate / 10)",108,14,False,,1,10,7,3
+ST26,implied_ratio,"Supplementary Table 26 [implied_ratio]. Survey-implied grain per World Bank cob weight, by unit (03b)",5,9,False,,1,7,7,0
+ST27,heaping,Supplementary Table 27 [heaping]. Rounding of N and harvest quantities (03),10,6,False,,1,7,4,3
+ST28,stoten_points,Supplementary Table 28 [stoten_points]. Points of Burke et al. 2022 STOTEN Fig. 2 as reported in its text (params/stoten2022_points.csv),7,11,False,,2,3,2,1
+ST29,sources,Supplementary Table 29 [sources]. PFP-N by data source (03),6,7,False,,1,7,6,1
+ST30,pfp_windows,"Supplementary Table 30 [pfp_windows]. PFP-N within +/-15% of each N rate (surveys, crop cuts) and trials at their tested rates (03h, 03e; Fig. 7b)",87,10,False,,2,12,12,0
+ST31,burke_type,"Supplementary Table 31 [burke_type]. Production-function AE and marginal product in the style of Burke et al. 2022 WD, with soil-carbon threshold (03g; Fig. 8)",12,9,False,,3,16,16,0
+ST32,stoten_loo,"Supplementary Table 32 [stoten_loo]. Slope of the published series, leave one out (03)",9,4,False,,1,2,2,0
+ST33,stoten_zero,Supplementary Table 33 [stoten_zero]. Straight line through the published series: year of zero response and value predicted for 2024 (03h),3,10,False,,1,1,1,0
+ST34,ae,Supplementary Table 34 [ae]. Approximate agronomic efficiency of N: survey and trials (03; Fig. 8),20,11,False,,1,11,11,0
+ST35,ae_spatial,"Supplementary Table 35 [ae_spatial]. AE by matching under five spatial designs, with soil covariates (03e)",54,7,False,,1,5,2,3
+ST36,ae_drought,"Supplementary Table 36 [ae_drought]. Approximate AE in El Nino and other waves, and linear trend in AE (03h)",3,11,False,,1,8,8,0
+ST37,unfert,Supplementary Table 37 [unfert]. Unfertilised (N = 0) sole-maize plots: yields and management by wave (03e),10,13,False,,1,0,0,0
+ST38,trial_ae_season,"Supplementary Table 38 [trial_ae_season]. Trial agronomic efficiency by season, El Nino vs other seasons (03e)",32,9,False,,1,6,5,1
+ST39,harvest_units,Supplementary Table 39 [harvest_units]. Harvest units and conversion route by wave (01b),166,5,False,,1,1,1,0
+ST40,decision_log,"Supplementary Table 40 [decision_log]. Owner's cleaning decisions, replayed by 02_build_sample.R (decisions/pfpn_decision_log.csv)",8,10,False,,1,0,0,0
+ST41,decision_effects,Supplementary Table 41 [decision_effects]. Rows changed by each decision (02),9,3,False,,1,0,0,0
+ST42,area_rules,Supplementary Table 42 [area_rules]. Plot-area rules: plots per rule (01),72,4,False,,1,0,0,0
+ST43,sample_ladder,"Supplementary Table 43 [sample_ladder]. Plots, households and median PFP-N per source, wave and ladder rung (02)",50,7,False,,1,1,0,1
+ST44,ladder_shapley,"Supplementary Table 44 [ladder_shapley]. Robustness ladder in all orders: Shapley value and range of each decision, and trend for each of the 16 combinations (03h)",20,14,False,,1,0,0,0
+ST45,wave_levels,"Supplementary Table 45 [wave_levels]. Geometric means by wave, Malawi and regions (03)",75,14,False,,1,0,0,0
+ST46,wave_contrasts,Supplementary Table 46 [wave_contrasts]. Numbers behind Fig. 3 (04),25,14,False,,1,0,0,0
+ST47,gam,Supplementary Table 47 [gam]. Spatial GAM of log PFP-N (03),7,6,False,,1,0,0,0
+ST48,covariates,"Supplementary Table 48 [covariates]. Survey covariates by wave: season, planting, duration, seed, residue, tillage (01c)",5,18,False,,1,0,0,0
+ST49,climate_location,"Supplementary Table 49 [climate_location]. Climate indices and growing degree days by wave, and how each plot was located (01d)",5,21,False,,1,2,2,0
+ST50,index_selection,"Supplementary Table 50 [index_selection]. Choice of the main climate index, fixed in advance: leave-one-season-out RMSE (01e)",18,11,False,,1,0,0,0
+ST51,ctrl_spatial,"Supplementary Table 51 [ctrl_spatial]. Spatial random field: range and SD, Model 1 (03c)",42,7,False,,2,4,4,0
+ST52,ctrl_sample,Supplementary Table 52 [ctrl_sample]. Plots per wave in the controlled models (03c),18,3,False,,1,0,0,0
+ST53,ctrl_waves,"Supplementary Table 53 [ctrl_waves]. Wave effects relative to 2010, with and without controls (03c; numbers behind the Supplementary figure of the controlled trend)",108,11,False,,1,0,0,0
+ST54,ctrl_svc,"Supplementary Table 54 [ctrl_svc]. Model 2: spatially varying trend, map summary (03c; Fig. 4a)",1,7,False,,1,0,0,0
+ST55,ae_balance,Supplementary Table 55 [ae_balance]. Covariate balance for AE (03),80,5,False,,1,1,1,0
+ST56,ae_spatial_balance,Supplementary Table 56 [ae_spatial_balance]. Covariate balance of the spatial AE designs (03e),162,5,False,,1,5,4,1

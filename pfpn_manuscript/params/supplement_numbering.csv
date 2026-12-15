@@ -17,11 +17,11 @@ ST,index_loso,13,Supplementary Table 13
 SF,rf_shap,3,Supplementary Fig. 3
 ST,rf,14,Supplementary Table 14
 ST,rf_shap,15,Supplementary Table 15
+ST,ctrl_trend,16,Supplementary Table 16
 SF,pfp_yield_n,4,Supplementary Fig. 4
-ST,trend_models,16,Supplementary Table 16
+ST,trend_models,17,Supplementary Table 17
 SF,svc_regions,5,Supplementary Fig. 5
-ST,svc_regions,17,Supplementary Table 17
-ST,ctrl_trend,18,Supplementary Table 18
+ST,svc_regions,18,Supplementary Table 18
 ST,ctrl_robust,19,Supplementary Table 19
 ST,variance,20,Supplementary Table 20
 ST,ladder,21,Supplementary Table 21
@@ -67,8 +67,8 @@ ST,gam,47,Supplementary Table 47
 ST,covariates,48,Supplementary Table 48
 ST,climate_location,49,Supplementary Table 49
 ST,index_selection,50,Supplementary Table 50
-ST,ctrl_sample,51,Supplementary Table 51
-ST,ctrl_spatial,52,Supplementary Table 52
+ST,ctrl_spatial,51,Supplementary Table 51
+ST,ctrl_sample,52,Supplementary Table 52
 ST,ctrl_waves,53,Supplementary Table 53
 ST,ctrl_svc,54,Supplementary Table 54
 ST,ae_balance,55,Supplementary Table 55

@@ -1,0 +1,46 @@
+key,doi,crossref_status,first_author,year,title,journal,type
+abay2020,10.1111/agec.12557,found,"Abay, Kibrom A.",2020,Measurement errors in agricultural data and their implications on marginal returns to modern agricultural inpu,Agricultural Economics,article
+abay2021,10.1111/ajae.12173,found,"Abay, Kibrom A.",2020,Measurement Error Mechanisms Matter: Agricultural Intensification with Farmer Misperceptions and Misreporting,American Journal of Agricultural Economics,article
+anderson2025sdmtmb,10.18637/jss.v115.i02,found,"Anderson, Sean C.",2025,"sdmTMB  : An  R  Package for Fast, Flexible, and User-Friendly Generalized Linear Mixed Effects Models with Sp",Journal of Statistical Software,article
+archer2017,10.1016/j.crm.2017.03.006,found,"Archer, Emma Rosa Mary",2017,Understanding the evolution of the 2014–2016 summer rainfall seasons in southern Africa: Key lessons,Climate Risk Management,article
+bates2015,10.18637/jss.v067.i01,found,"Bates, Douglas",2015,Fitting Linear Mixed-Effects Models Using  lme4,Journal of Statistical Software,article
+benson2024,,no DOI (not checked on Crossref),,,,,report
+berge2018,,no DOI (not checked on Crossref),,,,,software
+carletto2015,10.1093/jae/ejv011,found,"Carletto, Calogero",2015,From Guesstimates to GPStimates: Land Area Measurement and Implications for Agricultural Analysis,Journal of African Economies,article
+carob,,no DOI (not checked on Crossref),,,,,dataset
+carter2021,10.1257/app.20190396,found,"Carter, Michael",2021,Subsidies and the African Green Revolution: Direct Effects and Social Network Spillovers of Randomized Input S,American Economic Journal: Applied Economics,article
+chibwana2012,10.1016/j.worlddev.2011.04.022,found,"Chibwana, Christopher",2012,Cropland Allocation Effects of Agricultural Input Subsidies in Malawi,World Development,article
+chirwa2013,,no DOI (not checked on Crossref),,,,,book
+desiere2018,10.1016/j.jdeveco.2017.10.002,found,"Desiere, Sam",2018,Land productivity and plot size: Is measurement error driving the inverse relationship?,Journal of Development Economics,article
+gourlay2019,10.1016/j.jdeveco.2019.102376,found,"Gourlay, Sydney",2019,A new spin on an old debate: Errors in farmer-reported production and their implications for inverse scale - P,Journal of Development Economics,article
+greifer2025,,no DOI (not checked on Crossref),,,,,software
+hainmueller2012,10.1093/pan/mpr025,found,"Hainmueller, Jens",2012,Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observa,Political Analysis,article
+hansen2011,10.1017/s0014479710000876,found,"HANSEN, JAMES W.",2011,REVIEW OF SEASONAL CLIMATE FORECASTING FOR AGRICULTURE IN SUB-SAHARAN AFRICA,Experimental Agriculture,article
+ho2011,10.18637/jss.v042.i08,found,"Ho, Daniel E.",2011,MatchIt  : Nonparametric Preprocessing for Parametric Causal Inference,Journal of Statistical Software,article
+holden2010,,no DOI (not checked on Crossref),,,,,report
+hurley2018,10.1111/agec.12454,found,"Hurley, Terrance",2018,Weather risk: how does it change the yield benefits of nitrogen fertilizer and improved maize varieties in sub,Agricultural Economics,article
+ihps,,no DOI (not checked on Crossref),,,,,dataset
+ihs_cs,,no DOI (not checked on Crossref),,,,,dataset
+jayne2013subsidies,10.1111/agec.12073,found,"Jayne, T.S.",2013,Input subsidy programs in sub‐Saharan Africa: a synthesis of recent evidence,Agricultural Economics,article
+kopper2020,10.1016/j.ecolecon.2019.106561,found,"Kopper, Sarah A.",2020,Sifting through the weeds: Understanding heterogeneity in fertilizer and labor response in Central Malawi,Ecological Economics,article
+ladha2005,10.1016/s0065-2113(05)87003-8,found,"Ladha, Jagdish K.",2005,Efficiency of Fertilizer Nitrogen in Cereal Production: Retrospects and Prospects,Advances in Agronomy,article
+lindgren2011,10.1111/j.1467-9868.2011.00777.x,found,"Lindgren, Finn",2011,An Explicit Link between Gaussian Fields and Gaussian Markov Random Fields: The Stochastic Partial Differentia,Journal of the Royal Statistical Society Series B: Statistical Methodology,article
+lunduka2013,10.1111/agec.12074,found,"Lunduka, Rodney",2013,What are the farm‐level impacts of Malawi's farm input subsidy program? A critical review,Agricultural Economics,article
+marenya2009,10.1111/j.1467-8276.2009.01313.x,found,"Marenya, Paswel P.",2009,State‐conditional Fertilizer Yield Response on Western Kenyan Farms,American Journal of Agricultural Economics,article
+mason2013zambia,10.1111/agec.12077,found,"Mason, Nicole M.",2013,Zambia's input subsidy programs,Agricultural Economics,article
+mulvaney2009,10.2134/jeq2008.0527,found,"Mulvaney, R. L.",2009,Synthetic Nitrogen Fertilizers Deplete Soil Nitrogen: A Global Dilemma for Sustainable Cereal Production,Journal of Environmental Quality,article
+powlson2010,10.2134/jeq2010.0001le,found,"Powlson, D.S.",2010,Comments on “Synthetic Nitrogen Fertilizers Deplete Soil Nitrogen: A Global Dilemma for Sustainable Cereal Pro,Journal of Environmental Quality,article
+rcore2025,,no DOI (not checked on Crossref),,,,,software
+rhomis,,no DOI (not checked on Crossref),,,,,dataset
+rickergilbert2017,10.1111/1477-9552.12161,found,"Ricker‐Gilbert, Jacob",2016,Estimating the Enduring Effects of Fertiliser Subsidies on Commercial Fertiliser Demand and Maize Production: ,Journal of Agricultural Economics,article
+snapp2014,10.22004/ag.econ.188570,NOT FOUND,,,,,report
+snapp2023,10.1038/s41893-023-01166-w,found,"Snapp, Sieglinde",2023,Spatially differentiated nitrogen supply is key in a global food–fertilizer price crisis,Nature Sustainability,article
+tian2015,10.1088/1748-9326/10/2/024019,found,"Tian, Dashuan",2015,A global analysis of soil acidification caused by nitrogen addition,Environmental Research Letters,article
+uwiragiye2023rs,10.3390/rs15051338,found,"Uwiragiye, Yves",2023,Spatio-Temporal Variations in Soil pH and Aluminum Toxicity in Sub-Saharan African Croplands (1980–2050),Remote Sensing,article
+vicenteserrano2010,10.1175/2009jcli2909.1,found,"Vicente-Serrano, Sergio M.",2010,A Multiscalar Drought Index Sensitive to Global Warming: The Standardized Precipitation Evapotranspiration Ind,Journal of Climate,article
+vos2024,10.1016/j.foodpol.2024.102790,found,"Vos, Rob",2025,"Global shocks to fertilizer markets: Impacts on prices, demand and farm profitability",Food Policy,article
+wiyo1999,10.1016/s0378-3774(99)00014-1,found,"Wiyo, K.A",1999,Assessment of the effect of tie-ridging on smallholder maize yields in Malawi,Agricultural Water Management,article
+wollburg2021,10.1016/j.foodpol.2020.102003,found,"Wollburg, Philip",2021,Recall length and measurement error in agricultural surveys,Food Policy,article
+wood2017,10.1201/9781315370279,found,"Wood, Simon N.",2017,Generalized Additive Models,,book
+worldbank2025mwper,,no DOI (not checked on Crossref),,,,,report
+zhang2015,10.1038/nature15743,found,"Zhang, Xin",2015,Managing nitrogen for sustainable development,Nature,article

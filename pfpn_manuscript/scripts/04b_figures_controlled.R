@@ -123,10 +123,10 @@ g8a <- ggplot2::ggplot() +
 est_lab <- c("Model 1 sdmTMB, spatial field" = "Spatial model (main)",
              "Model 1 sdmTMB, spatial field (2013-2024 rounds)" = "Spatial model, 2013-2024",
              "Model 1 sdmTMB, spatial field on EA coordinates" = "Spatial model, EA field, 2010-2019",
-             "fixest, district fixed effects" = "Round effects, district FE",
-             "fixest, district fixed effects (2013-2024 rounds)" = "Round effects, district FE, 2013-2024",
+             "fixest, district fixed effects" = "Wave effects, district FE",
+             "fixest, district fixed effects (2013-2024 rounds)" = "Wave effects, district FE, 2013-2024",
              "fixest, district fixed effects (continuous year)" = "Linear year, district FE",
-             "fixest, no district effects" = "Round effects, no district FE",
+             "fixest, no district effects" = "Wave effects, no district FE",
              "fixest, no district effects (continuous year)" = "Linear year, no district FE",
              "fixest panel, household fixed effects (continuous year)" = "Panel, household FE",
              "Model 2 sdmTMB, spatially varying slope" = "Varying-slope model, mean")
@@ -139,7 +139,7 @@ rob_lab <- function(x) dplyr::case_when(
   grepl("^rung L5", x) ~ "L5 + Outliers dropped", grepl("^S6", x) ~ "S6 No unshelled",
   grepl("^S8", x) ~ "S8 No ox-cart cobs", grepl("EA coordinates", x) ~ "EA-located plots",
   grepl("^planting month", x) ~ "Planting month, 2013-2024", grepl("half-month known", x) ~ "Planting half-month, 2013-2024",
-  grepl("half unknown", x) ~ "Planting half-month, all rounds", grepl("district-mean", x) ~ "District-mean weather",
+  grepl("half unknown", x) ~ "Planting half-month, all waves", grepl("district-mean", x) ~ "District-mean weather",
   x == "no district fixed effects" ~ "No district FE", x == "unweighted" ~ "Unweighted",
   grepl("^climate index", x) ~ idx_lab(x), .default = x)
 c1 <- tb("C1_controlled_trend.csv") |> dplyr::filter(outcome == "PFP-N", quantity %in% c("per-year trend", "per-year trend (mean of local slopes)")) |>

@@ -49,7 +49,7 @@ Run after Goal 1 or 2. Use a new date in the output names; existing named output
 
 1. **PowerShell**: `python pfpn_manuscript/scripts/08_build_docx.py "NF_analysis_PFPN_Malawi:<date>.NF_analysis_PFPN_Malawi" "NF_analysis_PFPN_Malawi_SI:<date>.NF_analysis_PFPN_Malawi_SI"`. This builds the manuscript first, which also renumbers the supplementary items in citation order (`params/supplement_numbering.csv`), then the SI.
 2. If the supplementary numbering changed, **PC R**: `Sys.setenv(PFPN_ONLY = "05"); source("pfpn_manuscript/scripts/run_all.R")`, so that the workbook sheets follow the new numbers.
-3. **PowerShell**: `python pfpn_manuscript/scripts/09_report_annex.py <date>_CGSpace_report:<date>_CGSpace_report`
+3. **PowerShell** (Word installed and closed on the template): `python pfpn_manuscript/scripts/10_sfp_report.py <date>_CGSpace_report:<date>_CGSpace_report`, and the same for `<date>_CGSpace_report_AI` (the AI-use report). This puts the report in the CGIAR SFP report template (`params/templates/`, path in `config.yml` `paths:sfp_template`), updates the contents page and writes a PDF next to the .docx for checking. Before publishing: replace the template cover photo and its credit (`% sfp_photo:`), and add the CGSpace handle to the citation.
 4. **PowerShell**: `python pfpn_manuscript/scripts/09_report_annex.py <date>_personal_report:<date>_personal_report` (attaches every table and figure in annexes).
 5. Optional, **PowerShell**: `python pfpn_manuscript/scripts/07_check_references.py` re-checks all DOIs on Crossref after adding references to `params/references.csv`.
 
@@ -76,4 +76,4 @@ Run after Goal 1 or 2. Use a new date in the output names; existing named output
 | 03f | `03f_response_curves.R` | choice of the response-curve model by spatial CV, curves for three areas × four rainfall scenarios (tables RC*); about 20 min the first time, then the CV is reused from `interim/rc_cv.rds` |
 | 03h | `03h_review_checks.R` | checks for the comments on draft 2026-12-14_09h (tables RV1–RV7; interim/svc_grid_ci.rds for the dots in Fig. 4a) |
 | 04, 04b, 04c, 04d, 04e, 04f, 05, 06 | figure and table scripts | see Goal 2 |
-| — | `08_build_docx.py`, `09_report_annex.py`, `07_check_references.py` | Word files, reference check (Python) |
+| — | `08_build_docx.py`, `09_report_annex.py`, `10_sfp_report.py`, `07_check_references.py` | Word files (10: CGSpace reports in the SFP template), reference check (Python) |

@@ -1,0 +1,619 @@
+TY  - JOUR
+AU  - Abay, Kibrom A.
+TI  - Measurement errors in agricultural data and their implications on marginal returns to modern agricultural inputs
+T2  - Agricultural Economics
+PY  - 2020
+VL  - 51
+IS  - 3
+SP  - 323
+EP  - 341
+PB  - Wiley
+DO  - 10.1111/agec.12557
+UR  - https://doi.org/10.1111/agec.12557
+N1  - PFP-N manuscript key: abay2020
+ER  - 
+
+TY  - JOUR
+AU  - Abay, Kibrom A.
+AU  - Bevis, Leah E. M.
+AU  - Barrett, Christopher B.
+TI  - Measurement Error Mechanisms Matter: Agricultural Intensification with Farmer Misperceptions and Misreporting
+T2  - American Journal of Agricultural Economics
+PY  - 2020
+VL  - 103
+IS  - 2
+SP  - 498
+EP  - 522
+PB  - Wiley
+DO  - 10.1111/ajae.12173
+UR  - https://doi.org/10.1111/ajae.12173
+N1  - PFP-N manuscript key: abay2021
+ER  - 
+
+TY  - JOUR
+AU  - Anderson, Sean C.
+AU  - Ward, Eric J.
+AU  - English, Philina A.
+AU  - Barnett, Lewis A. K.
+AU  - Thorson, James T.
+TI  - sdmTMB : An R Package for Fast, Flexible, and User-Friendly Generalized Linear Mixed Effects Models with Spatial and Spatiotemporal Random Fields
+T2  - Journal of Statistical Software
+PY  - 2025
+VL  - 115
+IS  - 2
+PB  - Foundation for Open Access Statistic
+DO  - 10.18637/jss.v115.i02
+UR  - https://doi.org/10.18637/jss.v115.i02
+N1  - PFP-N manuscript key: anderson2025sdmtmb
+ER  - 
+
+TY  - JOUR
+AU  - Archer, Emma Rosa Mary
+AU  - Landman, Willem Adolf
+AU  - Tadross, Mark Alexander
+AU  - Malherbe, Johan
+AU  - Weepener, Harold
+AU  - Maluleke, Phumzile
+AU  - Marumbwa, Farai Maxwell
+TI  - Understanding the evolution of the 2014–2016 summer rainfall seasons in southern Africa: Key lessons
+T2  - Climate Risk Management
+PY  - 2017
+VL  - 16
+SP  - 22
+EP  - 28
+PB  - Elsevier BV
+DO  - 10.1016/j.crm.2017.03.006
+UR  - https://doi.org/10.1016/j.crm.2017.03.006
+N1  - PFP-N manuscript key: archer2017
+ER  - 
+
+TY  - JOUR
+AU  - Bates, Douglas
+AU  - Mächler, Martin
+AU  - Bolker, Ben
+AU  - Walker, Steve
+TI  - Fitting Linear Mixed-Effects Models Using lme4
+T2  - Journal of Statistical Software
+PY  - 2015
+VL  - 67
+IS  - 1
+PB  - Foundation for Open Access Statistic
+DO  - 10.18637/jss.v067.i01
+UR  - https://doi.org/10.18637/jss.v067.i01
+N1  - PFP-N manuscript key: bates2015
+ER  - 
+
+TY  - GEN
+TI  - Benson, T., De Weerdt, J., Duchoslav, J. & Masanjala, W. Fertilizer subsidies in Malawi: from past to present. MaSSP Working Paper 44 (IFPRI, 2024).
+N1  - PFP-N manuscript key: benson2024
+ER  - 
+
+TY  - GEN
+TI  - Bergé, L. Efficient estimation of maximum likelihood models with multiple fixed-effects: the R package FENmlm. CREA Discussion Papers 13 (Univ. Luxembourg, 2018).
+N1  - PFP-N manuscript key: berge2018
+ER  - 
+
+TY  - JOUR
+AU  - Carletto, Calogero
+AU  - Gourlay, Sydney
+AU  - Winters, Paul
+TI  - From Guesstimates to GPStimates: Land Area Measurement and Implications for Agricultural Analysis
+T2  - Journal of African Economies
+PY  - 2015
+VL  - 24
+IS  - 5
+SP  - 593
+EP  - 628
+PB  - Oxford University Press (OUP)
+DO  - 10.1093/jae/ejv011
+UR  - https://doi.org/10.1093/jae/ejv011
+N1  - PFP-N manuscript key: carletto2015
+ER  - 
+
+TY  - GEN
+TI  - Hijmans, R. J. et al. Carob: standardized agronomic data (carob-data.org; github.com/carob-data/carob).
+N1  - PFP-N manuscript key: carob
+ER  - 
+
+TY  - JOUR
+AU  - Carter, Michael
+AU  - Laajaj, Rachid
+AU  - Yang, Dean
+TI  - Subsidies and the African Green Revolution: Direct Effects and Social Network Spillovers of Randomized Input Subsidies in Mozambique
+T2  - American Economic Journal: Applied Economics
+PY  - 2021
+VL  - 13
+IS  - 2
+SP  - 206
+EP  - 229
+PB  - American Economic Association
+DO  - 10.1257/app.20190396
+UR  - https://doi.org/10.1257/app.20190396
+N1  - PFP-N manuscript key: carter2021
+ER  - 
+
+TY  - JOUR
+AU  - Chibwana, Christopher
+AU  - Fisher, Monica
+AU  - Shively, Gerald
+TI  - Cropland Allocation Effects of Agricultural Input Subsidies in Malawi
+T2  - World Development
+PY  - 2012
+VL  - 40
+IS  - 1
+SP  - 124
+EP  - 133
+PB  - Elsevier BV
+DO  - 10.1016/j.worlddev.2011.04.022
+UR  - https://doi.org/10.1016/j.worlddev.2011.04.022
+N1  - PFP-N manuscript key: chibwana2012
+ER  - 
+
+TY  - GEN
+TI  - Chirwa, E. & Dorward, A. Agricultural Input Subsidies: The Recent Malawi Experience (Oxford Univ. Press, 2013).
+N1  - PFP-N manuscript key: chirwa2013
+ER  - 
+
+TY  - JOUR
+AU  - Desiere, Sam
+AU  - Jolliffe, Dean
+TI  - Land productivity and plot size: Is measurement error driving the inverse relationship?
+T2  - Journal of Development Economics
+PY  - 2018
+VL  - 130
+SP  - 84
+EP  - 98
+PB  - Elsevier BV
+DO  - 10.1016/j.jdeveco.2017.10.002
+UR  - https://doi.org/10.1016/j.jdeveco.2017.10.002
+N1  - PFP-N manuscript key: desiere2018
+ER  - 
+
+TY  - JOUR
+AU  - Gourlay, Sydney
+AU  - Kilic, Talip
+AU  - Lobell, David B.
+TI  - A new spin on an old debate: Errors in farmer-reported production and their implications for inverse scale - Productivity relationship in Uganda
+T2  - Journal of Development Economics
+PY  - 2019
+VL  - 141
+SP  - 102376
+PB  - Elsevier BV
+DO  - 10.1016/j.jdeveco.2019.102376
+UR  - https://doi.org/10.1016/j.jdeveco.2019.102376
+N1  - PFP-N manuscript key: gourlay2019
+ER  - 
+
+TY  - GEN
+TI  - Greifer, N. WeightIt: weighting for covariate balance in observational studies. R package (CRAN).
+N1  - PFP-N manuscript key: greifer2025
+ER  - 
+
+TY  - JOUR
+AU  - Hainmueller, Jens
+TI  - Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observational Studies
+T2  - Political Analysis
+PY  - 2012
+VL  - 20
+IS  - 1
+SP  - 25
+EP  - 46
+PB  - Cambridge University Press (CUP)
+DO  - 10.1093/pan/mpr025
+UR  - https://doi.org/10.1093/pan/mpr025
+N1  - PFP-N manuscript key: hainmueller2012
+ER  - 
+
+TY  - JOUR
+AU  - HANSEN, JAMES W.
+AU  - MASON, SIMON J.
+AU  - SUN, LIQIANG
+AU  - TALL, ARAME
+TI  - REVIEW OF SEASONAL CLIMATE FORECASTING FOR AGRICULTURE IN SUB-SAHARAN AFRICA
+T2  - Experimental Agriculture
+PY  - 2011
+VL  - 47
+IS  - 2
+SP  - 205
+EP  - 240
+PB  - Cambridge University Press (CUP)
+DO  - 10.1017/s0014479710000876
+UR  - https://doi.org/10.1017/s0014479710000876
+N1  - PFP-N manuscript key: hansen2011
+ER  - 
+
+TY  - JOUR
+AU  - Ho, Daniel E.
+AU  - Imai, Kosuke
+AU  - King, Gary
+AU  - Stuart, Elizabeth A.
+TI  - MatchIt : Nonparametric Preprocessing for Parametric Causal Inference
+T2  - Journal of Statistical Software
+PY  - 2011
+VL  - 42
+IS  - 8
+PB  - Foundation for Open Access Statistic
+DO  - 10.18637/jss.v042.i08
+UR  - https://doi.org/10.18637/jss.v042.i08
+N1  - PFP-N manuscript key: ho2011
+ER  - 
+
+TY  - GEN
+TI  - Holden, S. & Lunduka, R. Too poor to be efficient? Impacts of the targeted fertilizer subsidy programme in Malawi on farm plot level input use, crop choice and land productivity. Noragric Report No. 55 (Norwegian University of Life Sciences, 2010).
+N1  - PFP-N manuscript key: holden2010
+ER  - 
+
+TY  - JOUR
+AU  - Hurley, Terrance
+AU  - Koo, Jawoo
+AU  - Tesfaye, Kindie
+TI  - Weather risk: how does it change the yield benefits of nitrogen fertilizer and improved maize varieties in sub‐Saharan Africa?
+T2  - Agricultural Economics
+PY  - 2018
+VL  - 49
+IS  - 6
+SP  - 711
+EP  - 723
+PB  - Wiley
+DO  - 10.1111/agec.12454
+UR  - https://doi.org/10.1111/agec.12454
+N1  - PFP-N manuscript key: hurley2018
+ER  - 
+
+TY  - GEN
+TI  - National Statistical Office of Malawi & World Bank. Integrated Household Panel Survey 2010-2013-2016-2019 (long-term panel, v07) and Fifth Integrated Household Survey / IHPS 2024 (World Bank Microdata Library).
+N1  - PFP-N manuscript key: ihps
+ER  - 
+
+TY  - GEN
+TI  - National Statistical Office of Malawi & World Bank. Third, Fourth and Fifth Integrated Household Surveys (IHS3 2010/11, IHS4 2016/17, IHS5 2019/20) and IHS 2024/25 cross-sections (World Bank Microdata Library).
+N1  - PFP-N manuscript key: ihs_cs
+ER  - 
+
+TY  - JOUR
+AU  - Jayne, T.S.
+AU  - Rashid, Shahidur
+TI  - Input subsidy programs in sub‐Saharan Africa: a synthesis of recent evidence
+T2  - Agricultural Economics
+PY  - 2013
+VL  - 44
+IS  - 6
+SP  - 547
+EP  - 562
+PB  - Wiley
+DO  - 10.1111/agec.12073
+UR  - https://doi.org/10.1111/agec.12073
+N1  - PFP-N manuscript key: jayne2013subsidies
+ER  - 
+
+TY  - JOUR
+AU  - Kopper, Sarah A.
+AU  - Jayne, Thomas S.
+AU  - Snapp, Sieglinde S.
+TI  - Sifting through the weeds: Understanding heterogeneity in fertilizer and labor response in Central Malawi
+T2  - Ecological Economics
+PY  - 2020
+VL  - 169
+SP  - 106561
+PB  - Elsevier BV
+DO  - 10.1016/j.ecolecon.2019.106561
+UR  - https://doi.org/10.1016/j.ecolecon.2019.106561
+N1  - PFP-N manuscript key: kopper2020
+ER  - 
+
+TY  - JOUR
+AU  - Ladha, Jagdish K.
+AU  - Pathak, Himanshu
+AU  - J. Krupnik, Timothy
+AU  - Six, J.
+AU  - van Kessel, Chris
+TI  - Efficiency of Fertilizer Nitrogen in Cereal Production: Retrospects and Prospects
+T2  - Advances in Agronomy
+PY  - 2005
+SP  - 85
+EP  - 156
+PB  - Elsevier
+DO  - 10.1016/S0065-2113(05)87003-8
+UR  - https://doi.org/10.1016/S0065-2113(05)87003-8
+N1  - PFP-N manuscript key: ladha2005
+ER  - 
+
+TY  - JOUR
+AU  - Lindgren, Finn
+AU  - Rue, Håvard
+AU  - Lindström, Johan
+TI  - An Explicit Link between Gaussian Fields and Gaussian Markov Random Fields: The Stochastic Partial Differential Equation Approach
+T2  - Journal of the Royal Statistical Society Series B: Statistical Methodology
+PY  - 2011
+VL  - 73
+IS  - 4
+SP  - 423
+EP  - 498
+PB  - Oxford University Press (OUP)
+DO  - 10.1111/j.1467-9868.2011.00777.x
+UR  - https://doi.org/10.1111/j.1467-9868.2011.00777.x
+N1  - PFP-N manuscript key: lindgren2011
+ER  - 
+
+TY  - JOUR
+AU  - Lunduka, Rodney
+AU  - Ricker‐Gilbert, Jacob
+AU  - Fisher, Monica
+TI  - What are the farm‐level impacts of Malawi's farm input subsidy program? A critical review
+T2  - Agricultural Economics
+PY  - 2013
+VL  - 44
+IS  - 6
+SP  - 563
+EP  - 579
+PB  - Wiley
+DO  - 10.1111/agec.12074
+UR  - https://doi.org/10.1111/agec.12074
+N1  - PFP-N manuscript key: lunduka2013
+ER  - 
+
+TY  - JOUR
+AU  - Marenya, Paswel P.
+AU  - Barrett, Christopher B.
+TI  - State‐conditional Fertilizer Yield Response on Western Kenyan Farms
+T2  - American Journal of Agricultural Economics
+PY  - 2009
+VL  - 91
+IS  - 4
+SP  - 991
+EP  - 1006
+PB  - Wiley
+DO  - 10.1111/j.1467-8276.2009.01313.x
+UR  - https://doi.org/10.1111/j.1467-8276.2009.01313.x
+N1  - PFP-N manuscript key: marenya2009
+ER  - 
+
+TY  - JOUR
+AU  - Mason, Nicole M.
+AU  - Jayne, T.S.
+AU  - Mofya‐Mukuka, Rhoda
+TI  - Zambia's input subsidy programs
+T2  - Agricultural Economics
+PY  - 2013
+VL  - 44
+IS  - 6
+SP  - 613
+EP  - 628
+PB  - Wiley
+DO  - 10.1111/agec.12077
+UR  - https://doi.org/10.1111/agec.12077
+N1  - PFP-N manuscript key: mason2013zambia
+ER  - 
+
+TY  - JOUR
+AU  - Mulvaney, R. L.
+AU  - Khan, S. A.
+AU  - Ellsworth, T. R.
+TI  - Synthetic Nitrogen Fertilizers Deplete Soil Nitrogen: A Global Dilemma for Sustainable Cereal Production
+T2  - Journal of Environmental Quality
+PY  - 2009
+VL  - 38
+IS  - 6
+SP  - 2295
+EP  - 2314
+PB  - Wiley
+DO  - 10.2134/jeq2008.0527
+UR  - https://doi.org/10.2134/jeq2008.0527
+N1  - PFP-N manuscript key: mulvaney2009
+ER  - 
+
+TY  - JOUR
+AU  - Powlson, D.S.
+AU  - Jenkinson, D.S.
+AU  - Johnston, A.E.
+AU  - Poulton, P.R.
+AU  - Glendining, M. J.
+AU  - Goulding, K.W.T.
+TI  - Comments on “Synthetic Nitrogen Fertilizers Deplete Soil Nitrogen: A Global Dilemma for Sustainable Cereal Production,” by R.L. Mulvaney, S.A. Khan, and T.R. Ellsworth in the Journal of Environmental Quality 2009 38:2295–2314
+T2  - Journal of Environmental Quality
+PY  - 2010
+VL  - 39
+IS  - 2
+SP  - 749
+EP  - 752
+PB  - Wiley
+DO  - 10.2134/jeq2010.0001le
+UR  - https://doi.org/10.2134/jeq2010.0001le
+N1  - PFP-N manuscript key: powlson2010
+ER  - 
+
+TY  - GEN
+TI  - R Core Team. R: A Language and Environment for Statistical Computing (R Foundation for Statistical Computing, Vienna, 2025).
+N1  - PFP-N manuscript key: rcore2025
+ER  - 
+
+TY  - GEN
+TI  - RHoMIS: Rural Household Multi-Indicator Survey (rhomis.org).
+N1  - PFP-N manuscript key: rhomis
+ER  - 
+
+TY  - JOUR
+AU  - Ricker‐Gilbert, Jacob
+AU  - Jayne, T. S.
+TI  - Estimating the Enduring Effects of Fertiliser Subsidies on Commercial Fertiliser Demand and Maize Production: Panel Data Evidence from Malawi
+T2  - Journal of Agricultural Economics
+PY  - 2016
+VL  - 68
+IS  - 1
+SP  - 70
+EP  - 97
+PB  - Wiley
+DO  - 10.1111/1477-9552.12161
+UR  - https://doi.org/10.1111/1477-9552.12161
+N1  - PFP-N manuscript key: rickergilbert2017
+ER  - 
+
+TY  - GEN
+TI  - Snapp, S. S., Jayne, T. S., Mhango, W., Benson, T. & Ricker-Gilbert, J. Maize yield response to nitrogen in Malawi's smallholder production systems. Malawi Strategy Support Program Working Paper 9 (International Food Policy Research Institute, 2014).
+DO  - 10.22004/ag.econ.188570
+N1  - PFP-N manuscript key: snapp2014
+ER  - 
+
+TY  - JOUR
+AU  - Snapp, Sieglinde
+AU  - Sapkota, Tek Bahadur
+AU  - Chamberlin, Jordan
+AU  - Cox, Cindy Marie
+AU  - Gameda, Samuel
+AU  - Jat, Mangi Lal
+AU  - Marenya, Paswel
+AU  - Mottaleb, Khondoker Abdul
+AU  - Negra, Christine
+AU  - Senthilkumar, Kalimuthu
+AU  - Sida, Tesfaye Shiferaw
+AU  - Singh, Upendra
+AU  - Stewart, Zachary P.
+AU  - Tesfaye, Kindie
+AU  - Govaerts, Bram
+TI  - Spatially differentiated nitrogen supply is key in a global food–fertilizer price crisis
+T2  - Nature Sustainability
+PY  - 2023
+VL  - 6
+IS  - 10
+SP  - 1268
+EP  - 1278
+PB  - Springer Science and Business Media LLC
+DO  - 10.1038/s41893-023-01166-w
+UR  - https://doi.org/10.1038/s41893-023-01166-w
+N1  - PFP-N manuscript key: snapp2023
+ER  - 
+
+TY  - JOUR
+AU  - Tian, Dashuan
+AU  - Niu, Shuli
+TI  - A global analysis of soil acidification caused by nitrogen addition
+T2  - Environmental Research Letters
+PY  - 2015
+VL  - 10
+IS  - 2
+SP  - 024019
+PB  - IOP Publishing
+DO  - 10.1088/1748-9326/10/2/024019
+UR  - https://doi.org/10.1088/1748-9326/10/2/024019
+N1  - PFP-N manuscript key: tian2015
+ER  - 
+
+TY  - JOUR
+AU  - Uwiragiye, Yves
+AU  - Khalaf, Qahtan Abdul Wahid
+AU  - Ali, Hayssam M.
+AU  - Ngaba, Mbezele Junior Yannick
+AU  - Yang, Mingxia
+AU  - Elrys, Ahmed S.
+AU  - Chen, Zhujun
+AU  - Zhou, Jianbin
+TI  - Spatio-Temporal Variations in Soil pH and Aluminum Toxicity in Sub-Saharan African Croplands (1980–2050)
+T2  - Remote Sensing
+PY  - 2023
+VL  - 15
+IS  - 5
+SP  - 1338
+PB  - MDPI AG
+DO  - 10.3390/rs15051338
+UR  - https://doi.org/10.3390/rs15051338
+N1  - PFP-N manuscript key: uwiragiye2023rs
+ER  - 
+
+TY  - JOUR
+AU  - Vicente-Serrano, Sergio M.
+AU  - Beguería, Santiago
+AU  - López-Moreno, Juan I.
+TI  - A Multiscalar Drought Index Sensitive to Global Warming: The Standardized Precipitation Evapotranspiration Index
+T2  - Journal of Climate
+PY  - 2010
+VL  - 23
+IS  - 7
+SP  - 1696
+EP  - 1718
+PB  - American Meteorological Society
+DO  - 10.1175/2009JCLI2909.1
+UR  - https://doi.org/10.1175/2009JCLI2909.1
+N1  - PFP-N manuscript key: vicenteserrano2010
+ER  - 
+
+TY  - JOUR
+AU  - Vos, Rob
+AU  - Glauber, Joseph
+AU  - Hebebrand, Charlotte
+AU  - Rice, Brendan
+TI  - Global shocks to fertilizer markets: Impacts on prices, demand and farm profitability
+T2  - Food Policy
+PY  - 2025
+VL  - 133
+SP  - 102790
+PB  - Elsevier BV
+DO  - 10.1016/j.foodpol.2024.102790
+UR  - https://doi.org/10.1016/j.foodpol.2024.102790
+N1  - PFP-N manuscript key: vos2024
+ER  - 
+
+TY  - JOUR
+AU  - Wiyo, K.A
+AU  - Feyen, J
+TI  - Assessment of the effect of tie-ridging on smallholder maize yields in Malawi
+T2  - Agricultural Water Management
+PY  - 1999
+VL  - 41
+IS  - 1
+SP  - 21
+EP  - 39
+PB  - Elsevier BV
+DO  - 10.1016/S0378-3774(99)00014-1
+UR  - https://doi.org/10.1016/S0378-3774(99)00014-1
+N1  - PFP-N manuscript key: wiyo1999
+ER  - 
+
+TY  - JOUR
+AU  - Wollburg, Philip
+AU  - Tiberti, Marco
+AU  - Zezza, Alberto
+TI  - Recall length and measurement error in agricultural surveys
+T2  - Food Policy
+PY  - 2021
+VL  - 100
+SP  - 102003
+PB  - Elsevier BV
+DO  - 10.1016/j.foodpol.2020.102003
+UR  - https://doi.org/10.1016/j.foodpol.2020.102003
+N1  - PFP-N manuscript key: wollburg2021
+ER  - 
+
+TY  - BOOK
+AU  - Wood, Simon N.
+TI  - Generalized Additive Models
+PY  - 2017
+PB  - Chapman and Hall/CRC
+DO  - 10.1201/9781315370279
+UR  - https://doi.org/10.1201/9781315370279
+N1  - PFP-N manuscript key: wood2017
+ER  - 
+
+TY  - GEN
+TI  - World Bank. Malawi Agriculture Public Expenditure Review: Synthesis Report (World Bank, 2025).
+N1  - PFP-N manuscript key: worldbank2025mwper
+ER  - 
+
+TY  - JOUR
+AU  - Zhang, Xin
+AU  - Davidson, Eric A.
+AU  - Mauzerall, Denise L.
+AU  - Searchinger, Timothy D.
+AU  - Dumas, Patrice
+AU  - Shen, Ye
+TI  - Managing nitrogen for sustainable development
+T2  - Nature
+PY  - 2015
+VL  - 528
+IS  - 7580
+SP  - 51
+EP  - 59
+PB  - Springer Science and Business Media LLC
+DO  - 10.1038/nature15743
+UR  - https://doi.org/10.1038/nature15743
+N1  - PFP-N manuscript key: zhang2015
+ER  - 

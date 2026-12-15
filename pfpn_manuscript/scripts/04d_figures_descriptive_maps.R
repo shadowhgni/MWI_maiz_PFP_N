@@ -57,7 +57,7 @@ m <- m |> dplyr::left_join(dist_xy, by = "adm2", relationship = "many-to-one") |
   dplyr::mutate(unit = ifelse(wave == 2024, paste("d", adm2), paste("e", source, ea_id)),
                 ulat = ifelse(wave == 2024, dlat, lat), ulon = ifelse(wave == 2024, dlon, lon)) |>
   dplyr::filter(!is.na(ulat))
-vars <- c(N_rate = "N rate (kg N per ha)", yield = "Maize yield (kg per ha)", pfp = "PFP-N (kg grain per kg N)")
+vars <- c(N_rate = "N rate (kg N ha⁻¹)", yield = "Maize yield (kg ha⁻¹)", pfp = "PFP-N (kg kg⁻¹)")
 med <- m |> dplyr::summarise(dplyr::across(dplyr::all_of(names(vars)), stats::median), n = dplyr::n(),
                              lat = mean(ulat), lon = mean(ulon), .by = c(wave, unit))
 readr::write_csv(m |> dplyr::summarise(dplyr::across(dplyr::all_of(names(vars)), stats::median), plots = dplyr::n(), units = dplyr::n_distinct(unit), .by = wave) |>
