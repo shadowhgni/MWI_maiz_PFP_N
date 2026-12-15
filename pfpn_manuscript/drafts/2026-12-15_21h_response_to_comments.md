@@ -78,12 +78,20 @@ New drafts: `drafts/2026-12-15_21h.NF_analysis_PFPN_Malawi.docx` and `…_SI.doc
 - `08_build_docx.py`: SI items sorted by number.
 - Full rerun from 01d on 2026-12-15 (log `logs/2026-12-15_run_all_C-round_from01d.log`).
 
-## References I could not verify
+## References checked (15 Dec, 22h)
 
-- Correction (15 Dec, 21h): an earlier version of this list named ten keys (zingore2007soil, vanlauwe2011nue, mtambanengwe2005organic, kurwakumire2014maize, sommer2018carbon, bationo2007soc, kihara2016macro, carletto2022handbook, deininger2012diaries, littlerubin2019missing). The 21h manuscript does not cite them; they are only candidates in drafts/2026-12-15_literature_candidates.csv.
-- **vanlauwe2015**: abstract not read; in EndNote (#703) without PDF.
-- **New this round**, found on Crossref by DOI (title and year match), but the content was not read: ngwira2013, snapp1998, hengl2015, shepherd2015, ichami2019, kosmowski2021, carletto2013, kilic2017, white2010, hughes2019, shapley1953, hansen2000.
-- **lundberg2017** (NeurIPS 2017): has no DOI; in EndNote with PDF (#5037), not yet read.
-- **snapp2014**: its DOI is not on Crossref (AgEcon); in EndNote with PDF (#5009).
-- EndNote check (index of 15 Dec, 20:48): also in the library are hengl2015 (#182, no PDF) and ichami2019 (#252, with PDF; EndNote year 2018, Crossref 2019). The other ten new keys are not in the library.
-- **No peer-reviewed source exists** for the World Bank unshelled factors; only the WB data files and dictionary.
+Read: EndNote PDFs (ichami2019, lundberg2017, snapp2014), Hansen 2000 PDF from the author's homepage, open-access Hengl 2015 and Ngwira 2013, abstracts of Hughes 2019 and White & Carlin 2010.
+
+| Key | Verdict | Change made |
+|---|---|---|
+| hengl2015 | supported | none |
+| hansen2000 | supported (least-squares threshold estimation in regression) | none |
+| lundberg2017 | supported (local accuracy: contributions add up to the prediction minus the base value) | none |
+| ichami2019 | partly: 71 on-farm studies whose soil data were incomplete and measured differently | wording: "scattered across many studies that describe soils and methods inconsistently" |
+| snapp2014 | supports NUE as grain per additional kg N and the survey estimates; does not say values were rebuilt from fertilizer coefficients | snapp2014 moved to the first half of the sentence; the rebuilt-values claim now cites burke2022stoten only (also in the CGSpace report) |
+| white2010, hughes2019 | partly: "little or no bias" when missingness does not depend on the outcome given covariates; nothing on sample size | "whatever the sample size" removed; efficiency caveat added |
+| ngwira2013 | not supported: CA vs conventional tillage, no difference in soil organic carbon | removed from the soil-decline sentence |
+
+Still not read (paywalled, no open copy found): snapp1998, shepherd2015, kosmowski2021, carletto2013 (abstract read earlier), kilic2017, vanlauwe2015 (in EndNote, no PDF). shapley1953 cited only for the definition. No peer-reviewed source exists for the World Bank unshelled factors.
+
+Correction: an earlier version of this list named ten keys (zingore2007soil, vanlauwe2011nue, mtambanengwe2005organic, kurwakumire2014maize, sommer2018carbon, bationo2007soc, kihara2016macro, carletto2022handbook, deininger2012diaries, littlerubin2019missing) that the 21h manuscript does not cite; they are only candidates in drafts/2026-12-15_literature_candidates.csv.
