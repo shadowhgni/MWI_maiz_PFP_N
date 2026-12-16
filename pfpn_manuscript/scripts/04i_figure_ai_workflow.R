@@ -8,7 +8,7 @@
 #              conversion tables kept by the scientist -> compilation to TERMINAG names -> one
 #              plot-level dataset). Right, AI-assisted analytics: question -> decision cards ->
 #              decision -> decision log replayed into the analysis sample -> models, checks, figures,
-#              drafts -> review and reply, which loops back to a refined question. Box colour = who
+#              results -> review and reply, which loops back to a refined question. Box colour = who
 #              does the step (scientist, AI agent, code and configuration under git, data).
 # Reads   nothing (the boxes are defined below)
 # Writes  pfpn_manuscript/figures/cgspace/A1_ai_workflow.{png,pdf} (+ _data.csv: boxes and arrows)
@@ -41,8 +41,8 @@ box <- tibble::tribble(
   "R2", 7.4, 7.4,  "AI agent",                      "Decision cards\n(evidence, options, pick)",
   "R3", 7.4, 5.8,  "Scientists",                    "Decision\n(one letter in chat)",
   "R4", 7.4, 4.2,  "Code and configuration (git)",  "Decision log replayed\ninto analysis sample",
-  "R5", 7.4, 2.6,  "AI agent",                      "Models, checks,\nfigures, drafts",
-  "R6", 7.4, 1.0,  "Scientists",                    "Review in Word,\nreply to every comment"
+  "R5", 7.4, 2.6,  "AI agent",                      "Models, checks,\nfigures",
+  "R6", 7.4, 1.0,  "Scientists",                    "Review of results,\nreply to every comment"
 )
 stopifnot(!anyDuplicated(box$id))
 pos <- function(id) box[match(id, box$id), ]
