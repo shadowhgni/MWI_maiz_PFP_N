@@ -44,3 +44,10 @@ __pycache__/
 
 # interim analysis files (plot keys, household IDs): never commit
 pfpn_manuscript/interim/
+
+# ---- reports (CGSpace and personal): kept on the PC only, not on GitHub until published ----
+# built files, their Markdown sources, the copies in drafts/src and the reply notes about them
+pfpn_manuscript/reports/
+pfpn_manuscript/drafts/*CGSpace*
+pfpn_manuscript/drafts/src/*CGSpace_report*.md
+pfpn_manuscript/drafts/src/*personal_report*.md

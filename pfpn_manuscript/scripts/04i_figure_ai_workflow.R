@@ -34,15 +34,15 @@ box <- tibble::tribble(
   ~id,  ~x,  ~y,   ~who,                            ~label,
   "L1", 2.2, 9.0,  "Data",                          "Survey and trial files\nIHS 2010-2024, IHPS panel,\nLCAS, CAROB, EiA, RHoMIS",
   "L2", 2.2, 7.0,  "Code and configuration (git)",  "Variable lookup checked\nagainst DDI codebooks",
-  "L3", 2.2, 5.0,  "Scientist",                     "Mapping and conversion tables\n(roles, units, % N, crops)",
+  "L3", 2.2, 5.0,  "Scientists",                    "Mapping and conversion tables\n(roles, units, % N, crops)",
   "L4", 2.2, 3.0,  "Code and configuration (git)",  "Compilation to\nTERMINAG names",
   "L5", 2.2, 1.0,  "Data",                          "Harmonized plot-level\ndataset",
-  "R1", 7.4, 9.0,  "Scientist",                     "Research question\n(claim to test)",
+  "R1", 7.4, 9.0,  "Scientists",                    "Research question\n(claim to test)",
   "R2", 7.4, 7.4,  "AI agent",                      "Decision cards\n(evidence, options, pick)",
-  "R3", 7.4, 5.8,  "Scientist",                     "Decision\n(one letter in chat)",
+  "R3", 7.4, 5.8,  "Scientists",                    "Decision\n(one letter in chat)",
   "R4", 7.4, 4.2,  "Code and configuration (git)",  "Decision log replayed\ninto analysis sample",
   "R5", 7.4, 2.6,  "AI agent",                      "Models, checks,\nfigures, drafts",
-  "R6", 7.4, 1.0,  "Scientist",                     "Review in Word,\nreply to every comment"
+  "R6", 7.4, 1.0,  "Scientists",                    "Review in Word,\nreply to every comment"
 )
 stopifnot(!anyDuplicated(box$id))
 pos <- function(id) box[match(id, box$id), ]
@@ -59,7 +59,7 @@ loop <- data.frame(x = c(pos("R6")$x + bw / 2, xr, xr), y = c(pos("R6")$y, pos("
                    head = c(FALSE, FALSE, TRUE))
 readr::write_csv(box, file.path(out, "A1_ai_workflow_data.csv"))
 
-pal <- c(Scientist = "#f9c9a8", `AI agent` = "#a9cbf2", `Code and configuration (git)` = "#e6e6e6", Data = "#bfe6dc")
+pal <- c(Scientists = "#f9c9a8", `AI agent` = "#a9cbf2", `Code and configuration (git)` = "#e6e6e6", Data = "#bfe6dc")
 box$who <- factor(box$who, names(pal))
 g <- ggplot2::ggplot() +
   ggplot2::annotate("text", x = c(2.2, 7.4), y = 10.35, label = c("1  Data preparation", "2  AI-assisted analytics"),

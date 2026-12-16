@@ -4,21 +4,21 @@ IHS 2010-2024, IHPS panel,
 LCAS, CAROB, EiA, RHoMIS"
 L2,2.2,7,Code and configuration (git),"Variable lookup checked
 against DDI codebooks"
-L3,2.2,5,Scientist,"Mapping and conversion tables
+L3,2.2,5,Scientists,"Mapping and conversion tables
 (roles, units, % N, crops)"
 L4,2.2,3,Code and configuration (git),"Compilation to
 TERMINAG names"
 L5,2.2,1,Data,"Harmonized plot-level
 dataset"
-R1,7.4,9,Scientist,"Research question
+R1,7.4,9,Scientists,"Research question
 (claim to test)"
 R2,7.4,7.4,AI agent,"Decision cards
 (evidence, options, pick)"
-R3,7.4,5.8,Scientist,"Decision
+R3,7.4,5.8,Scientists,"Decision
 (one letter in chat)"
 R4,7.4,4.2,Code and configuration (git),"Decision log replayed
 into analysis sample"
 R5,7.4,2.6,AI agent,"Models, checks,
 figures, drafts"
-R6,7.4,1,Scientist,"Review in Word,
+R6,7.4,1,Scientists,"Review in Word,
 reply to every comment"

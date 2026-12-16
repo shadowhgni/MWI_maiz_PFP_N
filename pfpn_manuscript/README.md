@@ -15,8 +15,9 @@ All commands are run on the owner's PC, from the project root `PFP_N_MWI/`, in *
 | `tables/` | aggregate result tables (csv, no IDs) | yes |
 | `figures/`, `figures/supplement/` | main and supplementary figures and maps (png, pdf, plus the csv behind each) | yes |
 | `supplement/` | `Supplementary_Tables.xlsx` | yes |
-| `drafts/src/`, `reports/src/` | Markdown sources of the manuscript, SI and reports | yes |
-| `drafts/`, `reports/` | built Word files (dated) | yes |
+| `drafts/src/` | Markdown sources of the manuscript and SI | yes |
+| `drafts/` | built Word files of the manuscript and SI (dated) | yes |
+| `reports/`, `reports/src/` | CGSpace and personal reports: built files, Markdown sources, and their copies in `drafts/src/` | **no** (PC only, see `.gitignore`) |
 
 The processed data are the files in `interim/`. `interim/MANIFEST.csv` (written by `run_all.R`) lists each file with its size, date, md5 and the step that writes it. The main analysis file is `interim/analysis_plots.rds` (one row per plot, all ladder flags L1–L5).
 
