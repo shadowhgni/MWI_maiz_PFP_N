@@ -42,6 +42,7 @@ if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, c
 
 cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
 p   <- function(...) here::here(...)
+source(p("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # ae_sample, ae_match, ae_ebal, ae_feols (shared with 03l)
 tab <- function(x, f) readr::write_csv(x, p(cfg$paths$tables, paste0(f, ".csv")))
 say <- function(...) message(format(Sys.time(), "%H:%M:%S"), " | ", ...)
 set.seed(cfg$seed)
@@ -222,30 +223,20 @@ tab(loo, "H4_stoten_slope_leave_one_out")
 say("H4 done")
 
 # ---- H5: agronomic efficiency (PSM and entropy balancing) ----------------------
-ae_d <- cs |>
-  dplyr::filter(sole, !is.na(yield), yield > 0, !is.na(area_ha), (N_kg == 0) | L4) |>
-  dplyr::mutate(treat = as.integer(N_kg > 0), N_rate0 = dplyr::if_else(treat == 1, N_rate, 0)) |>
-  dplyr::filter(!is.na(region), is.finite(log_area)) |>
-  # seed type (owner 2026-12-15, comment C46): local / OPV / hybrid from 01c (run before this step);
-  # plots without a crop-module match: hybrid flag of the compile, else local
-  dplyr::left_join(readRDS(p(cfg$paths$interim, "survey_covariates.rds"))[, c("source", "hhid", "plot_id", "seed")],
-                   by = c("source", "hhid", "plot_id"), relationship = "one-to-one") |>
-  dplyr::mutate(seed = factor(dplyr::coalesce(as.character(seed), dplyr::if_else(hybrid %in% TRUE, "hybrid", "local")),
-                              levels = c("local", "OPV", "hybrid")))
+# sample, matching, entropy balancing and the outcome model are in lib_nf_revision.R (ae_sample, ae_match, ae_ebal,
+# ae_feols), shared with 03l_comparability.R; seed type: owner 2026-12-15, comment C46 (01c runs before this step)
+ae_d <- ae_sample(cs, readRDS(p(cfg$paths$interim, "survey_covariates.rds")))
 say("AE sample: ", sum(ae_d$treat), " fertilised, ", sum(ae_d$treat == 0), " unfertilised")
 ae_fit <- function(dat, wts, label) {
-  m <- fixest::feols(yield ~ N_rate0 + log_area + OM_used + seed | wave + region, dat, weights = wts, cluster = ~ea_w)
-  ci_tab(m, label) |> dplyr::filter(term == "N_rate0")
+  ci_tab(ae_feols(dat, wts), label) |> dplyr::filter(term == "N_rate0")
 }
 ae_res <- list(); bal <- list()
 for (w in c(sort(unique(ae_d$wave)), 0L)) {
   dat <- if (w == 0) ae_d else ae_d |> dplyr::filter(wave == w)
   lab_w <- if (w == 0) "pooled" else as.character(w)
-  mm <- MatchIt::matchit(treat ~ log_area + OM_used + seed + region, data = dat, method = "nearest", distance = "glm",
-                         caliper = cfg$ae$caliper_sd, std.caliper = TRUE, exact = if (w == 0) ~wave else NULL, replace = TRUE)
+  mm <- ae_match(dat, cfg$ae$caliper_sd, pooled = (w == 0))
   md <- dat |> dplyr::mutate(.w = mm$weights) |> dplyr::filter(.w > 0)
-  f_eb <- if (w == 0) treat ~ log_area + OM_used + seed + region + factor(wave) else treat ~ log_area + OM_used + seed + region
-  wb <- WeightIt::weightit(f_eb, data = dat, method = "ebal", estimand = "ATT")
+  wb <- ae_ebal(dat, pooled = (w == 0))
   ed <- dat |> dplyr::mutate(.w = wb$weights)
   ae_res[[length(ae_res) + 1]] <- dplyr::bind_rows(
     ae_fit(dat, NULL, "unadjusted regression") , ae_fit(md, ~.w, "propensity-score matching"), ae_fit(ed, ~.w, "entropy balancing")) |>

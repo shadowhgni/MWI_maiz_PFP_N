@@ -67,3 +67,24 @@ test_that("seed_drop_counts splits drops by cause and wave", {
   expect_equal(o$dropped_other_controls, c(1, 0)); expect_equal(o$kept, c(1, 2)); expect_equal(o$dropped_any, c(3, 0))
   expect_equal(o$pct_seed_known, c(75, 100))
 })
+
+# ---- Task 4: standardised mean difference and AE helpers ------------------------------------------------
+test_that("smd is 0 for equal groups and sign follows treatment", {
+  expect_equal(smd(c(1, 2, 1, 2), c(TRUE, TRUE, FALSE, FALSE)), 0)
+  expect_gt(smd(c(3, 3, 1, 1), c(TRUE, TRUE, FALSE, FALSE)), 0)
+})
+test_that("smd divides by the pooled unweighted SD, weights only move the means, NA rows leave", {
+  x <- c(1, 3, 2, 6); tr <- c(TRUE, TRUE, FALSE, FALSE)
+  sp <- sqrt((stats::var(c(1, 3)) + stats::var(c(2, 6))) / 2)
+  expect_equal(smd(x, tr), (2 - 4) / sp)
+  expect_equal(smd(x, tr, c(3, 1, 1, 1)), ((3 * 1 + 3) / 4 - 4) / sp)       # weighted treated mean 1.5
+  expect_equal(smd(c(x, NA), c(tr, TRUE)), smd(x, tr))
+  expect_equal(smd(c(5, 5, 5, 5), tr), 0)                                    # identical constant groups
+  expect_true(is.na(smd(c(1, 2), c(TRUE, TRUE))))                            # one group only
+})
+test_that("smd_band and expand_cov", {
+  expect_equal(smd_band(c(0.05, -0.1, 0.2, -0.3, NA), c(0.1, 0.25)), c("similar", "some", "some", "different", NA))
+  e <- expand_cov(factor(c("a", "b", "a", NA)))
+  expect_equal(names(e), c("a", "b")); expect_equal(e$a, c(1, 0, 1, NA))
+  expect_equal(names(expand_cov(c(TRUE, FALSE))), "TRUE"); expect_equal(names(expand_cov(c(1.5, 2))), "")
+})

@@ -48,6 +48,8 @@ ae:
   methods: [psm_nearest, entropy_balancing]
   covariates: [log_plot_area, OM_used, intercrop_fraction, adm2, wave, female_head, hh_size]
   caliper_sd: 0.2
+  smd_bands: [0.1, 0.25]            # |standardised mean difference| below the first = similar, below the second = some difference, else different (03l, design D3/D4)
+  extra_min_controls: 50            # extended balancing set (03l): a wave is run only if at least this many unfertilised plots have every added variable
 
 seed: 20261208
 

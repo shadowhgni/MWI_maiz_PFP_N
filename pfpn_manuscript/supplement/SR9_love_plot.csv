@@ -1,0 +1,189 @@
+period,group,covariate,level,label,stage,smd,smd_plotted,clipped,band,n_used,n_missing
+2010-2019,Balancing set,log_area,,Plot area (log ha),Raw,0.3502882147023301,0.3502882147023301,FALSE,different,12019,0
+2010-2019,Balancing set,log_area,,Plot area (log ha),Within EA,0.3202806715526633,0.3202806715526633,FALSE,different,12019,0
+2010-2019,Balancing set,log_area,,Plot area (log ha),Matched (PSM),0.0500950732998519,0.0500950732998519,FALSE,similar,12019,0
+2010-2019,Balancing set,log_area,,Plot area (log ha),Entropy-balanced,-3.9127458403968136e-7,-3.9127458403968136e-7,FALSE,similar,12019,0
+2010-2019,Balancing set,OM_used,TRUE,Organic manure used,Raw,-0.1419761490868506,-0.1419761490868506,FALSE,some,12019,0
+2010-2019,Balancing set,OM_used,TRUE,Organic manure used,Within EA,-0.15382256386668253,-0.15382256386668253,FALSE,some,12019,0
+2010-2019,Balancing set,OM_used,TRUE,Organic manure used,Matched (PSM),0.06384032835882136,0.06384032835882136,FALSE,similar,12019,0
+2010-2019,Balancing set,OM_used,TRUE,Organic manure used,Entropy-balanced,2.2648900339217228e-7,2.2648900339217228e-7,FALSE,similar,12019,0
+2010-2019,Balancing set,seed,OPV,Seed type: Opv,Raw,0.07204388537302595,0.07204388537302595,FALSE,similar,12019,0
+2010-2019,Balancing set,seed,OPV,Seed type: Opv,Within EA,0.04284753588446465,0.04284753588446465,FALSE,similar,12019,0
+2010-2019,Balancing set,seed,OPV,Seed type: Opv,Matched (PSM),-0.005825613209367752,-0.005825613209367752,FALSE,similar,12019,0
+2010-2019,Balancing set,seed,OPV,Seed type: Opv,Entropy-balanced,8.080371703478827e-6,8.080371703478827e-6,FALSE,similar,12019,0
+2010-2019,Balancing set,seed,hybrid,Seed type: Hybrid,Raw,0.3757595889141521,0.3757595889141521,FALSE,different,12019,0
+2010-2019,Balancing set,seed,hybrid,Seed type: Hybrid,Within EA,0.3476167667551438,0.3476167667551438,FALSE,different,12019,0
+2010-2019,Balancing set,seed,hybrid,Seed type: Hybrid,Matched (PSM),-0.015615687098892748,-0.015615687098892748,FALSE,similar,12019,0
+2010-2019,Balancing set,seed,hybrid,Seed type: Hybrid,Entropy-balanced,-2.592989348846768e-6,-2.592989348846768e-6,FALSE,similar,12019,0
+2010-2019,Balancing set,seed,local,Seed type: Local,Raw,-0.38807072102946,-0.38807072102946,FALSE,different,12019,0
+2010-2019,Balancing set,seed,local,Seed type: Local,Within EA,-0.3548184406636214,-0.3548184406636214,FALSE,different,12019,0
+2010-2019,Balancing set,seed,local,Seed type: Local,Matched (PSM),0.016625499550621307,0.016625499550621307,FALSE,similar,12019,0
+2010-2019,Balancing set,seed,local,Seed type: Local,Entropy-balanced,1.1688385846094725e-6,1.1688385846094725e-6,FALSE,similar,12019,0
+2010-2019,Balancing set,region,CENTRAL,Region: Central,Raw,0.0959413537445089,0.0959413537445089,FALSE,similar,12019,0
+2010-2019,Balancing set,region,CENTRAL,Region: Central,Within EA,0.0023539531447190985,0.0023539531447190985,FALSE,similar,12019,0
+2010-2019,Balancing set,region,CENTRAL,Region: Central,Matched (PSM),-0.008270633456778156,-0.008270633456778156,FALSE,similar,12019,0
+2010-2019,Balancing set,region,CENTRAL,Region: Central,Entropy-balanced,2.58253368834224e-6,2.58253368834224e-6,FALSE,similar,12019,0
+2010-2019,Balancing set,region,NORTH,Region: North,Raw,0.08632624513264367,0.08632624513264367,FALSE,similar,12019,0
+2010-2019,Balancing set,region,NORTH,Region: North,Within EA,-0.00587690506078831,-0.00587690506078831,FALSE,similar,12019,0
+2010-2019,Balancing set,region,NORTH,Region: North,Matched (PSM),0.046449471250636164,0.046449471250636164,FALSE,similar,12019,0
+2010-2019,Balancing set,region,NORTH,Region: North,Entropy-balanced,2.1245084098564516e-6,2.1245084098564516e-6,FALSE,similar,12019,0
+2010-2019,Balancing set,region,SOUTH,Region: South,Raw,-0.18204465418349014,-0.18204465418349014,FALSE,some,12019,0
+2010-2019,Balancing set,region,SOUTH,Region: South,Within EA,0.002652170542535299,0.002652170542535299,FALSE,similar,12019,0
+2010-2019,Balancing set,region,SOUTH,Region: South,Matched (PSM),-0.03229154346639715,-0.03229154346639715,FALSE,similar,12019,0
+2010-2019,Balancing set,region,SOUTH,Region: South,Entropy-balanced,-4.722874161633134e-6,-4.722874161633134e-6,FALSE,similar,12019,0
+2010-2019,Added variables,log_seed,,Seed rate (log kg/ha),Raw,-0.07341974141383147,-0.07341974141383147,FALSE,similar,11446,573
+2010-2019,Added variables,log_seed,,Seed rate (log kg/ha),Within EA,-0.05117864147044636,-0.05117864147044636,FALSE,similar,11446,573
+2010-2019,Added variables,log_seed,,Seed rate (log kg/ha),Matched (PSM),0.09303717689754294,0.09303717689754294,FALSE,similar,11446,573
+2010-2019,Added variables,log_seed,,Seed rate (log kg/ha),Entropy-balanced,0.10909356255464683,0.10909356255464683,FALSE,some,11446,573
+2010-2019,Added variables,weedings,,Weedings (number),Raw,0.05107919360363676,0.05107919360363676,FALSE,similar,7019,5000
+2010-2019,Added variables,weedings,,Weedings (number),Within EA,0.06774382597709713,0.06774382597709713,FALSE,similar,7019,5000
+2010-2019,Added variables,weedings,,Weedings (number),Matched (PSM),0.03102053876963174,0.03102053876963174,FALSE,similar,7019,5000
+2010-2019,Added variables,weedings,,Weedings (number),Entropy-balanced,0.0368374511658335,0.0368374511658335,FALSE,similar,7019,5000
+2010-2019,Added variables,weeks_first_weeding,,Weeks to first weeding,Raw,0.016744348097367134,0.016744348097367134,FALSE,similar,6963,5056
+2010-2019,Added variables,weeks_first_weeding,,Weeks to first weeding,Within EA,0.03260008274653402,0.03260008274653402,FALSE,similar,6963,5056
+2010-2019,Added variables,weeks_first_weeding,,Weeks to first weeding,Matched (PSM),0.05854503762000636,0.05854503762000636,FALSE,similar,6963,5056
+2010-2019,Added variables,weeks_first_weeding,,Weeks to first weeding,Entropy-balanced,0.022470384816392606,0.022470384816392606,FALSE,similar,6963,5056
+2010-2019,Added variables,soil_quality,fair,Soil quality: Fair,Raw,0.05417492679956407,0.05417492679956407,FALSE,similar,12018,1
+2010-2019,Added variables,soil_quality,fair,Soil quality: Fair,Within EA,0.007846881036798831,0.007846881036798831,FALSE,similar,12018,1
+2010-2019,Added variables,soil_quality,fair,Soil quality: Fair,Matched (PSM),0.04734740960625535,0.04734740960625535,FALSE,similar,12018,1
+2010-2019,Added variables,soil_quality,fair,Soil quality: Fair,Entropy-balanced,0.0521818607386119,0.0521818607386119,FALSE,similar,12018,1
+2010-2019,Added variables,soil_quality,good,Soil quality: Good,Raw,0.010070308966534746,0.010070308966534746,FALSE,similar,12018,1
+2010-2019,Added variables,soil_quality,good,Soil quality: Good,Within EA,0.057718598971166817,0.057718598971166817,FALSE,similar,12018,1
+2010-2019,Added variables,soil_quality,good,Soil quality: Good,Matched (PSM),0.0415958582883754,0.0415958582883754,FALSE,similar,12018,1
+2010-2019,Added variables,soil_quality,good,Soil quality: Good,Entropy-balanced,0.01210719073160199,0.01210719073160199,FALSE,similar,12018,1
+2010-2019,Added variables,soil_quality,poor,Soil quality: Poor,Raw,-0.09933336079877098,-0.09933336079877098,FALSE,similar,12018,1
+2010-2019,Added variables,soil_quality,poor,Soil quality: Poor,Within EA,-0.1037589602011977,-0.1037589602011977,FALSE,some,12018,1
+2010-2019,Added variables,soil_quality,poor,Soil quality: Poor,Matched (PSM),-0.13891028475886677,-0.13891028475886677,FALSE,some,12018,1
+2010-2019,Added variables,soil_quality,poor,Soil quality: Poor,Entropy-balanced,-0.09950313062199231,-0.09950313062199231,FALSE,similar,12018,1
+2010-2019,Added variables,soil_type,clay,Soil type: Clay,Raw,0.0033507184941451995,0.0033507184941451995,FALSE,similar,12019,0
+2010-2019,Added variables,soil_type,clay,Soil type: Clay,Within EA,-0.02049994404622486,-0.02049994404622486,FALSE,similar,12019,0
+2010-2019,Added variables,soil_type,clay,Soil type: Clay,Matched (PSM),0.021173560299299076,0.021173560299299076,FALSE,similar,12019,0
+2010-2019,Added variables,soil_type,clay,Soil type: Clay,Entropy-balanced,-0.005875469195138213,-0.005875469195138213,FALSE,similar,12019,0
+2010-2019,Added variables,soil_type,loam,Soil type: Loam,Raw,0.09617485472365997,0.09617485472365997,FALSE,similar,12019,0
+2010-2019,Added variables,soil_type,loam,Soil type: Loam,Within EA,0.07074286874955688,0.07074286874955688,FALSE,similar,12019,0
+2010-2019,Added variables,soil_type,loam,Soil type: Loam,Matched (PSM),0.09385014774104664,0.09385014774104664,FALSE,similar,12019,0
+2010-2019,Added variables,soil_type,loam,Soil type: Loam,Entropy-balanced,0.0749832475481484,0.0749832475481484,FALSE,similar,12019,0
+2010-2019,Added variables,soil_type,other,Soil type: Other,Raw,-0.11276940310503333,-0.11276940310503333,FALSE,some,12019,0
+2010-2019,Added variables,soil_type,other,Soil type: Other,Within EA,-0.03325777871191702,-0.03325777871191702,FALSE,similar,12019,0
+2010-2019,Added variables,soil_type,other,Soil type: Other,Matched (PSM),-0.13290013206666343,-0.13290013206666343,FALSE,some,12019,0
+2010-2019,Added variables,soil_type,other,Soil type: Other,Entropy-balanced,-0.09408341690498488,-0.09408341690498488,FALSE,similar,12019,0
+2010-2019,Added variables,soil_type,sandy,Soil type: Sandy,Raw,-0.0679376516960739,-0.0679376516960739,FALSE,similar,12019,0
+2010-2019,Added variables,soil_type,sandy,Soil type: Sandy,Within EA,-0.05089522738215214,-0.05089522738215214,FALSE,similar,12019,0
+2010-2019,Added variables,soil_type,sandy,Soil type: Sandy,Matched (PSM),-0.07306516819883262,-0.07306516819883262,FALSE,similar,12019,0
+2010-2019,Added variables,soil_type,sandy,Soil type: Sandy,Entropy-balanced,-0.04174445652262441,-0.04174445652262441,FALSE,similar,12019,0
+2010-2019,Added variables,erosion,high,Erosion: High,Raw,-0.15962364216805433,-0.15962364216805433,FALSE,some,12018,1
+2010-2019,Added variables,erosion,high,Erosion: High,Within EA,-0.12452844177586032,-0.12452844177586032,FALSE,some,12018,1
+2010-2019,Added variables,erosion,high,Erosion: High,Matched (PSM),-0.12791187934410517,-0.12791187934410517,FALSE,some,12018,1
+2010-2019,Added variables,erosion,high,Erosion: High,Entropy-balanced,-0.16008272420616085,-0.16008272420616085,FALSE,some,12018,1
+2010-2019,Added variables,erosion,low,Erosion: Low,Raw,0.04374172708584546,0.04374172708584546,FALSE,similar,12018,1
+2010-2019,Added variables,erosion,low,Erosion: Low,Within EA,0.006437759829590975,0.006437759829590975,FALSE,similar,12018,1
+2010-2019,Added variables,erosion,low,Erosion: Low,Matched (PSM),0.08523362970141264,0.08523362970141264,FALSE,similar,12018,1
+2010-2019,Added variables,erosion,low,Erosion: Low,Entropy-balanced,0.04702419493985707,0.04702419493985707,FALSE,similar,12018,1
+2010-2019,Added variables,erosion,moderate,Erosion: Moderate,Raw,-0.04819446123227514,-0.04819446123227514,FALSE,similar,12018,1
+2010-2019,Added variables,erosion,moderate,Erosion: Moderate,Within EA,0.0049095165845239345,0.0049095165845239345,FALSE,similar,12018,1
+2010-2019,Added variables,erosion,moderate,Erosion: Moderate,Matched (PSM),-0.05979422963877614,-0.05979422963877614,FALSE,similar,12018,1
+2010-2019,Added variables,erosion,moderate,Erosion: Moderate,Entropy-balanced,-0.04968973619662577,-0.04968973619662577,FALSE,similar,12018,1
+2010-2019,Added variables,erosion,none,Erosion: None,Raw,0.06487833647021325,0.06487833647021325,FALSE,similar,12018,1
+2010-2019,Added variables,erosion,none,Erosion: None,Within EA,0.052306851547216475,0.052306851547216475,FALSE,similar,12018,1
+2010-2019,Added variables,erosion,none,Erosion: None,Matched (PSM),0.019036087671808127,0.019036087671808127,FALSE,similar,12018,1
+2010-2019,Added variables,erosion,none,Erosion: None,Entropy-balanced,0.06300524260896127,0.06300524260896127,FALSE,similar,12018,1
+2010-2019,Added variables,slope,flat,Slope: Flat,Raw,-0.05498252311149009,-0.05498252311149009,FALSE,similar,12016,3
+2010-2019,Added variables,slope,flat,Slope: Flat,Within EA,5.063671931228013e-4,5.063671931228013e-4,FALSE,similar,12016,3
+2010-2019,Added variables,slope,flat,Slope: Flat,Matched (PSM),-0.08548453472306382,-0.08548453472306382,FALSE,similar,12016,3
+2010-2019,Added variables,slope,flat,Slope: Flat,Entropy-balanced,-0.059524473826485895,-0.059524473826485895,FALSE,similar,12016,3
+2010-2019,Added variables,slope,moderate,Slope: Moderate,Raw,-5.976688209996879e-4,-5.976688209996879e-4,FALSE,similar,12016,3
+2010-2019,Added variables,slope,moderate,Slope: Moderate,Within EA,0.015595413314611922,0.015595413314611922,FALSE,similar,12016,3
+2010-2019,Added variables,slope,moderate,Slope: Moderate,Matched (PSM),0.023233755144626576,0.023233755144626576,FALSE,similar,12016,3
+2010-2019,Added variables,slope,moderate,Slope: Moderate,Entropy-balanced,6.480539028256285e-4,6.480539028256285e-4,FALSE,similar,12016,3
+2010-2019,Added variables,slope,slight,Slope: Slight,Raw,0.07583490394604527,0.07583490394604527,FALSE,similar,12016,3
+2010-2019,Added variables,slope,slight,Slope: Slight,Within EA,0.003062832299768633,0.003062832299768633,FALSE,similar,12016,3
+2010-2019,Added variables,slope,slight,Slope: Slight,Matched (PSM),0.09938384975114428,0.09938384975114428,FALSE,similar,12016,3
+2010-2019,Added variables,slope,slight,Slope: Slight,Entropy-balanced,0.08107584387151455,0.08107584387151455,FALSE,similar,12016,3
+2010-2019,Added variables,slope,steep,Slope: Steep,Raw,-0.04568318205121495,-0.04568318205121495,FALSE,similar,12016,3
+2010-2019,Added variables,slope,steep,Slope: Steep,Within EA,-0.03195337023978099,-0.03195337023978099,FALSE,similar,12016,3
+2010-2019,Added variables,slope,steep,Slope: Steep,Matched (PSM),-0.05581266632463773,-0.05581266632463773,FALSE,similar,12016,3
+2010-2019,Added variables,slope,steep,Slope: Steep,Entropy-balanced,-0.04855862340926459,-0.04855862340926459,FALSE,similar,12016,3
+2010-2019,Added variables,wetland,TRUE,Wetland (dambo),Raw,-0.0808461925522061,-0.0808461925522061,FALSE,similar,12019,0
+2010-2019,Added variables,wetland,TRUE,Wetland (dambo),Within EA,-0.0368169161899229,-0.0368169161899229,FALSE,similar,12019,0
+2010-2019,Added variables,wetland,TRUE,Wetland (dambo),Matched (PSM),-0.042701958585053955,-0.042701958585053955,FALSE,similar,12019,0
+2010-2019,Added variables,wetland,TRUE,Wetland (dambo),Entropy-balanced,-0.09206691032361636,-0.09206691032361636,FALSE,similar,12019,0
+2024,Balancing set,log_area,,Plot area (log ha),Raw,0.4807774344919638,0.4807774344919638,FALSE,different,4623,0
+2024,Balancing set,log_area,,Plot area (log ha),Within EA,0.3399623032662078,0.3399623032662078,FALSE,different,4623,0
+2024,Balancing set,log_area,,Plot area (log ha),Matched (PSM),0.07268516477015245,0.07268516477015245,FALSE,similar,4623,0
+2024,Balancing set,log_area,,Plot area (log ha),Entropy-balanced,-5.434848303775134e-8,-5.434848303775134e-8,FALSE,similar,4623,0
+2024,Balancing set,OM_used,TRUE,Organic manure used,Raw,-0.29713209024956255,-0.29713209024956255,FALSE,different,4623,0
+2024,Balancing set,OM_used,TRUE,Organic manure used,Within EA,-0.31399308763748,-0.31399308763748,FALSE,different,4623,0
+2024,Balancing set,OM_used,TRUE,Organic manure used,Matched (PSM),0.05244693528340703,0.05244693528340703,FALSE,similar,4623,0
+2024,Balancing set,OM_used,TRUE,Organic manure used,Entropy-balanced,-2.438827178476583e-6,-2.438827178476583e-6,FALSE,similar,4623,0
+2024,Balancing set,seed,OPV,Seed type: Opv,Raw,-0.038494236049299656,-0.038494236049299656,FALSE,similar,4623,0
+2024,Balancing set,seed,OPV,Seed type: Opv,Within EA,-0.02366046697181027,-0.02366046697181027,FALSE,similar,4623,0
+2024,Balancing set,seed,OPV,Seed type: Opv,Matched (PSM),0.025204091223290176,0.025204091223290176,FALSE,similar,4623,0
+2024,Balancing set,seed,OPV,Seed type: Opv,Entropy-balanced,-1.0890283407861614e-5,-1.0890283407861614e-5,FALSE,similar,4623,0
+2024,Balancing set,seed,hybrid,Seed type: Hybrid,Raw,0.5162061135720685,0.5162061135720685,FALSE,different,4623,0
+2024,Balancing set,seed,hybrid,Seed type: Hybrid,Within EA,0.4925919388099947,0.4925919388099947,FALSE,different,4623,0
+2024,Balancing set,seed,hybrid,Seed type: Hybrid,Matched (PSM),0.00936057231388142,0.00936057231388142,FALSE,similar,4623,0
+2024,Balancing set,seed,hybrid,Seed type: Hybrid,Entropy-balanced,2.5893240206571093e-6,2.5893240206571093e-6,FALSE,similar,4623,0
+2024,Balancing set,seed,local,Seed type: Local,Raw,-0.5106012008018794,-0.5106012008018794,FALSE,different,4623,0
+2024,Balancing set,seed,local,Seed type: Local,Within EA,-0.4888591466028447,-0.4888591466028447,FALSE,different,4623,0
+2024,Balancing set,seed,local,Seed type: Local,Matched (PSM),-0.0124602780555907,-0.0124602780555907,FALSE,similar,4623,0
+2024,Balancing set,seed,local,Seed type: Local,Entropy-balanced,-1.2391025355151363e-6,-1.2391025355151363e-6,FALSE,similar,4623,0
+2024,Balancing set,region,CENTRAL,Region: Central,Raw,0.2477791965381678,0.2477791965381678,FALSE,some,4623,0
+2024,Balancing set,region,CENTRAL,Region: Central,Within EA,0,0,FALSE,similar,4623,0
+2024,Balancing set,region,CENTRAL,Region: Central,Matched (PSM),-0.03693427506562311,-0.03693427506562311,FALSE,similar,4623,0
+2024,Balancing set,region,CENTRAL,Region: Central,Entropy-balanced,1.533339335594049e-6,1.533339335594049e-6,FALSE,similar,4623,0
+2024,Balancing set,region,NORTH,Region: North,Raw,0.14607442868314885,0.14607442868314885,FALSE,some,4623,0
+2024,Balancing set,region,NORTH,Region: North,Within EA,0,0,FALSE,similar,4623,0
+2024,Balancing set,region,NORTH,Region: North,Matched (PSM),0.018075535818666482,0.018075535818666482,FALSE,similar,4623,0
+2024,Balancing set,region,NORTH,Region: North,Entropy-balanced,1.1062937346741634e-5,1.1062937346741634e-5,FALSE,similar,4623,0
+2024,Balancing set,region,SOUTH,Region: South,Raw,-0.46931128173467496,-0.46931128173467496,FALSE,different,4623,0
+2024,Balancing set,region,SOUTH,Region: South,Within EA,0,0,FALSE,similar,4623,0
+2024,Balancing set,region,SOUTH,Region: South,Matched (PSM),0.02652150727450462,0.02652150727450462,FALSE,similar,4623,0
+2024,Balancing set,region,SOUTH,Region: South,Entropy-balanced,-1.3977180446526541e-5,-1.3977180446526541e-5,FALSE,similar,4623,0
+2024,Added variables,log_seed,,Seed rate (log kg/ha),Raw,-0.12701021154737768,-0.12701021154737768,FALSE,some,4349,274
+2024,Added variables,log_seed,,Seed rate (log kg/ha),Within EA,-0.04334426329088036,-0.04334426329088036,FALSE,similar,4349,274
+2024,Added variables,log_seed,,Seed rate (log kg/ha),Matched (PSM),0.12748061189063134,0.12748061189063134,FALSE,some,4349,274
+2024,Added variables,log_seed,,Seed rate (log kg/ha),Entropy-balanced,0.152044294471796,0.152044294471796,FALSE,some,4349,274
+2024,Added variables,weedings,,Weedings (number),Raw,0.0023699937602643627,0.0023699937602643627,FALSE,similar,4623,0
+2024,Added variables,weedings,,Weedings (number),Within EA,0.042197281157273045,0.042197281157273045,FALSE,similar,4623,0
+2024,Added variables,weedings,,Weedings (number),Matched (PSM),0.05256157359036629,0.05256157359036629,FALSE,similar,4623,0
+2024,Added variables,weedings,,Weedings (number),Entropy-balanced,0.02703660772506798,0.02703660772506798,FALSE,similar,4623,0
+2024,Added variables,weeks_first_weeding,,Weeks to first weeding,Raw,0.1530042972290526,0.1530042972290526,FALSE,some,4559,64
+2024,Added variables,weeks_first_weeding,,Weeks to first weeding,Within EA,0.1484438620243134,0.1484438620243134,FALSE,some,4559,64
+2024,Added variables,weeks_first_weeding,,Weeks to first weeding,Matched (PSM),0.07529583578982829,0.07529583578982829,FALSE,similar,4559,64
+2024,Added variables,weeks_first_weeding,,Weeks to first weeding,Entropy-balanced,0.08747890223400842,0.08747890223400842,FALSE,similar,4559,64
+2024,Added variables,erosion,high,Erosion: High,Raw,-0.03364783021017762,-0.03364783021017762,FALSE,similar,4623,0
+2024,Added variables,erosion,high,Erosion: High,Within EA,-0.006330903645238059,-0.006330903645238059,FALSE,similar,4623,0
+2024,Added variables,erosion,high,Erosion: High,Matched (PSM),-0.019507752777590828,-0.019507752777590828,FALSE,similar,4623,0
+2024,Added variables,erosion,high,Erosion: High,Entropy-balanced,-0.011413040053832898,-0.011413040053832898,FALSE,similar,4623,0
+2024,Added variables,erosion,low,Erosion: Low,Raw,-0.025915395959460564,-0.025915395959460564,FALSE,similar,4623,0
+2024,Added variables,erosion,low,Erosion: Low,Within EA,-0.020662091293093942,-0.020662091293093942,FALSE,similar,4623,0
+2024,Added variables,erosion,low,Erosion: Low,Matched (PSM),-0.06800742538196684,-0.06800742538196684,FALSE,similar,4623,0
+2024,Added variables,erosion,low,Erosion: Low,Entropy-balanced,-0.05605320927120518,-0.05605320927120518,FALSE,similar,4623,0
+2024,Added variables,erosion,moderate,Erosion: Moderate,Raw,-0.014109635497253704,-0.014109635497253704,FALSE,similar,4623,0
+2024,Added variables,erosion,moderate,Erosion: Moderate,Within EA,0.024288064284795123,0.024288064284795123,FALSE,similar,4623,0
+2024,Added variables,erosion,moderate,Erosion: Moderate,Matched (PSM),-0.0039011975645174357,-0.0039011975645174357,FALSE,similar,4623,0
+2024,Added variables,erosion,moderate,Erosion: Moderate,Entropy-balanced,-0.01679147456920194,-0.01679147456920194,FALSE,similar,4623,0
+2024,Added variables,erosion,none,Erosion: None,Raw,0.04361983881085804,0.04361983881085804,FALSE,similar,4623,0
+2024,Added variables,erosion,none,Erosion: None,Within EA,0.008167194903916484,0.008167194903916484,FALSE,similar,4623,0
+2024,Added variables,erosion,none,Erosion: None,Matched (PSM),0.06929776784917392,0.06929776784917392,FALSE,similar,4623,0
+2024,Added variables,erosion,none,Erosion: None,Entropy-balanced,0.06216071135807479,0.06216071135807479,FALSE,similar,4623,0
+2024,Added variables,slope,flat,Slope: Flat,Raw,-0.032757757445349145,-0.032757757445349145,FALSE,similar,4623,0
+2024,Added variables,slope,flat,Slope: Flat,Within EA,-0.00982846843203253,-0.00982846843203253,FALSE,similar,4623,0
+2024,Added variables,slope,flat,Slope: Flat,Matched (PSM),0.0269850249284739,0.0269850249284739,FALSE,similar,4623,0
+2024,Added variables,slope,flat,Slope: Flat,Entropy-balanced,-3.8228884417849756e-4,-3.8228884417849756e-4,FALSE,similar,4623,0
+2024,Added variables,slope,moderate,Slope: Moderate,Raw,-0.013024627715742748,-0.013024627715742748,FALSE,similar,4623,0
+2024,Added variables,slope,moderate,Slope: Moderate,Within EA,-0.022342850651020655,-0.022342850651020655,FALSE,similar,4623,0
+2024,Added variables,slope,moderate,Slope: Moderate,Matched (PSM),-0.10237336956698295,-0.10237336956698295,FALSE,some,4623,0
+2024,Added variables,slope,moderate,Slope: Moderate,Entropy-balanced,-0.05310510078952177,-0.05310510078952177,FALSE,similar,4623,0
+2024,Added variables,slope,slight,Slope: Slight,Raw,0.039113853834403724,0.039113853834403724,FALSE,similar,4623,0
+2024,Added variables,slope,slight,Slope: Slight,Within EA,0.020968511076113947,0.020968511076113947,FALSE,similar,4623,0
+2024,Added variables,slope,slight,Slope: Slight,Matched (PSM),0.009819569822130851,0.009819569822130851,FALSE,similar,4623,0
+2024,Added variables,slope,slight,Slope: Slight,Entropy-balanced,0.01800379693133621,0.01800379693133621,FALSE,similar,4623,0
+2024,Added variables,slope,steep,Slope: Steep,Raw,0.008717003248185338,0.008717003248185338,FALSE,similar,4623,0
+2024,Added variables,slope,steep,Slope: Steep,Within EA,0.00523239162141002,0.00523239162141002,FALSE,similar,4623,0
+2024,Added variables,slope,steep,Slope: Steep,Matched (PSM),0.05110608916542808,0.05110608916542808,FALSE,similar,4623,0
+2024,Added variables,slope,steep,Slope: Steep,Entropy-balanced,0.03356536422044544,0.03356536422044544,FALSE,similar,4623,0
+2024,Added variables,wetland,TRUE,Wetland (dambo),Raw,-0.05856275556392683,-0.05856275556392683,FALSE,similar,4623,0
+2024,Added variables,wetland,TRUE,Wetland (dambo),Within EA,0.04569099234596858,0.04569099234596858,FALSE,similar,4623,0
+2024,Added variables,wetland,TRUE,Wetland (dambo),Matched (PSM),0.025779967527729257,0.025779967527729257,FALSE,similar,4623,0
+2024,Added variables,wetland,TRUE,Wetland (dambo),Entropy-balanced,0.02400564352089975,0.02400564352089975,FALSE,similar,4623,0

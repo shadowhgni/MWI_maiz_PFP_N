@@ -17,6 +17,7 @@
 #     01b : 01b_harvest_units.R        harvest unit conversion     -> interim/harvest_wb_kg.rds
 #     02  : 02_build_sample.R          replay of decisions, ladder -> interim/analysis_plots.rds (MAIN PROCESSED DATA)
 #     03  : 03_analyses.R              trends, variance, sources, AE -> tables H*, interim/models.rds
+#     03l : 03l_comparability.R        0N vs >0N plots: balance on the new plot variables, AE with an extended balancing set -> tables CMP1, CMP2, supplement SR9
 #     03b : 03b_shelling_sensitivity.R rebuild per shelling ratio  -> interim/sens/*.rds, tables S_*
 #     01c : 01c_survey_covariates.R    planting, seed, residues    -> interim/survey_covariates.rds
 #     01d : 01d_climate_covariates.R   SPEI/SPI/rain, GDD          -> interim/climate_covariates.rds
@@ -85,8 +86,8 @@ log_error <- function(step, file, err) {
 }
 
 steps <- data.frame(
-  id = c("01", "01b", "02", "01c", "03", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03k", "04", "04b", "04c", "04d", "04e", "04f", "04h", "04g", "04i", "05", "06"),
-  file = c("01_area_rules.R", "01b_harvest_units.R", "02_build_sample.R", "01c_survey_covariates.R", "03_analyses.R", "03b_shelling_sensitivity.R",
+  id = c("01", "01b", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03k", "04", "04b", "04c", "04d", "04e", "04f", "04h", "04g", "04i", "05", "06"),
+  file = c("01_area_rules.R", "01b_harvest_units.R", "02_build_sample.R", "01c_survey_covariates.R", "03_analyses.R", "03l_comparability.R", "03b_shelling_sensitivity.R",
            "01d_climate_covariates.R", "01e_select_climate_index.R", "03c_controlled_trend.R",
            "00_get_chirps_dekadal.R", "00_get_soilgrids_mwi.R", "01f_weather_extra.R", "03e_revision_checks.R",
            "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R", "03i_review_23h.R", "03j_carob_studies.R", "03k_oxcart_options.R",

@@ -7,11 +7,15 @@
 #     seed_to_kg(qty, unit_label)  seed quantity in kg from the LSMS quantity and
 #                                  unit label (kilogram, gram, "<n> kg bag").
 #     seed_rate_clean(seed_kg, area_ha, bounds)  seed rate kg/ha, NA outside bounds.
+#     smd(x, treat, w), pooled_sd, smd_band, expand_cov   standardised mean difference helpers (03l).
+#     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
+#                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing
 # Writes  nothing
 # Run     not run on its own: source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))
 #         Tests: Rscript -e "testthat::test_file('pfpn_manuscript/tests/testthat/test_lib_nf_revision.R')"
-# Needs   base R only (testthat for the tests). No rm(): scripts source this file.
+# Needs   base R only for the seed and smd helpers (testthat for the tests); the ae_* helpers call dplyr, MatchIt,
+#         WeightIt and fixest with package prefixes. No rm(): scripts source this file.
 # ==============================================================================
 
 # Seed quantity in kg. Unit spellings differ by wave ("5 KG BAG", "5 kg bag",
@@ -79,5 +83,77 @@ seed_drop_message <- function(r, bounds, what = "the tier-1 models") {
          r$dropped_seed_out_of_range, " seed rate outside [", paste(bounds, collapse = ", "),
          "] kg/ha (set NA, decision B 2026-12-19), ", r$dropped_other_controls,
          " other controls (counted only when the seed rate is fine)")
+}
+
+# ---- Task 4: comparability of unfertilised (0N) and fertilised (>0N) plots (03l) ----------------------------
+# Standardised mean difference: (mean of x among treated - mean among controls) / pooled SD, where the means
+# are weighted by w (default 1) and the pooled SD sqrt((var_treated + var_controls) / 2) is UNWEIGHTED, so one
+# SD is used before and after balancing. treat is logical. Rows with NA in x, treat or w leave. NA if a group
+# has fewer than 2 rows. If the SD is 0 (x constant): 0 when the weighted means are equal, else +/-Inf.
+smd <- function(x, treat, w = 1) {
+  stopifnot(length(x) == length(treat), is.logical(treat))
+  w <- rep_len(w, length(x))
+  ok <- !is.na(x) & !is.na(treat) & !is.na(w)
+  x <- x[ok]; treat <- treat[ok]; w <- w[ok]
+  if (sum(treat) < 2 || sum(!treat) < 2) return(NA_real_)
+  sp <- sqrt((stats::var(x[treat]) + stats::var(x[!treat])) / 2)
+  dm <- sum(w[treat] * x[treat]) / sum(w[treat]) - sum(w[!treat] * x[!treat]) / sum(w[!treat])
+  if (sp == 0) return(if (isTRUE(all.equal(dm, 0))) 0 else sign(dm) * Inf)
+  dm / sp
+}
+# Pooled unweighted SD used by smd() (also to scale the within-EA coefficient).
+pooled_sd <- function(x, treat) {
+  ok <- !is.na(x) & !is.na(treat); x <- x[ok]; treat <- treat[ok]
+  if (sum(treat) < 2 || sum(!treat) < 2) return(NA_real_)
+  sqrt((stats::var(x[treat]) + stats::var(x[!treat])) / 2)
+}
+# Band of an SMD with the two cut-offs from config ae$smd_bands: |smd| < b1 similar, < b2 some, else different.
+smd_band <- function(s, bands) {
+  stopifnot(length(bands) == 2)
+  ifelse(is.na(s), NA_character_, ifelse(abs(s) < bands[1], "similar", ifelse(abs(s) < bands[2], "some", "different")))
+}
+# One 0/1 column per level of a factor or character; a logical gives one column "TRUE"; a numeric stays one
+# column named "".
+# Returns a named list of numeric vectors; NA stays NA in every column.
+expand_cov <- function(x) {
+  if (is.logical(x)) return(list(`TRUE` = as.numeric(x)))
+  if (is.numeric(x)) return(stats::setNames(list(as.numeric(x)), ""))
+  f <- if (is.factor(x)) droplevels(x) else factor(x)
+  out <- lapply(levels(f), function(l) ifelse(is.na(f), NA_real_, as.numeric(f == l)))
+  stats::setNames(out, levels(f))
+}
+
+# ---- Agronomic-efficiency (AE) sample and balancing, shared by 03_analyses.R (H5) and 03l ----------------------
+# Terms of the current balancing set (propensity score and entropy balancing).
+ae_terms_base <- c("log_area", "OM_used", "seed", "region")
+# Sole-maize cross-section plots with yield > 0, fertilised (L4) or unfertilised (N_kg == 0): treat = N_kg > 0.
+# cs = non-panel analysis plots (log_area added by the caller); covs = interim/survey_covariates.rds.
+# keep = columns of covs to join (must contain "seed": local / OPV / hybrid, a plot without a crop-module match
+# gets the hybrid flag of the compile, else local; owner 2026-12-15, comment C46).
+ae_sample <- function(cs, covs, keep = "seed") {
+  stopifnot("seed" %in% keep)
+  cs |>
+    dplyr::filter(sole, !is.na(yield), yield > 0, !is.na(area_ha), (N_kg == 0) | L4) |>
+    dplyr::mutate(treat = as.integer(N_kg > 0), N_rate0 = dplyr::if_else(treat == 1, N_rate, 0)) |>
+    dplyr::filter(!is.na(region), is.finite(log_area)) |>
+    dplyr::left_join(covs[, c("source", "hhid", "plot_id", keep)], by = c("source", "hhid", "plot_id"),
+                     relationship = "one-to-one") |>
+    dplyr::mutate(seed = factor(dplyr::coalesce(as.character(seed), dplyr::if_else(hybrid %in% TRUE, "hybrid", "local")),
+                                levels = c("local", "OPV", "hybrid")))
+}
+# Propensity-score nearest-neighbour matching (logit, caliper in SD of the logit, with replacement; pooled
+# runs match exactly on wave). dat has treat and the terms; returns the matchit object.
+ae_match <- function(dat, caliper_sd, pooled, terms = ae_terms_base) {
+  MatchIt::matchit(stats::reformulate(terms, response = "treat"), data = dat, method = "nearest", distance = "glm",
+                   caliper = caliper_sd, std.caliper = TRUE, exact = if (pooled) ~wave else NULL, replace = TRUE)
+}
+# Entropy balancing to the treated (ATT); pooled runs also balance wave. Returns the weightit object.
+ae_ebal <- function(dat, pooled, terms = ae_terms_base) {
+  WeightIt::weightit(stats::reformulate(c(terms, if (pooled) "factor(wave)"), response = "treat"),
+                     data = dat, method = "ebal", estimand = "ATT")
+}
+# Outcome model of H5: yield on N rate (slope = AE, kg grain per kg N), clustered by EA.
+ae_feols <- function(dat, wts) {
+  fixest::feols(yield ~ N_rate0 + log_area + OM_used + seed | wave + region, dat, weights = wts, cluster = ~ea_w)
 }
 # ------------------------------- END OF SCRIPT --------------------------------
