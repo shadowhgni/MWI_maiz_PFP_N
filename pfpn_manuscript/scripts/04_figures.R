@@ -389,8 +389,9 @@ f8_all <- sv |> dplyr::mutate(series = factor(as.character(series), f8_lev))
 f8_x   <- ggplot2::scale_x_continuous(limits = c(1993, 2024), breaks = seq(1995, 2024, 5), expand = ggplot2::expansion(c(0.01, 0.02)))
 f8_y   <- ggplot2::scale_y_continuous(breaks = seq(0, f8_ymax, 20), expand = ggplot2::expansion(c(0, 0.02)))
 f8_ylab <- ggplot2::labs(x = "Harvest year", y = expression("Agronomic efficiency of N (kg kg"^-1*")"))
-f8_scales <- list(ggplot2::scale_colour_manual(values = f8_col, name = NULL), ggplot2::scale_fill_manual(values = f8_col, name = NULL),
-                  ggplot2::scale_linetype_manual(values = f8_lt, name = NULL), ggplot2::scale_shape_manual(values = f8_sh, name = NULL, guide = "none"))
+f8_scales <- list(ggplot2::scale_colour_manual(values = f8_col, breaks = f8_lev, limits = f8_lev, name = NULL), ggplot2::scale_fill_manual(values = f8_col, name = NULL, guide = "none"),
+                  ggplot2::scale_linetype_manual(values = f8_lt, name = NULL, guide = "none"), ggplot2::scale_shape_manual(values = f8_sh, name = NULL, guide = "none"))
+f8_guide <- ggplot2::guides(colour = ggplot2::guide_legend(override.aes = list(shape = c(16, 17, 15, 18, NA, NA), linetype = unname(f8_lt), linewidth = 0.5, alpha = 1)))
 f8_theme <- theme_pub() + ggplot2::theme(legend.key.width = grid::unit(8, "mm"), legend.margin = ggplot2::margin(0, 0, 0, 0))
 f8_layers <- function(dat, lw = 0.5) c(
   list(ggplot2::geom_point(data = tp, ggplot2::aes(x = harvest_year, y = ae, colour = series), shape = 16, size = 0.8, alpha = 0.5, show.legend = FALSE)),
@@ -400,11 +401,11 @@ f8_layers <- function(dat, lw = 0.5) c(
   list(ggplot2::geom_ribbon(data = dat, ggplot2::aes(ymin = ci_low, ymax = ci_high, fill = series, group = series), alpha = 0.12, colour = NA),
        ggplot2::geom_line(data = dat, ggplot2::aes(colour = series, linetype = series), linewidth = lw),
        ggplot2::geom_point(data = dat, ggplot2::aes(colour = series, shape = series), size = 1.4)))
-f8_cc <- ggplot2::coord_cartesian(ylim = c(0, f8_ymax))
+f8_cc <- ggplot2::coord_cartesian(ylim = c(cfg$fig8_y_min, f8_ymax))
 # main version: one panel, six series
 g8 <- ggplot2::ggplot(f8_all, ggplot2::aes(year, estimate)) +
   ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3) +
-  f8_layers(f8_all) + f8_scales + f8_x + f8_y + f8_cc + f8_ylab + f8_theme +
+  f8_layers(f8_all) + f8_scales + f8_guide + f8_x + f8_y + f8_cc + f8_ylab + f8_theme +
   ggplot2::theme(legend.position = "right")
 f8_csv <- dplyr::bind_rows(
   sv |> dplyr::transmute(element = "survey estimate and 95% CI", series = as.character(series), year, value = estimate, ci_low, ci_high),
@@ -426,7 +427,7 @@ f8_layers_s <- function(dat, lw = 0.5) {
 g8s <- ggplot2::ggplot(f8_pan, ggplot2::aes(year, estimate)) +
   ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3) +
   f8_layers_s(f8_pan) + ggplot2::facet_wrap(~panel, nrow = 2) + f8_scales + f8_x + f8_y + f8_cc + f8_ylab + f8_theme +
-  ggplot2::guides(colour = ggplot2::guide_legend(nrow = 2, byrow = TRUE), linetype = ggplot2::guide_legend(nrow = 2, byrow = TRUE), fill = ggplot2::guide_legend(nrow = 2, byrow = TRUE)) +
+  ggplot2::guides(colour = ggplot2::guide_legend(nrow = 2, byrow = TRUE, override.aes = list(shape = c(16, 17, 15, 18, NA, NA), linetype = unname(f8_lt), linewidth = 0.5, alpha = 1))) +
   ggplot2::theme(legend.position = "bottom", panel.spacing = grid::unit(4, "mm"), legend.key.width = grid::unit(6, "mm"))
 dir.create(file.path(fig_dir, "supplement"), showWarnings = FALSE)
 save_fig(g8s, "Fig8_agronomic_efficiency_four_panels", h_mm = 120, data = f8_csv, dir = file.path(fig_dir, "supplement"))
