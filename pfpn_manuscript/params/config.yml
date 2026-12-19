@@ -152,7 +152,7 @@ rain2050:                           # 01g_rain_2050.R: CHC-CMIP6 daily precipita
   cache: pfpn_compiled/raw/covariates/chc_cmip6/2050_SSP245_delta_precip_MWI_JFM.tif
   bbox: [32.5, 36.0, -17.2, -9.3]   # lon min, lon max, lat min, lat max read from the global files (Malawi + margin)
   el_nino: [2016, 2024]             # season-end years with El Nino drought; the other rounds are "without El Nino"
-  use_placeholder: true             # owner 2026-12-14: CHC server unreachable -> 2050 uses TODAY's rainfall and the year trend to 2050; set false and re-run 01g, 03f, 04e when the download works
+  use_placeholder: false            # owner 2026-12-14: CHC server unreachable -> 2050 uses TODAY's rainfall and the year trend to 2050; set false and re-run 01g, 03f, 04e when the download works
 response:                           # 03f_response_curves.R: yield ~ N rate curves by area and rainfall scenario
   n_grid: [0, 150, 5]               # N rates (kg/ha): from, to, step
   cv_blocks: 10                     # k-means spatial blocks for the model choice (spatial cross-validation)

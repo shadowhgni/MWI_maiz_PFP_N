@@ -1,6 +1,6 @@
 wave,plots,rain_JFM,dekcv_JFM,rain_JFM_2050,dekcv_JFM_2050,pct_change_rain,factor_op
-2010,4000,685.512,0.502,685.512,0.502,0,none (placeholder: current rainfall)
-2013,2026,568.274,0.548,568.274,0.548,0,none (placeholder: current rainfall)
-2016,2972,545.279,0.412,545.279,0.412,0,none (placeholder: current rainfall)
-2019,2103,783.905,0.492,783.905,0.492,0,none (placeholder: current rainfall)
-2024,4121,578.968,0.546,578.968,0.546,0,none (placeholder: current rainfall)
+2010,4000,685.512,0.502,702.608,0.505,2.5,multiply
+2013,2026,568.274,0.548,580.117,0.543,2.1,multiply
+2016,2972,545.279,0.412,555.91,0.411,1.9,multiply
+2019,2103,783.905,0.492,801.031,0.494,2.2,multiply
+2024,4121,578.968,0.546,593.039,0.542,2.4,multiply
