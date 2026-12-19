@@ -79,7 +79,7 @@ log_err <- function(step, unit, msg) {
   utils::write.table(row, f, sep = ",", row.names = FALSE, col.names = !file.exists(f), append = file.exists(f))
 }
 set.seed(cfg$seed)
-source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # seed_rate_clean()
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # seed_rate_clean(), add_log_seed(), seed_drop_counts()
 t0 <- Sys.time()
 key <- c("source", "hhid", "plot_id")
 idx <- cfg$climate$main_index
@@ -110,13 +110,10 @@ d <- a |>
                 tillage = factor(tillage, levels = c("ridging", "conservation", "other")),
                 ea_lat = dplyr::if_else(clim_loc == "EA", lat, dlat),
                 ea_lon = dplyr::if_else(clim_loc == "EA", lon, dlon))
-# seed rate (owner decision B, 2026-12-19): area_ha must be > 0 for every L4 plot (stops otherwise);
-# rates outside cfg covariates: seed_rate_flag_kg_ha become NA (never capped or imputed)
-a_ok <- !is.na(d$area_ha) & d$area_ha > 0
-if (any(d$L4 %in% TRUE & !a_ok)) stop("area_ha is missing or not > 0 for ", sum(d$L4 %in% TRUE & !a_ok), " L4 plots: seed rate cannot be computed", call. = FALSE)
-d$seed_rate <- NA_real_
-d$seed_rate[a_ok] <- seed_rate_clean(d$seed_kg[a_ok], d$area_ha[a_ok], unlist(cfg$covariates$seed_rate_flag_kg_ha))
-d$log_seed <- log(d$seed_rate)
+# seed rate (owner decision B, 2026-12-19): add_log_seed() stops if area_ha is not > 0 for an L4 plot and sets rates
+# outside cfg covariates: seed_rate_flag_kg_ha to NA (never capped or imputed)
+bounds_seed <- unlist(cfg$covariates$seed_rate_flag_kg_ha)
+d <- add_log_seed(d, bounds_seed)
 to_km <- function(lon, lat) {
   ok <- !is.na(lon) & !is.na(lat); out <- matrix(NA_real_, length(lon), 2)
   v <- terra::project(terra::vect(cbind(lon[ok], lat[ok]), crs = "EPSG:4326"), cfg$climate$model$crs)
@@ -144,23 +141,11 @@ samp <- dplyr::bind_rows(
   cs2 |> dplyr::count(wave, name = "plots") |> dplyr::mutate(sample = "tier 2 controls complete (2013, 2019, 2024)"),
   pn1 |> dplyr::count(wave, name = "plots") |> dplyr::mutate(sample = "panel, tier 1 complete"))
 tab(samp, "C0_sample_controlled")
-# plots lost from the tier-1 models, per wave, split: seed not known (seed_kg NA) / seed rate out of range (set NA, decision B) /
-# another tier-1 control missing (only counted when the seed rate is fine)
-seed_state <- function(x) dplyr::case_when(is.na(x$seed_kg) ~ "unknown_seed", is.na(x$seed_rate) ~ "seed_out_of_range", .default = "seed_ok")
-lost_all <- cs |> dplyr::anti_join(cs1, by = key) |> dplyr::mutate(why = seed_state(dplyr::pick(dplyr::everything())))
-sd_tab <- cs |> dplyr::mutate(why = seed_state(dplyr::pick(dplyr::everything()))) |>
-  dplyr::summarise(L4_plots = dplyr::n(), dropped_unknown_seed = sum(why == "unknown_seed"), dropped_seed_out_of_range = sum(why == "seed_out_of_range"),
-                   .by = wave) |>
-  dplyr::left_join(lost_all |> dplyr::summarise(dropped_other_controls = sum(why == "seed_ok"), dropped_any = dplyr::n(), .by = wave), by = "wave", relationship = "one-to-one") |>
-  dplyr::mutate(dplyr::across(c(dropped_other_controls, dropped_any), ~ dplyr::coalesce(.x, 0L)),
-                tier1_plots = L4_plots - dropped_any, pct_seed_known = 100 * (1 - dropped_unknown_seed / L4_plots)) |>
-  dplyr::arrange(wave)
+# plots lost from the tier-1 models, per wave, split by cause (lib_nf_revision.R: seed_drop_counts)
+sd_tab <- seed_drop_counts(cs, c(t1, "X", "Y"), by = "wave") |> dplyr::rename(tier1_plots = kept)
 tab(sd_tab, "C0b_seed_drops")
 for (i in seq_len(nrow(sd_tab))) log_err("tier1_complete_case", sd_tab$wave[i],
-  paste0(sd_tab$dropped_any[i], " of ", sd_tab$L4_plots[i], " L4 plots out of the tier-1 models: ", sd_tab$dropped_unknown_seed[i], " unknown seed (seed_kg NA), ",
-         sd_tab$dropped_seed_out_of_range[i], " seed rate outside [", paste(unlist(cfg$covariates$seed_rate_flag_kg_ha), collapse = ", "),
-         "] kg/ha (set NA, decision B 2026-12-19), ", sd_tab$dropped_other_controls[i],
-         " other controls (planting date, location; counted only when the seed rate is fine); uncontrolled shown on the same plots"))
+  paste0(seed_drop_message(sd_tab[i, ], bounds_seed), "; uncontrolled shown on the same plots"))
 say("tier 1: ", nrow(cs1), " of ", nrow(cs), " L4 cross-section plots; tier 2: ", nrow(cs2), "; panel: ", nrow(pn1))
 
 # ---- helpers: contrasts of round effects ---------------------------------------------------------

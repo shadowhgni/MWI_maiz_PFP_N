@@ -74,7 +74,7 @@ log_err <- function(step, unit, msg) {
   utils::write.table(row, f, sep = ",", row.names = FALSE, col.names = !file.exists(f), append = file.exists(f))
 }
 set.seed(cfg$seed)
-source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # seed_rate_clean()
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # seed_rate_clean(), add_log_seed(), seed_drop_counts()
 t0 <- Sys.time()
 el <- function() round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1)
 pct <- function(x) 100 * (exp(x) - 1)
@@ -113,12 +113,7 @@ d <- a |>
   dplyr::left_join(dist_xy, by = "adm2", relationship = "many-to-one") |>
   dplyr::mutate(OM_used = dplyr::coalesce(as.logical(OM_used), FALSE), clim = .data[[idx]], clim2 = clim^2, gdd_100 = gdd / 100,
                 plant_period = factor(plant_period))
-# seed rate (owner decision B, 2026-12-19; same rule as 03c): area_ha must be > 0 for every L4 plot; rates outside
-# cfg covariates: seed_rate_flag_kg_ha become NA, so those plots leave this model too
-a_ok <- !is.na(d$area_ha) & d$area_ha > 0
-if (any(d$L4 %in% TRUE & !a_ok)) stop("area_ha is missing or not > 0 for ", sum(d$L4 %in% TRUE & !a_ok), " L4 plots: seed rate cannot be computed", call. = FALSE)
-d$log_seed <- NA_real_
-d$log_seed[a_ok] <- log(seed_rate_clean(d$seed_kg[a_ok], d$area_ha[a_ok], unlist(cfg$covariates$seed_rate_flag_kg_ha)))
+d <- add_log_seed(d, unlist(cfg$covariates$seed_rate_flag_kg_ha))   # decision B 2026-12-19: NA outside bounds; stops if L4 area_ha not > 0
 kd <- terra::crds(terra::project(terra::vect(cbind(d$dlon, d$dlat), crs = "EPSG:4326"), cfg$climate$model$crs), df = TRUE) / 1000
 stopifnot(nrow(kd) == nrow(d))
 d$X <- kd$x; d$Y <- kd$y
@@ -128,6 +123,8 @@ cs <- d |> dplyr::filter(!panel, L4)
 cc <- function(x, terms) x |> dplyr::filter(dplyr::if_all(dplyr::all_of(c(terms, "X", "Y")), ~ !is.na(.x))) |> dplyr::mutate(w = w_cs / mean(w_cs))
 cs1 <- cc(cs, t1_gdd); cs1b <- cc(cs, t1_nogdd)
 say("tier-1 sample ", nrow(cs1), " plots (", nrow(cs) - nrow(cs1), " of ", nrow(cs), " L4 cross-section plots lack a control); without GDD ", nrow(cs1b))
+sd_tab <- seed_drop_counts(cs, c(t1_gdd, "X", "Y"), by = "wave")   # by cause: unknown seed / seed out of range / other control
+for (i in seq_len(nrow(sd_tab))) log_err("tier1_complete_case", sd_tab$wave[i], seed_drop_message(sd_tab[i, ], unlist(cfg$covariates$seed_rate_flag_kg_ha), "03h tier 1"))
 miss_tab <- tibble::tibble(control = c("X", t1_gdd), plots_missing = vapply(c("X", t1_gdd), function(v) sum(is.na(cs[[v]])), 0))
 tab(miss_tab, "RV2_controls_missing")
 

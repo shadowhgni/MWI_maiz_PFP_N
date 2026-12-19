@@ -50,3 +50,20 @@ test_that("seed_rate_clean stops on a non-positive or missing area", {
   expect_error(seed_rate_clean(c(1, 2), c(1, 0), c(5, 100)), "area_ha")
   expect_error(seed_rate_clean(c(1, 2), c(1, NA), c(5, 100)), "area_ha")
 })
+
+test_that("add_log_seed sets log_seed, NA outside bounds, and checks bounds and L4 area", {
+  d <- data.frame(seed_kg = c(10, 1, NA, 3), area_ha = c(0.5, 1, 1, NA), L4 = c(TRUE, TRUE, TRUE, FALSE))
+  o <- add_log_seed(d, c(5, 100))
+  expect_equal(o$log_seed, c(log(20), NA, NA, NA)); expect_equal(o$seed_rate, c(20, NA, NA, NA))
+  expect_error(add_log_seed(d, 5), "length")
+  d$area_ha[1] <- 0; expect_error(add_log_seed(d, c(5, 100)), "area_ha")
+})
+test_that("seed_drop_counts splits drops by cause and wave", {
+  d <- data.frame(wave = c(1, 1, 1, 1, 2, 2), seed_kg = c(NA, 1, 10, 10, 10, 10), area_ha = 1,
+                  clim = c(1, 1, 1, NA, 1, 1), L4 = TRUE)
+  d <- add_log_seed(d, c(5, 100))
+  o <- seed_drop_counts(d, c("clim", "log_seed", "X0")[1:2])
+  expect_equal(o$dropped_unknown_seed, c(1, 0)); expect_equal(o$dropped_seed_out_of_range, c(1, 0))
+  expect_equal(o$dropped_other_controls, c(1, 0)); expect_equal(o$kept, c(1, 2)); expect_equal(o$dropped_any, c(3, 0))
+  expect_equal(o$pct_seed_known, c(75, 100))
+})

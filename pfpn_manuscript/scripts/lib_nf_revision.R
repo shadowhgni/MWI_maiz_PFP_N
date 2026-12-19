@@ -37,4 +37,47 @@ seed_rate_clean <- function(seed_kg, area_ha, bounds) {
   r[!is.na(r) & (r < bounds[1] | r > bounds[2])] <- NA_real_
   r
 }
+# Adds seed_rate and log_seed to a plot table d (columns seed_kg, area_ha, L4) by
+# seed_rate_clean(); area_ha must be > 0 for every L4 plot (stops otherwise).
+# Plots without a usable area (outside L4) get NA. Shared by 03c, 03d and 03h.
+add_log_seed <- function(d, bounds) {
+  stopifnot(length(bounds) == 2)
+  ok <- !is.na(d$area_ha) & d$area_ha > 0
+  if (any(d$L4 %in% TRUE & !ok)) stop("area_ha is missing or not > 0 for ", sum(d$L4 %in% TRUE & !ok),
+                                      " L4 plots: seed rate cannot be computed", call. = FALSE)
+  d$seed_rate <- NA_real_
+  d$seed_rate[ok] <- seed_rate_clean(d$seed_kg[ok], d$area_ha[ok], bounds)
+  d$log_seed <- log(d$seed_rate)
+  d
+}
+
+# Plots lost from a model, by cause and by wave (or another column). d has seed_kg and
+# seed_rate (add_log_seed); controls = every model term except log_seed plus "X", "Y".
+# Hierarchy: unknown_seed (seed_kg NA) > seed_out_of_range (rate set NA) > other controls
+# (only counted when the seed rate is fine). Returns one row per `by` value with
+# L4_plots (rows of d), dropped_unknown_seed, dropped_seed_out_of_range,
+# dropped_other_controls, dropped_any, kept, pct_seed_known.
+seed_drop_counts <- function(d, controls, by = "wave") {
+  stopifnot(length(controls) >= 1, by %in% names(d))
+  miss_other <- Reduce(`|`, lapply(setdiff(controls, "log_seed"), function(v) is.na(d[[v]])))
+  why <- ifelse(is.na(d$seed_kg), "unknown_seed", ifelse(is.na(d$seed_rate), "seed_out_of_range",
+                ifelse(miss_other, "other_controls", "kept")))
+  g <- d[[by]]
+  out <- do.call(rbind, lapply(sort(unique(g)), function(k) {
+    w <- why[g == k]
+    data.frame(k, L4_plots = length(w), dropped_unknown_seed = sum(w == "unknown_seed"),
+               dropped_seed_out_of_range = sum(w == "seed_out_of_range"), dropped_other_controls = sum(w == "other_controls"),
+               dropped_any = sum(w != "kept"), kept = sum(w == "kept"),
+               pct_seed_known = 100 * (1 - sum(w == "unknown_seed") / length(w)))
+  }))
+  names(out)[1] <- by
+  out
+}
+# One errors.csv message per row of seed_drop_counts(), the same wording in 03c, 03d and 03h.
+seed_drop_message <- function(r, bounds, what = "the tier-1 models") {
+  paste0(r$dropped_any, " of ", r$L4_plots, " L4 plots out of ", what, ": ", r$dropped_unknown_seed, " unknown seed (seed_kg NA), ",
+         r$dropped_seed_out_of_range, " seed rate outside [", paste(bounds, collapse = ", "),
+         "] kg/ha (set NA, decision B 2026-12-19), ", r$dropped_other_controls,
+         " other controls (counted only when the seed rate is fine)")
+}
 # ------------------------------- END OF SCRIPT --------------------------------

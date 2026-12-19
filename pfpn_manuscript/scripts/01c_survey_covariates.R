@@ -34,8 +34,10 @@
 #         quantity x ag_g04b unit, converted by seed_to_kg() in lib_nf_revision.R);
 #         NA if any maize row has no convertible unit. seed_kg_ha = seed_kg / area_ha
 #         is computed downstream. Seed rates below / above config
-#         covariates$seed_rate_flag_kg_ha are only COUNTED (tables/S_seed_rate_flags.csv),
-#         never cleaned here: the owner decides (decisions/2026-12-19_seed_rate_card.md).
+#         covariates$seed_rate_flag_kg_ha are only COUNTED here (tables/S_seed_rate_flags.csv).
+#         Owner decision B (DH, 2026-12-19, decisions/2026-12-19_seed_rate_card.md): rates
+#         outside the bounds are set to NA downstream, in 03c, 03d and 03h, through
+#         add_log_seed() in lib_nf_revision.R (never capped, never imputed).
 #       - weedings (ag_d39_1: complete weedings) and weeks_first_weeding (ag_d39_2):
 #         asked from 2013 on only.
 #       - soil_quality good / fair / poor (ag_d22; not asked in 2024), soil_type
