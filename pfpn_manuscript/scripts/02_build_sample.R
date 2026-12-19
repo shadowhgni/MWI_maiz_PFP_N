@@ -161,7 +161,7 @@ d <- d |>
     L3 = L2 & !is.na(pfp) & in_nwin,
     L4 = L3 & sole) |>
   dplyr::mutate(z = (log_pfp - stats::median(log_pfp[L4])) / stats::mad(log_pfp[L4]), .by = source) |>
-  dplyr::mutate(L5 = L4 & is.na(flag_area) & !flag_unshelled & abs(z) <= cfg$filters$outlier_mad_z,
+  dplyr::mutate(L5 = L4 & is.na(flag_area) & !flag_unshelled & !ox & abs(z) <= cfg$filters$outlier_mad_z,   # !ox is implied by !flag_unshelled; explicit (D10: B sits in L5)
                 pfp_L1 = dplyr::if_else(L1, h_label / N_kg, NA_real_),
                 pfp_L2 = dplyr::if_else(L2, harvest_kg / N_kg, NA_real_),
                 # sensitivity variants on the main sample (L4)
@@ -169,7 +169,12 @@ d <- d |>
                 in_nwin_gps = (N_kg / area_gps_only_ha) >= nw[1] & (N_kg / area_gps_only_ha) <= nw[2],
                 in_nwin_share = (N_kg / (area_ha * dplyr::coalesce(frac_share, 1))) >= nw[1] &
                                 (N_kg / (area_ha * dplyr::coalesce(frac_share, 1))) <= nw[2],
-                pfp_wball = harvest_kg_wball / N_kg, pfp_label = harvest_kg_label / N_kg)
+                pfp_wball = harvest_kg_wball / N_kg, pfp_label = harvest_kg_label / N_kg,
+                # ox-cart checks (D10): A = WB factor x ratio (old main), 150 / 250 kg grain per cart
+                pfp_oxA = harvest_kg_oxA / N_kg)
+for (k in unlist(cfg$harvest$oxcart_check_kg))                                  # pfp_ox150, pfp_ox250
+  d[[sprintf("pfp_ox%d", as.integer(k))]] <- d[[sprintf("harvest_kg_ox%d", as.integer(k))]] / d$N_kg
+stopifnot(is.logical(d$ox), !anyNA(d$ox))
 for (v in grep("^harvest_kg_sr[0-9]{3}$", names(d), value = TRUE))   # shelling-ratio rungs (H2r)
   d[[sub("harvest_kg_", "pfp_", v)]] <- d[[v]] / d$N_kg
 stopifnot(!anyDuplicated(d[c("source", "hhid", "plot_id")]))

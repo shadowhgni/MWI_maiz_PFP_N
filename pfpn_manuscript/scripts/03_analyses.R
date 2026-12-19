@@ -133,7 +133,7 @@ say("H3 variance decomposition done")
 rung_lab <- c(L1 = "L1 as compiled (label units only, any maize plot)",
               L2 = "L2 + harvest conversion (World Bank factors)",
               L3 = "L3 + measurement-error corrections on yield and N rate",
-              L4 = "L4 + sole maize only (main)",
+              L4 = "L4 + sole maize only (main; unshelled ox-cart = 200 kg grain per cart, D10)",
               L5 = "L5 + flagged plots and outliers dropped")
 lad_fit <- function(dat, yvar, wvar, fe, label, rung) {
   dat <- dat |> dplyr::mutate(.y = log(.data[[yvar]])) |> dplyr::filter(is.finite(.y))
@@ -157,11 +157,17 @@ sens <- list(
   list("S2 planted share used (P1 option b)", cs |> dplyr::filter(L2, sole, !is.na(pfp), in_nwin_share), "pfp"),
   list("S3 World Bank factors for all units (H1 a)", cs |> dplyr::filter(L4), "pfp_wball"),
   list("S4 label units only (H1 c)", cs |> dplyr::filter(L4), "pfp_label"),
-  list("S7 households with GPS only", cs |> dplyr::filter(L4, !is.na(lat)), "pfp"))
+  list("S7 households with GPS only", cs |> dplyr::filter(L4, !is.na(lat)), "pfp"),
+  # ox-cart checks (D10, owner 2026-12-19): same L4 plots, other grain per unshelled ox-cart
+  list("A World Bank ox-cart factor x shelling ratio", cs |> dplyr::filter(L4), "pfp_oxA"),
+  list(sprintf("%d kg grain per ox-cart", as.integer(cfg$harvest$oxcart_check_kg[[1]])), cs |> dplyr::filter(L4),
+       sprintf("pfp_ox%d", as.integer(cfg$harvest$oxcart_check_kg[[1]]))),
+  list(sprintf("%d kg grain per ox-cart", as.integer(cfg$harvest$oxcart_check_kg[[2]])), cs |> dplyr::filter(L4),
+       sprintf("pfp_ox%d", as.integer(cfg$harvest$oxcart_check_kg[[2]]))))
 for (s in sens) for (w in c(TRUE, FALSE))
   ladder[[length(ladder) + 1]] <- lad_fit(s[[2]], s[[3]], if (w) "w_cs" else NULL, FALSE, s[[1]], "S")
-# S6 / S8: robustness checks on unshelled maize (decision H2r-b, owner 2026-12-09: main stays 0.75 on all
-# plots; these samples are robustness only). Cross-sections and panel, weighted and unweighted.
+# S6 / S8: unshelled-maize checks (D10, owner 2026-12-19: main = all L4 plots with ox-carts at 200 kg grain; S8 = option B,
+# unshelled ox-cart harvests dropped; S6 = all unshelled dropped). Cross-sections and panel, weighted and unweighted.
 unsh_checks <- list(
   list("S6 unshelled harvests dropped", function(x) x |> dplyr::filter(L4, !flag_unshelled)),
   list("S8 unshelled ox-cart harvests dropped", function(x) x |> dplyr::filter(L4, !(flag_unshelled & unit_group %in% "ox-cart"))))

@@ -19,6 +19,7 @@
 
 cfg_cl <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
 ar_cl  <- cfg_cl$area_rules
+`%||%` <- function(a, b) if (is.null(a)) b else a
 # Sensitivity override (03b_shelling_sensitivity.R): PFPN_SHELLING_RATIO replaces the main shelling ratio
 if (nzchar(Sys.getenv("PFPN_SHELLING_RATIO"))) cfg_cl$harvest$shelling_ratio <- as.numeric(Sys.getenv("PFPN_SHELLING_RATIO"))
 
@@ -36,24 +37,48 @@ if (nzchar(Sys.getenv("PFPN_SHELLING_RATIO"))) cfg_cl$harvest$shelling_ratio <- 
 #         the H1 robustness variants (wb_all = H1 a, label only = H1 c).
 #         Robustness: one column harvest_kg_srNNN per ratio in
 #         cfg harvest$shelling_ratio_robust (NNN = 100 x ratio).
-apply_H1_H2 <- function(d) {
-  stopifnot(all(c("kg_label", "kg_wb", "cond") %in% names(d)))
-  r_main <- cfg_cl$harvest$shelling_ratio
-  stopifnot(is.numeric(r_main), r_main > 0, r_main <= 1)
+#
+# Owner decision D10 (2026-12-19, reverses D1): unshelled OX-CART harvests are
+#         converted at a fixed oxcart_kg of GRAIN per cart (config
+#         harvest$oxcart_grain_kg_per_cart = 200), in every region, whatever the
+#         shelling ratio. Other unshelled units keep cob kg x shelling ratio.
+#         Columns: harvest_kg = main (config harvest$main_sample_oxcart:
+#         fixed_grain = D, wb_factor = A, drop = B with NA for ox-carts);
+#         harvest_kg_oxA = old main (WB factor x ratio); harvest_kg_ox150 /
+#         harvest_kg_ox250 = checks at 150 / 250 kg per cart (config
+#         harvest$oxcart_check_kg); ox = unshelled ox-cart harvest (logical).
+#         The shelling-ratio rungs harvest_kg_srNNN keep ox-carts at oxcart_kg.
+# Needs d$unit_group and d$cond (asserted).
+apply_H1_H2 <- function(d, oxcart_kg = cfg_cl$harvest$oxcart_grain_kg_per_cart,
+                        ratio = cfg_cl$harvest$shelling_ratio,
+                        robust = cfg_cl$harvest$shelling_ratio_robust,
+                        main_ox = cfg_cl$harvest$main_sample_oxcart %||% "fixed_grain",
+                        check_kg = unlist(cfg_cl$harvest$oxcart_check_kg)) {
+  stopifnot(all(c("kg_label", "kg_wb", "cond", "unit_group", "harvest_qty") %in% names(d)))
+  stopifnot(is.numeric(ratio), ratio > 0, ratio <= 1, is.numeric(oxcart_kg), oxcart_kg > 0,
+            main_ox %in% c("fixed_grain", "wb_factor", "drop"))
+  ox <- d$cond %in% "U" & d$unit_group %in% "ox-cart"
   sr <- function(r) dplyr::if_else(d$cond %in% "U", r, 1)
   kg_cob <- dplyr::case_when(d$cond == "U" & !is.na(d$kg_wb) ~ d$kg_wb,
                              !is.na(d$kg_label)               ~ d$kg_label,
                              .default                         = d$kg_wb)
+  h_wb  <- d$harvest_qty * kg_cob * sr(ratio)                       # old main (A): WB factor x ratio for all
+  with_ox <- function(kg_per_cart) dplyr::if_else(ox, d$harvest_qty * kg_per_cart, h_wb)
+  h_main <- switch(main_ox, fixed_grain = with_ox(oxcart_kg), wb_factor = h_wb,
+                   drop = dplyr::if_else(ox, NA_real_, h_wb))
   out <- d |>
     dplyr::mutate(
-      kg_main          = kg_cob * sr(r_main),
-      harvest_kg       = harvest_qty * kg_main,
-      harvest_kg_label = harvest_qty * kg_label * sr(r_main),
-      harvest_kg_wball = harvest_qty * kg_wb * sr(r_main),
+      ox               = ox,
+      kg_main          = h_main / harvest_qty,
+      harvest_kg       = h_main,
+      harvest_kg_oxA   = h_wb,
+      harvest_kg_label = harvest_qty * kg_label * sr(ratio),
+      harvest_kg_wball = harvest_qty * kg_wb * sr(ratio),
       flag_unshelled   = cond == "U"
     )
-  for (r in cfg_cl$harvest$shelling_ratio_robust)
-    out[[sprintf("harvest_kg_sr%03d", round(100 * r))]] <- out$harvest_qty * kg_cob * sr(r)
+  for (k in check_kg) out[[sprintf("harvest_kg_ox%d", as.integer(k))]] <- with_ox(k)
+  for (r in robust)
+    out[[sprintf("harvest_kg_sr%03d", round(100 * r))]] <- dplyr::if_else(ox, d$harvest_qty * oxcart_kg, d$harvest_qty * kg_cob * sr(r))
   out
 }
 
@@ -69,12 +94,13 @@ apply_D1 <- function(d) {
   sum_na <- function(v) if (all(is.na(v))) NA_real_ else sum(v, na.rm = TRUE)
   d |>
     dplyr::summarise(
-      dplyr::across(c(harvest_kg, harvest_kg_label, harvest_kg_wball, dplyr::starts_with("harvest_kg_sr")), sum_na),
+      dplyr::across(c(harvest_kg, harvest_kg_label, harvest_kg_wball, dplyr::starts_with("harvest_kg_sr"), dplyr::starts_with("harvest_kg_ox")), sum_na),
+      ox = any(ox, na.rm = TRUE),
       n_records = dplyr::n(),
       flag_unshelled = any(flag_unshelled, na.rm = TRUE),
       hybrid = any(hybrid, na.rm = TRUE),
-      dplyr::across(-c(harvest_kg, harvest_kg_label, harvest_kg_wball, dplyr::starts_with("harvest_kg_sr"), n_records,
-                       flag_unshelled, hybrid, harvest_qty, kg_label, kg_wb, kg_main, cond, crop_label), dplyr::first),
+      dplyr::across(-c(harvest_kg, harvest_kg_label, harvest_kg_wball, dplyr::starts_with("harvest_kg_sr"), dplyr::starts_with("harvest_kg_ox"), n_records,
+                       ox, flag_unshelled, hybrid, harvest_qty, kg_label, kg_wb, kg_main, cond, crop_label), dplyr::first),
       .by = c(source, hhid, plot_id))
 }
 

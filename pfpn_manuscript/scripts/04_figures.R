@@ -230,11 +230,12 @@ lad <- tb("ladder_trend_verdicts.csv") |> dplyr::filter(weighted) |>
                 # short labels; full definitions are in the figure caption
                 label = dplyr::case_when(
                   startsWith(model, "L1") ~ "L1 (label units)", startsWith(model, "L2") ~ "L2 (+ conversion factors)",
-                  startsWith(model, "L3") ~ "L3 (+ error corrections)", startsWith(model, "L4") ~ "L4 (+ sole maize; main)",
+                  startsWith(model, "L3") ~ "L3 (+ error corrections)", startsWith(model, "L4") ~ "L4 (+ sole maize; main, 200 kg per ox-cart)",
                   startsWith(model, "L5") ~ "L5 (+ flags and outliers dropped)", startsWith(model, "S1") ~ "S1 (GPS area)",
                   startsWith(model, "S2") ~ "S2 (planted share)", startsWith(model, "S3") ~ "S3 (factors, all units)",
                   startsWith(model, "S4") ~ "S4 (label units)", startsWith(model, "S7") ~ "S7 (GPS households)",
-                  startsWith(model, "S6") ~ "S6 (no unshelled)", startsWith(model, "S8") ~ "S8 (no ox-cart cobs)",
+                  startsWith(model, "S6") ~ "S6 (no unshelled)", startsWith(model, "S8") ~ "S8 (no unshelled ox-cart; B)",
+                  startsWith(model, "A World Bank ox-cart") ~ "A (World Bank ox-cart factor)",
                   startsWith(model, "S5") ~ sub("^S5 shelling ratio ([0-9.]+).*$", "S5 (shelling \\1)", model),
                   .default = model),
                 grp = dplyr::case_when(rung %in% paste0("L", 1:5) ~ "Cumulative ladder",

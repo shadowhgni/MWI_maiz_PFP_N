@@ -11,3 +11,32 @@ test_that("seed_to_kg handles all bag sizes, case and spacing", {
   u <- c("2 kg bag", "3 KG BAG", "10 kg bag", "50 KG BAG", "gram", "GRAM", "kilogram", " Kilogram ", "OTHER (SPECIFY)", "")
   expect_equal(seed_to_kg(rep(1, length(u)), u), c(2, 3, 10, 50, 0.001, 0.001, 1, 1, NA, NA))
 })
+
+# ---- Task 2: ox-cart harvest = fixed grain per cart (D10) ----------------------
+source(here::here("pfpn_manuscript", "decisions", "pfpn_cleaning.R"))
+
+test_that("ox-cart harvest is 200 kg grain per cart at any shelling ratio", {
+  d <- data.frame(harvest_qty = c(2, 2), kg_label = NA_real_, kg_wb = c(682, 44.23),
+                  cond = c("U", "U"), unit_group = c("ox-cart", "50 kg bag"))
+  for (r in c(0.45, 0.77, 1)) {
+    out <- apply_H1_H2(d, oxcart_kg = 200, ratio = r, robust = numeric(0))
+    expect_equal(out$harvest_kg, c(400, 2 * 44.23 * r))
+    expect_equal(out$harvest_kg_oxA, c(2 * 682 * r, 2 * 44.23 * r))
+    expect_equal(out$harvest_kg_ox150, c(300, 2 * 44.23 * r))
+    expect_equal(out$harvest_kg_ox250, c(500, 2 * 44.23 * r))
+    expect_equal(out$ox, c(TRUE, FALSE))
+  }
+})
+
+test_that("shelling-ratio rungs keep ox-carts at 200 kg; main_ox modes A and B", {
+  d <- data.frame(harvest_qty = c(2, 2, 1), kg_label = NA_real_, kg_wb = c(682, 44.23, 50),
+                  cond = c("U", "U", "S"), unit_group = c("ox-cart", "50 kg bag", "50 kg bag"))
+  out <- apply_H1_H2(d, oxcart_kg = 200, ratio = 0.77, robust = c(0.6, 1))
+  expect_equal(out$harvest_kg_sr060, c(400, 2 * 44.23 * 0.6, 50))
+  expect_equal(out$harvest_kg_sr100, c(400, 2 * 44.23, 50))
+  a <- apply_H1_H2(d, oxcart_kg = 200, ratio = 0.77, robust = numeric(0), main_ox = "wb_factor")
+  expect_equal(a$harvest_kg, a$harvest_kg_oxA)
+  b <- apply_H1_H2(d, oxcart_kg = 200, ratio = 0.77, robust = numeric(0), main_ox = "drop")
+  expect_true(is.na(b$harvest_kg[1])); expect_false(anyNA(b$harvest_kg[2:3]))
+  expect_error(apply_H1_H2(d[, c("harvest_qty", "kg_label", "kg_wb", "cond")], 200, 0.77, numeric(0)))
+})
