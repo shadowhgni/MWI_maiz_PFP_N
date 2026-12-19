@@ -9,7 +9,7 @@
 
 D-G J M Hougni [co-authors to be confirmed]. DRAFT for internal review.
 
-This file contains Supplementary Note 1, Supplementary Figs. 1–19 and the titles of Supplementary Tables 1–56. The tables themselves are provided in the workbook Supplementary_Tables.xlsx, one sheet per table (sheet ST01 holds Supplementary Table 1, and so on). All tables are aggregates; none contains household identifiers or coordinates. Items are numbered in the order in which the main text first cites them.
+This file contains Supplementary Note 1, the Supplementary Figures and the titles of the Supplementary Tables. The tables themselves are provided in the workbook Supplementary_Tables.xlsx, one sheet per table (sheet ST01 holds Supplementary Table 1, and so on). All tables are aggregates; none contains household identifiers or coordinates. Items are numbered in the order in which the main text first cites them.
 
 # Supplementary Note
 
@@ -17,17 +17,19 @@ This file contains Supplementary Note 1, Supplementary Figs. 1–19 and the titl
 
 Plot area. GPS and farmer-reported areas were considered to disagree when they differed by more than a factor of 3. A yield was plausible when it lay between one-quarter and four times the reference yield, defined as the median GPS-based yield of the plots of the same survey data set (each wave of the cross-section and of the panel, nationally) whose two area measurements agreed (at least 10 such plots required). A recorded GPS area was tested for a unit confusion (square metres recorded as hectares or acres, and the reverse) and accepted as corrected when the corrected area lay within a factor of 2 of the reported area. Plot areas above 200 ha and yields above 12,000 kg ha^^−1^^ were set to missing.
 
-Harvest. World Bank conversion factors for the plot's region; the mean of the other regions where a region has no factor for a unit and condition (4 plot records). Shelling ratio for unshelled harvests: 0.77 kg grain kg^^−1^^ World Bank unshelled (cob) weight, the median of the 2022 Excellence in Agronomy crop cuts in Kasungu and Lilongwe, Malawi; robustness values 0.60, 0.85 and 1.00; full rebuilds for every ratio from 0.45 to 1.00 in steps of 0.05, and at 0.77.
+Harvest. World Bank conversion factors for the plot's region; the mean of the other regions where a region has no factor for a unit and condition (4 plot records). Shelling ratio for unshelled harvests other than ox-carts: {{shelling_ratio_main}} kg grain kg^^−1^^ World Bank unshelled (cob) weight, the median of the 2022 Excellence in Agronomy crop cuts in Kasungu and Lilongwe, Malawi; robustness values 0.60, 0.85 and 1.00; full rebuilds for every ratio from 0.45 to 1.00 in steps of 0.05, and at {{shelling_ratio_main}}. Unshelled ox-carts: {{oxcart_grain_kg_main}} kg of grain per cart in every region (main sample); checks with {{oxcart_check_kg_low}} and {{oxcart_check_kg_high}} kg per cart, with the World Bank factor times the shelling ratio, and without these harvests.
 
 Sample filters. N rate between 10 and 300 kg N ha^^−1^^. Robust outliers: |z| > 4 on log PFP-N within each survey wave, with z computed from the median and the median absolute deviation.
 
-Covariates. Plots planted from August onwards belong to the season ending the following year. Planting month in five classes (before November, November, December, January, February and later). Seed type in three classes (local or traditional, open-pollinated variety, hybrid). Durations from planting to harvest outside 60–300 days were set to missing.
+Covariates. Plots planted from August onwards belong to the season ending the following year. Planting month in five classes (before November, November, December, January, February and later). Seed type in three classes (local or traditional, open-pollinated variety, hybrid). Durations from planting to harvest outside 60–300 days were set to missing. Seed rates below {{seed_rate_min}} or above {{seed_rate_max}} kg ha^^−1^^ were set to missing (never capped or imputed); the plots concerned leave the models that use the seed rate.
 
 Weather. 0.1° grid (CHIRPS averaged in blocks of 2 × 2 cells; TerraClimate resampled by area-weighted averaging); baseline 1981–2020 for SPI, SPEI and rainfall anomalies; windows January–February, January–March and December–April (monthly indices), January–March and December–March (dekadal indices), January–March and November–April (aridity index); dry dekad: less than 20 mm.
 
 Spatial model. Projection WGS 84 / UTM zone 36S in km; mesh cutoff 10 km; spatial field located at the mean of each district's surveyed EA coordinates. Map of local trends: cells within 60 km of a field location and with at least 1% of their area under maize in MapSPAM (mean of the 2010, 2017 and 2020 releases).
 
-Agronomic efficiency. Propensity-score caliper 0.2 s.d. of the logit, matching with replacement; spatial designs restricted to the same region, district or 0.1° cell, or to 50 or 100 km. Production function: soil-carbon threshold by grid search between the 15th and 85th percentiles in steps of two percentiles; fixed thresholds of 10 and 20 g kg^^−1^^ as checks; 200 bootstrap resamples of EAs.
+Agronomic efficiency. Propensity-score caliper 0.2 s.d. of the logit, matching with replacement; entropy-balancing weights not trimmed; comparability bands |SMD| < {{smd_band_similar}} similar, ≥ {{smd_band_different}} different; extended balancing set used in a wave only if at least 50 unfertilized plots have every added variable; spatial designs restricted to the same region, district or 0.1° cell, or to 50 or 100 km. Production function: soil-carbon threshold by grid search between the 15th and 85th percentiles in steps of two percentiles; fixed thresholds of 10 and 20 g kg^^−1^^ as checks; 200 bootstrap resamples of EAs.
+
+Sources. Same sample rule for every source (maize, N rate 10–300 kg N ha^^−1^^, yield above zero, one value per plot); IHS plots near a source: EA within {{match_radius_km}} km of a site of that source in the same region, 2010–2019 waves; trial = data set × place × season; trial years with fewer than {{trial_year_min_n}} trials pooled into {{trial_year_bin_width}}-year windows. Fig. 1a: hexagons of {{fig1_hex_km}} km, hexagons with fewer than {{fig1_hex_min_eas}} EAs not shown.
 
 Weather re-test and random forest. Random forest with 500 trees, minimum node size 20, default number of candidate predictors per split, no depth limit and no tuning; 10 k-means spatial blocks; SHAP values on 1,500 randomly sampled plots. Bootstrap of medians and geometric means: 1,000 resamples of EAs. Random seed 20261208.
 
@@ -37,7 +39,7 @@ Weather re-test and random forest. Random forest with 500 trees, minimum node si
 
 [[FIG:figures/supplement/SR5_controlled_trend.png|165]]
 
-**[[SF#ctrl_trend]] | Change in PFP-N, yield and N rate relative to 2010, unadjusted and covariate-adjusted.** Change from 2010 (%, 95% CI) in each wave from a spatial model with wave effects and a spatial random field (equation (3); survey weights, *n* = 11,609 cross-section plots). Blue, unadjusted; orange, covariate-adjusted (January–March SPEI and its square, organic fertilizer, planting month and seed type). Crosses, reference wave; filled circles, CI excludes zero; open circles, CI includes zero. Per-year trends (least-squares slope through the wave effects; % per year, 95% CI), unadjusted and adjusted: PFP-N −2.17 (−2.50 to −1.85) and −2.23 (−2.60 to −1.86); yield −2.27 and −2.32 (−2.69 to −1.95); N rate −0.10 and −0.09 (−0.38 to +0.21).
+**[[SF#ctrl_trend]] | Change in PFP-N, yield and N rate relative to 2010, unadjusted and covariate-adjusted.** Change from 2010 (%, 95% CI) in each wave from a spatial model with wave effects and a spatial random field (equation (3); survey weights, *n* = {{ctrl_plots_c1}} cross-section plots). Blue, unadjusted; orange, covariate-adjusted (January–March SPEI and its square, organic fertilizer, planting month, seed type and log seed rate). Crosses, reference wave; filled circles, CI excludes zero; open circles, CI includes zero. Per-year trends (least-squares slope through the wave effects; % per year, 95% CI), unadjusted and adjusted: PFP-N {{ctrl_PFPN_unc}} ({{ctrl_PFPN_unc_lo}} to {{ctrl_PFPN_unc_hi}}) and {{ctrl_PFPN_t1}} ({{ctrl_PFPN_t1_lo}} to {{ctrl_PFPN_t1_hi}}); yield {{ctrl_Yield_unc}} ({{ctrl_Yield_unc_lo}} to {{ctrl_Yield_unc_hi}}) and {{ctrl_Yield_t1}} ({{ctrl_Yield_t1_lo}} to {{ctrl_Yield_t1_hi}}); N rate {{ctrl_Nrate_unc}} ({{ctrl_Nrate_unc_lo}} to {{ctrl_Nrate_unc_hi}}) and {{ctrl_Nrate_t1}} ({{ctrl_Nrate_t1_lo}} to {{ctrl_Nrate_t1_hi}}).
 
 [[FIG:figures/supplement/SR3_weather_retest.png|165]]
 
@@ -47,9 +49,13 @@ Weather re-test and random forest. Random forest with 500 trees, minimum node si
 
 **[[SF#rf_shap]] | Spatial random forest.** **a**, Mean absolute SHAP value of the 12 most important predictors of log PFP-N and log yield (random forest with projected coordinates, survey year, 18 weather indices and management covariates; 500 trees; SHAP values on 1,500 randomly sampled plots). **b**, Mean SHAP contribution (%) of the survey year and of all weather indices together, by survey wave.
 
+[[FIG:figures/supplement/Fig3_pfpn_by_wave_trend_lines.png|165]]
+
+**[[SF#pfp_by_wave]] | PFP-N by survey wave in Malawi and its regions, with fitted trends.** Survey-weighted geometric mean PFP-N with 95% CI for Malawi and its three regions (cross-sections, blue) and for the IHPS panel (orange, national only). Crosses, reference wave (2010); filled circles, waves whose difference from 2010 has a 95% CI that excludes zero; open circles, waves whose difference does not. Dashed lines with bands, fitted log-linear trends of the cross-sections (95% CI): Malawi {{reg_D_Malawi_PFPN}}% per year ({{reg_D_Malawi_PFPN_lo}} to {{reg_D_Malawi_PFPN_hi}}); North {{reg_D_North_PFPN}} ({{reg_D_North_PFPN_lo}} to {{reg_D_North_PFPN_hi}}); Central {{reg_D_Central_PFPN}} ({{reg_D_Central_PFPN_lo}} to {{reg_D_Central_PFPN_hi}}); South {{reg_D_South_PFPN}} ({{reg_D_South_PFPN_lo}} to {{reg_D_South_PFPN_hi}}); IHPS panel with household fixed effects {{h1_fe_w_PFPN}} ({{h1_fe_w_PFPN_lo}} to {{h1_fe_w_PFPN_hi}}). The 2016 and 2024 waves followed El Niño seasons. Cross-sections, *n* = {{L4_plots_cs}} plots; panel, *n* = {{L4_panel_plots_with_weight}} plots with a panel weight.
+
 [[FIG:figures/supplement/FigS6_yield_and_N_rate.png|165]]
 
-**[[SF#pfp_yield_n]] | PFP-N, yield and N rate by survey wave.** Survey-weighted geometric means with 95% CI for the cross-sections (blue; *n* = 11,622 plots) and the IHPS panel (orange; *n* = 3,563 plots).
+**[[SF#pfp_yield_n]] | PFP-N, yield and N rate by survey wave.** Survey-weighted geometric means with 95% CI for the cross-sections (blue; *n* = {{L4_plots_cs}} plots) and the IHPS panel (orange; *n* = {{L4_panel_plots_with_weight}} plots).
 
 [[FIG:figures/supplement/SR7_local_trend_regions.png|165]]
 
@@ -61,19 +67,19 @@ Weather re-test and random forest. Random forest with 500 trees, minimum node si
 
 [[FIG:figures/supplement/FigS3_shelling_ratio_evidence.png|120]]
 
-**[[SF#shelling_ratios]] | Shelling ratios measured in Malawi.** Distribution of the grain-to-cob weight ratio in the 2022 Excellence in Agronomy crop cuts in Kasungu and Lilongwe (five dehusked cobs per quadrant, fresh weights; *n* = 522 samples from 182 farms; blue, Kasungu; orange, Lilongwe). Solid line, median and main assumption (0.77); dotted line, ratio implied by the survey across all harvest units (0.46).
+**[[SF#shelling_ratios]] | Shelling ratios measured in Malawi.** Distribution of the grain-to-cob weight ratio in the 2022 Excellence in Agronomy crop cuts in Kasungu and Lilongwe (five dehusked cobs per quadrant, fresh weights; *n* = {{eia_shell_used}} samples from {{eia_shell_farms}} farms; blue, Kasungu; orange, Lilongwe). Solid line, median and main assumption ({{shelling_ratio_main}}); dotted line, ratio implied by the survey across all harvest units ({{implied_allunits}}; main sample, ox-carts at {{oxcart_grain_kg_main}} kg of grain per cart).
 
 [[FIG:figures/supplement/FigS4_shelling_sensitivity_full.png|165]]
 
-**[[SF#shelling_all]] | Trend in PFP-N against the shelling ratio.** Trend (% per year, 95% CI) with the sample rebuilt from raw data for each ratio, for cross-sections (weighted and unweighted) and the panel with household fixed effects, in three samples: all main-sample plots, unshelled ox-cart harvests removed, and all unshelled harvests removed. Filled symbols, CI excludes zero. Vertical line, main assumption (0.77).
+**[[SF#shelling_all]] | Trend in PFP-N against the shelling ratio.** Trend (% per year, 95% CI) with the sample rebuilt from raw data for each ratio applied to unshelled harvests other than ox-carts (ox-carts at {{oxcart_grain_kg_main}} kg of grain per cart), for cross-sections (weighted and unweighted) and the panel with household fixed effects, in three samples: all main-sample plots, unshelled ox-cart harvests removed, and all unshelled harvests removed. Filled symbols, CI excludes zero. Vertical line, main assumption ({{shelling_ratio_main}}).
 
 [[FIG:figures/supplement/FigS9_implied_ratio_by_unit.png|120]]
 
-**[[SF#implied_ratio]] | Grain per kilogram of World Bank cob weight implied by the survey, by harvest unit.** Estimates (95% CI) from a regression of log yield on an unshelled indicator with EA × wave fixed effects. Grey band, interquartile range of the ratios measured in Malawi (0.57–0.83); vertical line, main assumption (0.77). Units with fewer than 100 unshelled plots are omitted and reported in [[ST:implied_ratio]].
+**[[SF#implied_ratio]] | Grain per kilogram of World Bank cob weight implied by the survey, by harvest unit.** Estimates (95% CI) from a regression of log yield on an unshelled indicator with EA × wave fixed effects, main sample (ox-carts at {{oxcart_grain_kg_main}} kg of grain per cart). Grey band, interquartile range of the ratios measured in Malawi ({{eia_shell_q25}}–{{eia_shell_q75}}); vertical line, main assumption ({{shelling_ratio_main}}). Units with fewer than 100 unshelled plots are omitted and reported in [[ST:implied_ratio]].
 
 [[FIG:figures/supplement/FigS5_heaping.png|165]]
 
-**[[SF#heaping]] | Rounding of reported quantities.** Distribution of N applied (kg N per plot) and of converted harvest (kg grain per plot) on main-sample plots. Grey vertical lines, multiples of 11.5 kg N (one 50 kg bag of 23:21:0) and of 50 kg of grain.
+**[[SF#heaping]] | Rounding of reported quantities.** Distribution of N applied (kg N per plot) and of converted harvest (kg grain per plot) on main-sample plots. Grey vertical lines, multiples of 11.5 kg N (one 50 kg bag of 23:21:0) and of 50 kg of grain. Harvests converted from unshelled ox-carts ({{oxcart_grain_kg_main}} kg of grain per cart) are multiples of 50 kg by construction.
 
 [[FIG:figures/report/R23_1_fig7b_axes.png|165]]
 
@@ -81,7 +87,7 @@ Weather re-test and random forest. Random forest with 500 trees, minimum node si
 
 [[FIG:figures/supplement/SR1_yield_unfertilised.png|165]]
 
-**[[SF#yield_unfert]] | Yields of unfertilized and fertilized plots (log axis).** Distribution of maize yield (log scale) on sole-maize plots without N (grey) and on main-sample fertilized plots (blue), by survey wave; points and bars, median and interquartile range. Unfertilized plots, *n* = 4,991; fertilized plots, *n* = 11,622.
+**[[SF#yield_unfert]] | Yields of unfertilized and fertilized plots (log axis).** Distribution of maize yield (log scale) on sole-maize plots without N (grey) and on main-sample fertilized plots (blue), by survey wave; points and bars, median and interquartile range. Unfertilized plots, *n* = {{ae_controls}}; fertilized plots, *n* = {{ae_treated}}.
 
 [[FIG:figures/report/R23_4_yield_unfertilised_linear.png|165]]
 
@@ -89,19 +95,27 @@ Weather re-test and random forest. Random forest with 500 trees, minimum node si
 
 [[FIG:figures/supplement/FigS8_ae_balance.png|165]]
 
-**[[SF#ae_balance]] | Covariate balance for agronomic efficiency.** Absolute standardized mean difference between fertilized and unfertilized plots before (grey) and after (blue) propensity-score matching and entropy balancing, by survey wave. Dashed line, 0.1.
+**[[SF#ae_balance]] | Covariate balance for agronomic efficiency.** Absolute standardized mean difference between fertilized and unfertilized plots before (grey) and after (blue) propensity-score matching and entropy balancing, by survey wave. Dashed line, 0.1. Entropy-balancing weights were not trimmed.
 
 [[FIG:figures/supplement/SR2_ae_spatial.png|165]]
 
-**[[SF#ae_spatial]] | Agronomic efficiency with spatially restricted comparisons.** AE (95% CI) by survey wave and pooled, after propensity-score matching with comparison plots restricted to the same region, the same district, the same 0.1° cell, or a distance of 50 or 100 km, with soil organic carbon, clay and pH (0–5 cm) added to the propensity model. Distance-based designs exclude 2024, which has no EA coordinates.
+**[[SF#ae_spatial]] | Agronomic efficiency with spatially restricted comparisons.** AE (95% CI) by survey wave and pooled, after propensity-score matching with comparison plots restricted to the same region, the same district, the same 0.1° cell, or a distance of 50 or 100 km, with soil organic carbon, clay and pH (0–5 cm) added to the propensity model. Cell- and distance-based designs exclude 2024, which has no EA coordinates; for 2024 only {{aesp_2024_designs}} of the {{aesp_designs}} designs are estimated.
 
 [[FIG:figures/supplement/SR6_response_curves.png|165]]
 
-**[[SF#resp_curves]] | Predicted yield response to N in three areas.** **a**, Areas: survey plots within 60 km of Mzimba (North), Lilongwe (Central) and Zomba–Machinga (South). **b**, Predicted maize yield (kg ha^^−1^^) against N rate, mean over the area's plots (up to 400 per area), with 95% bands from 300 draws of the model. Model structure chosen among a spatial random forest and two spatial models by spatial-block cross-validation: sdmTMB with a spatial random field and a spatially varying N slope (district locations), fitted to log yield: log(yield) = b~~0~~ + b~~1~~N + b~~2~~N^^2^^ + c~~1~~R + c~~2~~R^^2^^ + c~~3~~CV + d~~1~~N×R + d~~2~~N×CV + seed type + organic fertilizer + log plot area + f*t*, where R is January–March rainfall, CV the coefficient of variation of its nine dekads and *t* the survey year (centred on 2017). Predictions are back-transformed per plot as exp(η + σ^^2^^/2) and then averaged. Solid lines, today: mean rainfall of the 2010, 2013 and 2019 seasons (blue, no El Niño) or of 2016 and 2024 (orange, El Niño), *t* at 2017. Dashed lines, 2050: the same rainfall and coefficients with the survey-year trend (−22% per decade) extended to 2050; projected 2050 rainfall was not yet available.
+**[[SF#resp_curves]] | Predicted yield response to N in three areas.** **a**, Areas: survey plots within 60 km of Mzimba (North), Lilongwe (Central) and Zomba–Machinga (South). **b**, Predicted maize yield (kg ha^^−1^^) against N rate, mean over the area's plots (up to 400 per area), with 95% bands from 300 draws of the model. Model structure chosen among a spatial random forest and two spatial models by spatial-block cross-validation: sdmTMB with a spatial random field and a spatially varying N slope (district locations), fitted to log yield: log(yield) = b~~0~~ + b~~1~~N + b~~2~~N^^2^^ + c~~1~~R + c~~2~~R^^2^^ + c~~3~~CV + d~~1~~N×R + d~~2~~N×CV + seed type + organic fertilizer + log plot area + f*t*, where R is January–March rainfall, CV the coefficient of variation of its nine dekads and *t* the survey year (centred on 2017). Predictions are back-transformed per plot as exp(η + σ^^2^^/2) and then averaged. Solid lines, today: mean rainfall of the 2010, 2013 and 2019 seasons (blue, no El Niño) or of 2016 and 2024 (orange, El Niño), *t* at 2017. Dashed lines, 2050: the same rainfall and coefficients with the survey-year trend ({{rc_trend_decade}}% per decade) extended to 2050; projected 2050 rainfall was not yet available.
 
 [[FIG:figures/report/R23_3_response_shapes.png|165]]
 
-**[[SF#resp_shapes]] | Predicted yield response to N for three response shapes.** Same areas, data and terms as [[SF:resp_curves]], for the quadratic response (as in [[SF:resp_curves]]), an exponential rise to a plateau, 1 − exp(−N/k) with k = 100 kg N ha^^−1^^, and a linear response with a plateau; today's rainfall without El Niño (blue) and with El Niño (orange); 95% bands. The exponential shape fitted best (AIC 35 lower than the quadratic) and the linear-plateau worst (AIC 47 higher than the quadratic). In all three shapes and areas, El Niño rainfall lowered the predicted yield without N by 40–70 kg ha^^−1^^ and left AE at 60 kg N ha^^−1^^ within 0.3 kg kg^^−1^^ of its value without El Niño.
+**[[SF#resp_shapes]] | Predicted yield response to N for three response shapes.** Same areas, data and terms as [[SF:resp_curves]], for the quadratic response (as in [[SF:resp_curves]]), an exponential rise to a plateau, 1 − exp(−N/k) with k = 100 kg N ha^^−1^^, and a linear response with a plateau; today's rainfall without El Niño (blue) and with El Niño (orange); 95% bands. The exponential shape fitted best (AIC {{shape_dAIC_quad}} lower than the quadratic) and the linear-plateau worst (AIC {{shape_dAIC_lp_vs_quad}} higher than the quadratic). In all three shapes and areas, El Niño rainfall lowered the predicted yield without N by {{shape_y0_min}}–{{shape_y0_max}} kg ha^^−1^^ and left AE at 60 kg N ha^^−1^^ within {{shape_ae_absmax}} kg kg^^−1^^ of its value without El Niño.
+
+[[FIG:figures/supplement/SR10_dumbbells_trials_2010on.png|165]]
+
+**[[SF#dumbbells_2010on]] | Sources against nearby national-survey plots, trials from 2010 on.** As Fig. 1b, with trials harvested before 2010 and trials without a harvest year left out, and the nearby IHS plots (EAs within {{match_radius_km}} km, same region, 2010–2019) recomputed from the sites of the remaining trials. Median N rate, yield and PFP-N with 95% CI. On-farm trials, {{near10_onfarm_plots}} plots; on-station trials, {{near10_onstation_plots}} plots.
+
+[[FIG:supplement/SR9_love_plot.png|165]]
+
+**[[SF#love_plot]] | Comparability of fertilized and unfertilized plots.** Standardized mean difference (SMD, fertilized minus unfertilized, divided by the pooled standard deviation) of each covariate, raw, within EA, after propensity-score matching and after entropy balancing, for 2010–2019 and 2024. Balancing set: plot area, organic manure, seed type and region; added plot variables: seed rate, number of weedings, weeks to first weeding, farmer-rated soil quality, soil type, erosion, slope and wetland (diagnostic only). Vertical lines, SMD = 0 and |SMD| = {{smd_band_similar}} and {{smd_band_different}}; points beyond the axis limits are drawn at the edge. The 2024 wave records neither soil quality nor soil type, and 2010 has no weeding question; within EA in 2024 means within district. Plots lacking a covariate leave only that covariate's SMD ({{cmp_missing_seed_1019}} plots without a seed rate in 2010–2019 and {{cmp_missing_seed_24}} in 2024).
 
 [[FIG:figures/supplement/FigS1_harvest_conversion_route.png|140]]
 
@@ -167,8 +181,6 @@ Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 
 [[ST#stoten_points]]. Points of the published Malawi series as reported in the text of the source article.
 
-[[ST#sources]]. PFP-N by data source.
-
 [[ST#pfp_windows]]. PFP-N (median and interquartile range) of national-survey and crop-cut plots within ±15% of each N rate, and of trials at their tested rates.
 
 [[ST#burke_type]]. Approximate agronomic efficiency and marginal product of N from a quadratic production function with a soil-carbon threshold and EA effects, in the style of Burke et al. (2022, World Development): by wave in the cross-sections and pooled within panel households, with 95% CI from 200 EA bootstrap resamples and the soil-carbon threshold.
@@ -177,7 +189,7 @@ Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 
 [[ST#stoten_zero]]. Straight line through the published Malawi series: slope, year at which it reaches zero response (95% interval from 10,000 draws of the line coefficients) and value predicted for 2024, for all seven points and without the earliest studies.
 
-[[ST#ae]]. Approximate agronomic efficiency of N in the surveys (three estimators, by wave and pooled; unfertilized plots as the zero-N counterfactual) and in trials.
+[[ST#ae]]. Approximate agronomic efficiency of N in the surveys (three estimators, by wave and pooled; unfertilized plots as the zero-N counterfactual).
 
 [[ST#ae_spatial]]. Agronomic efficiency under five spatial matching designs with soil covariates.
 
@@ -191,7 +203,7 @@ Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 
 [[ST#carob_studies]]. CAROB data sets for maize in Malawi used for trial agronomic efficiency and source comparisons: data set, title, authors, publication, design, on-farm or on-station, rows, fertilized and zero-N rows, licence.
 
-[[ST#oxcart_options]]. Unshelled ox-cart harvests: World Bank factors by region, plots by region and wave, and survey-weighted trends of PFP-N, yield and N rate by region under three options (A, main; B, unshelled ox-carts dropped; C, Central-Region factor replaced by the North/South factor).
+[[ST#oxcart_options]]. Unshelled ox-cart harvests: survey-weighted trends of PFP-N, yield and N rate by region under five options (D, {{oxcart_grain_kg_main}} kg of grain per cart, main; A, World Bank factor times the shelling ratio; B, unshelled ox-cart harvests dropped; {{oxcart_check_kg_low}} and {{oxcart_check_kg_high}} kg per cart), plots by region and wave, and grain per cart implied by same-EA neighbours by region.
 
 [[ST#burke_threshold]]. Production-function AE with the soil-carbon threshold estimated by grid search or fixed at 10 or 20 g kg^^−1^^.
 
@@ -228,3 +240,17 @@ Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 [[ST#ae_balance]]. Covariate balance for agronomic efficiency.
 
 [[ST#ae_spatial_balance]]. Covariate balance of the spatial matching designs.
+
+[[ST#sources_region]]. Table 1 by region: plots, sites, trials and median N rate, yield and PFP-N (95% CI) of each source, and of IHS plots within {{match_radius_km}} km of its sites in the same region.
+
+[[ST#dumbbells_2010on]]. Sources against IHS plots within {{match_radius_km}} km, with trials harvested before 2010 and undated trials left out (numbers behind [[SF:dumbbells_2010on]]).
+
+[[ST#matched_counts]]. IHS plots and EAs within {{match_radius_km}} km of each source's sites, same region, by survey wave.
+
+[[ST#seed_drops]]. Plots leaving the covariate-adjusted models, by wave: seed rate outside {{seed_rate_min}}–{{seed_rate_max}} kg ha^^−1^^ (set to missing), seed quantity not convertible to kilograms, another covariate missing.
+
+[[ST#ae_comparability]]. Standardized mean differences between fertilized and unfertilized plots, by covariate, stage and period (numbers behind [[SF:love_plot]]).
+
+[[ST#ae_extended]]. Approximate AE with seed rate, weedings, soil quality and erosion added to the balancing set, and with the original set on the same plots, by wave and pooled.
+
+[[ST#trial_ae]]. Agronomic efficiency in trials: median over all trials with a zero-N control and bootstrap 95% CI, numbers of dated and undated trials, years covered, by setting.

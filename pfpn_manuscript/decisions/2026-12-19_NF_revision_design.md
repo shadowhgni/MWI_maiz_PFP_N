@@ -1,7 +1,7 @@
 # NF manuscript revision, round of 2026-12-19: design
 
 Owner: DH. Written 2026-12-19 from the conversation of 17-19 December 2026.
-Status: approved by the owner (DH) on 2026-12-19. Nothing below is built yet.
+Status: approved by the owner (DH) on 2026-12-19. Built 2026-12-19 (tasks 1-9): pipeline rerun on the 200 kg ox-cart sample; manuscript and SI with tracked changes in drafts/2026-12-19_12h.NF_analysis_PFPN_Malawi.docx and drafts/2026-12-19_12h.NF_analysis_PFPN_Malawi_SI.docx; numbers from tables/text_numbers.csv.
 Scope: the Nature Food manuscript (`drafts/NF_analysis_PFPN_Malawi*`) and the owner's personal report.
 The two CGSpace reports are frozen (sent to internal review): nothing here changes them.
 

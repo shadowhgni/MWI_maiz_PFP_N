@@ -15,7 +15,15 @@ What it does
       (sections counted as main text); "# ", "## ", "### " headings; blank-line separated
       paragraphs; "- " bullets; "1. " numbered items (one per line); pipe tables (first row = header); **bold**, *italic*;
       citations [@key] or [@key1; @key2], narrative [@!key] -> "Burke et al. (2022b)"; figures [[FIG:relative/path.png|width_mm]];
-      a line "\\newpage" for a page break; a line "[[REFERENCES]]" where the list goes.
+      a line "\\newpage" for a page break; a line "[[REFERENCES]]" where the list goes;
+      numbers as {{name}}: replaced by the column `text` of tables/text_numbers.csv (06_text_numbers.R),
+      so that no number of the results is typed by hand (a name missing from the table stops the build).
+    Tracked changes (added 2026-12-19)
+      --track BASE.docx writes the new file as BASE.docx with every difference shown as a Word tracked
+      change (insertions and deletions, author --author, dated today), so the owner can accept or reject
+      each change. Paragraphs are aligned on their text; inside a changed paragraph the words are compared.
+      Figures whose picture changed appear as the old picture deleted and the new one inserted. Formatting
+      changes are not tracked. BASE is read only (if it is open in Word, copy it first and pass the copy).
     References come from params/references_crossref.csv (07_check_references.py). A key that
     is missing, or whose DOI Crossref did not find and that has no fallback citation, stops
     the build.
@@ -26,13 +34,22 @@ Run     from the project root (PFP_N_MWI/):
             python pfpn_manuscript/scripts/08_build_docx.py NF_analysis_PFPN_Malawi
         or, to write a dated copy and never overwrite an existing file:
             python pfpn_manuscript/scripts/08_build_docx.py NF_analysis_PFPN_Malawi:2026-12-13.NF_analysis_PFPN_Malawi
+        or, with tracked changes against the owner's last version:
+            python pfpn_manuscript/scripts/08_build_docx.py NF_analysis_PFPN_Malawi:2026-12-19_12h.NF_analysis_PFPN_Malawi \
+                --track pfpn_manuscript/drafts/2026-12-15_21h.NF_analysis_PFPN_Malawi.docx --author "Claude (AI assistant)"
 Needs   Python 3.9+, python-docx (pip install python-docx).
 """
+import copy
 import csv
+import datetime
+import difflib
+import hashlib
 import html
+import io
 import pathlib
 import re
 import sys
+import tempfile
 
 import docx
 from docx.enum.text import WD_BREAK
@@ -408,11 +425,30 @@ def number_supplement(body, mode):
     return pat.sub(lambda m: f"{SUPP_KIND[m.group(1)]} {num[(m.group(1), m.group(3))]}", body)
 
 
+# ---------------------------------------------------------------- numbers from tables/text_numbers.csv
+NUMBERS = MS / "tables" / "text_numbers.csv"
+
+
+def fill_numbers(src):
+    """{{name}} -> the printed form (column `text`) of that name in tables/text_numbers.csv. Stops on unknown names."""
+    names = set(re.findall(r"\{\{([\w.\-]+)\}\}", src))
+    if not names:
+        return src
+    if not NUMBERS.exists():
+        raise SystemExit(f"{NUMBERS} missing: run 06_text_numbers.R first")
+    tab = {r["name"]: r["text"] for r in csv.DictReader(NUMBERS.open(encoding="utf-8"))}
+    missing = sorted(names - set(tab))
+    if missing:
+        raise SystemExit("numbers not in tables/text_numbers.csv: " + ", ".join(missing))
+    print(f"numbers filled from text_numbers.csv: {len(names)} names")
+    return re.sub(r"\{\{([\w.\-]+)\}\}", lambda m: tab[m.group(1)], src)
+
+
 # ---------------------------------------------------------------- build
 def build(name, out_name=None, out_path=None):
     """out_path (optional): write the docx there instead of drafts/<out_name>.docx (used by 10_sfp_report.py
     for an intermediate body file); refuses to overwrite as well."""
-    src = (MS / "drafts" / "src" / f"{name}.md").read_text(encoding="utf-8")
+    src = fill_numbers((MS / "drafts" / "src" / f"{name}.md").read_text(encoding="utf-8"))
     meta = dict(re.findall(r"^% (\w+): (.*)$", src, flags=re.M))
     style = meta.get("style", "nature")
     body = re.sub(r"^%.*\n", "", src, flags=re.M)
@@ -555,8 +591,259 @@ def build(name, out_name=None, out_path=None):
     print(f"references cited: {len(order)}")
 
 
+# ---------------------------------------------------------------- tracked changes against a base docx
+W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+
+
+class Tracker:
+    def __init__(self, base, new, author, date):
+        self.base, self.new, self.author, self.date = base, new, author, date
+        self.next_id = 9000
+
+    def mark(self, tag):
+        el = OxmlElement(tag)
+        el.set(qn("w:id"), str(self.next_id)); self.next_id += 1
+        el.set(qn("w:author"), self.author); el.set(qn("w:date"), self.date)
+        return el
+
+    # --- element signatures
+    @staticmethod
+    def text(el):
+        return "".join(t.text or "" for t in el.iter(qn("w:t")))
+
+    def sig(self, el, doc):
+        if el.tag == qn("w:tbl"):
+            return "TBL:" + "|".join(self.text(p) for p in el.iter(qn("w:p")))
+        pics = []
+        for b in el.iter("{http://schemas.openxmlformats.org/drawingml/2006/main}blip"):
+            rid = b.get(f"{{{R_NS}}}embed")
+            pics.append(hashlib.md5(doc.part.related_parts[rid].blob).hexdigest()[:10])
+        brk = "BR" if any(x.get(qn("w:type")) == "page" for x in el.iter(qn("w:br"))) else ""
+        sty = el.find(qn("w:pPr") + "/" + qn("w:pStyle"))
+        return f"P:{sty.get(qn('w:val')) if sty is not None else ''}:{brk}:{','.join(pics)}:" + self.text(el)
+
+    @staticmethod
+    def plain(el):
+        """a paragraph made only of text runs (no drawing, break, field, hyperlink): can be compared word by word"""
+        if el.tag != qn("w:p"):
+            return False
+        for ch in el:
+            if ch.tag == qn("w:pPr"):
+                continue
+            if ch.tag != qn("w:r"):
+                return False
+            for x in ch:
+                if x.tag not in (qn("w:rPr"), qn("w:t")):
+                    return False
+        return True
+
+    # --- whole elements
+    def _wrap_runs(self, el, kind):
+        for r in list(el.iter(qn("w:r"))):
+            parent = r.getparent()
+            if parent.tag in (qn("w:ins"), qn("w:del")):
+                continue
+            if kind == "del":
+                for t in r.iter(qn("w:t")):
+                    t.tag = qn("w:delText")
+                for t in r.iter(qn("w:instrText")):
+                    t.tag = qn("w:delInstrText")
+            m = self.mark(f"w:{kind}")
+            parent.replace(r, m); m.append(r)
+        for p in el.iter(qn("w:p")):
+            ppr = p.find(qn("w:pPr"))
+            if ppr is None:
+                ppr = OxmlElement("w:pPr"); p.insert(0, ppr)
+            rpr = ppr.find(qn("w:rPr"))
+            if rpr is None:
+                rpr = OxmlElement("w:rPr"); ppr.append(rpr)   # rPr is the last child of pPr (sectPr aside)
+            rpr.insert(0, self.mark(f"w:{kind}"))
+        if kind == "ins":
+            for tr in el.iter(qn("w:tr")):
+                trpr = tr.find(qn("w:trPr"))
+                if trpr is None:
+                    trpr = OxmlElement("w:trPr")
+                    tblpr = tr.find(qn("w:tblPrEx"))
+                    tr.insert(1 if tblpr is not None else 0, trpr)
+                trpr.append(self.mark("w:ins"))
+        return el
+
+    def deleted(self, el):
+        return self._wrap_runs(copy.deepcopy(el), "del")
+
+    def inserted(self, el):
+        el = copy.deepcopy(el)
+        for b in el.iter("{http://schemas.openxmlformats.org/drawingml/2006/main}blip"):
+            blob = self.new.part.related_parts[b.get(f"{{{R_NS}}}embed")].blob
+            rid, _ = self.base.part.get_or_add_image(io.BytesIO(blob))
+            b.set(f"{{{R_NS}}}embed", rid)
+        return self._wrap_runs(el, "ins")
+
+    # --- word-level diff of two plain paragraphs
+    @staticmethod
+    def tokens(p):
+        out = []
+        for r in p.findall(qn("w:r")):
+            rpr = r.find(qn("w:rPr"))
+            t = "".join(x.text or "" for x in r.findall(qn("w:t")))
+            for tok in re.findall(r"\s+|[^\s]+", t):
+                out.append((tok, rpr))
+        return out
+
+    def run(self, text, rpr, deleted=False):
+        r = OxmlElement("w:r")
+        if rpr is not None:
+            r.append(copy.deepcopy(rpr))
+        t = OxmlElement("w:delText" if deleted else "w:t")
+        t.text = text
+        t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+        r.append(t)
+        return r
+
+    def emit(self, p, toks, kind):
+        """append tokens grouped into runs of equal formatting; kind None / 'ins' / 'del'"""
+        groups = []
+        for tok, rpr in toks:
+            key = None if rpr is None else rpr.xml
+            if groups and groups[-1][0] == key:
+                groups[-1][2].append(tok)
+            else:
+                groups.append((key, rpr, [tok]))
+        if not groups:
+            return
+        holder = p if kind is None else self.mark(f"w:{kind}")
+        for _, rpr, ts in groups:
+            holder.append(self.run("".join(ts), rpr, deleted=(kind == "del")))
+        if kind is not None:
+            p.append(holder)
+
+    def merged(self, old, new):
+        p = OxmlElement("w:p")
+        ppr = new.find(qn("w:pPr"))
+        if ppr is not None:
+            p.append(copy.deepcopy(ppr))
+        a, b = self.tokens(old), self.tokens(new)
+        sm = difflib.SequenceMatcher(None, [t for t, _ in a], [t for t, _ in b], autojunk=False)
+        for op, i1, i2, j1, j2 in sm.get_opcodes():
+            if op == "equal":
+                self.emit(p, b[j1:j2], None)
+            else:
+                if i2 > i1:
+                    self.emit(p, a[i1:i2], "del")
+                if j2 > j1:
+                    self.emit(p, b[j1:j2], "ins")
+        return p
+
+    # --- alignment inside a changed block: pair similar plain paragraphs, in order
+    def align(self, olds, news):
+        n, m = len(olds), len(news)
+        ot = [self.text(e) if self.plain(e) else None for e in olds]
+        nt = [self.text(e) if self.plain(e) else None for e in news]
+
+        def score(i, j):
+            if ot[i] is None or nt[j] is None or not ot[i].strip() or not nt[j].strip():
+                return 0.0
+            sm = difflib.SequenceMatcher(None, ot[i], nt[j], autojunk=False)
+            if sm.real_quick_ratio() < 0.45 or sm.quick_ratio() < 0.45:
+                return 0.0
+            r = sm.ratio()
+            return r if r >= 0.45 else 0.0
+        # dynamic programme: maximise the summed similarity of an order-preserving pairing
+        S = [[0.0] * (m + 1) for _ in range(n + 1)]
+        B = [[None] * (m + 1) for _ in range(n + 1)]
+        for i in range(n - 1, -1, -1):
+            for j in range(m - 1, -1, -1):
+                best, how = S[i + 1][j], "d"
+                if S[i][j + 1] > best:
+                    best, how = S[i][j + 1], "i"
+                sc = score(i, j)
+                if sc > 0 and sc + S[i + 1][j + 1] > best:
+                    best, how = sc + S[i + 1][j + 1], "p"
+                S[i][j], B[i][j] = best, how
+        i = j = 0
+        out = []
+        while i < n or j < m:
+            if i == n:
+                out.append(("i", None, news[j])); j += 1
+            elif j == m:
+                out.append(("d", olds[i], None)); i += 1
+            else:
+                how = B[i][j]
+                if how == "p":
+                    out.append(("p", olds[i], news[j])); i += 1; j += 1
+                elif how == "d":
+                    out.append(("d", olds[i], None)); i += 1
+                else:
+                    out.append(("i", None, news[j])); j += 1
+        return out
+
+    def run_all(self):
+        bb, nb = self.base.element.body, self.new.element.body
+        olds = [e for e in bb if e.tag != qn("w:sectPr")]
+        news = [e for e in nb if e.tag != qn("w:sectPr")]
+        so = [self.sig(e, self.base) for e in olds]
+        sn = [self.sig(e, self.new) for e in news]
+        sm = difflib.SequenceMatcher(None, so, sn, autojunk=False)
+        result, stats = [], {"kept": 0, "edited": 0, "deleted": 0, "inserted": 0}
+        for op, i1, i2, j1, j2 in sm.get_opcodes():
+            if op == "equal":
+                result.extend(olds[i1:i2]); stats["kept"] += i2 - i1
+                continue
+            for how, o, n in self.align(olds[i1:i2], news[j1:j2]):
+                if how == "p":
+                    result.append(self.merged(o, n)); stats["edited"] += 1
+                elif how == "d":
+                    result.append(self.deleted(o)); stats["deleted"] += 1
+                else:
+                    result.append(self.inserted(n)); stats["inserted"] += 1
+        sect = bb.find(qn("w:sectPr"))
+        for e in list(bb):
+            if e is not sect:
+                bb.remove(e)
+        for e in result:
+            if sect is not None:
+                sect.addprevious(e)
+            else:
+                bb.append(e)
+        # drawing ids must be unique in the document
+        for k, dp in enumerate(bb.iter("{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}docPr"), 1):
+            dp.set("id", str(k))
+        return stats
+
+
+def track(base_path, new_path, out_path, author):
+    base, new = docx.Document(str(base_path)), docx.Document(str(new_path))
+    date = datetime.datetime.now().replace(microsecond=0).isoformat() + "Z"
+    tr = Tracker(base, new, author, date)
+    st = tr.run_all()
+    out = pathlib.Path(out_path)
+    if out.exists():
+        raise SystemExit(f"{out} exists: choose another output name")
+    base.save(str(out))
+    print(f"tracked changes against {base_path}: {st}; ins/del marks: {tr.next_id - 9000}")
+    print(f"written {out}")
+
+
 if __name__ == "__main__":
-    # an argument "src:out" reads drafts/src/<src>.md and writes drafts/<out>.docx (e.g. a dated copy)
-    for nm in sys.argv[1:] or ["NF_analysis_PFPN_Malawi"]:
+    # an argument "src:out" reads drafts/src/<src>.md and writes drafts/<out>.docx (e.g. a dated copy);
+    # "--track BASE.docx" (one src:out only) writes the new file as tracked changes against BASE.docx
+    args, base_docx, author = list(sys.argv[1:]), None, "Claude (AI assistant)"
+    if "--track" in args:
+        k = args.index("--track"); base_docx = pathlib.Path(args[k + 1]); del args[k:k + 2]
+    if "--author" in args:
+        k = args.index("--author"); author = args[k + 1]; del args[k:k + 2]
+    for nm in args or ["NF_analysis_PFPN_Malawi"]:
         src, _, outn = nm.partition(":")
-        build(src, outn or None)
+        if base_docx is None:
+            build(src, outn or None)
+            continue
+        if not outn:
+            raise SystemExit("--track needs src:out (a new output name)")
+        out = MS / "drafts" / f"{outn}.docx"
+        if out.exists():
+            raise SystemExit(f"{out} exists: choose another output name")
+        with tempfile.TemporaryDirectory() as td:
+            tmp = pathlib.Path(td) / "clean.docx"
+            build(src, out_path=tmp)
+            track(base_docx, tmp, out, author)

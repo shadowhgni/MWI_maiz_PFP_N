@@ -1,60 +1,1051 @@
-name,value,note
-plots_all_maize_with_harvest,63820,"all LSMS/IHPS maize plots with a harvest, 10 sources"
-plots_L1,35302,
-plots_L2,41152,
-plots_L3,38495,
-plots_L4,15222,
-plots_L5,12236,
-L4_plots_cs,11646,
-L4_households_cs,9929,
-L4_eas_cs,2288,
-L4_districts_cs,28,
-L4_plots_cs_2010,3291,
-L4_unshelled_pct_cs_2010,29,
-L4_oxcart_unshelled_pct_cs_2010,25.2,
-L4_plots_cs_2013,1387,
-L4_unshelled_pct_cs_2013,31.1,
-L4_oxcart_unshelled_pct_cs_2013,30.4,
-L4_plots_cs_2016,2118,
-L4_unshelled_pct_cs_2016,18,
-L4_oxcart_unshelled_pct_cs_2016,13.6,
-L4_plots_cs_2019,1509,
-L4_unshelled_pct_cs_2019,8.9,
-L4_oxcart_unshelled_pct_cs_2019,7,
-L4_plots_cs_2024,3341,
-L4_unshelled_pct_cs_2024,6.6,
-L4_oxcart_unshelled_pct_cs_2024,2.5,
-L4_plots_panel,3576,
-L4_households_panel,2843,
-L4_eas_panel,469,
-L4_districts_panel,27,
-L4_panel_lineages,1256,IHPS household lineages (2010 case_id)
-L4_panel_plots_with_weight,3354,
-L4_plots_panel_2010,709,
-L4_unshelled_pct_panel_2010,27.6,
-L4_oxcart_unshelled_pct_panel_2010,22.6,
-L4_plots_panel_2013,639,
-L4_unshelled_pct_panel_2013,34,
-L4_oxcart_unshelled_pct_panel_2013,33.3,
-L4_plots_panel_2016,854,
-L4_unshelled_pct_panel_2016,19.6,
-L4_oxcart_unshelled_pct_panel_2016,13.2,
-L4_plots_panel_2019,594,
-L4_unshelled_pct_panel_2019,11.8,
-L4_oxcart_unshelled_pct_panel_2019,9.3,
-L4_plots_panel_2024,780,
-L4_unshelled_pct_panel_2024,6.4,
-L4_oxcart_unshelled_pct_panel_2024,3.8,
-L4_unshelled_pct_all,18.5,
-L4_unshelled_oxcart_share_of_unshelled_pct,81.4,
-L4_gps_area_pct,89.5,plots with a GPS area
-L4_hybrid_pct,61.5,
-L4_manure_pct,19.8,
-L4_median_N_rate,60.5,kg N per ha
-L4_median_yield,1098,kg per ha
-L4_median_pfp,18.1,kg grain per kg N
-L4_median_area_ha,0.37,
-L4_N_multiple_11.5_pct,58.4,N kg exact multiple of 11.5
-L4_harvest_multiple_50_pct,84,harvest kg exact multiple of 50 (after conversion)
-shelling_ratio_main,0.77,
-waves,"2010, 2013, 2016, 2019, 2024",
+name,value,text,note
+plots_all_maize_with_harvest,63820,"63,820","all LSMS/IHPS maize plots with a harvest, 10 sources"
+plots_L1,35302,"35,302",
+plots_L2,41152,"41,152",
+plots_L3,38495,"38,495",
+plots_L4,15222,"15,222",
+plots_L5,12236,"12,236",
+L4_plots_cs,11646,"11,646",
+L4_households_cs,9929,"9,929",
+L4_eas_cs,2288,"2,288",
+L4_districts_cs,28,28,
+L4_plots_cs_2010,3291,"3,291",
+L4_unshelled_pct_cs_2010,29,29,
+L4_oxcart_unshelled_pct_cs_2010,25.2,25.2,
+L4_plots_cs_2013,1387,"1,387",
+L4_unshelled_pct_cs_2013,31.1,31,
+L4_oxcart_unshelled_pct_cs_2013,30.4,30.4,
+L4_plots_cs_2016,2118,"2,118",
+L4_unshelled_pct_cs_2016,18,18,
+L4_oxcart_unshelled_pct_cs_2016,13.6,13.6,
+L4_plots_cs_2019,1509,"1,509",
+L4_unshelled_pct_cs_2019,8.9,9,
+L4_oxcart_unshelled_pct_cs_2019,7,7,
+L4_plots_cs_2024,3341,"3,341",
+L4_unshelled_pct_cs_2024,6.6,7,
+L4_oxcart_unshelled_pct_cs_2024,2.5,2.5,
+L4_plots_panel,3576,"3,576",
+L4_households_panel,2843,"2,843",
+L4_eas_panel,469,469,
+L4_districts_panel,27,27,
+L4_panel_lineages,1256,"1,256",IHPS household lineages (2010 case_id)
+L4_panel_plots_with_weight,3354,"3,354",
+L4_panel_plots_no_weight,222,222,IHPS plots without a panel weight (2024)
+L4_plots_panel_2010,709,709,
+L4_unshelled_pct_panel_2010,27.6,28,
+L4_oxcart_unshelled_pct_panel_2010,22.6,22.6,
+L4_plots_panel_2013,639,639,
+L4_unshelled_pct_panel_2013,34,34,
+L4_oxcart_unshelled_pct_panel_2013,33.3,33.3,
+L4_plots_panel_2016,854,854,
+L4_unshelled_pct_panel_2016,19.6,20,
+L4_oxcart_unshelled_pct_panel_2016,13.2,13.2,
+L4_plots_panel_2019,594,594,
+L4_unshelled_pct_panel_2019,11.8,12,
+L4_oxcart_unshelled_pct_panel_2019,9.3,9.3,
+L4_plots_panel_2024,780,780,
+L4_unshelled_pct_panel_2024,6.4,6,
+L4_oxcart_unshelled_pct_panel_2024,3.8,3.8,
+L4_unshelled_pct_all,18.5,19,
+L4_unshelled_oxcart_share_of_unshelled_pct,81.4,81,
+L4_gps_area_pct,89.5,89.5,plots with a GPS area
+L4_hybrid_pct,61.5,61.5,
+L4_manure_pct,19.8,19.8,
+L4_median_N_rate,60.5,60.5,kg N per ha
+L4_median_yield,1098,1098,kg per ha
+L4_median_pfp,18.1,18.1,kg grain per kg N
+L4_median_area_ha,0.37,0.37,
+L4_N_multiple_11.5_pct,58.4,58,N kg exact multiple of 11.5
+L4_harvest_multiple_50_pct,84,84,harvest kg exact multiple of 50 (after conversion)
+L4_harvest_multiple_50_pct_not_oxcart,81.2,81,"harvest kg exact multiple of 50, plots not converted from unshelled ox-carts"
+L4_oxcart_unshelled_plots,2299,"2,299",L4 plots (cs + panel) with an unshelled ox-cart harvest
+shelling_ratio_main,0.77,0.77,
+oxcart_grain_kg_main,200,200,config harvest: oxcart_grain_kg_per_cart (D10)
+oxcart_check_kg_low,150,150,
+oxcart_check_kg_high,250,250,
+seed_rate_min,5,5,
+seed_rate_max,100,100,
+match_radius_km,20,20,
+fig1_hex_km,20,20,
+fig1_hex_min_eas,3,3,
+trial_year_min_n,10,10,
+trial_year_bin_width,3,3,
+waves,"2010, 2013, 2016, 2019, 2024","2010, 2013, 2016, 2019, 2024",
+L4_overlap_2013,639,639,R2: 2013 panel plots that are cross-section records
+L4_plots_unique,14583,"14,583","cross-section + panel L4 plots, 2013 duplicates counted once"
+med_pfp,18.116,18.1,R1 unique plots
+med_yield,1098.25,"1,098",R1
+med_N,60.462,60.5,R1
+med_area,0.3723,0.37,R1
+gm_pfp,17.598,17.6,"R1 geometric mean, EA bootstrap"
+gm_pfp_lo,17.236,17.2,"R1 geometric mean, EA bootstrap"
+gm_pfp_hi,17.968,18.0,"R1 geometric mean, EA bootstrap"
+map_med_N_2010,58.794,58.8,RV1
+map_med_yield_2010,1123.21,"1,123",RV1
+map_med_N_2016,56.834,56.8,RV1
+map_med_yield_2016,988.42,988,RV1
+map_med_N_2019,61.522,61.5,RV1
+map_med_yield_2019,1300.55,"1,301",RV1
+map_med_N_2024,60.894,60.9,RV1
+map_med_yield_2024,1123.21,"1,123",RV1
+map_units_2010,471,471,Fig 2 locations (EAs; 2024 districts)
+map_units_2013,189,189,Fig 2 locations (EAs; 2024 districts)
+map_units_2016,547,547,Fig 2 locations (EAs; 2024 districts)
+map_units_2019,452,452,Fig 2 locations (EAs; 2024 districts)
+map_units_2024,27,27,Fig 2 locations (EAs; 2024 districts)
+tr_L1,1.089,+1.09,"ladder_trend_verdicts, weighted cross-sections: L1 as compiled (label units only, any maize plot)"
+tr_L1_lo,0.534,+0.53,"ladder_trend_verdicts, weighted cross-sections: L1 as compiled (label units only, any maize plot)"
+tr_L1_hi,1.6471,+1.65,"ladder_trend_verdicts, weighted cross-sections: L1 as compiled (label units only, any maize plot)"
+tr_L1_plots,27423,"27,423",ladder plots
+trp_L1,0.5524,+0.55,"ladder, panel household FE, weighted"
+trp_L1_lo,-0.3094,−0.31,"ladder, panel household FE, weighted"
+trp_L1_hi,1.4217,+1.42,"ladder, panel household FE, weighted"
+tr_L2,0.7641,+0.76,"ladder_trend_verdicts, weighted cross-sections: L2 + harvest conversion (World Bank factors)"
+tr_L2_lo,0.2603,+0.26,"ladder_trend_verdicts, weighted cross-sections: L2 + harvest conversion (World Bank factors)"
+tr_L2_hi,1.2704,+1.27,"ladder_trend_verdicts, weighted cross-sections: L2 + harvest conversion (World Bank factors)"
+tr_L2_plots,32056,"32,056",ladder plots
+trp_L2,0.3872,+0.39,"ladder, panel household FE, weighted"
+trp_L2_lo,-0.3354,−0.34,"ladder, panel household FE, weighted"
+trp_L2_hi,1.115,+1.12,"ladder, panel household FE, weighted"
+tr_L3,0.1317,+0.13,"ladder_trend_verdicts, weighted cross-sections: L3 + measurement-error corrections on yield and N rate"
+tr_L3_lo,-0.3336,−0.33,"ladder_trend_verdicts, weighted cross-sections: L3 + measurement-error corrections on yield and N rate"
+tr_L3_hi,0.5992,+0.60,"ladder_trend_verdicts, weighted cross-sections: L3 + measurement-error corrections on yield and N rate"
+tr_L3_plots,30042,"30,042",ladder plots
+trp_L3,-0.214,−0.21,"ladder, panel household FE, weighted"
+trp_L3_lo,-0.911,−0.91,"ladder, panel household FE, weighted"
+trp_L3_hi,0.4878,+0.49,"ladder, panel household FE, weighted"
+tr_L4,0.2177,+0.22,"ladder_trend_verdicts, weighted cross-sections: L4 + sole maize only (main; unshelled ox-cart = 200 kg grain per cart, D10)"
+tr_L4_lo,-0.3222,−0.32,"ladder_trend_verdicts, weighted cross-sections: L4 + sole maize only (main; unshelled ox-cart = 200 kg grain per cart, D10)"
+tr_L4_hi,0.7606,+0.76,"ladder_trend_verdicts, weighted cross-sections: L4 + sole maize only (main; unshelled ox-cart = 200 kg grain per cart, D10)"
+tr_L4_plots,11646,"11,646",ladder plots
+trp_L4,0.5664,+0.57,"ladder, panel household FE, weighted"
+trp_L4_lo,-0.6254,−0.63,"ladder, panel household FE, weighted"
+trp_L4_hi,1.7724,+1.77,"ladder, panel household FE, weighted"
+tr_L5,0.7185,+0.72,"ladder_trend_verdicts, weighted cross-sections: L5 + flagged plots and outliers dropped"
+tr_L5_lo,0.1495,+0.15,"ladder_trend_verdicts, weighted cross-sections: L5 + flagged plots and outliers dropped"
+tr_L5_hi,1.2908,+1.29,"ladder_trend_verdicts, weighted cross-sections: L5 + flagged plots and outliers dropped"
+tr_L5_plots,9394,"9,394",ladder plots
+trp_L5,1.3949,+1.39,"ladder, panel household FE, weighted"
+trp_L5_lo,-0.1252,−0.13,"ladder, panel household FE, weighted"
+trp_L5_hi,2.9381,+2.94,"ladder, panel household FE, weighted"
+tr_S1,0.2443,+0.24,"ladder_trend_verdicts, weighted cross-sections: S1 GPS area only (no A2 replacement)"
+tr_S1_lo,-0.3069,−0.31,"ladder_trend_verdicts, weighted cross-sections: S1 GPS area only (no A2 replacement)"
+tr_S1_hi,0.7985,+0.80,"ladder_trend_verdicts, weighted cross-sections: S1 GPS area only (no A2 replacement)"
+tr_S1_plots,11543,"11,543",ladder plots
+tr_S2,1.5716,+1.57,"ladder_trend_verdicts, weighted cross-sections: S2 planted share used (P1 option b)"
+tr_S2_lo,1.048,+1.05,"ladder_trend_verdicts, weighted cross-sections: S2 planted share used (P1 option b)"
+tr_S2_hi,2.098,+2.10,"ladder_trend_verdicts, weighted cross-sections: S2 planted share used (P1 option b)"
+tr_S2_plots,11287,"11,287",ladder plots
+tr_S3,-1.4756,−1.48,"ladder_trend_verdicts, weighted cross-sections: S3 World Bank factors for all units (H1 a)"
+tr_S3_lo,-2.0662,−2.07,"ladder_trend_verdicts, weighted cross-sections: S3 World Bank factors for all units (H1 a)"
+tr_S3_hi,-0.8815,−0.88,"ladder_trend_verdicts, weighted cross-sections: S3 World Bank factors for all units (H1 a)"
+tr_S3_plots,10842,"10,842",ladder plots
+tr_S4,0.4369,+0.44,"ladder_trend_verdicts, weighted cross-sections: S4 label units only (H1 c)"
+tr_S4_lo,-0.2006,−0.20,"ladder_trend_verdicts, weighted cross-sections: S4 label units only (H1 c)"
+tr_S4_hi,1.0785,+1.08,"ladder_trend_verdicts, weighted cross-sections: S4 label units only (H1 c)"
+tr_S4_plots,8937,"8,937",ladder plots
+tr_S7,0.1103,+0.11,"ladder_trend_verdicts, weighted cross-sections: S7 households with GPS only"
+tr_S7_lo,-0.4666,−0.47,"ladder_trend_verdicts, weighted cross-sections: S7 households with GPS only"
+tr_S7_hi,0.6904,+0.69,"ladder_trend_verdicts, weighted cross-sections: S7 households with GPS only"
+tr_S7_plots,10146,"10,146",ladder plots
+tr_A,-1.7522,−1.75,"ladder_trend_verdicts, weighted cross-sections: A World Bank ox-cart factor x shelling ratio"
+tr_A_lo,-2.3751,−2.38,"ladder_trend_verdicts, weighted cross-sections: A World Bank ox-cart factor x shelling ratio"
+tr_A_hi,-1.1252,−1.13,"ladder_trend_verdicts, weighted cross-sections: A World Bank ox-cart factor x shelling ratio"
+tr_A_plots,11643,"11,643",ladder plots
+tr_ox150,0.867,+0.87,"ladder_trend_verdicts, weighted cross-sections: 150 kg grain per ox-cart"
+tr_ox150_lo,0.3125,+0.31,"ladder_trend_verdicts, weighted cross-sections: 150 kg grain per ox-cart"
+tr_ox150_hi,1.4245,+1.42,"ladder_trend_verdicts, weighted cross-sections: 150 kg grain per ox-cart"
+tr_ox150_plots,11646,"11,646",ladder plots
+tr_ox250,-0.283,−0.28,"ladder_trend_verdicts, weighted cross-sections: 250 kg grain per ox-cart"
+tr_ox250_lo,-0.8242,−0.82,"ladder_trend_verdicts, weighted cross-sections: 250 kg grain per ox-cart"
+tr_ox250_hi,0.2612,+0.26,"ladder_trend_verdicts, weighted cross-sections: 250 kg grain per ox-cart"
+tr_ox250_plots,11646,"11,646",ladder plots
+tr_S6,0.6875,+0.69,"ladder_trend_verdicts, weighted cross-sections: S6 unshelled harvests dropped"
+tr_S6_lo,0.0805,+0.08,"ladder_trend_verdicts, weighted cross-sections: S6 unshelled harvests dropped"
+tr_S6_hi,1.2983,+1.30,"ladder_trend_verdicts, weighted cross-sections: S6 unshelled harvests dropped"
+tr_S6_plots,9523,"9,523",ladder plots
+trp_S6,1.18,+1.18,"ladder, panel household FE, weighted"
+trp_S6_lo,-0.4777,−0.48,"ladder, panel household FE, weighted"
+trp_S6_hi,2.8652,+2.87,"ladder, panel household FE, weighted"
+tr_S8,0.4706,+0.47,"ladder_trend_verdicts, weighted cross-sections: S8 unshelled ox-cart harvests dropped"
+tr_S8_lo,-0.1334,−0.13,"ladder_trend_verdicts, weighted cross-sections: S8 unshelled ox-cart harvests dropped"
+tr_S8_hi,1.0782,+1.08,"ladder_trend_verdicts, weighted cross-sections: S8 unshelled ox-cart harvests dropped"
+tr_S8_plots,9919,"9,919",ladder plots
+trp_S8,0.8433,+0.84,"ladder, panel household FE, weighted"
+trp_S8_lo,-0.7008,−0.70,"ladder, panel household FE, weighted"
+trp_S8_hi,2.4115,+2.41,"ladder, panel household FE, weighted"
+tr_S5_060,0.2109,+0.21,"ladder_trend_verdicts, weighted cross-sections: S5 shelling ratio 0.60 (main 0.77)"
+tr_S5_060_lo,-0.3308,−0.33,"ladder_trend_verdicts, weighted cross-sections: S5 shelling ratio 0.60 (main 0.77)"
+tr_S5_060_hi,0.7556,+0.76,"ladder_trend_verdicts, weighted cross-sections: S5 shelling ratio 0.60 (main 0.77)"
+tr_S5_060_plots,11646,"11,646",ladder plots
+trp_S5_060,0.6553,+0.66,"ladder, panel household FE, weighted"
+trp_S5_060_lo,-0.5381,−0.54,"ladder, panel household FE, weighted"
+trp_S5_060_hi,1.8631,+1.86,"ladder, panel household FE, weighted"
+tr_S5_085,0.2204,+0.22,"ladder_trend_verdicts, weighted cross-sections: S5 shelling ratio 0.85 (main 0.77)"
+tr_S5_085_lo,-0.3192,−0.32,"ladder_trend_verdicts, weighted cross-sections: S5 shelling ratio 0.85 (main 0.77)"
+tr_S5_085_hi,0.7631,+0.76,"ladder_trend_verdicts, weighted cross-sections: S5 shelling ratio 0.85 (main 0.77)"
+tr_S5_085_plots,11646,"11,646",ladder plots
+trp_S5_085,0.5311,+0.53,"ladder, panel household FE, weighted"
+trp_S5_085_lo,-0.6607,−0.66,"ladder, panel household FE, weighted"
+trp_S5_085_hi,1.7372,+1.74,"ladder, panel household FE, weighted"
+tr_S5_100,0.2249,+0.22,"ladder_trend_verdicts, weighted cross-sections: S5 shelling ratio 1.00 (main 0.77)"
+tr_S5_100_lo,-0.315,−0.32,"ladder_trend_verdicts, weighted cross-sections: S5 shelling ratio 1.00 (main 0.77)"
+tr_S5_100_hi,0.7678,+0.77,"ladder_trend_verdicts, weighted cross-sections: S5 shelling ratio 1.00 (main 0.77)"
+tr_S5_100_plots,11646,"11,646",ladder plots
+trp_S5_100,0.4733,+0.47,"ladder, panel household FE, weighted"
+trp_S5_100_lo,-0.7196,−0.72,"ladder, panel household FE, weighted"
+trp_S5_100_hi,1.6804,+1.68,"ladder, panel household FE, weighted"
+tr_L4_unweighted,0.2029,+0.20,ladder L4 unweighted
+tr_L4_unweighted_lo,-0.2143,−0.21,ladder L4 unweighted
+tr_L4_unweighted_hi,0.6218,+0.62,ladder L4 unweighted
+reg_D_Malawi_PFPN,0.2177,+0.22,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Malawi_PFPN_lo,-0.3222,−0.32,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Malawi_PFPN_hi,0.7606,+0.76,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Malawi_yield,0.1199,+0.12,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Malawi_yield_lo,-0.4501,−0.45,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Malawi_yield_hi,0.6932,+0.69,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Malawi_Nrate,-0.0976,−0.10,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Malawi_Nrate_lo,-0.5268,−0.53,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Malawi_Nrate_hi,0.3335,+0.33,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_North_PFPN,1.4195,+1.42,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_North_PFPN_lo,0.3826,+0.38,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_North_PFPN_hi,2.4671,+2.47,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_North_yield,0.2876,+0.29,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_North_yield_lo,-0.8114,−0.81,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_North_yield_hi,1.3988,+1.40,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_North_Nrate,-1.116,−1.12,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_North_Nrate_lo,-2.0323,−2.03,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_North_Nrate_hi,-0.1912,−0.19,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Central_PFPN,0.1787,+0.18,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Central_PFPN_lo,-0.4838,−0.48,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Central_PFPN_hi,0.8456,+0.85,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Central_yield,0.3678,+0.37,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Central_yield_lo,-0.3713,−0.37,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Central_yield_hi,1.1123,+1.11,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Central_Nrate,0.1887,+0.19,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Central_Nrate_lo,-0.3381,−0.34,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_Central_Nrate_hi,0.7183,+0.72,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_South_PFPN,-2.1182,−2.12,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_South_PFPN_lo,-3.3379,−3.34,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_South_PFPN_hi,-0.8831,−0.88,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_South_yield,-2.5878,−2.59,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_South_yield_lo,-3.7693,−3.77,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_South_yield_hi,-1.3917,−1.39,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_South_Nrate,-0.4797,−0.48,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_South_Nrate_lo,-1.4384,−1.44,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_D_South_Nrate_hi,0.4883,+0.49,RV12_oxcart_options: D main (200 kg grain per ox-cart)
+reg_A_Malawi_PFPN,-1.7522,−1.75,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Malawi_PFPN_lo,-2.3751,−2.38,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Malawi_PFPN_hi,-1.1252,−1.13,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Malawi_yield,-1.8466,−1.85,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Malawi_yield_lo,-2.484,−2.48,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Malawi_yield_hi,-1.2051,−1.21,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Malawi_Nrate,-0.0976,−0.10,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Malawi_Nrate_lo,-0.5268,−0.53,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Malawi_Nrate_hi,0.3335,+0.33,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_North_PFPN,0.7642,+0.76,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_North_PFPN_lo,-0.2486,−0.25,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_North_PFPN_hi,1.7873,+1.79,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_North_yield,-0.3603,−0.36,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_North_yield_lo,-1.3876,−1.39,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_North_yield_hi,0.6777,+0.68,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_North_Nrate,-1.116,−1.12,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_North_Nrate_lo,-2.0323,−2.03,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_North_Nrate_hi,-0.1912,−0.19,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Central_PFPN,-3.0084,−3.01,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Central_PFPN_lo,-3.7608,−3.76,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Central_PFPN_hi,-2.2501,−2.25,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Central_yield,-2.8225,−2.82,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Central_yield_lo,-3.6407,−3.64,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Central_yield_hi,-1.9974,−2.00,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Central_Nrate,0.1887,+0.19,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Central_Nrate_lo,-0.3381,−0.34,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_Central_Nrate_hi,0.7183,+0.72,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_South_PFPN,-2.2345,−2.23,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_South_PFPN_lo,-3.453,−3.45,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_South_PFPN_hi,-1.0006,−1.00,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_South_yield,-2.7035,−2.70,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_South_yield_lo,-3.8732,−3.87,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_South_yield_hi,-1.5196,−1.52,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_South_Nrate,-0.4797,−0.48,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_South_Nrate_lo,-1.4384,−1.44,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_A_South_Nrate_hi,0.4883,+0.49,RV12_oxcart_options: A World Bank factor x shelling ratio
+reg_B_Malawi_PFPN,0.4706,+0.47,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Malawi_PFPN_lo,-0.1334,−0.13,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Malawi_PFPN_hi,1.0782,+1.08,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Malawi_yield,0.0724,+0.07,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Malawi_yield_lo,-0.5704,−0.57,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Malawi_yield_hi,0.7194,+0.72,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Malawi_Nrate,-0.3963,−0.40,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Malawi_Nrate_lo,-0.877,−0.88,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Malawi_Nrate_hi,0.0868,+0.09,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_North_PFPN,1.423,+1.42,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_North_PFPN_lo,0.3034,+0.30,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_North_PFPN_hi,2.5552,+2.56,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_North_yield,0.0563,+0.06,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_North_yield_lo,-1.0721,−1.07,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_North_yield_hi,1.1974,+1.20,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_North_Nrate,-1.3476,−1.35,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_North_Nrate_lo,-2.3195,−2.32,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_North_Nrate_hi,-0.366,−0.37,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Central_PFPN,0.3528,+0.35,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Central_PFPN_lo,-0.4898,−0.49,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Central_PFPN_hi,1.2025,+1.20,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Central_yield,0.2271,+0.23,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Central_yield_lo,-0.7345,−0.73,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Central_yield_hi,1.198,+1.20,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Central_Nrate,-0.1253,−0.13,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Central_Nrate_lo,-0.7446,−0.74,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_Central_Nrate_hi,0.4978,+0.50,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_South_PFPN,-2.1164,−2.12,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_South_PFPN_lo,-3.3465,−3.35,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_South_PFPN_hi,-0.8708,−0.87,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_South_yield,-2.7115,−2.71,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_South_yield_lo,-3.902,−3.90,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_South_yield_hi,-1.5062,−1.51,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_South_Nrate,-0.6079,−0.61,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_South_Nrate_lo,-1.5678,−1.57,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_B_South_Nrate_hi,0.3613,+0.36,RV12_oxcart_options: B unshelled ox-cart dropped
+reg_ox150_Malawi_PFPN,0.867,+0.87,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Malawi_PFPN_lo,0.3125,+0.31,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Malawi_PFPN_hi,1.4245,+1.42,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Malawi_yield,0.7686,+0.77,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Malawi_yield_lo,0.1813,+0.18,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Malawi_yield_hi,1.3593,+1.36,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Malawi_Nrate,-0.0976,−0.10,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Malawi_Nrate_lo,-0.5268,−0.53,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Malawi_Nrate_hi,0.3335,+0.33,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_North_PFPN,1.8905,+1.89,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_North_PFPN_lo,0.7645,+0.76,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_North_PFPN_hi,3.0291,+3.03,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_North_yield,0.7534,+0.75,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_North_yield_lo,-0.4599,−0.46,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_North_yield_hi,1.9815,+1.98,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_North_Nrate,-1.116,−1.12,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_North_Nrate_lo,-2.0323,−2.03,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_North_Nrate_hi,-0.1912,−0.19,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Central_PFPN,1.1509,+1.15,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Central_PFPN_lo,0.4643,+0.46,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Central_PFPN_hi,1.8423,+1.84,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Central_yield,1.3418,+1.34,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Central_yield_lo,0.5803,+0.58,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Central_yield_hi,2.1091,+2.11,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Central_Nrate,0.1887,+0.19,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Central_Nrate_lo,-0.3381,−0.34,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_Central_Nrate_hi,0.7183,+0.72,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_South_PFPN,-2.035,−2.03,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_South_PFPN_lo,-3.2577,−3.26,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_South_PFPN_hi,-0.7968,−0.80,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_South_yield,-2.5049,−2.50,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_South_yield_lo,-3.6972,−3.70,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_South_yield_hi,-1.2979,−1.30,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_South_Nrate,-0.4797,−0.48,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_South_Nrate_lo,-1.4384,−1.44,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox150_South_Nrate_hi,0.4883,+0.49,RV12_oxcart_options: 150 kg grain per ox-cart
+reg_ox250_Malawi_PFPN,-0.283,−0.28,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Malawi_PFPN_lo,-0.8242,−0.82,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Malawi_PFPN_hi,0.2612,+0.26,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Malawi_yield,-0.3803,−0.38,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Malawi_yield_lo,-0.9488,−0.95,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Malawi_yield_hi,0.1915,+0.19,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Malawi_Nrate,-0.0976,−0.10,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Malawi_Nrate_lo,-0.5268,−0.53,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Malawi_Nrate_hi,0.3335,+0.33,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_North_PFPN,1.0557,+1.06,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_North_PFPN_lo,0.0474,+0.05,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_North_PFPN_hi,2.0741,+2.07,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_North_yield,-0.0722,−0.07,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_North_yield_lo,-1.1174,−1.12,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_North_yield_hi,0.9841,+0.98,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_North_Nrate,-1.116,−1.12,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_North_Nrate_lo,-2.0323,−2.03,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_North_Nrate_hi,-0.1912,−0.19,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Central_PFPN,-0.569,−0.57,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Central_PFPN_lo,-1.23,−1.23,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Central_PFPN_hi,0.0965,+0.10,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Central_yield,-0.3813,−0.38,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Central_yield_lo,-1.1185,−1.12,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Central_yield_hi,0.3613,+0.36,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Central_Nrate,0.1887,+0.19,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Central_Nrate_lo,-0.3381,−0.34,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_Central_Nrate_hi,0.7183,+0.72,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_South_PFPN,-2.1827,−2.18,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_South_PFPN_lo,-3.4013,−3.40,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_South_PFPN_hi,-0.9488,−0.95,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_South_yield,-2.652,−2.65,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_South_yield_lo,-3.8265,−3.83,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_South_yield_hi,-1.4631,−1.46,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_South_Nrate,-0.4797,−0.48,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_South_Nrate_lo,-1.4384,−1.44,RV12_oxcart_options: 250 kg grain per ox-cart
+reg_ox250_South_Nrate_hi,0.4883,+0.49,RV12_oxcart_options: 250 kg grain per ox-cart
+h1_lin_w_PFPN,0.2177,+0.22,H1_trend_models
+h1_lin_w_PFPN_lo,-0.3222,−0.32,H1_trend_models
+h1_lin_w_PFPN_hi,0.7606,+0.76,H1_trend_models
+h1_lin_w_PFPN_p,0.43,0.43,H1 P value
+h1_fe_w_PFPN,0.5664,+0.57,H1_trend_models
+h1_fe_w_PFPN_lo,-0.6254,−0.63,H1_trend_models
+h1_fe_w_PFPN_hi,1.7724,+1.77,H1_trend_models
+h1_fe_w_PFPN_p,0.35,0.35,H1 P value
+h1_lin_w_Yield,0.1199,+0.12,H1_trend_models
+h1_lin_w_Yield_lo,-0.4501,−0.45,H1_trend_models
+h1_lin_w_Yield_hi,0.6932,+0.69,H1_trend_models
+h1_lin_w_Yield_p,0.68,0.68,H1 P value
+h1_fe_w_Yield,-0.6401,−0.64,H1_trend_models
+h1_fe_w_Yield_lo,-1.8371,−1.84,H1_trend_models
+h1_fe_w_Yield_hi,0.5715,+0.57,H1_trend_models
+h1_fe_w_Yield_p,0.3,0.30,H1 P value
+h1_lin_w_Nrate,-0.0976,−0.10,H1_trend_models
+h1_lin_w_Nrate_lo,-0.5268,−0.53,H1_trend_models
+h1_lin_w_Nrate_hi,0.3335,+0.33,H1_trend_models
+h1_lin_w_Nrate_p,0.66,0.66,H1 P value
+h1_fe_w_Nrate,-1.1997,−1.20,H1_trend_models
+h1_fe_w_Nrate_lo,-2.1113,−2.11,H1_trend_models
+h1_fe_w_Nrate_hi,-0.2795,−0.28,H1_trend_models
+h1_fe_w_Nrate_p,0.011,0.01,H1 P value
+h1_fe_w_plots,3003,"3,003",H1 panel FE plots (households in 2+ waves)
+gm_Malawi_2010,19.391,19.4,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_Malawi_2013,17.656,17.7,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_Malawi_2016,16.08,16.1,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_Malawi_2019,20.66,20.7,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_Malawi_2024,18.701,18.7,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_panel_2010,15.797,15.8,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_panel_2013,17.336,17.3,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_panel_2016,13.841,13.8,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_panel_2019,19.454,19.5,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_panel_2024,16.866,16.9,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_North_2010,16.132,16.1,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_North_2013,13.787,13.8,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_North_2016,15.845,15.8,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_North_2019,19.858,19.9,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_North_2024,17.124,17.1,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_Central_2010,21.064,21.1,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_Central_2013,18.874,18.9,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_Central_2016,17.389,17.4,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_Central_2019,21.674,21.7,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_Central_2024,20.144,20.1,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_South_2010,17.311,17.3,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_South_2013,18.497,18.5,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_South_2016,13.444,13.4,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_South_2019,18.357,18.4,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+gm_South_2024,13.116,13.1,"Fig2_wave_contrasts, survey-weighted geometric mean PFP-N"
+cart_Central,206,206,RV12_oxcart_implied (kg grain per cart)
+cart_Central_lo,193.8,194,RV12_oxcart_implied (kg grain per cart)
+cart_Central_hi,220,220,RV12_oxcart_implied (kg grain per cart)
+cart_North,182.4,182,RV12_oxcart_implied (kg grain per cart)
+cart_North_lo,150.5,150,RV12_oxcart_implied (kg grain per cart)
+cart_North_hi,222.9,223,RV12_oxcart_implied (kg grain per cart)
+cart_South,238.7,239,RV12_oxcart_implied (kg grain per cart)
+cart_South_lo,197.1,197,RV12_oxcart_implied (kg grain per cart)
+cart_South_hi,289.6,290,RV12_oxcart_implied (kg grain per cart)
+oxshare_Central_2010,44.11,44,"RV12_oxcart_counts, % of Central plots"
+oxshare_Central_2013,47.25,47,"RV12_oxcart_counts, % of Central plots"
+oxshare_Central_2024,3.41,3,"RV12_oxcart_counts, % of Central plots"
+wb_cart_unshelled_max,682,682,S_wb_maize_factors (Central)
+wb_cart_unshelled_min,388.44,388,S_wb (North/South)
+wb_cart_shelled,468,468,"S_wb, shelled grain, every region"
+wb_cart_grain_central,525.14,525,S_wb Central unshelled cart x shelling ratio (option A)
+wb_cart_grain_ns,299.1,299,S_wb North/South unshelled cart x shelling ratio (option A)
+implied_allunits,0.8601,0.86,S_unshelled_implied_ratio (main sample)
+implied_allunits_lo,0.8173,0.82,S_unshelled_implied_ratio (main sample)
+implied_allunits_hi,0.9052,0.91,S_unshelled_implied_ratio (main sample)
+extra_allunits,1.1171,1.12,S_unshelled_implied_ratio: yield of unshelled plots / same-EA neighbours
+extra_allunits_lo,1.0614,1.06,S_unshelled_implied_ratio: yield of unshelled plots / same-EA neighbours
+extra_allunits_hi,1.1756,1.18,S_unshelled_implied_ratio: yield of unshelled plots / same-EA neighbours
+implied_oxcart,0.8026,0.80,S_unshelled_implied_ratio (main sample)
+implied_oxcart_lo,0.7605,0.76,S_unshelled_implied_ratio (main sample)
+implied_oxcart_hi,0.8471,0.85,S_unshelled_implied_ratio (main sample)
+extra_oxcart,1.0424,1.04,S_unshelled_implied_ratio: yield of unshelled plots / same-EA neighbours
+extra_oxcart_lo,0.9877,0.99,S_unshelled_implied_ratio: yield of unshelled plots / same-EA neighbours
+extra_oxcart_hi,1.1001,1.10,S_unshelled_implied_ratio: yield of unshelled plots / same-EA neighbours
+implied_50kgbag,0.9059,0.91,S_unshelled_implied_ratio (main sample)
+implied_50kgbag_lo,0.827,0.83,S_unshelled_implied_ratio (main sample)
+implied_50kgbag_hi,0.9923,0.99,S_unshelled_implied_ratio (main sample)
+extra_50kgbag,1.1764,1.18,S_unshelled_implied_ratio: yield of unshelled plots / same-EA neighbours
+extra_50kgbag_lo,1.074,1.07,S_unshelled_implied_ratio: yield of unshelled plots / same-EA neighbours
+extra_50kgbag_hi,1.2887,1.29,S_unshelled_implied_ratio: yield of unshelled plots / same-EA neighbours
+shell_all_min,0.2152,+0.22,"S_shelling_sensitivity, % per year (per decade / 10), weighted cross-sections"
+shell_all_max,0.2322,+0.23,S_shelling_sensitivity
+shell_all_any_ci_excludes0,FALSE,FALSE,S_shelling_sensitivity
+shell_nooxcart_min,0.4604,+0.46,"S_shelling_sensitivity, % per year (per decade / 10), weighted cross-sections"
+shell_nooxcart_max,0.544,+0.54,S_shelling_sensitivity
+shell_nooxcart_any_ci_excludes0,FALSE,FALSE,S_shelling_sensitivity
+shell_panel_any_ci_excludes0,FALSE,FALSE,"S_shelling_sensitivity, panel rows"
+eia_shell_used,522,522,RV5 samples kept (ratio <= 1)
+eia_shell_dropped,11,11,RV5 samples with ratio > 1
+eia_shell_samples,533,533,RV5
+eia_shell_farms,182,182,RV5
+eia_shell_median,0.7667,0.77,"RV5 median, 95% CI"
+eia_shell_median_lo,0.732,0.73,"RV5 median, 95% CI"
+eia_shell_median_hi,0.7848,0.78,"RV5 median, 95% CI"
+eia_shell_q25,0.5744,0.57,RV5
+eia_shell_q75,0.8333,0.83,RV5
+seed_drop_range_2010,97,97,"C0b: seed rate outside [5,100] kg/ha set to NA"
+seed_drop_unknown_2010,0,0,C0b: seed rate not convertible / missing
+seed_drop_range_2013,96,96,"C0b: seed rate outside [5,100] kg/ha set to NA"
+seed_drop_unknown_2013,0,0,C0b: seed rate not convertible / missing
+seed_drop_range_2016,54,54,"C0b: seed rate outside [5,100] kg/ha set to NA"
+seed_drop_unknown_2016,25,25,C0b: seed rate not convertible / missing
+seed_drop_range_2019,54,54,"C0b: seed rate outside [5,100] kg/ha set to NA"
+seed_drop_unknown_2019,21,21,C0b: seed rate not convertible / missing
+seed_drop_range_2024,134,134,"C0b: seed rate outside [5,100] kg/ha set to NA"
+seed_drop_unknown_2024,12,12,C0b: seed rate not convertible / missing
+seed_drop_range_total,435,435,C0b
+seed_drop_unknown_total,58,58,C0b
+seed_drop_other_total,13,13,C0b: other tier-1 controls missing
+seed_drop_any_total,506,506,C0b
+ctrl_plots,11140,"11,140",C0b tier-1 plots
+ctrl_PFPN_unc,0.1523,+0.15,C1 sdmTMB per-year trend
+ctrl_PFPN_unc_lo,-0.1664,−0.17,C1 sdmTMB per-year trend
+ctrl_PFPN_unc_hi,0.4719,+0.47,C1 sdmTMB per-year trend
+ctrl_PFPN_unc_chg,-4.339,−4.3,C1 change 2010-2024 (%)
+ctrl_PFPN_unc_chg_lo,-8.893,−8.9,C1 change 2010-2024 (%)
+ctrl_PFPN_unc_chg_hi,0.442,+0.4,C1 change 2010-2024 (%)
+ctrl_PFPN_t1,0.2749,+0.27,C1 sdmTMB per-year trend
+ctrl_PFPN_t1_lo,-0.0893,−0.09,C1 sdmTMB per-year trend
+ctrl_PFPN_t1_hi,0.6404,+0.64,C1 sdmTMB per-year trend
+ctrl_PFPN_t1_chg,-1.252,−1.3,C1 change 2010-2024 (%)
+ctrl_PFPN_t1_chg_lo,-6.84,−6.8,C1 change 2010-2024 (%)
+ctrl_PFPN_t1_chg_hi,4.671,+4.7,C1 change 2010-2024 (%)
+ctrl_Yield_unc,-0.0083,−0.01,C1 sdmTMB per-year trend
+ctrl_Yield_unc_lo,-0.3312,−0.33,C1 sdmTMB per-year trend
+ctrl_Yield_unc_hi,0.3158,+0.32,C1 sdmTMB per-year trend
+ctrl_Yield_unc_chg,-4.126,−4.1,C1 change 2010-2024 (%)
+ctrl_Yield_unc_chg_lo,-8.759,−8.8,C1 change 2010-2024 (%)
+ctrl_Yield_unc_chg_hi,0.742,+0.7,C1 change 2010-2024 (%)
+ctrl_Yield_t1,0.3133,+0.31,C1 sdmTMB per-year trend
+ctrl_Yield_t1_lo,-0.0396,−0.04,C1 sdmTMB per-year trend
+ctrl_Yield_t1_hi,0.6674,+0.67,C1 sdmTMB per-year trend
+ctrl_Yield_t1_chg,-0.145,−0.1,C1 change 2010-2024 (%)
+ctrl_Yield_t1_chg_lo,-5.627,−5.6,C1 change 2010-2024 (%)
+ctrl_Yield_t1_chg_hi,5.655,+5.7,C1 change 2010-2024 (%)
+ctrl_Nrate_unc,-0.1641,−0.16,C1 sdmTMB per-year trend
+ctrl_Nrate_unc_lo,-0.4266,−0.43,C1 sdmTMB per-year trend
+ctrl_Nrate_unc_hi,0.099,+0.10,C1 sdmTMB per-year trend
+ctrl_Nrate_unc_chg,0.23,+0.2,C1 change 2010-2024 (%)
+ctrl_Nrate_unc_chg_lo,-3.729,−3.7,C1 change 2010-2024 (%)
+ctrl_Nrate_unc_chg_hi,4.351,+4.4,C1 change 2010-2024 (%)
+ctrl_Nrate_t1,0.029,+0.03,C1 sdmTMB per-year trend
+ctrl_Nrate_t1_lo,-0.2526,−0.25,C1 sdmTMB per-year trend
+ctrl_Nrate_t1_hi,0.3115,+0.31,C1 sdmTMB per-year trend
+ctrl_Nrate_t1_chg,1.062,+1.1,C1 change 2010-2024 (%)
+ctrl_Nrate_t1_chg_lo,-3.401,−3.4,C1 change 2010-2024 (%)
+ctrl_Nrate_t1_chg_hi,5.731,+5.7,C1 change 2010-2024 (%)
+ctrl_plots_c1,11140,"11,140",C1 plots
+ctrl_PFPN_t1_noseed,0.2554,+0.26,C1
+ctrl_PFPN_t1_noseed_lo,-0.1083,−0.11,C1
+ctrl_PFPN_t1_noseed_hi,0.6204,+0.62,C1
+ctrl_PFPN_t2,0.3387,+0.34,"C1 tier 2, 2013-2024"
+ctrl_PFPN_t2_lo,-0.2454,−0.25,"C1 tier 2, 2013-2024"
+ctrl_PFPN_t2_hi,0.9263,+0.93,"C1 tier 2, 2013-2024"
+ctrl_plots_t2,4730,"4,730",C1 tier 2 plots
+ctrl_PFPN_unc_1324,0.3725,+0.37,C1
+ctrl_PFPN_unc_1324_lo,-0.1275,−0.13,C1
+ctrl_PFPN_unc_1324_hi,0.8749,+0.87,C1
+ctrl_PFPN_t1_EAfield,0.4559,+0.46,C1 EA field 2010-2019
+ctrl_PFPN_t1_EAfield_lo,-0.4593,−0.46,C1 EA field 2010-2019
+ctrl_PFPN_t1_EAfield_hi,1.3795,+1.38,C1 EA field 2010-2019
+ctrl_plots_EA,6932,"6,932",C1
+ctrl_PFPN_t1_districtfield,0.0383,+0.04,"C1 district field, same plots"
+ctrl_PFPN_t1_districtfield_lo,-0.722,−0.72,"C1 district field, same plots"
+ctrl_PFPN_t1_districtfield_hi,0.8044,+0.80,"C1 district field, same plots"
+ctrl_PFPN_svc_mean,-0.3083,−0.31,C1 Model 2 mean of local slopes
+ctrl_PFPN_svc_mean_lo,-2.0977,−2.10,C1 Model 2 mean of local slopes
+ctrl_PFPN_svc_mean_hi,1.5137,+1.51,C1 Model 2 mean of local slopes
+ctrl_PFPN_panel_t1,1.2593,+1.26,"C1 fixest panel, tier 1"
+ctrl_PFPN_panel_t1_lo,-0.1786,−0.18,"C1 fixest panel, tier 1"
+ctrl_PFPN_panel_t1_hi,2.7179,+2.72,"C1 fixest panel, tier 1"
+ctrl_plots_panel,2627,"2,627",C1
+ctrl_PFPN_t1_nodistrict,0.568,+0.57,C1
+ctrl_PFPN_t1_nodistrict_lo,0.0049,0.00,C1
+ctrl_PFPN_t1_nodistrict_hi,1.1343,+1.13,C1
+ctrl_est_min,0.2749,+0.27,"C1 tier-1 PFP-N estimators, min"
+ctrl_est_max,1.2593,+1.26,C1 max
+check_min,-0.1488,−0.15,"C5 tier-1 checks, min"
+check_max,0.6724,+0.67,C5 max
+check_n,23,23,C5 tier-1 checks
+check_n_excl0,2,2,C5 checks whose CI excludes 0
+check_excl0_names,rung L2; no district fixed effects,rung L2; no district fixed effects,C5
+cov_OMusedTRUE,14.19,14,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_OMusedTRUE_lo,9.73,10,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_OMusedTRUE_hi,18.84,19,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_Nov,-11.9,−12,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_Nov_lo,-21.19,−21,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_Nov_hi,-1.52,−2,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_Dec,-13.03,−13,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_Dec_lo,-22.09,−22,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_Dec_hi,-2.91,−3,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_Jan,-18.77,−19,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_Jan_lo,-28.25,−28,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_Jan_hi,-8.05,−8,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_Feborlater,-27.92,−28,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_Feborlater_lo,-44.93,−45,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_Feborlater_hi,-5.67,−6,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_seedOPV,10.005,10.0,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_seedOPV_lo,-6.291,−6.3,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_seedOPV_hi,29.134,29.1,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_seedhybrid,3.099,3.1,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_seedhybrid_lo,-0.227,−0.2,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_seedhybrid_hi,6.536,6.5,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_logseed,3.212,3.2,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_logseed_lo,0.208,0.2,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_logseed_hi,6.306,6.3,"C3 log_pfp tier 1, % (exp(b)-1)"
+cov_hybrid_yield,36.85,37,C3 log_yield
+cov_hybrid_nrate,32.82,33,C3 log_nrate
+cov_logseed_b,0.03162,0.032,C3 elasticity of PFP-N to seed rate
+cov_logseed_yield_b,0.4472,0.45,C3 elasticity of yield to seed rate
+cov_logseed_nrate_b,0.4143,0.41,C3 elasticity of N rate to seed rate
+cov_weedings,-0.336,−0.3,"C3 tier 2, % per unit"
+cov_weedings_lo,-1.408,−1.4,"C3 tier 2, % per unit"
+cov_weedings_hi,0.747,+0.7,"C3 tier 2, % per unit"
+cov_weeksfirstweeding,-1.478,−1.5,"C3 tier 2, % per unit"
+cov_weeksfirstweeding_lo,-3.743,−3.7,"C3 tier 2, % per unit"
+cov_weeksfirstweeding_hi,0.84,+0.8,"C3 tier 2, % per unit"
+range_km,146.35,146,C4 range (km)
+range_km_lo,66.27,66,C4 range (km)
+range_km_hi,323.2,323,C4 range (km)
+field_sd,0.1194,0.12,C4 sigma_O
+svc_Central,-0.194,−0.2,RV3
+svc_Central_lo,-2.676,−2.7,RV3
+svc_Central_hi,2.138,+2.1,RV3
+svc_Central_share_decl,6.36,6,RV3 % of cells with 95% interval < 0
+svc_North,0.568,+0.6,RV3
+svc_North_lo,-1.804,−1.8,RV3
+svc_North_hi,2.931,+2.9,RV3
+svc_North_share_decl,0,0,RV3 % of cells with 95% interval < 0
+svc_South,-1.592,−1.6,RV3
+svc_South_lo,-4.156,−4.2,RV3
+svc_South_hi,0.767,+0.8,RV3
+svc_South_share_decl,33.98,34,RV3 % of cells with 95% interval < 0
+svc_diff_Central_North,-0.808,−0.8,"RV3 difference, percentage points per year"
+svc_diff_Central_North_lo,-1.73,−1.7,"RV3 difference, percentage points per year"
+svc_diff_Central_North_hi,0.227,+0.2,"RV3 difference, percentage points per year"
+svc_diff_Central_South,1.399,+1.4,"RV3 difference, percentage points per year"
+svc_diff_Central_South_lo,0.437,+0.4,"RV3 difference, percentage points per year"
+svc_diff_Central_South_hi,2.409,+2.4,"RV3 difference, percentage points per year"
+svc_diff_North_South,2.215,+2.2,"RV3 difference, percentage points per year"
+svc_diff_North_South_lo,0.821,+0.8,"RV3 difference, percentage points per year"
+svc_diff_North_South_hi,3.654,+3.7,"RV3 difference, percentage points per year"
+svc_all_share_decl,12.92,13,RV3
+svc_all_share_incr,0.102,0.1,RV3
+var_Household,26.311,26.3,H3 share %
+var_Enumerationarea,9.16,9.2,H3 share %
+var_District,3.68,3.7,H3 share %
+var_Wave,0.773,0.8,H3 share %
+var_Plotresidual,60.076,60.1,H3 share %
+shap_H,-0.176,−0.18,RV4 Shapley: harvest conversion (World Bank factors)
+shap_H_min,-0.3249,−0.32,RV4
+shap_H_max,-0.0516,−0.05,RV4
+shap_M,-0.5514,−0.55,RV4 Shapley: measurement corrections and N window
+shap_M_min,-0.6689,−0.67,RV4
+shap_M_max,-0.4272,−0.43,RV4
+shap_S,-0.0182,−0.02,RV4 Shapley: sole maize only
+shap_S_min,-0.1749,−0.17,RV4
+shap_S_max,0.133,+0.13,RV4
+shap_F,0.3752,+0.38,RV4 Shapley: flagged plots and outliers dropped
+shap_F_min,0.2356,+0.24,RV4
+shap_F_max,0.5008,+0.50,RV4
+wfe_dekcv_DJFM,-16.109,−16.1,"W2 wave + district FE, 10th to 90th percentile (%)"
+wfe_dekcv_DJFM_lo,-23.079,−23.1,"W2 wave + district FE, 10th to 90th percentile (%)"
+wfe_dekcv_DJFM_hi,-8.508,−8.5,"W2 wave + district FE, 10th to 90th percentile (%)"
+wfe_dekcv_JFM,-9.528,−9.5,"W2 wave + district FE, 10th to 90th percentile (%)"
+wfe_dekcv_JFM_lo,-17.963,−18.0,"W2 wave + district FE, 10th to 90th percentile (%)"
+wfe_dekcv_JFM_hi,-0.226,−0.2,"W2 wave + district FE, 10th to 90th percentile (%)"
+wfe_spei_JFM,11.371,11.4,"W2 wave + district FE, 10th to 90th percentile (%)"
+wfe_spei_JFM_lo,1.622,1.6,"W2 wave + district FE, 10th to 90th percentile (%)"
+wfe_spei_JFM_hi,22.056,22.1,"W2 wave + district FE, 10th to 90th percentile (%)"
+wfe_ai_JFM,10.849,10.8,"W2 wave + district FE, 10th to 90th percentile (%)"
+wfe_ai_JFM_lo,1.576,1.6,"W2 wave + district FE, 10th to 90th percentile (%)"
+wfe_ai_JFM_hi,20.968,21.0,"W2 wave + district FE, 10th to 90th percentile (%)"
+wfe_n_excl0,4,4,W2 indices whose 10-90 effect CI excludes 0
+wlin_trend_none,-0.0511,−0.05,"W3 linear time, no index"
+wlin_trend_none_lo,-0.589,−0.59,"W3 linear time, no index"
+wlin_trend_none_hi,0.4896,+0.49,"W3 linear time, no index"
+wlin_trend_min,-0.1165,−0.12,"W3 trend with one index, min"
+wlin_trend_max,0.4525,+0.45,W3 max
+wlin_n_excl0,15,15,W3 indices with 10-90 effect CI excluding 0
+wlin_n,18,18,W3
+wlin_trend_n_excl0,0,0,W3 indices with which the trend CI excludes 0
+wlin_ai_NDJFMA,22.06,22,W3 aridity Nov-Apr effect
+wlin_ai_NDJFMA_lo,12.85,13,W3 aridity Nov-Apr effect
+wlin_ai_NDJFMA_hi,32.03,32,W3 aridity Nov-Apr effect
+wlin_spei_JFM,21.41,21,W3 SPEI Jan-Mar effect
+wlin_spei_JFM_lo,12.79,13,W3 SPEI Jan-Mar effect
+wlin_spei_JFM_hi,30.69,31,W3 SPEI Jan-Mar effect
+wres_2010,2.78,+3,"W3 residual of the wave after linear time, %"
+wres_2013,-2,−2,"W3 residual of the wave after linear time, %"
+wres_2016,-8.77,−9,"W3 residual of the wave after linear time, %"
+wres_2019,11.34,+11,"W3 residual of the wave after linear time, %"
+wres_2024,0.82,+1,"W3 residual of the wave after linear time, %"
+wres_2016_best,-2.89,−3,W3: best single index for 2016: spei_DJFMA
+wres_2016_best_index,spei_DJFMA,spei_DJFMA,W3
+loso_gain_max,0.484,0.5,W1 best gain in RMSE (%) over no weather
+rf_r2_spatial_pct,0.338,0.3,"W5 R2 (%), spatial blocks"
+rf_r2_wave_pct,-4.185,−4.2,"W5 R2 (%), leave one wave out"
+rf_year_min,-1.611,−1.6,"W5 SHAP year, min over waves"
+rf_year_max,1.628,+1.6,W5 max
+rf_weather_2010,2.63,+3,W5 SHAP weather (%)
+rf_year_2010,-0.114,−0.1,W5 SHAP year (%)
+rf_weather_2016,-11.06,−11,W5 SHAP weather (%)
+rf_year_2016,-1.415,−1.4,W5 SHAP year (%)
+rf_weather_2024,-0.9,−1,W5 SHAP weather (%)
+rf_year_2024,1.065,+1.1,W5 SHAP year (%)
+t1_ihs_plots,11646,"11,646",T1_sources_national
+t1_ihs_sites,2288,"2,288",T1
+t1_ihs_period,2010-2024,2010–2024,T1 (en dash between years in the printed form)
+t1_ihs_N,57.994,58.0,T1 median N rate (95% CI)
+t1_ihs_N_lo,56.834,56.8,T1 median N rate (95% CI)
+t1_ihs_N_hi,60.894,60.9,T1 median N rate (95% CI)
+t1_ihs_yield,1103.15,"1,103",T1 median yield
+t1_ihs_yield_lo,1052.98,"1,053",T1 median yield
+t1_ihs_yield_hi,1149.33,"1,149",T1 median yield
+t1_ihs_pfp,19.324,19.3,T1 median PFP-N
+t1_ihs_pfp_lo,18.116,18.1,T1 median PFP-N
+t1_ihs_pfp_hi,20.29,20.3,T1 median PFP-N
+t1_ihps_plots,3354,"3,354",T1_sources_national
+t1_ihps_sites,431,431,T1
+t1_ihps_period,2010-2024,2010–2024,T1 (en dash between years in the printed form)
+t1_ihps_N,57.994,58.0,T1 median N rate (95% CI)
+t1_ihps_N_lo,56.834,56.8,T1 median N rate (95% CI)
+t1_ihps_N_hi,64.584,64.6,T1 median N rate (95% CI)
+t1_ihps_yield,1001.78,"1,002",T1 median yield
+t1_ihps_yield_lo,924.16,924,T1 median yield
+t1_ihps_yield_hi,1112.04,"1,112",T1 median yield
+t1_ihps_pfp,17.391,17.4,T1 median PFP-N
+t1_ihps_pfp_lo,16.34,16.3,T1 median PFP-N
+t1_ihps_pfp_hi,17.77,17.8,T1 median PFP-N
+t1_rhomis_plots,24,24,T1_sources_national
+t1_rhomis_sites,5,5,T1
+t1_rhomis_period,2015-2019,2015–2019,T1 (en dash between years in the printed form)
+t1_rhomis_N,56.834,56.8,T1 median N rate (95% CI)
+t1_rhomis_N_lo,37.889,37.9,T1 median N rate (95% CI)
+t1_rhomis_N_hi,56.834,56.8,T1 median N rate (95% CI)
+t1_rhomis_yield,586.88,587,T1 median yield
+t1_rhomis_yield_lo,494.21,494,T1 median yield
+t1_rhomis_yield_hi,823.68,824,T1 median yield
+t1_rhomis_pfp,14.946,14.9,T1 median PFP-N
+t1_rhomis_pfp_lo,10.87,10.9,T1 median PFP-N
+t1_rhomis_pfp_hi,19.565,19.6,T1 median PFP-N
+t1_ifpri_plots,19,19,T1_sources_national
+t1_ifpri_sites,12,12,T1
+t1_ifpri_period,year not recorded,year not recorded,T1 (en dash between years in the printed form)
+t1_ifpri_N,52.699,52.7,T1 median N rate (95% CI)
+t1_ifpri_N_lo,33.961,34.0,T1 median N rate (95% CI)
+t1_ifpri_N_hi,66.304,66.3,T1 median N rate (95% CI)
+t1_ifpri_yield,884.61,885,T1 median yield
+t1_ifpri_yield_lo,451.51,452,T1 median yield
+t1_ifpri_yield_hi,1335.66,"1,336",T1 median yield
+t1_ifpri_pfp,15.565,15.6,T1 median PFP-N
+t1_ifpri_pfp_lo,10.145,10.1,T1 median PFP-N
+t1_ifpri_pfp_hi,26.087,26.1,T1 median PFP-N
+t1_eia_plots,127,127,T1_sources_national
+t1_eia_sites,35,35,T1
+t1_eia_period,2023,2023,T1 (en dash between years in the printed form)
+t1_eia_N,68.821,68.8,T1 median N rate (95% CI)
+t1_eia_N_lo,54.552,54.6,T1 median N rate (95% CI)
+t1_eia_N_hi,74.871,74.9,T1 median N rate (95% CI)
+t1_eia_yield,2925.45,"2,925",T1 median yield
+t1_eia_yield_lo,2702.54,"2,703",T1 median yield
+t1_eia_yield_hi,3051.74,"3,052",T1 median yield
+t1_eia_pfp,49.115,49.1,T1 median PFP-N
+t1_eia_pfp_lo,41.332,41.3,T1 median PFP-N
+t1_eia_pfp_hi,55.3,55.3,T1 median PFP-N
+t1_onfarm_plots,3920,"3,920",T1_sources_national
+t1_onfarm_sites,202,202,T1
+t1_onfarm_trials,285,285,T1
+t1_onfarm_trials0N,237,237,T1
+t1_onfarm_period,1996-2023 (1035 plots without year),1996–2023 (1035 plots without year),T1 (en dash between years in the printed form)
+t1_onfarm_N,69,69.0,T1 median N rate (95% CI)
+t1_onfarm_N_lo,69,69.0,T1 median N rate (95% CI)
+t1_onfarm_N_hi,69,69.0,T1 median N rate (95% CI)
+t1_onfarm_yield,3590,"3,590",T1 median yield
+t1_onfarm_yield_lo,3357,"3,357",T1 median yield
+t1_onfarm_yield_hi,3858.05,"3,858",T1 median yield
+t1_onfarm_pfp,53.141,53.1,T1 median PFP-N
+t1_onfarm_pfp_lo,47.065,47.1,T1 median PFP-N
+t1_onfarm_pfp_hi,58.964,59.0,T1 median PFP-N
+t1_onstation_plots,170,170,T1_sources_national
+t1_onstation_sites,5,5,T1
+t1_onstation_trials,22,22,T1
+t1_onstation_trials0N,15,15,T1
+t1_onstation_period,1993-2019,1993–2019,T1 (en dash between years in the printed form)
+t1_onstation_N,69,69.0,T1 median N rate (95% CI)
+t1_onstation_N_lo,69,69.0,T1 median N rate (95% CI)
+t1_onstation_N_hi,69,69.0,T1 median N rate (95% CI)
+t1_onstation_yield,4151,"4,151",T1 median yield
+t1_onstation_yield_lo,3110.33,"3,110",T1 median yield
+t1_onstation_yield_hi,4769.74,"4,770",T1 median yield
+t1_onstation_pfp,61.344,61.3,T1 median PFP-N
+t1_onstation_pfp_lo,42.913,42.9,T1 median PFP-N
+t1_onstation_pfp_hi,73.609,73.6,T1 median PFP-N
+near_eia_N_rate,63.859,63.9,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_N_rate_lo,56.834,56.8,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_N_rate_hi,73.62,73.6,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_yield,1300.55,"1,301","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_yield_lo,1153.16,"1,153","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_yield_hi,1453.56,"1,454","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+ratio_eia_yield,2.249,2.2,F1b source / nearby IHS median yield
+near_eia_pfp,21.739,21.7,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_pfp_lo,18.841,18.8,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_pfp_hi,23.188,23.2,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_plots,606,606,F1b IHS plots within 20 km
+ratio_eia_pfp,2.259,2.3,F1b source / nearby IHS median PFP-N
+near_onfarm_N_rate,56.834,56.8,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onfarm_N_rate_lo,56.834,56.8,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onfarm_N_rate_hi,60.894,60.9,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onfarm_yield,1149.33,"1,149","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onfarm_yield_lo,1082.19,"1,082","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onfarm_yield_hi,1235.53,"1,236","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+ratio_onfarm_yield,3.124,3.1,F1b source / nearby IHS median yield
+near_onfarm_pfp,20.348,20.3,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onfarm_pfp_lo,18.841,18.8,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onfarm_pfp_hi,21.739,21.7,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onfarm_plots,3999,"3,999",F1b IHS plots within 20 km
+ratio_onfarm_pfp,2.612,2.6,F1b source / nearby IHS median PFP-N
+near_onstation_N_rate,63.149,63.1,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onstation_N_rate_lo,56.834,56.8,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onstation_N_rate_hi,71.043,71.0,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onstation_yield,1235.53,"1,236","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onstation_yield_lo,1029.61,"1,030","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onstation_yield_hi,1335.77,"1,336","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+ratio_onstation_yield,3.36,3.4,F1b source / nearby IHS median yield
+near_onstation_pfp,20.29,20.3,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onstation_pfp_lo,17.391,17.4,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onstation_pfp_hi,21.739,21.7,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_onstation_plots,812,812,F1b IHS plots within 20 km
+ratio_onstation_pfp,3.023,3.0,F1b source / nearby IHS median PFP-N
+near10_onfarm_pfp_src,57.174,57.2,F1b_dumbbells_2010on source
+near10_onfarm_pfp_ihs,21.739,21.7,F1b_2010on IHS near
+near10_onfarm_plots,2785,"2,785",F1b_2010on source plots
+near10_onstation_pfp_src,58.203,58.2,F1b_dumbbells_2010on source
+near10_onstation_pfp_ihs,20.29,20.3,F1b_2010on IHS near
+near10_onstation_plots,81,81,F1b_2010on source plots
+m1_eia_North,0,0,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
+m1_eia_Central,606,606,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
+m1_eia_South,0,0,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
+m1_onfarm_North,242,242,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
+m1_onfarm_Central,2448,"2,448","M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
+m1_onfarm_South,1309,"1,309","M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
+m1_onstation_North,0,0,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
+m1_onstation_Central,605,605,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
+m1_onstation_South,207,207,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
+win_ihs_60,17.391,17.4,RV7 median PFP-N +/-15%
+win_eia_60,52.139,52.1,RV7
+win_ihs_100,15.217,15.2,RV7 median PFP-N +/-15%
+win_eia_100,29.112,29.1,RV7
+f3_onstation_bins_drawn,0,0,F3: on-station year bins with >= 10 trials (none)
+f3_undated_onfarm,112,112,F3 undated on-farm trials (Malawi)
+f3_onfarm_2023_trials,14,14,F3 2023 on-farm trials (Malawi)
+ae_reg_2010,7.326,7.3,H5_agronomic_efficiency
+ae_reg_2010_lo,6.388,6.4,H5_agronomic_efficiency
+ae_reg_2010_hi,8.263,8.3,H5_agronomic_efficiency
+ae_reg_2013,7.623,7.6,H5_agronomic_efficiency
+ae_reg_2013_lo,6.37,6.4,H5_agronomic_efficiency
+ae_reg_2013_hi,8.877,8.9,H5_agronomic_efficiency
+ae_reg_2016,8.113,8.1,H5_agronomic_efficiency
+ae_reg_2016_lo,7.127,7.1,H5_agronomic_efficiency
+ae_reg_2016_hi,9.099,9.1,H5_agronomic_efficiency
+ae_reg_2019,9.423,9.4,H5_agronomic_efficiency
+ae_reg_2019_lo,8.239,8.2,H5_agronomic_efficiency
+ae_reg_2019_hi,10.607,10.6,H5_agronomic_efficiency
+ae_reg_2024,10.375,10.4,H5_agronomic_efficiency
+ae_reg_2024_lo,9.258,9.3,H5_agronomic_efficiency
+ae_reg_2024_hi,11.493,11.5,H5_agronomic_efficiency
+ae_reg_pooled,8.747,8.7,H5_agronomic_efficiency
+ae_reg_pooled_lo,8.239,8.2,H5_agronomic_efficiency
+ae_reg_pooled_hi,9.255,9.3,H5_agronomic_efficiency
+ae_psm_2010,8.043,8.0,H5_agronomic_efficiency
+ae_psm_2010_lo,7.052,7.1,H5_agronomic_efficiency
+ae_psm_2010_hi,9.034,9.0,H5_agronomic_efficiency
+ae_psm_2013,8.281,8.3,H5_agronomic_efficiency
+ae_psm_2013_lo,6.95,6.9,H5_agronomic_efficiency
+ae_psm_2013_hi,9.611,9.6,H5_agronomic_efficiency
+ae_psm_2016,8.543,8.5,H5_agronomic_efficiency
+ae_psm_2016_lo,7.454,7.5,H5_agronomic_efficiency
+ae_psm_2016_hi,9.631,9.6,H5_agronomic_efficiency
+ae_psm_2019,10.343,10.3,H5_agronomic_efficiency
+ae_psm_2019_lo,9.114,9.1,H5_agronomic_efficiency
+ae_psm_2019_hi,11.571,11.6,H5_agronomic_efficiency
+ae_psm_2024,10.94,10.9,H5_agronomic_efficiency
+ae_psm_2024_lo,9.728,9.7,H5_agronomic_efficiency
+ae_psm_2024_hi,12.152,12.2,H5_agronomic_efficiency
+ae_psm_pooled,9.323,9.3,H5_agronomic_efficiency
+ae_psm_pooled_lo,8.774,8.8,H5_agronomic_efficiency
+ae_psm_pooled_hi,9.873,9.9,H5_agronomic_efficiency
+ae_ebal_2010,7.307,7.3,H5_agronomic_efficiency
+ae_ebal_2010_lo,6.404,6.4,H5_agronomic_efficiency
+ae_ebal_2010_hi,8.211,8.2,H5_agronomic_efficiency
+ae_ebal_2013,6.953,7.0,H5_agronomic_efficiency
+ae_ebal_2013_lo,5.681,5.7,H5_agronomic_efficiency
+ae_ebal_2013_hi,8.226,8.2,H5_agronomic_efficiency
+ae_ebal_2016,8.207,8.2,H5_agronomic_efficiency
+ae_ebal_2016_lo,7.238,7.2,H5_agronomic_efficiency
+ae_ebal_2016_hi,9.176,9.2,H5_agronomic_efficiency
+ae_ebal_2019,10.049,10.0,H5_agronomic_efficiency
+ae_ebal_2019_lo,8.879,8.9,H5_agronomic_efficiency
+ae_ebal_2019_hi,11.22,11.2,H5_agronomic_efficiency
+ae_ebal_2024,10.615,10.6,H5_agronomic_efficiency
+ae_ebal_2024_lo,9.466,9.5,H5_agronomic_efficiency
+ae_ebal_2024_hi,11.764,11.8,H5_agronomic_efficiency
+ae_ebal_pooled,8.777,8.8,H5_agronomic_efficiency
+ae_ebal_pooled_lo,8.26,8.3,H5_agronomic_efficiency
+ae_ebal_pooled_hi,9.293,9.3,H5_agronomic_efficiency
+ae_treated,11646,"11,646",H5 fertilised plots
+ae_controls,4996,"4,996",H5 unfertilised plots
+ae_wave_min,6.953,7.0,H5 min over waves and estimators
+ae_wave_max,10.94,10.9,H5 max
+pf_2010,7.185,7.2,"B1_burke_type_ae: cross-section, EA effects"
+pf_2010_lo,6.115,6.1,"B1_burke_type_ae: cross-section, EA effects"
+pf_2010_hi,8.372,8.4,"B1_burke_type_ae: cross-section, EA effects"
+pf_2013,6.05,6.1,"B1_burke_type_ae: cross-section, EA effects"
+pf_2013_lo,3.953,4.0,"B1_burke_type_ae: cross-section, EA effects"
+pf_2013_hi,8.001,8.0,"B1_burke_type_ae: cross-section, EA effects"
+pf_2016,8.788,8.8,"B1_burke_type_ae: cross-section, EA effects"
+pf_2016_lo,7.472,7.5,"B1_burke_type_ae: cross-section, EA effects"
+pf_2016_hi,10.271,10.3,"B1_burke_type_ae: cross-section, EA effects"
+pf_2019,9.451,9.5,"B1_burke_type_ae: cross-section, EA effects"
+pf_2019_lo,7.831,7.8,"B1_burke_type_ae: cross-section, EA effects"
+pf_2019_hi,10.797,10.8,"B1_burke_type_ae: cross-section, EA effects"
+pf_2024,9.717,9.7,"B1_burke_type_ae: cross-section, EA effects"
+pf_2024_lo,8.181,8.2,"B1_burke_type_ae: cross-section, EA effects"
+pf_2024_hi,11.22,11.2,"B1_burke_type_ae: cross-section, EA effects"
+pf_pooled,5.927,5.9,"B1_burke_type_ae: panel, correlated random effects"
+pf_pooled_lo,4.646,4.6,"B1_burke_type_ae: panel, correlated random effects"
+pf_pooled_hi,7.356,7.4,"B1_burke_type_ae: panel, correlated random effects"
+pf_min,6.05,6.1,B1 min over waves
+pf_max,9.717,9.7,B1 max
+pf_threshold,15.576,15.6,B1 soil-carbon threshold (g/kg)
+pf20_min,5.941,5.9,"B1 threshold 20 g/kg, min"
+pf20_max,9.482,9.5,"B1 threshold 20, max"
+dr_trend_min,0.223,0.22,"RV6 trend in AE, min over estimators"
+dr_trend_max,0.2665,0.27,RV6 max
+dr_reg_elnino,9.104,9.1,RV6
+dr_reg_other,8.002,8.0,RV6
+dr_reg_diff,1.101,+1.1,RV6 El Nino minus other waves
+dr_reg_diff_lo,0.13,+0.1,RV6 El Nino minus other waves
+dr_reg_diff_hi,2.073,+2.1,RV6 El Nino minus other waves
+dr_reg_trend,0.2269,0.23,RV6 linear trend in AE (kg/kg per year)
+dr_reg_trend_lo,0.1703,0.17,RV6 linear trend in AE (kg/kg per year)
+dr_reg_trend_hi,0.2835,0.28,RV6 linear trend in AE (kg/kg per year)
+dr_psm_elnino,9.613,9.6,RV6
+dr_psm_other,8.78,8.8,RV6
+dr_psm_diff,0.833,+0.8,RV6 El Nino minus other waves
+dr_psm_diff_lo,-0.213,−0.2,RV6 El Nino minus other waves
+dr_psm_diff_hi,1.88,+1.9,RV6 El Nino minus other waves
+dr_psm_trend,0.223,0.22,RV6 linear trend in AE (kg/kg per year)
+dr_psm_trend_lo,0.1336,0.13,RV6 linear trend in AE (kg/kg per year)
+dr_psm_trend_hi,0.3124,0.31,RV6 linear trend in AE (kg/kg per year)
+dr_ebal_elnino,9.208,9.2,RV6
+dr_ebal_other,7.998,8.0,RV6
+dr_ebal_diff,1.21,+1.2,RV6 El Nino minus other waves
+dr_ebal_diff_lo,0.244,+0.2,RV6 El Nino minus other waves
+dr_ebal_diff_hi,2.175,+2.2,RV6 El Nino minus other waves
+dr_ebal_trend,0.2665,0.27,RV6 linear trend in AE (kg/kg per year)
+dr_ebal_trend_lo,0.1538,0.15,RV6 linear trend in AE (kg/kg per year)
+dr_ebal_trend_hi,0.3793,0.38,RV6 linear trend in AE (kg/kg per year)
+trial_onfarm,22.65,22.6,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
+trial_onfarm_lo,17.467,17.5,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
+trial_onfarm_hi,25.55,25.6,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
+trial_onfarm_n,237,237,R5 trials
+trial_onfarm_dated,133,133,R5 dated trials
+trial_onfarm_undated,104,104,R5 undated trials
+trial_onfarm_first,1996,1996,R5
+trial_onfarm_last,2023,2023,R5
+trial_onfarm_slope,1.4493,+1.45,R5 slope of trial AE on harvest year (personal report figure)
+trial_onfarm_slope_lo,0.4743,+0.47,R5 slope of trial AE on harvest year (personal report figure)
+trial_onfarm_slope_hi,2.6118,+2.61,R5 slope of trial AE on harvest year (personal report figure)
+trial_onstation,21.029,21.0,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
+trial_onstation_lo,6.25,6.2,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
+trial_onstation_hi,35.016,35.0,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
+trial_onstation_n,13,13,R5 trials
+trial_onstation_dated,13,13,R5 dated trials
+trial_onstation_undated,0,0,R5 undated trials
+trial_onstation_first,1994,1994,R5
+trial_onstation_last,2006,2006,R5
+trial_onstation_slope,-0.9511,−0.95,R5 slope of trial AE on harvest year (personal report figure)
+trial_onstation_slope_lo,-3.4809,−3.48,R5 slope of trial AE on harvest year (personal report figure)
+trial_onstation_slope_hi,1.3588,+1.36,R5 slope of trial AE on harvest year (personal report figure)
+trial_unknown_setting,6,6,R5 trials with no on-farm/on-station setting
+trialseason_2010,6.716,6.7,R5_trial_ae_by_season on-farm median
+trialseason_2010_n,26,26,R5 trials
+trialseason_2016,28.45,28.5,R5_trial_ae_by_season on-farm median
+trialseason_2016_n,25,25,R5 trials
+trialseason_2020,50.116,50.1,R5_trial_ae_by_season on-farm median
+trialseason_2020_n,59,59,R5 trials
+aesp_min,7.896,7.9,"R6 pooled matched AE, min over designs"
+aesp_max,9.023,9.0,R6 max
+aesp_designs,5,5,R6 spatial matching designs
+aesp_2024_designs,2,2,R6 spatial designs estimated for 2024
+smd_band_similar,0.1,0.1,config ae:smd_bands
+smd_band_different,0.25,0.25,config ae:smd_bands
+smd_raw_20102019_n_diff,3,3,CMP1 covariate levels with |SMD| > 0.25
+smd_raw_20102019_new_max,0.1596,0.16,"CMP1 max |SMD| of the new covariates (seed, weeding, soil, erosion, slope, wetland)"
+smd_raw_20102019_cur_max,0.3881,0.39,CMP1 max |SMD| of the current balance set
+smd_raw_2024_n_diff,5,5,CMP1 covariate levels with |SMD| > 0.25
+smd_raw_2024_new_max,0.153,0.15,"CMP1 max |SMD| of the new covariates (seed, weeding, soil, erosion, slope, wetland)"
+smd_raw_2024_cur_max,0.5162,0.52,CMP1 max |SMD| of the current balance set
+smd_within_EA_20102019_n_diff,3,3,CMP1 covariate levels with |SMD| > 0.25
+smd_within_EA_20102019_new_max,0.1245,0.12,"CMP1 max |SMD| of the new covariates (seed, weeding, soil, erosion, slope, wetland)"
+smd_within_EA_20102019_cur_max,0.3548,0.35,CMP1 max |SMD| of the current balance set
+smd_within_EA_2024_n_diff,4,4,CMP1 covariate levels with |SMD| > 0.25
+smd_within_EA_2024_new_max,0.1484,0.15,"CMP1 max |SMD| of the new covariates (seed, weeding, soil, erosion, slope, wetland)"
+smd_within_EA_2024_cur_max,0.4926,0.49,CMP1 max |SMD| of the current balance set
+smd_PSM_20102019_n_diff,0,0,CMP1 covariate levels with |SMD| > 0.25
+smd_PSM_20102019_new_max,0.1389,0.14,"CMP1 max |SMD| of the new covariates (seed, weeding, soil, erosion, slope, wetland)"
+smd_PSM_20102019_cur_max,0.0638,0.06,CMP1 max |SMD| of the current balance set
+smd_PSM_2024_n_diff,0,0,CMP1 covariate levels with |SMD| > 0.25
+smd_PSM_2024_new_max,0.1275,0.13,"CMP1 max |SMD| of the new covariates (seed, weeding, soil, erosion, slope, wetland)"
+smd_PSM_2024_cur_max,0.0727,0.07,CMP1 max |SMD| of the current balance set
+smd_ebal_20102019_n_diff,0,0,CMP1 covariate levels with |SMD| > 0.25
+smd_ebal_20102019_new_max,0.1601,0.16,"CMP1 max |SMD| of the new covariates (seed, weeding, soil, erosion, slope, wetland)"
+smd_ebal_20102019_cur_max,0,0.00,CMP1 max |SMD| of the current balance set
+smd_ebal_2024_n_diff,0,0,CMP1 covariate levels with |SMD| > 0.25
+smd_ebal_2024_new_max,0.152,0.15,"CMP1 max |SMD| of the new covariates (seed, weeding, soil, erosion, slope, wetland)"
+smd_ebal_2024_cur_max,0,0.00,CMP1 max |SMD| of the current balance set
+smd_new_max_all,0.1601,0.16,"CMP1 largest |SMD| of the new covariates, all stages and periods"
+smd_area_raw,0.3503,0.35,CMP1
+smd_area_ea,0.3203,0.32,CMP1
+smd_hybrid_raw,0.3758,0.38,CMP1
+smd_hybrid_ea,0.3476,0.35,CMP1
+smd_area_raw24,0.4808,0.48,CMP1
+smd_hybrid_raw24,0.5162,0.52,CMP1
+smd_poorsoil_ea,-0.1038,−0.10,CMP1
+smd_seed_raw,-0.0734,−0.07,CMP1
+cmp_missing_seed_1019,573,573,"CMP1 plots without seed rate, 2010-2019"
+cmp_missing_seed_24,274,274,"CMP1 plots without seed rate, 2024"
+aex_ebal,9.006,9.0,"CMP2 pooled 2016-2019, extended balancing set"
+aex_ebal_lo,8.251,8.3,"CMP2 pooled 2016-2019, extended balancing set"
+aex_ebal_hi,9.761,9.8,"CMP2 pooled 2016-2019, extended balancing set"
+aecur_ebal,9.258,9.3,"CMP2 pooled 2016-2019, current set, same rows"
+aecur_ebal_lo,8.515,8.5,"CMP2 pooled 2016-2019, current set, same rows"
+aecur_ebal_hi,10.001,10.0,"CMP2 pooled 2016-2019, current set, same rows"
+aex_psm,9.073,9.1,"CMP2 pooled 2016-2019, extended balancing set"
+aex_psm_lo,8.215,8.2,"CMP2 pooled 2016-2019, extended balancing set"
+aex_psm_hi,9.931,9.9,"CMP2 pooled 2016-2019, extended balancing set"
+aecur_psm,9.393,9.4,"CMP2 pooled 2016-2019, current set, same rows"
+aecur_psm_lo,8.558,8.6,"CMP2 pooled 2016-2019, current set, same rows"
+aecur_psm_hi,10.227,10.2,"CMP2 pooled 2016-2019, current set, same rows"
+cmp_2013_unfert_all_vars,3,3,CMP2 note: 2013 unfertilised plots with every added variable
+stoten_loo_min,-0.7385,−0.74,H4_stoten LOO slope min
+stoten_loo_max,-0.3715,−0.37,H4_stoten max
+stoten_zero_all,2024.62588192361,2025,RV8 year of zero response
+stoten_zero_all_lo,2018.68987236512,2019,RV8
+stoten_zero_all_hi,2037.76561677437,2038,RV8
+stoten_zero_nowiyo,2018.50570074776,2019,RV8
+stoten_zero_nowiyo_lo,2015.33113150164,2015,RV8
+stoten_zero_nowiyo_hi,2026.42773276072,2026,RV8
+stoten_2024_nowiyo,-4.057,−4.1,RV8 line value in 2024 without Wiyo & Feyen
+stoten_zero_no3,2019.25461254613,2019,RV8
+unfert_ratio_min,48.43,48,"R3 median yield unfertilised / fertilised (%), min over waves"
+unfert_ratio_max,65.17,65,R3 max
+rc_trend_decade,-8.54,−9,"RC2 survey-year coefficient (t per decade), % per decade"
+rc_2050_share,74.48,74,"RC2: exp(b_t * (2050 - 2017)/10), share of today's level in 2050 (%)"
+rc_elnino_y0_min,42.93,43,"RC4 loss of yield at zero N (kg/ha), min"
+rc_elnino_y0_max,64.99,65,RC4 max
+rc_elnino_ae_min,-0.201,−0.2,"RC4 AE difference El Nino - other, min"
+rc_elnino_ae_max,-0.084,−0.1,RC4 max
+rc_elnino_ae_all_include0,TRUE,TRUE,RC4: every AE difference CI includes 0
+shape_dAIC_quad,12.01,12,RV11 AIC quadratic - exponential
+shape_dAIC_lp_vs_quad,54.77,55,RV11 AIC linear-plateau - quadratic
+shape_y0_min,42.85,43,"RV11 El Nino loss of yield at zero N, min over shapes and areas"
+shape_y0_max,70.8,71,RV11 max
+shape_ae_absmax,0.232,0.2,RV11 largest |AE difference| El Nino - other
