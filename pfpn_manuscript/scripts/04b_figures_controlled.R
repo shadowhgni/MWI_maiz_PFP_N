@@ -143,12 +143,17 @@ rob_lab <- function(x) dplyr::case_when(
   grepl("^planting month", x) ~ "Planting month, 2013-2024", grepl("half-month known", x) ~ "Planting half-month, 2013-2024",
   grepl("half unknown", x) ~ "Planting half-month, all waves", grepl("district-mean", x) ~ "District-mean weather",
   x == "no district fixed effects" ~ "No district FE", x == "unweighted" ~ "Unweighted",
+  grepl("without log_seed", x) ~ "Without seed rate (same plots)",
   grepl("^climate index", x) ~ idx_lab(x), .default = x)
 c1 <- tb("C1_controlled_trend.csv") |> dplyr::filter(outcome == "PFP-N", quantity %in% c("per-year trend", "per-year trend (mean of local slopes)")) |>
   dplyr::mutate(model = ifelse(grepl("2013-2024", controls), paste(model, "(2013-2024 rounds)"), model),
-                lab = unname(est_lab[model])) |>
+                lab = unname(est_lab[model]),
+                # the no-seed refit of the main model is its own row, not a second point on the main row (fix round 1, F5)
+                lab = ifelse(grepl("without log_seed", controls), "Spatial model, without seed rate", lab)) |>
   dplyr::transmute(lab, controls, pct, pct_low, pct_high, group = "Estimators")
 stopifnot(!anyNA(c1$lab))
+# one point per row label and colour (no duplicate main point)
+stopifnot(!anyDuplicated(paste(c1$lab, ifelse(grepl("^uncontrolled", c1$controls), "u", "a"))))
 c5 <- tb("C5_robustness_controlled.csv") |>
   # owner 2026-12-15 (comment C43): the planting half-month is not used (2010 lacks it; checks dropped from the figure)
   dplyr::filter(!grepl("half-month|half unknown", check)) |>

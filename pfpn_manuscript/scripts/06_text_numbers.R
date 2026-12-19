@@ -113,6 +113,16 @@ add("seed_rate_min", cfg$covariates$seed_rate_flag_kg_ha[1]); add("seed_rate_max
 add("match_radius_km", cfg$match_radius_km); add("fig1_hex_km", cfg$fig1_hex_km); add("fig1_hex_min_eas", cfg$fig1_hex_min_eas)
 add("trial_year_min_n", cfg$trial_year_min_n); add("trial_year_bin_width", cfg$trial_year_bin_width)
 add("waves", paste(sort(unique(l4$wave)), collapse = ", "))
+# S5 shelling ratios, printed "0.60, 0.85 and 1.00" (fix round 1, F4)
+sr <- formatC(sort(as.numeric(cfg$harvest$shelling_ratio_robust)), format = "f", digits = 2)
+if (length(sr) < 2) stop("config harvest: shelling_ratio_robust needs at least two ratios", call. = FALSE)
+add("shelling_ratios_s5", paste(cfg$harvest$shelling_ratio_robust, collapse = ";"), "config harvest: shelling_ratio_robust (S5)",
+    paste0(paste(utils::head(sr, -1), collapse = ", "), " and ", utils::tail(sr, 1)))
+# counts behind the conversion and plot-area Methods (03n, C0c_conversion_counts; fix round 1, F4)
+cc <- tb("C0c_conversion_counts.csv")
+for (nm in c("wb_maize_combos", "wb_combos_all_regions", "wb_combos_differ", "wb_combos_missing_region", "wb_fallback_records_L4", "multi_record_plots_L4"))
+  addn(nm, one(cc |> dplyr::filter(name == nm, is.na(wave)), nm)$value, 0, note = paste("C0c_conversion_counts:", nm))
+for (w in c(2010, 2019)) addn(paste0("multi_record_plots_L4_", w), sum(cc$value[cc$name == "multi_record_plots_L4" & cc$wave %in% w]), 0, note = "C0c by wave")
 if (is.null(cfg$harvest$oxcart_grain_kg_per_cart) || is.null(cfg$covariates$seed_rate_flag_kg_ha) || is.null(cfg$match_radius_km))
   stop("config key missing (harvest:oxcart_grain_kg_per_cart, covariates:seed_rate_flag_kg_ha or match_radius_km)", call. = FALSE)
 
@@ -420,8 +430,8 @@ addn("unfert_ratio_max", 100 * max(rat$r), 0, note = "R3 max")
 # ---- 12. response curves (RC2, RC4, RV11) ---------------------------------------------------------------
 rc2 <- one(tb("RC2_coefficients.csv") |> dplyr::filter(term == "t"), "RC2 t")
 addn("rc_trend_decade", 100 * (exp(rc2$estimate) - 1), 0, note = "RC2 survey-year coefficient (t per decade), % per decade")
-ratio2050 <- exp(rc2$estimate * (cfg$response$trend_year_2050 - 2017) / 10)
-addn("rc_2050_share", 100 * ratio2050, 0, note = "RC2: exp(b_t * (2050 - 2017)/10), share of today's level in 2050 (%)")
+# rc_2050_share removed (fix round 1, F2, 2026-12-19): it rested on the 2050 rainfall placeholder (config rain2050:
+# use_placeholder); no placeholder-based number goes into the text.
 rc4 <- tb("RC4_mechanisms.csv") |> dplyr::filter(contrast == "now, El Nino vs now, no El Nino")
 y0 <- rc4 |> dplyr::filter(grepl("^yield at zero N", metric)); ae <- rc4 |> dplyr::filter(grepl("^AE-N", metric))
 addn("rc_elnino_y0_min", min(-y0$difference), 0, note = "RC4 loss of yield at zero N (kg/ha), min"); addn("rc_elnino_y0_max", max(-y0$difference), 0, note = "RC4 max")

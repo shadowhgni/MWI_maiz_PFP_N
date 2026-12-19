@@ -33,6 +33,7 @@
 #     03f : 03f_response_curves.R      model choice + N response curves  -> tables RC*  (~20 min)
 #     03h : 03h_review_checks.R        checks for the owner's comments on draft 2026-12-14_09h -> tables RV1-RV7 (~5 min)
 #     03m : 03m_sources_matched.R      every source vs IHS plots within 20 km -> tables T1_*, F1b, F3, F7b, M1 (~2 min)
+#     03n : 03n_conversion_counts.R    WB factor coverage, fallback records, multi-record plots -> table C0c (seconds)
 #     04  : 04_figures.R               Figs 1, 3, 5, 6, 7, 8 (Fig 1 map with scale bar, Fig 3, Fig 7b from the 03m tables)
 #     04j : 04j_figures_report.R       personal-report figures: option B per region, Fig 7b by region, Table 1 by region (reports/figures/)
 #     04b : 04b_figures_controlled.R   Fig 4 (local-trend map), Supplementary Fig SR5 (controlled trend)
@@ -88,11 +89,11 @@ log_error <- function(step, file, err) {
 }
 
 steps <- data.frame(
-  id = c("01", "01b", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03m", "03k", "04", "04j", "04b", "04c", "04d", "04e", "04f", "04h", "04g", "04i", "05", "06"),
+  id = c("01", "01b", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03m", "03k", "03n", "04", "04j", "04b", "04c", "04d", "04e", "04f", "04h", "04g", "04i", "05", "06"),
   file = c("01_area_rules.R", "01b_harvest_units.R", "02_build_sample.R", "01c_survey_covariates.R", "03_analyses.R", "03l_comparability.R", "03b_shelling_sensitivity.R",
            "01d_climate_covariates.R", "01e_select_climate_index.R", "03c_controlled_trend.R",
            "00_get_chirps_dekadal.R", "00_get_soilgrids_mwi.R", "01f_weather_extra.R", "03e_revision_checks.R",
-           "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R", "03i_review_23h.R", "03j_carob_studies.R", "03m_sources_matched.R", "03k_oxcart_options.R",
+           "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R", "03i_review_23h.R", "03j_carob_studies.R", "03m_sources_matched.R", "03k_oxcart_options.R", "03n_conversion_counts.R",
            "04_figures.R", "04j_figures_report.R", "04b_figures_controlled.R", "04c_figures_revision.R", "04d_figures_descriptive_maps.R", "04e_figures_response_curves.R", "04f_figures_review.R", "04h_figures_review_23h.R", "04g_figures_cgspace.R", "04i_figure_ai_workflow.R",
            "05_supplement.R", "06_text_numbers.R"),
   stringsAsFactors = FALSE)

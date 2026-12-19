@@ -10,8 +10,8 @@
 #   survey-weighted (w_cs); IHPS = panel L4 (w_panel). Nearby IHS uses EA coordinates of 2010-2019 only (2024 has
 #   district locations), so 2024 is in the national and regional rows but never in a "nearby" row.
 #   Cluster bootstrap CIs (revision$bootstrap_B replicates): by EA for IHS / IHPS, by site for EiA crop cuts,
-#   RHoMIS and the IFPRI survey, by trial for trials (trial = data set x trial/location x harvest year, the
-#   key of 03e R5).
+#   RHoMIS and the IFPRI survey, by trial for trials (trial = data set x trial/location x harvest year x setting, the
+#   key of 03e R5; lib trial_tid).
 #   Outputs (aggregates only; no household, plot, trial or site id, no coordinates; the near/far flag of a
 #   plot exists in memory only):
 #     T1_sources_national.csv  Table 1: one row per source (IHS, IHPS, RHoMIS, IFPRI, EiA, on-farm, on-station)
@@ -158,7 +158,7 @@ pd  <- as.character(cr$planting_date)
 pyr <- suppressWarnings(as.integer(substr(pd, 1, 4)))
 pmo <- suppressWarnings(ifelse(grepl("^[0-9]{4}-[0-9]{2}", pd), as.integer(substr(pd, 6, 7)), NA_integer_))
 cr$season <- ifelse(!is.na(pmo) & pmo >= cfg$covariates$season_start_month, pyr + 1L, pyr)
-cr$tid <- trial_tid(cr$dataset_id, cr$trial_id, cr$location, cr$latitude, cr$longitude, cr$season)
+cr$tid <- trial_tid(cr$dataset_id, cr$trial_id, cr$location, cr$latitude, cr$longitude, cr$season, setting = cr$on_farm)   # data set x place x season x setting (as 03e)
 ctrl_tid <- unique(cr$tid[cr$N_fertilizer == 0])                    # trials with a zero-N control (as 03e ctrl)
 trw <- cr |> dplyr::filter(N_fertilizer >= nwin[1], N_fertilizer <= nwin[2])
 unk <- trw |> dplyr::filter(!(on_farm %in% c(TRUE, FALSE)))

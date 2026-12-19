@@ -26,6 +26,8 @@
 #   SR10 Fig. 1b check: dumbbells of EiA crop cuts, on-farm and on-station trials against IHS within 20 km, with trials dated
 #      before 2010 and undated trials left out (03m F1b_dumbbells_2010on.csv); figures/supplement/SR10_dumbbells_trials_2010on
 #      (PNG, PDF, CSV). Tables added: sources_region (T1_sources_region.csv), dumbbells_2010on.
+#   Tables added 2026-12-19 (task 9): seed_drops (C0b_seed_drops.csv), ae_comparability (CMP1_balance.csv),
+#      ae_extended (CMP2_ae_extra_balance.csv), matched_counts (M1_matched_counts.csv), trial_ae (R5_trial_ae_summary.csv).
 #   (Figure file names keep these S1-S9 labels; their Supplementary Fig. numbers in the
 #   manuscript follow first citation and are listed in params/supplement_numbering.csv.)
 #   Tables: one workbook, one sheet per table (aggregates only, no IDs or GPS),

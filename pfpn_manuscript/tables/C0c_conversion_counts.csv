@@ -1,0 +1,10 @@
+name,wave,value,note
+wb_maize_combos,NA,44,WB maize type x unit x condition combinations
+wb_combos_all_regions,NA,40,combinations with a factor in all three regions
+wb_combos_differ,NA,36,combinations whose factor differs between regions
+wb_combos_missing_region,NA,4,combinations without a factor in at least one region
+wb_fallback_records_L4,NA,1,L4 plot records whose region has no factor (mean of the other regions)
+wb_fallback_records_L4_used,NA,1,"of which without a label weight, so converted with that mean"
+multi_record_plots_L4,NA,18,L4 plots with more than one harvest record (summed)
+multi_record_plots_L4,2010,15,by wave
+multi_record_plots_L4,2019,3,by wave

@@ -10,12 +10,16 @@
 #          Nino (2016, 2024), 2050 without and with El Nino (today's rainfall until
 #          CHC-CMIP6 is read, survey-year trend to 2050; log-yield model). Lines = mean over the area's plots,
 #          bands = 95% interval of model draws (03f).
+#          While config rain2050: use_placeholder is true (2050 rainfall not yet read), the 2050 curves are
+#          LEFT OUT of SR6 (manuscript) and drawn only in the personal-report copy RC_curves_2050_placeholder
+#          (task 9 fix round 1, F2, 2026-12-19: no placeholder-based result in the manuscript).
 #   Figure RC_curves_additive (personal report only): the same curves from the model of
 #     yield itself (additive year trend), against the manuscript's log-yield curves.
 # Reads   pfpn_manuscript/tables/RC3_curves.csv, RC3_curves_additive.csv (03f);
 #         pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds; config.yml (response:)
 # Writes  pfpn_manuscript/figures/supplement/SR6_response_curves.{png,pdf} (+ _data.csv, _areas.gpkg)
 #         pfpn_manuscript/figures/report/RC_curves_additive.{png,pdf} (+ _data.csv)
+#         pfpn_manuscript/figures/report/RC_curves_2050_placeholder.{png,pdf} (+ _data.csv), only while use_placeholder is true
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/04e_figures_response_curves.R")   (seconds), after 03f
 # Needs   install.packages(c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork", "sf", "terra", "ragg", "tibble"))
@@ -74,6 +78,9 @@ ga <- ggplot2::ggplot() +
 cu <- tb("RC3_curves.csv") |>
   dplyr::mutate(area = factor(area, area_lev), scen = factor(sc_lab[match(scenario, sc_lev)], sc_lab))
 stopifnot(!anyNA(cu$scen), !anyNA(cu$area))
+cu_all <- cu
+placeholder_2050 <- isTRUE(cfg$rain2050$use_placeholder)
+if (placeholder_2050) cu <- dplyr::filter(cu, !grepl("^2050", scenario))   # 2050 rests on today's rainfall: report only
 readr::write_csv(cu, file.path(sup_dir, "SR6_response_curves_data.csv"))
 gc_ <- ggplot2::ggplot(cu, ggplot2::aes(N, yield, colour = scen, fill = scen, linetype = scen)) +
   ggplot2::geom_ribbon(ggplot2::aes(ymin = low, ymax = high), alpha = 0.10, colour = NA) +
@@ -86,6 +93,10 @@ gc_ <- ggplot2::ggplot(cu, ggplot2::aes(N, yield, colour = scen, fill = scen, li
   ggplot2::labs(x = "N rate (kg N ha⁻¹)", y = "Predicted maize yield (kg ha⁻¹)", tag = "b") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", panel.spacing.x = ggplot2::unit(4, "mm"))
 save_fig(ga + gc_ + patchwork::plot_layout(widths = c(0.28, 1)), file.path(sup_dir, "SR6_response_curves"), 183, 80)
+if (placeholder_2050) {   # personal report: the four scenarios, 2050 on the placeholder (today's rainfall + year trend)
+  readr::write_csv(cu_all, file.path(rep_dir, "RC_curves_2050_placeholder_data.csv"))
+  save_fig(ggplot2::`%+%`(gc_, cu_all) + ggplot2::labs(tag = NULL), file.path(rep_dir, "RC_curves_2050_placeholder"), 183, 75)
+}
 
 # ---- personal report: the same curves on the additive yield scale (owner 2026-12-14 16h) --------------
 # RC3_curves_additive.csv (03f): yield modelled directly, so the year slope to 2050 is a constant shift in kg/ha

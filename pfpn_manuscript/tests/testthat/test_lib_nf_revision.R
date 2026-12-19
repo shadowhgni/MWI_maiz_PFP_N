@@ -163,6 +163,12 @@ test_that("trial_tid ignores a per-plot trial_id and keeps one that groups plots
   expect_equal(c(k), c("C -13 34 2010", "C -13 34 2010", "C -13 34 2011")); expect_true(all(attr(k, "rule") == "coordinates"))
 })
 
+test_that("trial_tid splits a trial whose plots are partly on farm and partly on station", {
+  m <- trial_tid("D", NA_character_, rep("51", 4), NA, NA, 2010L, setting = c(TRUE, TRUE, FALSE, NA))
+  expect_equal(c(m), c("D 51 2010 on-farm", "D 51 2010 on-farm", "D 51 2010 on-station", "D 51 2010 setting unknown"))
+  expect_equal(c(trial_tid("D", NA_character_, "51", NA, NA, 2010L)), "D 51 2010")   # without setting: as before
+})
+
 test_that("drop_orphan_near removes a nearby-IHS comparator whose source is not drawn in that panel", {
   f <- data.frame(region = c("Malawi", "Malawi", "Malawi", "South", "South"),
                   series = c("IHS all", "IHS near On-station trials", "IHS near On-farm trials", "IHS near On-station trials", "On-station trials"))

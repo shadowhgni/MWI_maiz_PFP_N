@@ -230,7 +230,10 @@ boot_median_ci <- function(x, cluster, B = 1000, seed = 1, w = NULL, stat = c("m
 # (a plot id, as in doi_10.7910_DVN_NZW56Q and doi_10.25502_egvm-8g12_d) it is ignored. Otherwise the place is `location`,
 # and where that is missing the coordinates rounded to 3 decimals. The attribute "rule" gives, per row, the rule used
 # ("trial_id", "location" or "coordinates").
-trial_tid <- function(dataset_id, trial_id, location, lat, lon, season) {
+# setting (optional, CAROB on_farm: TRUE / FALSE / NA): on-farm and on-station plots of the same data set, place and season are
+# different fields, so they are different trials (fix round 1 of task 9, 2026-12-19: doi_10.18167_DVN1_DLTQWR place 51, 2009 and
+# 2010, had both). 03e and 03m both pass it, so the two scripts count the same trials.
+trial_tid <- function(dataset_id, trial_id, location, lat, lon, season, setting = NULL) {
   n <- max(length(dataset_id), length(trial_id), length(location), length(lat), length(season))
   dataset_id <- rep_len(dataset_id, n); trial_id <- rep_len(as.character(trial_id), n); location <- rep_len(as.character(location), n)
   lat <- rep_len(lat, n); lon <- rep_len(lon, n); season <- rep_len(season, n)
@@ -240,6 +243,10 @@ trial_tid <- function(dataset_id, trial_id, location, lat, lon, season) {
   use_id <- !is.na(trial_id) & as.numeric(n_ids) < n_rows
   place <- ifelse(use_id, as.character(trial_id), ifelse(!is.na(location), as.character(location), paste(round(lat, 3), round(lon, 3))))
   out <- paste(dataset_id, place, season)
+  if (!is.null(setting)) {
+    setting <- rep_len(setting, n)
+    out <- paste(out, ifelse(setting %in% TRUE, "on-farm", ifelse(setting %in% FALSE, "on-station", "setting unknown")))
+  }
   attr(out, "rule") <- ifelse(use_id, "trial_id", ifelse(!is.na(location), "location", "coordinates"))
   out
 }
