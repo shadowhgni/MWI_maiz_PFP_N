@@ -149,7 +149,11 @@ pd  <- as.character(cr$planting_date)
 pyr <- suppressWarnings(as.integer(substr(pd, 1, 4)))
 pmo <- suppressWarnings(ifelse(grepl("^[0-9]{4}-[0-9]{2}", pd), as.integer(substr(pd, 6, 7)), NA_integer_))
 cr$season <- ifelse(!is.na(pmo) & pmo >= cfg$covariates$season_start_month, pyr + 1L, pyr)
-cr$tid <- paste(cr$dataset_id, dplyr::coalesce(cr$trial_id, cr$location, paste(round(cr$latitude, 3), round(cr$longitude, 3))), cr$season)
+# trial unit (lib trial_tid, shared with 03m): data set x place x season; trial_id is used only where it groups plots (not a per-plot id)
+cr$tid <- trial_tid(cr$dataset_id, cr$trial_id, cr$location, cr$latitude, cr$longitude, cr$season)
+cr$tid_rule <- attr(cr$tid, "rule")
+tab(cr |> dplyr::summarise(rows = dplyr::n(), trials = dplyr::n_distinct(tid), rule = paste(sort(unique(tid_rule)), collapse = " + "), .by = dataset_id) |>
+      dplyr::arrange(dataset_id), "R5_trial_unit_by_dataset")
 ctrl <- cr |> dplyr::filter(N_fertilizer == 0) |> dplyr::summarise(y0 = mean(yield), n0 = dplyr::n(), .by = tid)
 ae_t <- cr |> dplyr::filter(N_fertilizer > 0) |> dplyr::inner_join(ctrl, by = "tid", relationship = "many-to-one") |>
   dplyr::mutate(ae = (yield - y0) / N_fertilizer)

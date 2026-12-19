@@ -151,7 +151,14 @@ test_that("boot_median_ci handles weights, the geometric mean, a single cluster 
   expect_true(all(is.na(boot_median_ci(numeric(0), numeric(0), B = 10, seed = 1))))
 })
 
-test_that("trial_tid gives the 03e trial key", {
-  k <- trial_tid("d1", c("t1", NA, NA), c("loc", "locB", NA), c(-13, -13, -13.0004), c(34, 34, 34), c(2010L, 2011L, NA))
-  expect_equal(k, c("d1 t1 2010", "d1 locB 2011", "d1 -13 34 NA"))
+test_that("trial_tid ignores a per-plot trial_id and keeps one that groups plots", {
+  # dataset A: trial_id is one value per plot, 2 locations x 1 season -> 2 trials
+  a <- trial_tid("A", paste0("p", 1:6), rep(c("L1", "L2"), each = 3), NA, NA, 2018L)
+  expect_equal(length(unique(a)), 2L); expect_true(all(attr(a, "rule") == "location"))
+  # dataset B: trial_id groups plots (2 ids over 6 rows) while locations differ -> trial_id kept
+  b <- trial_tid("B", rep(c("t1", "t2"), each = 3), c("x", "y", "z", "x", "y", "z"), NA, NA, 2018L)
+  expect_equal(length(unique(b)), 2L); expect_true(all(attr(b, "rule") == "trial_id")); expect_equal(c(b)[1], "B t1 2018")
+  # no trial_id, no location: rounded coordinates; a different season is a different trial
+  k <- trial_tid("C", NA_character_, NA_character_, c(-13, -13.0004, -13), c(34, 34, 34), c(2010L, 2010L, 2011L))
+  expect_equal(c(k), c("C -13 34 2010", "C -13 34 2010", "C -13 34 2011")); expect_true(all(attr(k, "rule") == "coordinates"))
 })

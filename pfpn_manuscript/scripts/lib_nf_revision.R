@@ -10,7 +10,7 @@
 #     smd(x, treat, w), pooled_sd, smd_band, expand_cov   standardised mean difference helpers (03l).
 #     trial_year_bins(year, trial_id, min_n, width)  year labels for the trial AE series (Fig 8).
 #     trial_trend(year, ae, B)  linear trend of trial AE on harvest year with bootstrap band (Fig 8).
-#     near_sites, matched_rows, boot_median_ci, wmedian, trial_tid   sources in the same places, 20 km matching, cluster bootstrap (03m).
+#     near_sites, matched_rows, boot_median_ci, wmedian, trial_tid (trial unit shared by 03e and 03m)   sources in the same places, 20 km matching, cluster bootstrap (03m).
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing
@@ -225,8 +225,22 @@ boot_median_ci <- function(x, cluster, B = 1000, seed = 1, w = NULL, stat = c("m
   bs <- vapply(seq_len(B), function(b) { i <- unlist(cl[sample.int(length(cl), replace = TRUE)], use.names = FALSE); est(x[i], w[i]) }, numeric(1))
   stats::setNames(c(e0, unname(stats::quantile(bs, c(.025, .975)))), nm)
 }
-# Trial key shared with 03e (R5): data set x (trial_id, else location, else rounded coordinates) x harvest year.
+# Trial unit shared by 03e (R5) and 03m: data set x place x harvest year. The place is `trial_id` only where trial_id
+# GROUPS plots, i.e. within a data set x season it has fewer distinct values than rows; where it is one value per plot
+# (a plot id, as in doi_10.7910_DVN_NZW56Q and doi_10.25502_egvm-8g12_d) it is ignored. Otherwise the place is `location`,
+# and where that is missing the coordinates rounded to 3 decimals. The attribute "rule" gives, per row, the rule used
+# ("trial_id", "location" or "coordinates").
 trial_tid <- function(dataset_id, trial_id, location, lat, lon, season) {
-  paste(dataset_id, dplyr::coalesce(trial_id, location, paste(round(lat, 3), round(lon, 3))), season)
+  n <- max(length(dataset_id), length(trial_id), length(location), length(lat), length(season))
+  dataset_id <- rep_len(dataset_id, n); trial_id <- rep_len(as.character(trial_id), n); location <- rep_len(as.character(location), n)
+  lat <- rep_len(lat, n); lon <- rep_len(lon, n); season <- rep_len(season, n)
+  grp <- paste(dataset_id, season)
+  n_rows <- stats::ave(seq_along(grp), grp, FUN = length)
+  n_ids <- stats::ave(as.character(trial_id), grp, FUN = function(z) length(unique(z[!is.na(z)])))
+  use_id <- !is.na(trial_id) & as.numeric(n_ids) < n_rows
+  place <- ifelse(use_id, as.character(trial_id), ifelse(!is.na(location), as.character(location), paste(round(lat, 3), round(lon, 3))))
+  out <- paste(dataset_id, place, season)
+  attr(out, "rule") <- ifelse(use_id, "trial_id", ifelse(!is.na(location), "location", "coordinates"))
+  out
 }
 # ------------------------------- END OF SCRIPT --------------------------------
