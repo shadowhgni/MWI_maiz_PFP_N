@@ -66,7 +66,7 @@ cs <- a |> dplyr::filter(!panel, L4) |>
   dplyr::mutate(log_pfp = log(pfp), ea_w = paste(source, ea_id), hh_w = paste(source, hhid), dw = paste(adm2, wave))
 pn <- a |> dplyr::filter(panel, L4) |>
   dplyr::mutate(log_pfp = log(pfp), ea_w = paste(source, ea_id), hh_w = paste(source, hhid), dw = paste(adm2, wave))
-stopifnot(nrow(cs) == 11622)
+stopifnot(nrow(cs) == 11646)  # L4 cross-section plots, new main sample (200 kg per ox-cart), 2026-12-19; was 11622
 vd_nested <- function(dat, label) {
   m <- lme4::lmer(log_pfp ~ 1 + (1 | adm2) + (1 | dw) + (1 | ea_w) + (1 | hh_w), data = dat, REML = TRUE)
   vc <- as.data.frame(lme4::VarCorr(m))
