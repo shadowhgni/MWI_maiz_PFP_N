@@ -58,7 +58,8 @@ fig8_trial_trend: true             # Fig 8: draw a linear trend (bootstrap band)
 fig8_y_min: -2                      # Fig 8 y-axis lower limit, slightly below 0 so that trials with AE near 0 show whole
 fig8_y_max: 80                      # Fig 8 y-axis upper limit (kg/kg); trial points above it are not dropped, only cut off, and are counted in R5_trial_ae_summary.csv
 fig8_x_range: [2009, 2025]       # manuscript Fig 8 x axis (harvest year): survey range with a small margin; trials are reference lines
-fig1_hex_min_eas: 3               # Fig 1a: 10-km hexagons with fewer IHS EAs than this are suppressed (privacy margin), in the gpkg and the figure
+fig1_hex_km: 20                   # Fig 1a: hexagon cell size (km, flat-to-flat), owner 2026-12-19
+fig1_hex_min_eas: 3               # Fig 1a: hexagons with fewer IHS EAs than this are suppressed (privacy margin), in the gpkg and the figure
 fig7b_y_max: 100                  # Fig 7b y-axis upper limit (kg/kg): IHS lines stay readable; trial IQR bars above it are cut off (coord limits, nothing dropped) and counted in the 04 log
 match_radius_km: 20               # 03m: an IHS plot is "near" a source if its EA lies within this distance of one of the source's sites (design D5)
 

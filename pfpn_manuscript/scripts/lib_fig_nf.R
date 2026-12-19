@@ -87,7 +87,8 @@ scale_bar_nf <- function(bb, busy, breaks_km = c(0, 20, 50, 100), pad_km = 12, h
 
 # ---- Fig 1a: map ------------------------------------------------------------------------------------------------------------
 # lay = list(sites, ihs_hex, ihs_2024_districts, regions), read from Fig1a_map_layers.gpkg and transformed to EPSG:32736
-fig_map <- function(lay, tag = "a") {
+fig_map <- function(lay, tag = "a", hex_km, hex_min) {
+  stopifnot(is.numeric(hex_km), is.numeric(hex_min))
   crs_m <- 32736
   tr <- function(x) sf::st_transform(x, crs_m)
   reg <- tr(lay$regions); hex <- tr(lay$ihs_hex); d24 <- tr(lay$ihs_2024_districts); st <- tr(lay$sites)
@@ -98,6 +99,9 @@ fig_map <- function(lay, tag = "a") {
   sb <- scale_bar_nf(bb, rbind(sf::st_sf(geometry = sf::st_geometry(reg)), sf::st_sf(geometry = sf::st_geometry(hex)), sf::st_sf(geometry = sf::st_geometry(st))))
   yrs <- range(st$harvest_year, na.rm = TRUE)
   lev_all <- c(FIG_SOURCES, "IHS 2024 (district)")
+  # hexagon legend: starts at the minimum drawn count (hex_min) and ends at the maximum
+  hex_breaks <- sort(unique(round(c(hex_min, pretty(c(hex_min, max(hex$n_eas, hex_min + 1)), 3)))))
+  hex_breaks <- hex_breaks[hex_breaks >= hex_min & hex_breaks <= max(hex$n_eas, hex_min + 1)]
   g <- ggplot2::ggplot() +
     ggplot2::geom_sf(data = reg, fill = "#f4f4f4", colour = NF$ink2, linewidth = 0.3) +
     ggplot2::geom_sf(data = hex, ggplot2::aes(alpha = n_eas), fill = NF$ihs, colour = NA) +
@@ -107,7 +111,7 @@ fig_map <- function(lay, tag = "a") {
     ggplot2::geom_sf(data = st[is.na(st$harvest_year), ], ggplot2::aes(shape = source, colour = source, size = "Year unknown"), fill = "grey75", stroke = 0.3) +
     ggplot2::scale_size_manual(values = c(`Year unknown` = 1.8), name = NULL,
                                guide = ggplot2::guide_legend(order = 2, override.aes = list(shape = 22, fill = "grey75", colour = "black", size = 2))) +
-    ggplot2::scale_alpha_continuous(range = c(0.25, 0.9), breaks = scales::breaks_pretty(3), name = "IHS EAs per\n10-km cell",
+    ggplot2::scale_alpha_continuous(range = c(0.25, 0.9), limits = c(hex_min, max(hex$n_eas, hex_min + 1)), breaks = hex_breaks, name = paste0("IHS EAs per\n", hex_km, "-km cell"),
                                     guide = ggplot2::guide_legend(order = 3, override.aes = list(fill = NF$ihs, colour = NA, shape = 22, size = 3))) +
     ggplot2::scale_shape_manual(values = c(NF$shape_map, `IHS 2024 (district)` = 1), breaks = lev_all, limits = lev_all, drop = FALSE, name = "Source",
                                 guide = ggplot2::guide_legend(order = 1, override.aes = list(fill = c("grey70", "grey70", "grey70", NA), size = 2))) +

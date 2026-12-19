@@ -30,7 +30,7 @@
 #                              left out, and the nearby-IHS flag recomputed from the sites of the remaining trials
 #     figures/Fig1a_map_layers.gpkg  Fig 1a map layers, no household data: "sites" = EiA, on-farm and on-station sites
 #                              (coordinates rounded to 0.01 degree, ~1 km; source, harvest year, plots, trials), "ihs_hex" =
-#                              number of IHS EAs (2010-2019) per 10-km hexagon, "ihs_2024_districts" = 2024 district
+#                              number of IHS EAs (2010-2019) per hexagon (cell size fig1_hex_km, 20 km), "ihs_2024_districts" = 2024 district
 #                              locations with plot counts, "regions" = region polygons. No EA point is exported.
 #   RHoMIS and IFPRI appear in T1 only (owner decision D8), never in F1b, F3 or F7b.
 # Reads   pfpn_manuscript/interim/analysis_plots.rds (02); pfpn_compiled/pfpn_unified.rds;
@@ -338,7 +338,7 @@ stopifnot(nrow(site_tab) > 0, !anyNA(site_tab$series))
 sites_sf <- sf::st_as_sf(site_tab |> dplyr::rename(harvest_year = year), coords = c("lon", "lat"), crs = 4326, remove = FALSE)
 ea_pts <- d |> dplyr::filter(series == S_IHS, near_ok) |> dplyr::distinct(site, lon, lat)
 ea_u <- sf::st_transform(sf::st_as_sf(ea_pts, coords = c("lon", "lat"), crs = 4326), 32736)
-hexg <- sf::st_sf(geometry = sf::st_make_grid(sf::st_union(sf::st_buffer(gadm_r, 20000)), cellsize = 10000, square = FALSE))
+hexg <- sf::st_sf(geometry = sf::st_make_grid(sf::st_union(sf::st_buffer(gadm_r, 20000)), cellsize = cfg$fig1_hex_km * 1000, square = FALSE))
 hexg$n_eas <- lengths(sf::st_intersects(hexg, ea_u))
 hexg <- hexg[hexg$n_eas > 0, ]
 # privacy margin (owner 2026-12-19): cells with fewer than fig1_hex_min_eas EAs are not exported or drawn

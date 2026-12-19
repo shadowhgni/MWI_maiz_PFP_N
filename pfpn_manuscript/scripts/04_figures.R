@@ -2,7 +2,7 @@
 # 04_figures.R - the six main figures of the PFP-N manuscripts (PNG + PDF)
 # ------------------------------------------------------------------------------
 # What it does (one file per figure, 183 mm wide = Nature double column, 7 pt)
-#   Fig 1  Where the data come from (NF revision 2026-12-19). (a) map: IHS EAs as 10-km hexagon
+#   Fig 1  Where the data come from (NF revision 2026-12-19). (a) map: IHS EAs as hexagon (cfg fig1_hex_km, 20 km)
 #          counts, 2024 district locations (open circles), EiA / on-farm / on-station sites
 #          (shape = source, colour = harvest year), region borders, scale bar with breaks at
 #          0, 20, 50, 100 km in the emptiest corner; (b) dumbbells of N rate, yield and PFP-N:
@@ -29,8 +29,10 @@
 #          national surveys and crop cuts as lines with interquartile bands
 #          (plots within +/-15% of each rate), points at the rates tested in
 #          trials, trials as points with interquartile bars (linear N axis).
-#   Fig 8  Agronomic efficiency of N (AE, extra kg kg⁻¹) in farmers'
-#          fields by wave and balancing method, against trials.
+#   Fig 8  Agronomic efficiency of N (AE, extra kg grain per kg N) in farmers' fields by wave,
+#          one colour per survey balancing method (4 methods), with the trial values as reference
+#          lines: on-farm trials dotted, on-station trials dashed, each the median with its 95% CI
+#          band. The points + trend version (trial points by year) is in 04j (personal report).
 # Reads   pfpn_manuscript/params/config.yml, params/stoten2022_points.csv, scripts/lib_fig_nf.R
 #         tables F1b_dumbbells, F3_by_year, F7b_curves and figures/Fig1a_map_layers.gpkg (03m)
 #         pfpn_manuscript/tables/*.csv (from 03_analyses.R, 03b_shelling_sensitivity.R;
@@ -110,14 +112,14 @@ stopifnot(nrow(cs) > 0, nrow(pn) > 0, dplyr::n_distinct(cs$wave) == 5)
 
 # ==============================================================================
 # Fig 1 - where the data come from (NF revision 2026-12-19, design option C): (a) map, (b) dumbbells
-#   a: Fig1a_map_layers.gpkg (03m: sites of EiA, on-farm and on-station trials, IHS EAs as 10-km hexagon counts,
+#   a: Fig1a_map_layers.gpkg (03m: sites of EiA, on-farm and on-station trials, IHS EAs as hexagon counts (cfg fig1_hex_km, 20 km, cells < 3 EAs hidden),
 #      2024 district locations, regions; no household data). b: F1b_dumbbells.csv (03m).
 # ==============================================================================
 lay <- list(sites = sf::st_read(p(cfg$paths$figures, "Fig1a_map_layers.gpkg"), layer = "sites", quiet = TRUE),
             ihs_hex = sf::st_read(p(cfg$paths$figures, "Fig1a_map_layers.gpkg"), layer = "ihs_hex", quiet = TRUE),
             ihs_2024_districts = sf::st_read(p(cfg$paths$figures, "Fig1a_map_layers.gpkg"), layer = "ihs_2024_districts", quiet = TRUE),
             regions = sf::st_read(p(cfg$paths$figures, "Fig1a_map_layers.gpkg"), layer = "regions", quiet = TRUE))
-g1a <- fig_map(lay, tag = "a")
+g1a <- fig_map(lay, tag = "a", hex_km = cfg$fig1_hex_km, hex_min = cfg$fig1_hex_min_eas)
 f1b <- tb("F1b_dumbbells.csv")
 g1b <- fig_dumbbell(f1b, tag = "b")
 g1 <- patchwork::wrap_plots(A = g1a, B = g1b, C = patchwork::guide_area(), design = "AB\nAC", widths = c(0.38, 0.62), heights = c(0.66, 0.34), guides = "collect") &
