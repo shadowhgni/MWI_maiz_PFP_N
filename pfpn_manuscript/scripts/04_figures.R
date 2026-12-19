@@ -2,9 +2,14 @@
 # 04_figures.R - the six main figures of the PFP-N manuscripts (PNG + PDF)
 # ------------------------------------------------------------------------------
 # What it does (one file per figure, 183 mm wide = Nature double column, 7 pt)
-#   Fig 1  Where the data come from. (a) Malawi regions, enumeration areas (EAs)
-#          of the main sample, colour = EA median PFP-N; (b) main-sample plots
-#          per survey wave, cross-sections vs IHPS panel.
+#   Fig 1  Where the data come from (NF revision 2026-12-19). (a) map: IHS EAs as 10-km hexagon
+#          counts, 2024 district locations (open circles), EiA / on-farm / on-station sites
+#          (shape = source, colour = harvest year), region borders, scale bar with breaks at
+#          0, 20, 50, 100 km in the emptiest corner; (b) dumbbells of N rate, yield and PFP-N:
+#          each source against IHS within 20 km. Layers: figures/Fig1a_map_layers.gpkg (03m).
+#   Fig 3  N rate, yield, PFP-N (rows) x Malawi, North, Central, South (columns) against harvest
+#          year, all sources (F3_by_year.csv from 03m). The earlier Fig 3 (PFP-N by wave with
+#          trend text) is kept as supplement/Fig3_pfpn_by_wave_trend_lines.
 #   Fig 2  No robust decline. PFP-N by survey wave (geometric mean, 95% CI),
 #          Malawi and its three regions; cross-sections (blue) and IHPS panel
 #          (orange, Malawi only); dashed line = fitted log-linear trend with 95%
@@ -26,7 +31,8 @@
 #          trials, trials as points with interquartile bars (linear N axis).
 #   Fig 8  Agronomic efficiency of N (AE, extra kg kg⁻¹) in farmers'
 #          fields by wave and balancing method, against trials.
-# Reads   pfpn_manuscript/params/config.yml, params/stoten2022_points.csv
+# Reads   pfpn_manuscript/params/config.yml, params/stoten2022_points.csv, scripts/lib_fig_nf.R
+#         tables F1b_dumbbells, F3_by_year, F7b_curves and figures/Fig1a_map_layers.gpkg (03m)
 #         pfpn_manuscript/tables/*.csv (from 03_analyses.R, 03b_shelling_sensitivity.R;
 #         R4_pfp_by_n_rate.csv from 03e_revision_checks.R and RV7_pfp_windows.csv
 #         from 03h_review_checks.R for Fig 7b)
@@ -38,7 +44,7 @@
 #           source("pfpn_manuscript/scripts/04_figures.R")
 #         after 02_build_sample.R, 03_analyses.R and 03b_shelling_sensitivity.R.
 # Needs   install.packages(c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork",
-#                            "sf", "terra", "ragg", "scales", "fixest", "tibble", "stringr"))
+#                            "sf", "terra", "ragg", "scales", "fixest", "tibble", "stringr", "tidyr", "viridisLite", "patchwork"))
 #         base packages: grDevices, stats, utils. Font Arial (Windows default).
 # Colours fixed categorical order of the dataviz reference palette (blue, orange,
 #         aqua, yellow, magenta); sequential = one blue ramp. Palette validator not
@@ -48,7 +54,7 @@
 rm(list = ls())
 
 pkgs <- c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork", "sf", "terra", "ragg", "scales",
-          "fixest", "tibble", "stringr")
+          "fixest", "tibble", "stringr", "tidyr", "viridisLite")
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
@@ -59,6 +65,7 @@ set.seed(cfg$seed)
 tb  <- function(f) readr::read_csv(p(cfg$paths$tables, f), show_col_types = FALSE)
 fig_dir <- p(cfg$paths$figures)
 dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
+source(p("pfpn_manuscript", "scripts", "lib_fig_nf.R"))      # NF revision figure helpers (Figs 1, 3, 7b)
 
 # ---- Style --------------------------------------------------------------------
 col <- c(blue = "#257de0", orange = "#f47230", aqua = "#00b894", yellow = "#f2a600", magenta = "#ee7fac")
@@ -101,47 +108,22 @@ pn <- d |> dplyr::filter(panel, !is.na(w_panel))
 stopifnot(nrow(cs) > 0, nrow(pn) > 0, dplyr::n_distinct(cs$wave) == 5)
 
 # ==============================================================================
-# Fig 1 - data map
+# Fig 1 - where the data come from (NF revision 2026-12-19, design option C): (a) map, (b) dumbbells
+#   a: Fig1a_map_layers.gpkg (03m: sites of EiA, on-farm and on-station trials, IHS EAs as 10-km hexagon counts,
+#      2024 district locations, regions; no household data). b: F1b_dumbbells.csv (03m).
 # ==============================================================================
-adm1 <- sf::st_as_sf(terra::unwrap(readRDS(p(cfg$paths$gadm, "gadm41_MWI_1_pk.rds"))))
-reg_of <- c(Chitipa = "North", Karonga = "North", Likoma = "North", Mzimba = "North", `Nkhata Bay` = "North", Rumphi = "North",
-            Dedza = "Central", Dowa = "Central", Kasungu = "Central", Lilongwe = "Central", Mchinji = "Central",
-            Nkhotakota = "Central", Ntcheu = "Central", Ntchisi = "Central", Salima = "Central")
-adm1 <- adm1 |> dplyr::mutate(region = dplyr::coalesce(unname(reg_of[NAME_1]), "South"))
-reg_poly <- adm1 |> dplyr::group_by(region) |> dplyr::summarise(.groups = "drop")
-# one point per EA and survey round, coloured by round (owner, 2026-12-14); 2024 gives district locations only
-ea <- d |> dplyr::filter(!is.na(lat), !is.na(lon)) |>
-  dplyr::summarise(lat = stats::median(lat), lon = stats::median(lon), plots = dplyr::n(), .by = c(wave, ea_id)) |>
-  dplyr::mutate(round = factor(wave, sort(unique(wave)))) |> dplyr::arrange(wave)
-year_col <- stats::setNames(c(col[["blue"]], col[["orange"]], col[["aqua"]], "#8e44ad", col[["yellow"]]), levels(ea$round))
-g1a <- ggplot2::ggplot() +
-  ggplot2::geom_sf(data = reg_poly, fill = "#f4f4f4", colour = ink2, linewidth = 0.3) +
-  ggplot2::geom_sf(data = adm1, fill = NA, colour = "#cfcfcf", linewidth = 0.15) +
-  # owner comment 121 (2026-12-14): small translucent EA points so overlaps show; 2024 has district locations only
-  # (no EA coordinates), drawn as larger outlined triangles at the district location
-  ggplot2::geom_point(data = dplyr::filter(ea, round != "2024"), ggplot2::aes(lon, lat, fill = round), shape = 21, colour = "transparent", stroke = 0, size = 1.0, alpha = 0.55) +
-  ggplot2::geom_point(data = dplyr::filter(ea, round == "2024"), ggplot2::aes(lon, lat, fill = round), shape = 24, colour = ink, stroke = 0.3, size = 1.7, alpha = 0.9) +
-  ggplot2::scale_fill_manual(values = year_col, name = "Survey year",
-                             guide = ggplot2::guide_legend(override.aes = list(shape = c(21, 21, 21, 21, 24), size = c(1.6, 1.6, 1.6, 1.6, 1.8),
-                                                                               alpha = 1, colour = c("transparent", "transparent", "transparent", "transparent", ink)))) +
-  # region names placed in empty space (Lake Malawi, outside the border) so no EA point hides them
-  ggplot2::annotate("text", x = c(35.0, 35.0, 35.45), y = c(-10.9, -12.9, -16.4), label = c("North", "Central", "South"),
-                    size = 2.3, colour = ink2, fontface = "italic", family = fam, hjust = 0) +
-  ggplot2::scale_x_continuous(breaks = c(33, 34, 35, 36)) +
-  ggplot2::coord_sf(expand = FALSE, clip = "off") + ggplot2::labs(x = NULL, y = NULL, tag = "a") +
-  theme_pub() + ggplot2::theme(axis.line = ggplot2::element_blank(), panel.grid.major.y = ggplot2::element_blank(),
-                               legend.position = "inside", legend.position.inside = c(0.01, 0.01),
-                               legend.justification = c(0, 0), legend.key.size = ggplot2::unit(2.6, "mm"))
-n_w <- d |> dplyr::count(wave, design = ifelse(panel, "IHPS panel", "Cross-sections")) |>
-  dplyr::mutate(design = factor(design, c("Cross-sections", "IHPS panel")))
-g1b <- ggplot2::ggplot(n_w, ggplot2::aes(factor(wave), n, fill = design)) +
-  ggplot2::geom_col(width = 0.7, colour = "white", linewidth = 0.25) +
-  ggplot2::scale_fill_manual(values = c(col[["blue"]], col[["orange"]]), name = NULL) +
-  ggplot2::scale_x_discrete(labels = wave_lab) +
-  ggplot2::scale_y_continuous(expand = ggplot2::expansion(c(0, 0.05)), labels = scales::label_comma()) +
-  ggplot2::labs(x = "Survey year", y = "Maize plots in main sample", tag = "b") +
-  theme_pub() + ggplot2::theme(legend.position = "top")
-save_fig(g1a + g1b + patchwork::plot_layout(widths = c(0.75, 1)), "Fig1_data_map", h_mm = 120)
+lay <- list(sites = sf::st_read(p(cfg$paths$figures, "Fig1a_map_layers.gpkg"), layer = "sites", quiet = TRUE),
+            ihs_hex = sf::st_read(p(cfg$paths$figures, "Fig1a_map_layers.gpkg"), layer = "ihs_hex", quiet = TRUE),
+            ihs_2024_districts = sf::st_read(p(cfg$paths$figures, "Fig1a_map_layers.gpkg"), layer = "ihs_2024_districts", quiet = TRUE),
+            regions = sf::st_read(p(cfg$paths$figures, "Fig1a_map_layers.gpkg"), layer = "regions", quiet = TRUE))
+g1a <- fig_map(lay, tag = "a")
+f1b <- tb("F1b_dumbbells.csv")
+g1b <- fig_dumbbell(f1b, tag = "b")
+g1 <- patchwork::wrap_plots(A = g1a, B = g1b, C = patchwork::guide_area(), design = "AB\nAC", widths = c(0.38, 0.62), heights = c(0.66, 0.34), guides = "collect") &
+  ggplot2::theme(legend.position = "right", legend.box = "horizontal", legend.box.just = "top", legend.spacing.x = grid::unit(3, "mm"))
+save_fig_nf(g1, "Fig1_data_map", fig_dir, w_mm = 183, h_mm = 165, data = f1b)
+sb <- attr(g1a, "scale_bar"); say("Fig 1a scale bar placed in corner ", sb$corner, " (breaks ", sb$breaks_km, " km)")
+# the Fig 1b numbers are saved above (Fig1_data_map.csv); the map layers stay in Fig1a_map_layers.gpkg next to the PNG
 
 # ==============================================================================
 # Fig 2 - PFP-N by wave, Malawi and regions, cross-sections and panel
@@ -202,7 +184,13 @@ g2 <- ggplot2::ggplot(f2, ggplot2::aes(x, gm, colour = design)) +
   ggplot2::scale_y_continuous(limits = c(0, 36), expand = ggplot2::expansion(c(0, 0.02))) +
   ggplot2::labs(x = "Survey year", y = "PFP-N (kg kg⁻¹)") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", panel.spacing.x = ggplot2::unit(4, "mm"))
-save_fig(g2, "Fig3_pfpn_by_wave", h_mm = 80)   # Fig 3 since the descriptive maps (04d) became Fig 2 (owner D3, 2026-12-14)
+# the former Fig 3 (PFP-N by wave with fitted trend text) is kept in the supplement folder; Fig 3 is redrawn below (design 4.4)
+dir.create(file.path(fig_dir, "supplement"), showWarnings = FALSE)
+save_fig(g2, "Fig3_pfpn_by_wave_trend_lines", h_mm = 80, dir = file.path(fig_dir, "supplement"))
+
+# ---- Fig 3 (NF revision): N rate, yield, PFP-N (rows) x Malawi, North, Central, South (columns), harvest year on x --------------
+f3 <- tb("F3_by_year.csv")
+save_fig_nf(fig_f3(f3), "Fig3_pfpn_by_wave", fig_dir, w_mm = 183, h_mm = 150, data = f3)
 
 # ==============================================================================
 # Fig 5 - variance decomposition
@@ -317,36 +305,12 @@ g5a <- ggplot2::ggplot() +
   ggplot2::scale_x_continuous(breaks = seq(1985, 2025, 10)) +
   ggplot2::labs(x = "Season (end year)", y = "Maize response to N (kg kg⁻¹)", tag = "a") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", legend.direction = "vertical")
-# (b) PFP-N against N rate (owner comments 99, 124, 2026-12-14): national surveys and EiA crop cuts as lines with
-# interquartile bands, from plots within +/-15% of each N rate (RV7_pfp_windows.csv, 03h); points on the lines at the
-# N rates tested in trials, so that every source is compared at the same rates; trials as points with interquartile
-# bars (R4_pfp_by_n_rate.csv, 03e). Both axes linear (owner C73, 2026-12-14_23h).
-rv7 <- tb("RV7_pfp_windows.csv") |> dplyr::filter(drawn) |>
-  dplyr::transmute(src = group, kind, N_mid = N_centre, n, median, q25, q75)
-r4t <- tb("R4_pfp_by_n_rate.csv") |> dplyr::filter(kind == "trial, tested rate", n >= 10) |>
-  dplyr::transmute(src = ifelse(grepl("On-farm", group), "On-farm trials", "On-station trials"), kind = "trial", N_mid, n, median, q25, q75)
-src_lv <- c("National surveys (IHS)", "Crop cuts (EiA 2022)", "On-farm trials", "On-station trials")
-r7 <- dplyr::bind_rows(rv7, r4t) |> dplyr::mutate(src = factor(src, src_lv))
-readr::write_csv(r7, p(cfg$paths$figures, "Fig7b_pfp_by_n_rate.csv"))   # data behind the panel
-src_col <- c(`National surveys (IHS)` = col[["blue"]], `Crop cuts (EiA 2022)` = col[["aqua"]],
-             `On-farm trials` = col[["orange"]], `On-station trials` = ink)
-ln <- r7 |> dplyr::filter(kind == "grid (line)"); pt <- r7 |> dplyr::filter(kind == "trial rate (point)"); tr <- r7 |> dplyr::filter(kind == "trial")
-g5b <- ggplot2::ggplot(mapping = ggplot2::aes(N_mid, median, colour = src, fill = src, shape = src)) +
-  ggplot2::geom_ribbon(data = ln, ggplot2::aes(ymin = q25, ymax = q75), alpha = 0.15, colour = NA) +
-  ggplot2::geom_line(data = ln, linewidth = 0.6) +
-  ggplot2::geom_point(data = pt, size = 1.5) +
-  ggplot2::geom_linerange(data = tr, ggplot2::aes(ymin = q25, ymax = q75), linewidth = 0.45, position = ggplot2::position_dodge(width = 4)) +
-  ggplot2::geom_point(data = tr, size = 1.6, fill = "white", stroke = 0.6, position = ggplot2::position_dodge(width = 4)) +
-  ggplot2::scale_colour_manual(values = src_col, name = NULL, drop = FALSE) +
-  ggplot2::scale_fill_manual(values = src_col, name = NULL, drop = FALSE) +
-  ggplot2::scale_shape_manual(values = c(`National surveys (IHS)` = 16, `Crop cuts (EiA 2022)` = 15,
-                                         `On-farm trials` = 21, `On-station trials` = 24), name = NULL, drop = FALSE) +
-  # owner C73 (2026-12-14_23h): linear PFP-N axis; the log-axis and log-log versions go to the personal report (04h)
-  ggplot2::scale_x_continuous(breaks = seq(0, 150, 25), limits = c(10, 155)) +
-  ggplot2::scale_y_continuous(limits = c(0, NA), expand = ggplot2::expansion(c(0, 0.03))) +
-  ggplot2::labs(x = "N rate (kg N ha⁻¹)", y = "PFP-N (kg kg⁻¹)", tag = "b") +
-  ggplot2::guides(colour = ggplot2::guide_legend(nrow = 2)) +
-  theme_pub() + ggplot2::theme(legend.position = "bottom", plot.margin = ggplot2::margin(4, 8, 4, 4, "mm"))
+# (b) PFP-N against N rate, four panels (owner decision D7): North, Central, South, Malawi; both axes linear; IQR ribbons, no
+# scatter. IHS lines and sources at their tested rates come from 03m (F7b_curves.csv): IHS = all plots in the region; dashed =
+# IHS within 20 km of that source's sites; points and IQR bars = the source at its tested rates.
+f7 <- tb("F7b_curves.csv")
+readr::write_csv(f7 |> dplyr::filter(drawn), p(cfg$paths$figures, "Fig7b_pfp_by_n_rate.csv"))   # data behind the panels
+g5b <- fig_f7b(f7, tag = "b")
 loo <- tb("H4_stoten_slope_leave_one_out.csv") |>
   dplyr::filter(dropped != "all crop-cut / soil-test studies (Burke et al.)") |>
   dplyr::mutate(dropped = ifelse(dropped == "none", "none (all 7 points)", paste("without", dropped)),
@@ -358,7 +322,8 @@ g5c <- ggplot2::ggplot(loo, ggplot2::aes(slope_per_year, dropped)) +
   ggplot2::labs(x = "Slope of the published series\n(kg kg⁻¹ yr⁻¹)", y = NULL, tag = "c") +
   theme_pub() + ggplot2::theme(panel.grid.major.y = ggplot2::element_blank())
 # panel c (leave-one-out slopes) removed (owner D1, 2026-12-14); numbers stay in H4_stoten_slope_leave_one_out.csv
-save_fig((g5a | g5b) + patchwork::plot_layout(widths = c(1, 1.1)), "Fig7_mixing_sources", h_mm = 95)
+g5a <- g5a + ggplot2::guides(colour = ggplot2::guide_legend(ncol = 1), shape = ggplot2::guide_legend(ncol = 1))
+save_fig_nf((g5a | g5b) + patchwork::plot_layout(widths = c(1, 1.7)), "Fig7_mixing_sources", fig_dir, w_mm = 183, h_mm = 120)
 
 # ==============================================================================
 # Fig 8 - agronomic efficiency

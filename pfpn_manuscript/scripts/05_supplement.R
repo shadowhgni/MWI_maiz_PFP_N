@@ -23,6 +23,9 @@
 #   S8 Covariate balance for agronomic efficiency (standardised mean differences
 #      before and after matching / entropy balancing).
 #   S9 Survey-implied grain per World Bank cob weight, by harvest unit.
+#   SR10 Fig. 1b check: dumbbells of EiA crop cuts, on-farm and on-station trials against IHS within 20 km, with trials dated
+#      before 2010 and undated trials left out (03m F1b_dumbbells_2010on.csv); figures/supplement/SR10_dumbbells_trials_2010on
+#      (PNG, PDF, CSV). Tables added: sources_region (T1_sources_region.csv), dumbbells_2010on.
 #   (Figure file names keep these S1-S9 labels; their Supplementary Fig. numbers in the
 #   manuscript follow first citation and are listed in params/supplement_numbering.csv.)
 #   Tables: one workbook, one sheet per table (aggregates only, no IDs or GPS),
@@ -255,7 +258,14 @@ save_fig(gs9, "FigS9_implied_ratio_by_unit", w_mm = 120, h_mm = 55)
 # Their numbers come from params/supplement_numbering.csv, written by 08_build_docx.py in the order in which
 # the manuscript first cites each table (2026-12-13). Sheets are named ST01, ST02, ... in that order.
 rd <- function(f) readr::read_csv(f, show_col_types = FALSE)
+# SR10: Fig 1b dumbbells for trials from 2010 on (tables from 03m; design in lib_fig_nf.R)
+source(p("pfpn_manuscript", "scripts", "lib_fig_nf.R"))
+f1b10 <- tb("F1b_dumbbells_2010on.csv")
+save_fig_nf(fig_dumbbell(f1b10, tag = "") + ggplot2::theme(legend.position = "bottom", plot.tag = ggplot2::element_blank()),
+            "SR10_dumbbells_trials_2010on", fig_dir, w_mm = 183, h_mm = 85, data = f1b10)
 tabs <- list(
+  sources_region    = list(tb("T1_sources_region.csv"), "Table 1 by region: sources, plots, sites, trials and median N rate, yield and PFP-N with 95% CI, and IHS within 20 km of each source (03m)"),
+  dumbbells_2010on  = list(tb("F1b_dumbbells_2010on.csv"), "Fig. 1b check: sources against IHS within 20 km, trials dated before 2010 and undated trials left out (03m)"),
   decision_log      = list(rd(p(cfg$paths$decisions, "pfpn_decision_log.csv")), "Owner's cleaning decisions, replayed by 02_build_sample.R (decisions/pfpn_decision_log.csv)"),
   sample_ladder     = list(tb("sample_ladder.csv"), "Plots, households and median PFP-N per source, wave and ladder rung (02)"),
   decision_effects  = list(tb("decision_effects.csv"), "Rows changed by each decision (02)"),

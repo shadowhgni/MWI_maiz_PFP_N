@@ -26,12 +26,19 @@
 #                              +/- review$n_window_rel around the N rates of review$n_line_grid; sources at their
 #                              tested rates)
 #     M1_matched_counts.csv    how many IHS plots / EAs lie near each source, by region and wave
+#     F1b_dumbbells_2010on.csv Fig 1b check (Supplement SR10): as F1b, but trials dated before 2010 and undated trials
+#                              left out, and the nearby-IHS flag recomputed from the sites of the remaining trials
+#     figures/Fig1a_map_layers.gpkg  Fig 1a map layers, no household data: "sites" = EiA, on-farm and on-station sites
+#                              (coordinates rounded to 0.01 degree, ~1 km; source, harvest year, plots, trials), "ihs_hex" =
+#                              number of IHS EAs (2010-2019) per 10-km hexagon, "ihs_2024_districts" = 2024 district
+#                              locations with plot counts, "regions" = region polygons. No EA point is exported.
 #   RHoMIS and IFPRI appear in T1 only (owner decision D8), never in F1b, F3 or F7b.
 # Reads   pfpn_manuscript/interim/analysis_plots.rds (02); pfpn_compiled/pfpn_unified.rds;
 #         pfpn_compiled/raw/carob_agronomy/carob_agronomy_latest-cc.csv; pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds;
 #         pfpn_manuscript/scripts/lib_nf_revision.R; pfpn_manuscript/params/config.yml
 # Writes  pfpn_manuscript/tables/T1_sources_national.csv, T1_sources_region.csv, F1b_dumbbells.csv,
-#         F3_by_year.csv, F3_trial_bins_dropped.csv, F7b_curves.csv, M1_matched_counts.csv;
+#         F3_by_year.csv, F3_trial_bins_dropped.csv, F7b_curves.csv, M1_matched_counts.csv, F1b_dumbbells_2010on.csv,
+#         pfpn_manuscript/figures/Fig1a_map_layers.gpkg;
 #         logs/errors.csv (rows appended: dropped rows, bins and sources without a region), logs/run_log.txt
 # Run     open R in the project root (PFP_N_MWI/), not as Administrator, then
 #           source("pfpn_manuscript/scripts/03m_sources_matched.R")      (about 5-10 min)
@@ -172,18 +179,19 @@ say("samples: ", paste(SRC_ORDER, as.integer(table(d$series)), sep = " ", collap
 
 # ---- 3. which IHS plots are near which source (flags in memory; per region, sites of that region) ---------------------------
 ihs_i <- which(d$series == S_IHS)
-near <- lapply(stats::setNames(NEAR_SRC, NEAR_SRC), function(s_) {
+near_flags <- function(s_, keep = rep(TRUE, nrow(d))) {     # keep = which rows of the source count as sites
   flag <- rep(FALSE, nrow(d))
   for (r_ in REGIONS) {
     pl_i <- ihs_i[d$near_ok[ihs_i] & d$region[ihs_i] %in% r_]
-    st_i <- which(d$series == s_ & d$region %in% r_ & is.finite(d$lon))
+    st_i <- which(d$series == s_ & keep & d$region %in% r_ & is.finite(d$lon))
     if (length(pl_i) == 0 || length(st_i) == 0) next
     pl <- sf::st_as_sf(d[pl_i, c("lon", "lat")], coords = c("lon", "lat"), crs = 4326)
     st <- sf::st_as_sf(dplyr::distinct(d[st_i, c("lon", "lat")]), coords = c("lon", "lat"), crs = 4326)
     flag[pl_i] <- near_sites(pl, st, km)
   }
   flag
-})
+}
+near <- lapply(stats::setNames(NEAR_SRC, NEAR_SRC), near_flags)
 d_near <- function(s_) d[near[[s_]], ]
 say("IHS plots near a source (", km, " km): ", paste(NEAR_SRC, vapply(near, sum, integer(1)), sep = " ", collapse = "; "), "  [", el(), " min]")
 
@@ -239,15 +247,17 @@ tab(m1, "M1_matched_counts")
 
 # ---- 7. F1b dumbbells (national pooling) -----------------------------------------------------------------------------------------
 say("F1b ...")
-f1b <- purrr::map(FIG_SRC, function(s_) {
-  x <- d |> dplyr::filter(series == s_); y <- d_near(s_)
+f1b_make <- function(only_from = NULL) purrr::map(FIG_SRC, function(s_) {
+  keep <- d$series == s_ & (if (is.null(only_from) || s_ == S_EIA) TRUE else (!is.na(d$year) & d$year >= only_from))
+  x <- d[keep, ]; y <- if (is.null(only_from)) d_near(s_) else d[near_flags(s_, keep), ]
   if (nrow(x) == 0) return(NULL)
   purrr::map(names(VARS), function(v) {
     a_ <- boot3(x, v, FALSE); b_ <- if (nrow(y) > 0) boot3(y, v, TRUE) else c(NA_real_, NA_real_, NA_real_)
     tibble::tibble(source = s_, variable = v, source_plots = nrow(x), source_median = a_[[1]], source_low = a_[["low"]], source_high = a_[["high"]],
                    ihs_near_plots = nrow(y), ihs_near_median = b_[[1]], ihs_near_low = b_[[2]], ihs_near_high = b_[[3]])
   }) |> dplyr::bind_rows() }) |> dplyr::bind_rows()
-tab(f1b, "F1b_dumbbells")
+f1b <- f1b_make(); tab(f1b, "F1b_dumbbells")
+f1b10 <- f1b_make(only_from = 2010L); tab(f1b10, "F1b_dumbbells_2010on")
 
 # ---- 8. F3 by harvest year: geometric mean with CI --------------------------------------------------------------------------------
 say("F3 ...")
@@ -317,6 +327,29 @@ for (panel in PANELS) {
 }
 f7 <- dplyr::bind_rows(f7) |> dplyr::mutate(drawn = n >= rv$min_plots_window | grepl("tested rate\\)$", kind) & n >= cfg$revision$min_trial_obs_per_rate)
 tab(f7 |> dplyr::select(region, series, kind, N_mid, n, median, q25, q75, drawn), "F7b_curves")
+
+# ---- 9b. Fig 1a map layers (no household data, no EA points) ---------------------------------------------------------------------------------
+say("Fig 1a layers ...")
+site_tab <- d |> dplyr::filter(series %in% FIG_SRC, is.finite(lon), is.finite(lat)) |>
+  dplyr::mutate(lon = round(lon, 2), lat = round(lat, 2), tid_ = tid) |>
+  dplyr::summarise(plots = dplyr::n(), trials = dplyr::n_distinct(tid_[!is.na(tid_)]), .by = c(series, region, lon, lat, year)) |>
+  dplyr::mutate(series = as.character(series)) |> dplyr::arrange(series, year, lon, lat)
+stopifnot(nrow(site_tab) > 0, !anyNA(site_tab$series))
+sites_sf <- sf::st_as_sf(site_tab |> dplyr::rename(harvest_year = year), coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+ea_pts <- d |> dplyr::filter(series == S_IHS, near_ok) |> dplyr::distinct(site, lon, lat)
+ea_u <- sf::st_transform(sf::st_as_sf(ea_pts, coords = c("lon", "lat"), crs = 4326), 32736)
+hexg <- sf::st_sf(geometry = sf::st_make_grid(sf::st_union(sf::st_buffer(gadm_r, 20000)), cellsize = 10000, square = FALSE))
+hexg$n_eas <- lengths(sf::st_intersects(hexg, ea_u))
+hexg <- hexg[hexg$n_eas > 0, ]
+dist24 <- a |> dplyr::filter(wave == 2024, is.finite(lon), is.finite(lat)) |>
+  dplyr::mutate(lon = round(lon, 2), lat = round(lat, 2)) |> dplyr::count(lon, lat, name = "plots")
+d24_sf <- sf::st_as_sf(dist24, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
+lay <- p(cfg$paths$figures, "Fig1a_map_layers.gpkg"); if (file.exists(lay)) file.remove(lay)
+sf::st_write(sites_sf, lay, layer = "sites", quiet = TRUE)
+sf::st_write(sf::st_transform(hexg, 4326), lay, layer = "ihs_hex", quiet = TRUE)
+sf::st_write(d24_sf, lay, layer = "ihs_2024_districts", quiet = TRUE)
+sf::st_write(sf::st_transform(gadm_r, 4326), lay, layer = "regions", quiet = TRUE)
+say("Fig 1a layers: ", nrow(sites_sf), " site-year rows, ", nrow(hexg), " hexagons (", sum(hexg$n_eas), " EAs), ", nrow(d24_sf), " district locations  [", el(), " min]")
 
 # ---- 10. printouts for the run log ------------------------------------------------------------------------------------------------------
 say("F3 rows per region x series: ", paste(utils::capture.output(print(as.data.frame(table(f3$region, f3$series)) |> dplyr::filter(Freq > 0), row.names = FALSE)), collapse = " | "))
