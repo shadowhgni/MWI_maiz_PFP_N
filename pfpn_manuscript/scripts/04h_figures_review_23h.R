@@ -58,11 +58,14 @@ save_fig <- function(g, name, data, w_mm = 183, h_mm = 90) {
 # ---- R23_1 Fig. 7b, three axis versions -----------------------------------------------------------
 r7 <- readr::read_csv(p(cfg$paths$figures, "Fig7b_pfp_by_n_rate.csv"), show_col_types = FALSE)
 src_lv <- c("National surveys (IHS)", "Crop cuts (EiA 2022)", "On-farm trials", "On-station trials")
-r7 <- dplyr::mutate(r7, src = factor(src, src_lv))
+# Fig7b_pfp_by_n_rate.csv has the layout of 03m F7b_curves (NF revision 2026-12-19): region, series, kind (line / point ...).
+# This personal-review variant draws the Malawi panel only: IHS all (line), crop cuts, on-farm and on-station trials (points).
+r7 <- r7 |> dplyr::filter(region == "Malawi", series %in% c("IHS all", "EiA crop cuts", "On-farm trials", "On-station trials")) |>
+  dplyr::mutate(src = factor(dplyr::recode(series, `IHS all` = "National surveys (IHS)", `EiA crop cuts` = "Crop cuts (EiA 2022)"), src_lv))
 src_col <- c(`National surveys (IHS)` = col[["blue"]], `Crop cuts (EiA 2022)` = col[["aqua"]], `On-farm trials` = col[["orange"]], `On-station trials` = ink)
 src_shp <- c(`National surveys (IHS)` = 16, `Crop cuts (EiA 2022)` = 15, `On-farm trials` = 21, `On-station trials` = 24)
 panel7 <- function(xlog, ylog, tag) {
-  ln <- r7[r7$kind == "grid (line)", ]; pt <- r7[r7$kind == "trial rate (point)", ]; tr <- r7[r7$kind == "trial", ]
+  ln <- r7[r7$kind == "line", ]; pt <- r7[r7$src == "Crop cuts (EiA 2022)", ]; tr <- r7[r7$src %in% c("On-farm trials", "On-station trials"), ]
   g <- ggplot2::ggplot(mapping = ggplot2::aes(N_mid, median, colour = src, fill = src, shape = src)) +
     ggplot2::geom_ribbon(data = ln, ggplot2::aes(ymin = q25, ymax = q75), alpha = 0.15, colour = NA) +
     ggplot2::geom_line(data = ln, linewidth = 0.6) + ggplot2::geom_point(data = pt, size = 1.3) +
