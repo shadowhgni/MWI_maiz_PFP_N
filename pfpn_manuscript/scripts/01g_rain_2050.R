@@ -27,7 +27,11 @@
 #         pfpn_manuscript/tables/S_rain2050_by_round.csv; logs/run_log.txt, logs/errors.csv
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/01g_rain_2050.R")
-#         first run reads 91 remote files (about 5-15 min, internet needed); later runs use the cache (< 1 min)
+#         first run reads 93 remote files: 91 daily change factors (Jan 31 + Feb 29 + Mar 31 days) plus 2 for the
+#         multiply-or-add check (one observed CHIRPS day, one CHC 2050 day), and 1 folder listing page; one request at a
+#         time with a 1-second pause (about 3-4 min of pauses plus transfer time; internet needed). Later runs use the cache
+#         (< 1 min, no request). Polite-reading settings (CHC rules): GDAL_DISABLE_READDIR_ON_OPEN, CPL_VSIL_CURL_ALLOWED_EXTENSIONS,
+#         no parallel reads, no retry of a 404 (logged in logs/errors.csv)
 # Needs   install.packages(c("terra", "dplyr", "tidyr", "yaml", "here", "readr", "tibble"))
 #         base packages: stats, utils; internet on the first run
 # ==============================================================================
@@ -54,12 +58,24 @@ t0 <- Sys.time(); key <- c("source", "hhid", "plot_id")
 bb <- terra::ext(rc$bbox[1], rc$bbox[2], rc$bbox[3], rc$bbox[4])
 terra::setGDALconfig("GDAL_HTTP_MAX_RETRY", "5"); terra::setGDALconfig("GDAL_HTTP_RETRY_DELAY", "3")
 terra::setGDALconfig("GDAL_HTTP_TIMEOUT", "90"); terra::setGDALconfig("GDAL_HTTP_CONNECTTIMEOUT", "30")   # a dead connection fails instead of hanging
+# Polite reading of the Climate Hazards Center server (their rules for remote reads), set BEFORE the first remote file is opened:
+# without these two settings GDAL lists the whole remote folder on every open, which doubles the requests.
+terra::setGDALconfig("GDAL_DISABLE_READDIR_ON_OPEN", "EMPTY_DIR"); terra::setGDALconfig("CPL_VSIL_CURL_ALLOWED_EXTENSIONS", ".tif,.cog")
+Sys.setenv(GDAL_DISABLE_READDIR_ON_OPEN = "EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS = ".tif,.cog")
+# one request at a time (never parallel), about one per second: pause_s is waited after each remote file in the loops below
+pause_s <- 1
 read_win <- function(url, tries = 4) {          # Malawi window of a remote global tif (the server sometimes drops a request)
   src <- if (grepl("^/vsi", url)) url else paste0("/vsicurl/", url)
   for (k in seq_len(tries)) {
     r <- tryCatch(terra::rast(src), error = function(e) e)
     if (!inherits(r, "error")) break
-    if (k == tries) stop(conditionMessage(r))
+    msg <- conditionMessage(r)
+    # a missing file (HTTP 404) is not retried: it will not appear by waiting; stop loudly and log it
+    if (grepl("404|not found|does not exist|No such file", msg, ignore.case = TRUE)) {
+      log_err("remote_404", basename(url), msg)
+      stop("remote file not found (HTTP 404), not retried: ", url, call. = FALSE)
+    }
+    if (k == tries) stop(msg)
     Sys.sleep(20 * k)
   }
   r <- terra::crop(r, bb, snap = "out")
@@ -138,7 +154,7 @@ if (!file.exists(cache)) {
   dir.create(dirname(cache), recursive = TRUE, showWarnings = FALSE)
   # one file per day, so that a re-run resumes where the (unreliable) server stopped answering
   day_dir <- file.path(dirname(cache), "days"); dir.create(day_dir, showWarnings = FALSE)
-  lay <- vector("list", nrow(days))
+  lay <- vector("list", nrow(days)); n_remote <- 0L; t_loop <- Sys.time()
   for (i in seq_len(nrow(days))) {
     u <- sprintf(rc$delta_url, days$month[i], days$day[i])
     fd <- file.path(day_dir, sprintf("d%02d.%02d.tif", days$month[i], days$day[i]))
@@ -146,10 +162,15 @@ if (!file.exists(cache)) {
       r <- tryCatch(read_win(u, tries = 6), error = function(e) { log_err("delta_read", basename(u), conditionMessage(e)); NULL })
       if (is.null(r)) stop("could not read ", u, " (logged); ", i - 1, " of ", nrow(days), " days on disk: re-run to resume when the server answers")
       terra::writeRaster(r, fd)
+      n_remote <- n_remote + 1L
+      Sys.sleep(pause_s)                          # about one request per second, after each remote read (not inside retries)
     }
     lay[[i]] <- terra::rast(fd)
-    if (i %% 10 == 0 || i == nrow(days)) say("change factors read: ", i, " of ", nrow(days), "; elapsed ",
-                                             round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), " min")
+    if (i %% 5 == 0 || i == nrow(days)) {         # progress: file i of N, elapsed, estimated time left (from the files read remotely so far)
+      el <- as.numeric(difftime(Sys.time(), t_loop, units = "mins"))
+      eta <- if (n_remote > 0) el / n_remote * (sum(!file.exists(file.path(day_dir, sprintf("d%02d.%02d.tif", days$month, days$day))))) else 0
+      say("change factors: file ", i, " of ", nrow(days), "; elapsed ", round(el, 1), " min; estimated time left ", round(eta, 1), " min")
+    }
   }
   dl <- terra::rast(lay); names(dl) <- sprintf("d%02d.%02d", days$month, days$day)
   terra::writeRaster(dl, cache, overwrite = FALSE)
@@ -164,11 +185,11 @@ if (terra::nlyr(dl) != nrow(days)) stop("cache has ", terra::nlyr(dl), " layers,
 
 # ---- 4. does the factor multiply or add? -------------------------------------------------------
 cd <- as.Date(rc$check_date); cy <- as.integer(format(cd, "%Y")); cm <- as.integer(format(cd, "%m")); cdd <- as.integer(format(cd, "%d"))
-lst <- readLines(sprintf(rc$obs_dir_url, cy), warn = FALSE)
+lst <- readLines(sprintf(rc$obs_dir_url, cy), warn = FALSE); Sys.sleep(pause_s)   # 1 request: the year's file list (to find the file name)
 obs_f <- regmatches(lst, regexpr(sprintf("[A-Za-z0-9_.-]*%d[._]%02d[._]%02d[A-Za-z0-9_.]*\\.tif(\\.gz)?", cy, cm, cdd), lst))
 if (length(obs_f) == 0) stop("no observed CHIRPS file for ", rc$check_date, " in ", sprintf(rc$obs_dir_url, cy))
 obs_u <- paste0(sprintf(rc$obs_dir_url, cy), obs_f[1])
-obs <- read_win(if (grepl("\\.gz$", obs_u)) paste0("/vsigzip//vsicurl/", obs_u) else obs_u)
+obs <- read_win(if (grepl("\\.gz$", obs_u)) paste0("/vsigzip//vsicurl/", obs_u) else obs_u); Sys.sleep(pause_s)
 fut <- read_win(sprintf(rc$future_url, cy, cy, cm, cdd))
 fac <- dl[[sprintf("d%02d.%02d", cm, cdd)]]
 fac <- terra::resample(fac, obs, method = "near"); fut <- terra::resample(fut, obs, method = "near")
