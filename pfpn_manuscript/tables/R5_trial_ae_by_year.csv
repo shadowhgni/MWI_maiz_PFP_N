@@ -1,0 +1,6 @@
+setting,bin,mid_year,trials,ae_median,ci_low,ci_high
+on-farm,2010,2010,26,5.6514999999999995,3.7340000000000004,7.896
+on-farm,2016,2016,25,29.65,17.466666666666665,35.46666666666667
+on-farm,2020,2020,59,47.36231884057971,43.48550724637681,54.380434782608695
+setting unknown,"dated, setting unknown (not drawn)",NA,6,25.9375,NA,NA
+on-farm,undated (not drawn),NA,104,8.513643778750001,NA,NA

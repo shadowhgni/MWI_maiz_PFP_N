@@ -81,7 +81,9 @@ theme_pub <- function() {
                    plot.tag = ggplot2::element_text(face = "bold", size = 8),
                    plot.title = ggplot2::element_text(size = 7.5, face = "bold"))
 }
-save_fig <- function(g, name, w_mm = 183, h_mm = 110) {
+save_fig <- function(g, name, w_mm = 183, h_mm = 110, data = NULL, dir = fig_dir) {
+  if (!is.null(data)) readr::write_csv(data, file.path(dir, paste0(name, ".csv")))   # the series behind the figure
+  fig_dir <- dir
   png <- file.path(fig_dir, paste0(name, ".png")); pdf <- file.path(fig_dir, paste0(name, ".pdf"))
   ggplot2::ggsave(png, g, width = w_mm, height = h_mm, units = "mm", dpi = 600, device = ragg::agg_png, bg = "white")
   ggplot2::ggsave(pdf, g, width = w_mm, height = h_mm, units = "mm", device = grDevices::cairo_pdf, bg = "white")
@@ -366,34 +368,50 @@ ae <- tb("H5_agronomic_efficiency.csv")
 bk <- tb("B1_burke_type_ae.csv") |> dplyr::filter(measure == "AE-N (average effect)", grepl("cross-section", design)) |>
   dplyr::transmute(model = "production function (Burke-type)", wave = as.character(wave), estimate, ci_low, ci_high)
 ae_lev <- c("unadjusted regression", "propensity-score matching", "entropy balancing", "production function (Burke-type)")
-# owner C74 (2026-12-14_23h): no pooled column; on-farm trials dotted and on-station trials dashed, with n in the legend
+ae_lab <- c("Regression", "Propensity-score matching", "Entropy balancing", "Production function")
+# surveys: x = harvest year (wave year = harvest year of the season asked about); lines joined across waves
 sv <- ae |> dplyr::filter(!grepl("trials", wave), wave != "pooled") |> dplyr::select(model, wave, estimate, ci_low, ci_high) |>
   dplyr::bind_rows(bk) |>
-  dplyr::mutate(model = factor(model, ae_lev),
-                wave = factor(wave, c("2010", "2013", "2016", "2019", "2024")),
-                sig = ci_low > 0 | ci_high < 0)
-trl <- ae |> dplyr::filter(grepl("trials", wave)) |>
-  dplyr::mutate(trial = sprintf("%s (n = %s)", model, format(n, big.mark = ",", trim = TRUE)))
-trl_lt <- stats::setNames(c("13", "42"), trl$trial[match(c("On-farm trials", "On-station trials"), trl$model)])
-g6 <- ggplot2::ggplot(sv, ggplot2::aes(wave, estimate, colour = model)) +
-  ggplot2::geom_rect(data = trl, ggplot2::aes(xmin = -Inf, xmax = Inf, ymin = ci_low, ymax = ci_high),
-                     inherit.aes = FALSE, fill = "#efefef", alpha = 0.7) +
-  ggplot2::geom_hline(data = trl, ggplot2::aes(yintercept = estimate, linetype = trial), colour = ink2, linewidth = 0.4) +
-  ggplot2::scale_linetype_manual(values = trl_lt, name = "Trials (median, 95% CI)") +
-
+  dplyr::mutate(series = factor(ae_lab[match(model, ae_lev)], ae_lab), year = as.numeric(wave), source = "Surveys (IHS)") |>
+  dplyr::select(source, series, year, estimate, ci_low, ci_high) |> dplyr::arrange(series, year)
+stopifnot(!anyNA(sv$series), nrow(sv) == 20)
+# trials: median AE per harvest year (or pooled 3-year bin) with bootstrap-over-trials band (03e R5b); series of < 10 trials never drawn
+ty <- tb("R5_trial_ae_by_year.csv") |> dplyr::filter(!is.na(mid_year)) |>
+  dplyr::mutate(series = factor(ifelse(setting == "on-farm", "On-farm trials", "On-station trials"), c("On-farm trials", "On-station trials")),
+                source = "Trials", year = mid_year, estimate = ae_median) |>
+  dplyr::select(source, series, year, estimate, ci_low, ci_high, trials, bin) |> dplyr::arrange(series, year)
+stopifnot(all(ty$trials >= cfg$trial_year_min_n))
+f8_lev <- c(ae_lab, "On-farm trials", "On-station trials")
+f8_col <- stats::setNames(c(rep(col[["blue"]], 4), col[["aqua"]], col[["yellow"]]), f8_lev)
+f8_lt  <- stats::setNames(c("solid", "22", "dotted", "dotdash", "solid", "solid"), f8_lev)
+f8_sh  <- stats::setNames(c(16, 17, 15, 18, 16, 16), f8_lev)
+f8_all <- dplyr::bind_rows(sv, ty) |> dplyr::mutate(series = factor(as.character(series), f8_lev))
+f8_x   <- ggplot2::scale_x_continuous(limits = c(1993, 2024), breaks = seq(1995, 2024, 5), expand = ggplot2::expansion(c(0.01, 0.02)))
+f8_y   <- ggplot2::scale_y_continuous(expand = ggplot2::expansion(c(0, 0.05)))
+f8_ylab <- ggplot2::labs(x = "Harvest year", y = expression("Agronomic efficiency of N (kg kg"^-1*")"))
+f8_scales <- list(ggplot2::scale_colour_manual(values = f8_col, name = NULL), ggplot2::scale_fill_manual(values = f8_col, name = NULL),
+                  ggplot2::scale_linetype_manual(values = f8_lt, name = NULL), ggplot2::scale_shape_manual(values = f8_sh, name = NULL))
+f8_theme <- theme_pub() + ggplot2::theme(legend.key.width = grid::unit(8, "mm"), legend.margin = ggplot2::margin(0, 0, 0, 0))
+f8_layers <- function(dat, lw = 0.5) list(
+  ggplot2::geom_ribbon(data = dat, ggplot2::aes(ymin = ci_low, ymax = ci_high, fill = series, group = series), alpha = 0.12, colour = NA),
+  ggplot2::geom_line(data = dat, ggplot2::aes(colour = series, linetype = series), linewidth = lw),
+  ggplot2::geom_point(data = dat, ggplot2::aes(colour = series, shape = series), size = 1.4))
+# main version: one panel, six series
+g8 <- ggplot2::ggplot(f8_all, ggplot2::aes(year, estimate)) +
   ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3) +
-  ggplot2::geom_errorbar(ggplot2::aes(ymin = ci_low, ymax = ci_high), width = 0, linewidth = 0.5,
-                         position = ggplot2::position_dodge(width = 0.7)) +
-  ggplot2::geom_point(ggplot2::aes(shape = ifelse(sig, "95% CI excludes 0", "95% CI includes 0")), size = 1.8, fill = "white",
-                      position = ggplot2::position_dodge(width = 0.7)) +
-  ggplot2::scale_colour_manual(values = unname(col[c("blue", "orange", "aqua", "yellow")]), name = "Farmers' fields (IHS)") +
-  ggplot2::scale_shape_manual(values = c(`95% CI excludes 0` = 16, `95% CI includes 0` = 21), name = NULL, guide = "none") +
-  ggplot2::scale_x_discrete(labels = wave_lab) +
-  ggplot2::scale_y_continuous(limits = c(0, NA), expand = ggplot2::expansion(c(0, 0.05))) +
-  ggplot2::labs(x = "Survey year", y = "Approximate agronomic efficiency of N\n(kg kg⁻¹)") +
-  ggplot2::guides(colour = ggplot2::guide_legend(order = 1), linetype = ggplot2::guide_legend(order = 2)) +
-  theme_pub() + ggplot2::theme(legend.position = "right", legend.key.width = grid::unit(7, "mm"))
-save_fig(g6, "Fig8_agronomic_efficiency", h_mm = 75)
+  f8_layers(f8_all) + f8_scales + f8_x + f8_y + f8_ylab + f8_theme +
+  ggplot2::theme(legend.position = "right")
+save_fig(g8, "Fig8_agronomic_efficiency", h_mm = 85, data = f8_all)
+# supplement version: one panel per survey method, the trial series (with bands) repeated in each panel
+f8_pan <- lapply(seq_along(ae_lab), function(i) dplyr::bind_rows(sv |> dplyr::filter(series == ae_lab[i]), ty) |>
+                   dplyr::mutate(panel = paste0(letters[i], "  ", ae_lab[i]))) |> dplyr::bind_rows() |>
+  dplyr::mutate(series = factor(as.character(series), f8_lev), panel = factor(panel, unique(panel)))
+g8s <- ggplot2::ggplot(f8_pan, ggplot2::aes(year, estimate)) +
+  ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3) +
+  f8_layers(f8_pan) + ggplot2::facet_wrap(~panel, nrow = 2) + f8_scales + f8_x + f8_y + f8_ylab + f8_theme +
+  ggplot2::theme(legend.position = "bottom", panel.spacing = grid::unit(4, "mm"))
+dir.create(file.path(fig_dir, "supplement"), showWarnings = FALSE)
+save_fig(g8s, "Fig8_agronomic_efficiency_four_panels", h_mm = 120, data = f8_pan, dir = file.path(fig_dir, "supplement"))
 
 say("all main figures written to ", fig_dir)
 

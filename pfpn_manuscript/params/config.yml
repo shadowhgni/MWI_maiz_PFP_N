@@ -52,6 +52,8 @@ ae:
   extra_min_controls: 50            # extended balancing set (03l): a wave is run only if at least this many unfertilised plots have every added variable
 
 seed: 20261208
+trial_year_min_n: 10                # trial AE series (Fig 8): a harvest year is drawn alone only with at least this many trials
+trial_year_bin_width: 3             # years with fewer trials are pooled in windows of this many years
 
 # Checks asked in the owner's review comments of 2026-12-13 (03e_revision_checks.R)
 revision:

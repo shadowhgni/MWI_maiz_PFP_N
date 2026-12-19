@@ -57,6 +57,7 @@ log_err <- function(step, unit, msg) {
   row <- data.frame(time = format(Sys.time()), skill = "pfpn_manuscript", step = step, unit = unit, file = "03e_revision_checks.R", error = msg)
   utils::write.table(row, f, sep = ",", row.names = FALSE, col.names = !file.exists(f), append = file.exists(f))
 }
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # trial_year_bins() for R5
 set.seed(cfg$seed)
 t0 <- Sys.time()
 key <- c("source", "hhid", "plot_id")
@@ -163,6 +164,38 @@ r5_el <- ae_t |> dplyr::filter(!is.na(season)) |> dplyr::mutate(el_nino = season
 tab(dplyr::bind_rows(r5, r5_el), "R5_trial_ae_by_season")
 nsd <- sum(is.na(cr$season)); if (nsd > 0) log_err("trial_season", "carob", paste(nsd, "Malawi maize trial rows without a planting date: season unknown"))
 say("R5 done: ", dplyr::n_distinct(ae_t$tid), " trial-seasons with a zero-N control")
+
+# ---- R5b trial AE by harvest year, bootstrap over trials (Fig 8) -------------------------------------------
+# Harvest year = season end year (planting from August on -> next year; trials without a planting date stay undated).
+# A "trial" is one dataset x trial/location x season (tid). Trial AE = median over its tested N rates of
+# (yield - mean zero-N yield) / N. Setting = CAROB on_farm (TRUE on-farm, FALSE on-station, NA unknown, not drawn).
+# Years with < trial_year_min_n trials are pooled in trial_year_bin_width-year windows; bins still below the minimum are dropped.
+set.seed(cfg$seed)
+tr <- ae_t |> dplyr::summarise(ae = stats::median(ae), season = season[1], on_farm = on_farm[1], .by = tid) |>
+  dplyr::mutate(setting = dplyr::case_when(on_farm %in% TRUE ~ "on-farm", on_farm %in% FALSE ~ "on-station", TRUE ~ "setting unknown"))
+yb <- lapply(c("on-farm", "on-station"), function(s_) {
+  d_ <- tr |> dplyr::filter(setting == s_)
+  d_$bin <- trial_year_bins(d_$season, d_$tid, min_n = cfg$trial_year_min_n, width = cfg$trial_year_bin_width)
+  d_
+}) |> dplyr::bind_rows()
+bin_mid <- function(b) vapply(strsplit(b, "-"), function(z) mean(as.numeric(z)), numeric(1))
+r5y <- yb |> dplyr::filter(!is.na(bin)) |>
+  dplyr::summarise(trials = dplyr::n(), ae_median = stats::median(ae), ae_vals = list(ae), .by = c(setting, bin)) |>
+  dplyr::mutate(mid_year = bin_mid(bin))
+r5y$ci_low <- NA_real_; r5y$ci_high <- NA_real_
+for (i in seq_len(nrow(r5y))) {
+  v <- r5y$ae_vals[[i]]
+  bm <- vapply(seq_len(rv$bootstrap_B), function(b) stats::median(sample(v, length(v), replace = TRUE)), numeric(1))
+  r5y$ci_low[i] <- unname(stats::quantile(bm, .025)); r5y$ci_high[i] <- unname(stats::quantile(bm, .975))
+}
+dropped <- r5y |> dplyr::filter(trials < cfg$trial_year_min_n)
+for (i in seq_len(nrow(dropped))) log_err("trial_year_bin", paste(dropped$setting[i], dropped$bin[i]), paste("bin with", dropped$trials[i], "trials (< trial_year_min_n) dropped from Fig 8"))
+r5y <- r5y |> dplyr::filter(trials >= cfg$trial_year_min_n) |> dplyr::select(setting, bin, mid_year, trials, ae_median, ci_low, ci_high) |> dplyr::arrange(setting, mid_year)
+und <- tr |> dplyr::filter(is.na(season) | setting == "setting unknown") |>
+  dplyr::mutate(undated = is.na(season)) |> dplyr::summarise(trials = dplyr::n(), ae_median = stats::median(ae), .by = c(setting, undated)) |>
+  dplyr::transmute(setting, bin = ifelse(undated, "undated (not drawn)", "dated, setting unknown (not drawn)"), mid_year = NA_real_, trials, ae_median, ci_low = NA_real_, ci_high = NA_real_)
+tab(dplyr::bind_rows(r5y |> dplyr::mutate(bin = as.character(bin)), und), "R5_trial_ae_by_year")
+say("R5b done: ", nrow(r5y), " drawn year bins; ", sum(und$trials), " trials not drawn (undated or setting unknown); ", nrow(dropped), " bins dropped (< ", cfg$trial_year_min_n, " trials)")
 
 # ---- R6 survey AE: spatially restricted controls, soil covariates -------------------------------------------
 soil <- c(soc = rv$soil_soc, clay = rv$soil_clay, ph = rv$soil_ph)

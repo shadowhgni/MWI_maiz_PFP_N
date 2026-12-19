@@ -88,3 +88,12 @@ test_that("smd_band and expand_cov", {
   expect_equal(names(e), c("a", "b")); expect_equal(e$a, c(1, 0, 1, NA))
   expect_equal(names(expand_cov(c(TRUE, FALSE))), "TRUE"); expect_equal(names(expand_cov(c(1.5, 2))), "")
 })
+
+# ---- Task 5: year bins for the trial AE series ----------------------------------
+test_that("years with <10 trials are pooled into 3-year bins; NA stays NA", {
+  yr <- c(rep(2005L, 12), 2001L, 2002L, 2003L, NA)
+  b <- trial_year_bins(yr, paste0("t", seq_along(yr)))
+  expect_equal(unique(b[1:12]), "2005")
+  expect_equal(unique(b[13:15]), "2001-2003")
+  expect_true(is.na(b[16]))
+})

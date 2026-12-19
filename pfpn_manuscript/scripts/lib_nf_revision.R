@@ -8,6 +8,7 @@
 #                                  unit label (kilogram, gram, "<n> kg bag").
 #     seed_rate_clean(seed_kg, area_ha, bounds)  seed rate kg/ha, NA outside bounds.
 #     smd(x, treat, w), pooled_sd, smd_band, expand_cov   standardised mean difference helpers (03l).
+#     trial_year_bins(year, trial_id, min_n, width)  year labels for the trial AE series (Fig 8).
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing
@@ -155,5 +156,25 @@ ae_ebal <- function(dat, pooled, terms = ae_terms_base) {
 # Outcome model of H5: yield on N rate (slope = AE, kg grain per kg N), clustered by EA.
 ae_feols <- function(dat, wts) {
   fixest::feols(yield ~ N_rate0 + log_area + OM_used + seed | wave + region, dat, weights = wts, cluster = ~ea_w)
+}
+# Year labels for trial series (Task 5). A year with at least min_n distinct trials keeps its own label ("2005").
+# Years with fewer trials are pooled in windows of `width` years that start at the earliest still-unpooled
+# small year (so 2001, 2002, 2003 -> "2001-2003"); an unknown year stays NA. Windows are not anchored on 1990:
+# the test case (2001-2003) fixes the start at the first small year. A pooled bin that is still below min_n is
+# returned with its label; the caller drops it and logs it (the function never deletes rows).
+trial_year_bins <- function(year, trial_id, min_n = 10, width = 3) {
+  year <- as.integer(year); out <- rep(NA_character_, length(year))
+  ok <- !is.na(year)
+  n_tr <- tapply(trial_id[ok], year[ok], function(x) length(unique(x)))
+  big <- as.integer(names(n_tr)[n_tr >= min_n])
+  out[ok & year %in% big] <- as.character(year[ok & year %in% big])
+  small <- sort(unique(year[ok & !(year %in% big)]))
+  while (length(small) > 0) {
+    st <- small[1]
+    lab <- paste0(st, "-", st + width - 1)
+    out[ok & year >= st & year <= st + width - 1 & !(year %in% big)] <- lab
+    small <- small[small > st + width - 1]
+  }
+  out
 }
 # ------------------------------- END OF SCRIPT --------------------------------
