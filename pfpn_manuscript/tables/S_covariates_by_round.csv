@@ -1,6 +1,6 @@
-wave,n_plots,pct_matched,pct_season_is_round,pct_season_round_minus1,pct_season_other,pct_season_unknown,pct_OM_used,pct_improved,pct_seed_hybrid,pct_seed_OPV,pct_seed_local,pct_half_month_known,median_plant_doy_from_1Oct,median_duration_days,pct_duration_known,pct_cover_left,pct_cultivated_prev,pct_burned,pct_residue_removed,pct_conservation_tillage
-2010,3990,100,83.9,15.3,0.8,1.9,11.4,53.6,53,0.6,46.4,0,75,151,97.4,NA,NA,NA,NA,NA
-2013,2008,100,96.7,1.2,2.1,0.5,13.7,50,47.8,2.2,50,88.2,68,158,98.1,10.7,80.7,17.3,0,0.5
-2016,2968,100,62.8,35.9,1.3,0,19.3,49.7,49.3,0.3,50.3,91.4,68,144,99.1,8.1,81.1,NA,NA,1.7
-2019,2100,100,71.8,26,2.2,0,20.7,55.4,53.7,1.7,44.6,92.4,68,158,99.3,10.1,82.7,18,17,3
-2024,4119,100,90.9,4.6,4.5,0,30.6,56.2,56,0.3,43.8,94.1,68,158,93.5,3.7,80.3,13.4,20.6,1.2
+wave,n_plots,pct_matched,pct_season_is_round,pct_season_round_minus1,pct_season_other,pct_season_unknown,pct_OM_used,pct_improved,pct_seed_hybrid,pct_seed_OPV,pct_seed_local,pct_half_month_known,median_plant_doy_from_1Oct,median_duration_days,pct_duration_known,pct_cover_left,pct_cultivated_prev,pct_burned,pct_residue_removed,pct_conservation_tillage,pct_seed_known,median_seed_kg_ha,pct_seed_below_5,pct_seed_above_100,pct_weeded_2plus,median_weeks_first_weeding,pct_soil_good,pct_soil_fair,pct_soil_poor,pct_erosion_none,pct_erosion_low,pct_erosion_high
+2010,3990,100,83.9,15.3,0.8,1.9,11.4,53.6,53,0.6,46.4,0,75,151,97.4,NA,NA,NA,NA,NA,98.2,22.67,4.5,1.9,NA,NA,47.8,42.7,9.5,64.6,25.7,9.7
+2013,2008,100,96.7,1.2,2.1,0.5,13.7,50,47.8,2.2,50,88.2,68,158,98.1,10.7,80.7,17.3,0,0.5,100,24.71,4.1,2.8,70.6,2,50.2,41.4,8.4,69.7,22.8,7.5
+2016,2968,100,62.8,35.9,1.3,0,19.3,49.7,49.3,0.3,50.3,91.4,68,144,99.1,8.1,81.1,NA,NA,1.7,99,22.46,1.9,0.8,82.5,2,55.6,34.1,10.3,64.2,23.2,12.5
+2019,2100,100,71.8,26,2.2,0,20.7,55.4,53.7,1.7,44.6,92.4,68,158,99.3,10.1,82.7,18,17,3,98.6,24.47,1.2,2.5,73.4,2,56.2,33.4,10.4,64.6,22.9,12.5
+2024,4119,100,90.9,4.6,4.5,0,30.6,56.2,56,0.3,43.8,94.1,68,158,93.5,3.7,80.3,13.4,20.6,1.2,99.7,20.59,1.8,2.5,80.8,2,NA,NA,NA,72.8,18.6,8.5
