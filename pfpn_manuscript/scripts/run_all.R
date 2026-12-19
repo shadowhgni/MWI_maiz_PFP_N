@@ -12,14 +12,14 @@
 #   writes it. The Python steps (Word documents) are printed as commands to run
 #   after this script, because R does not call Python here.
 #
-#   Steps (id: script - what it produces)
+#   Steps in run order (id: script - what it produces; same order as `steps` below)
 #     01  : 01_area_rules.R            plot-area rules             -> interim/area_rules_plots.rds
 #     01b : 01b_harvest_units.R        harvest unit conversion     -> interim/harvest_wb_kg.rds
 #     02  : 02_build_sample.R          replay of decisions, ladder -> interim/analysis_plots.rds (MAIN PROCESSED DATA)
+#     01c : 01c_survey_covariates.R    planting, seed, residues    -> interim/survey_covariates.rds
 #     03  : 03_analyses.R              trends, variance, sources, AE -> tables H*, interim/models.rds
 #     03l : 03l_comparability.R        0N vs >0N plots: balance on the new plot variables, AE with an extended balancing set -> tables CMP1, CMP2, supplement SR9
 #     03b : 03b_shelling_sensitivity.R rebuild per shelling ratio  -> interim/sens/*.rds, tables S_*
-#     01c : 01c_survey_covariates.R    planting, seed, residues    -> interim/survey_covariates.rds
 #     01d : 01d_climate_covariates.R   SPEI/SPI/rain, GDD          -> interim/climate_covariates.rds
 #     01e : 01e_select_climate_index.R choice of main index        -> tables/S_climate_index_selection.csv
 #     03c : 03c_controlled_trend.R     sdmTMB controlled trend     -> tables C*, interim/svc_grid.rds   (~15 min)
@@ -32,7 +32,10 @@
 #     03g : 03g_burke_type.R           Burke-type production-function AE -> tables B1_*
 #     03f : 03f_response_curves.R      model choice + N response curves  -> tables RC*  (~20 min)
 #     03h : 03h_review_checks.R        checks for the owner's comments on draft 2026-12-14_09h -> tables RV1-RV7 (~5 min)
+#     03i : 03i_review_23h.R           checks asked in the owner's review of the 20h draft -> tables RV*
+#     03j : 03j_carob_studies.R        list of the CAROB data sets used for Malawi maize -> table T_carob_studies
 #     03m : 03m_sources_matched.R      every source vs IHS plots within 20 km -> tables T1_*, F1b, F3, F7b, M1 (~2 min)
+#     03k : 03k_oxcart_options.R       unshelled ox-cart options (main D, checks A, B, 150/250 kg) and evidence -> tables RV12*
 #     03n : 03n_conversion_counts.R    WB factor coverage, fallback records, multi-record plots -> table C0c (seconds)
 #     04  : 04_figures.R               Figs 1, 3, 5, 6, 7, 8 (Fig 1 map with scale bar, Fig 3, Fig 7b from the 03m tables)
 #     04j : 04j_figures_report.R       personal-report figures: option B per region, Fig 7b by region, Table 1 by region (reports/figures/)
@@ -41,6 +44,9 @@
 #     04d : 04d_figures_descriptive_maps.R Fig 2 (median N rate, yield, PFP-N maps)
 #     04e : 04e_figures_response_curves.R  Supplementary Fig SR6 (response curves), report figure RC_trend2050
 #     04f : 04f_figures_review.R           Supplementary Figs SR7 (local trend by region), SR8 (ladder orders)
+#     04h : 04h_figures_review_23h.R   personal-report figures for the owner's 23h review
+#     04g : 04g_figures_cgspace.R      figures and small tables for the CGSpace working paper
+#     04i : 04i_figure_ai_workflow.R   workflow diagram for the CGSpace report on AI use
 #     05  : 05_supplement.R            Supplementary Figs S1-S9 + Supplementary_Tables.xlsx
 #     06  : 06_text_numbers.R          numbers quoted in the text
 # Reads   pfpn_compiled/pfpn_unified.rds and pfpn_compiled/lsms_maize_plotcrop.rds

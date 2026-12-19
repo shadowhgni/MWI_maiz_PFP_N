@@ -12,8 +12,9 @@
 #   Cluster bootstrap CIs (revision$bootstrap_B replicates): by EA for IHS / IHPS, by site for EiA crop cuts,
 #   RHoMIS and the IFPRI survey, by trial for trials (trial = data set x trial/location x harvest year x setting, the
 #   key of 03e R5; lib trial_tid).
-#   Outputs (aggregates only; no household, plot, trial or site id, no coordinates; the near/far flag of a
-#   plot exists in memory only):
+#   Outputs: tables are aggregates only (no household, plot, trial or site id, no coordinates; the near/far flag of a
+#   plot exists in memory only). Coordinates are exported only in figures/Fig1a_map_layers.gpkg, at the precision
+#   given there (trial sites 0.01 degree; EiA crop cuts as 0.05-degree cells; IHS as hexagon counts; 2024 district points):
 #     T1_sources_national.csv  Table 1: one row per source (IHS, IHPS, RHoMIS, IFPRI, EiA, on-farm, on-station)
 #     T1_sources_region.csv    the same for North / Central / South, plus "IHS within <km> km of <source>" rows
 #                              under each source. A source absent from a region has no rows.
@@ -28,8 +29,10 @@
 #     M1_matched_counts.csv    how many IHS plots / EAs lie near each source, by region and wave
 #     F1b_dumbbells_2010on.csv Fig 1b check (Supplement SR10): as F1b, but trials dated before 2010 and undated trials
 #                              left out, and the nearby-IHS flag recomputed from the sites of the remaining trials
-#     figures/Fig1a_map_layers.gpkg  Fig 1a map layers, no household data: "sites" = EiA, on-farm and on-station sites
-#                              (coordinates rounded to 0.01 degree, ~1 km; source, harvest year, plots, trials), "ihs_hex" =
+#     figures/Fig1a_map_layers.gpkg  Fig 1a map layers, no household data: "sites" = on-farm and on-station trial sites
+#                              (CAROB coordinates rounded to 0.01 degree, ~1 km; source, harvest year, plots, trials) and EiA
+#                              crop cuts aggregated to cells of fig1_eia_cell_deg (0.05 degree, ~5 km; cell centre, plots summed;
+#                              cells with < fig1_eia_min_plots plots dropped, counts in F1a_eia_cells.csv), "ihs_hex" =
 #                              number of IHS EAs (2010-2019) per hexagon (cell size fig1_hex_km, 20 km), "ihs_2024_districts" = 2024 district
 #                              locations with plot counts, "regions" = region polygons. No EA point is exported.
 #   RHoMIS and IFPRI appear in T1 only (owner decision D8), never in F1b, F3 or F7b.
@@ -38,10 +41,11 @@
 #         pfpn_manuscript/scripts/lib_nf_revision.R; pfpn_manuscript/params/config.yml
 # Writes  pfpn_manuscript/tables/T1_sources_national.csv, T1_sources_region.csv, F1b_dumbbells.csv,
 #         F3_by_year.csv, F3_trial_bins_dropped.csv, F7b_curves.csv, M1_matched_counts.csv, F1b_dumbbells_2010on.csv,
+#         F1a_eia_cells.csv,
 #         pfpn_manuscript/figures/Fig1a_map_layers.gpkg;
 #         logs/errors.csv (rows appended: dropped rows, bins and sources without a region), logs/run_log.txt
 # Run     open R in the project root (PFP_N_MWI/), not as Administrator, then
-#           source("pfpn_manuscript/scripts/03m_sources_matched.R")      (about 5-10 min)
+#           source("pfpn_manuscript/scripts/03m_sources_matched.R")      (about 2 min)
 #         or as step 03m of run_all.R. Test: Rscript -e "testthat::test_file('pfpn_manuscript/tests/testthat/test_lib_nf_revision.R')"
 # Needs   install.packages(c("dplyr", "tidyr", "readr", "yaml", "here", "tibble", "sf", "terra", "purrr"))
 #         base packages: stats, utils, tools
@@ -330,9 +334,25 @@ tab(f7 |> dplyr::select(region, series, kind, N_mid, n, median, q25, q75, drawn)
 
 # ---- 9b. Fig 1a map layers (no household data, no EA points) ---------------------------------------------------------------------------------
 say("Fig 1a layers ...")
-site_tab <- d |> dplyr::filter(series %in% FIG_SRC, is.finite(lon), is.finite(lat)) |>
+# trial sites (CAROB, published coordinates): rounded to 0.01 degree
+site_tab <- d |> dplyr::filter(series %in% c(S_OF, S_OS), is.finite(lon), is.finite(lat)) |>
   dplyr::mutate(lon = round(lon, 2), lat = round(lat, 2), tid_ = tid) |>
-  dplyr::summarise(plots = dplyr::n(), trials = dplyr::n_distinct(tid_[!is.na(tid_)]), .by = c(series, region, lon, lat, year)) |>
+  dplyr::summarise(plots = dplyr::n(), trials = dplyr::n_distinct(tid_[!is.na(tid_)]), .by = c(series, region, lon, lat, year))
+# EiA crop cuts are farmers' fields (privacy, final fix wave 2026-12-19): cells of fig1_eia_cell_deg, plots summed, cells with
+# fewer than fig1_eia_min_plots plots dropped from the layer and the figure
+cell <- cfg$fig1_eia_cell_deg; eia_min <- cfg$fig1_eia_min_plots; stopifnot(is.numeric(cell), cell > 0, is.numeric(eia_min), eia_min >= 1)
+eia_raw <- d |> dplyr::filter(series == S_EIA, is.finite(lon), is.finite(lat))
+eia_pts <- eia_raw |> dplyr::distinct(lon2 = round(lon, 2), lat2 = round(lat, 2))
+eia_cells <- eia_raw |> dplyr::mutate(lon = (floor(lon / cell) + 0.5) * cell, lat = (floor(lat / cell) + 0.5) * cell) |>
+  dplyr::summarise(plots = dplyr::n(), trials = 0L, region = names(which.max(table(region))), .by = c(series, lon, lat, year))
+eia_keep <- eia_cells |> dplyr::filter(plots >= eia_min)
+tab(tibble::tibble(
+  name  = c("eia_points_001deg", "eia_plots", "eia_cells", "eia_cells_kept", "eia_cells_dropped", "eia_plots_dropped", "eia_cell_deg", "eia_min_plots"),
+  value = c(nrow(eia_pts), nrow(eia_raw), nrow(eia_cells), nrow(eia_keep), nrow(eia_cells) - nrow(eia_keep),
+            sum(eia_cells$plots) - sum(eia_keep$plots), cell, eia_min)), "F1a_eia_cells")
+say("Fig 1a EiA: ", nrow(eia_pts), " points at 0.01 deg -> ", nrow(eia_cells), " cells of ", cell, " deg; ", nrow(eia_cells) - nrow(eia_keep),
+    " cells (", sum(eia_cells$plots) - sum(eia_keep$plots), " plots) with < ", eia_min, " plots dropped")
+site_tab <- dplyr::bind_rows(site_tab, eia_keep) |>
   dplyr::mutate(series = as.character(series)) |> dplyr::arrange(series, year, lon, lat)
 stopifnot(nrow(site_tab) > 0, !anyNA(site_tab$series))
 sites_sf <- sf::st_as_sf(site_tab |> dplyr::rename(harvest_year = year), coords = c("lon", "lat"), crs = 4326, remove = FALSE)

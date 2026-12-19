@@ -155,12 +155,17 @@ test_that("trial_tid ignores a per-plot trial_id and keeps one that groups plots
   # dataset A: trial_id is one value per plot, 2 locations x 1 season -> 2 trials
   a <- trial_tid("A", paste0("p", 1:6), rep(c("L1", "L2"), each = 3), NA, NA, 2018L)
   expect_equal(length(unique(a)), 2L); expect_true(all(attr(a, "rule") == "location"))
-  # dataset B: trial_id groups plots (2 ids over 6 rows) while locations differ -> trial_id kept
-  b <- trial_tid("B", rep(c("t1", "t2"), each = 3), c("x", "y", "z", "x", "y", "z"), NA, NA, 2018L)
-  expect_equal(length(unique(b)), 2L); expect_true(all(attr(b, "rule") == "trial_id")); expect_equal(c(b)[1], "B t1 2018")
+  # dataset B: trial_id groups plots (2 ids over 6 rows), one site per id -> trial_id kept, with the site
+  b <- trial_tid("B", rep(c("t1", "t2"), each = 3), rep(c("x", "y"), each = 3), NA, NA, 2018L)
+  expect_equal(length(unique(b)), 2L); expect_true(all(attr(b, "rule") == "trial_id")); expect_equal(c(b)[1], "B t1 x 2018")
   # no trial_id, no location: rounded coordinates; a different season is a different trial
   k <- trial_tid("C", NA_character_, NA_character_, c(-13, -13.0004, -13), c(34, 34, 34), c(2010L, 2010L, 2011L))
   expect_equal(c(k), c("C -13 34 2010", "C -13 34 2010", "C -13 34 2011")); expect_true(all(attr(k, "rule") == "coordinates"))
+})
+
+test_that("trial_tid splits one trial_id used at two sites into two trials", {
+  s <- trial_tid("E", rep("t1", 4), c("farm A", "farm A", NA, NA), c(NA, NA, -13.1, -13.1), c(NA, NA, 34.2, 34.2), 2010L)
+  expect_equal(length(unique(s)), 2L); expect_equal(c(s)[c(1, 3)], c("E t1 farm A 2010", "E t1 -13.1 34.2 2010"))
 })
 
 test_that("trial_tid splits a trial whose plots are partly on farm and partly on station", {

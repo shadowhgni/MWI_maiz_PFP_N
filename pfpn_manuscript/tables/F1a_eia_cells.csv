@@ -1,0 +1,9 @@
+name,value
+eia_points_001deg,35
+eia_plots,127
+eia_cells,11
+eia_cells_kept,5
+eia_cells_dropped,6
+eia_plots_dropped,7
+eia_cell_deg,0.05
+eia_min_plots,3

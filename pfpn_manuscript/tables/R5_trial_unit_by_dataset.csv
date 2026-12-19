@@ -1,14 +1,14 @@
 dataset_id,rows,trials,rule
-doi_10.18167_DVN1_DLTQWR,438,38,trial_id
+doi_10.18167_DVN1_DLTQWR,438,110,trial_id
 doi_10.25502_20180814_0923_HJ,325,31,trial_id
 doi_10.25502_20180814_1554_HJ,237,24,trial_id
 doi_10.25502_egvm-8g12_d,378,14,location
 doi_10.25502_w6w2-6p25_d,42,7,location + trial_id
 doi_10.34725_DVN_25746,156,13,trial_id
 doi_10.7910_DVN_1T4Q3F,64,2,trial_id
-doi_10.7910_DVN_8AJQJJ,396,14,trial_id
+doi_10.7910_DVN_8AJQJJ,396,45,trial_id
 doi_10.7910_DVN_BUPNF4,324,7,trial_id
-doi_10.7910_DVN_GXUNAZ,869,102,trial_id
+doi_10.7910_DVN_GXUNAZ,869,110,trial_id
 doi_10.7910_DVN_NZW56Q,810,9,location
 doi_10.7910_DVN_QLJUY7,1232,59,trial_id
 doi_10.7910_DVN_SOAWL6,42,7,location + trial_id

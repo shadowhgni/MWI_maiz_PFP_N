@@ -2,7 +2,7 @@
 # lib_fig_nf.R - shared drawing helpers for the NF revision figures (Fig 1, Fig 3, Fig 7b, SR10, report figures)
 # ------------------------------------------------------------------------------
 # What it does   Defines (no side effects, nothing is run): the source colours / shapes / line types, the Nature-style
-#                theme, save_fig_nf(), a map scale bar with breaks at 0, 20, 50 and 100 km placed in the emptiest
+#                theme, save_fig_nf(), a map scale bar with breaks from config fig_scalebar_km placed in the emptiest
 #                corner, and one drawing function per figure: fig_map(), fig_dumbbell(), fig_f3(), fig_f7b(),
 #                fig_optionB(), fig8_survey(), fig8_main(), fig8_personal(). All of them read the Task 6 tables (03m) or the map layers (Fig1a_map_layers.gpkg);
 #                none reads plot-level data.
@@ -11,7 +11,8 @@
 # Writes         nothing by itself (save_fig_nf() writes PNG 600 dpi, vector PDF and, when `data` is given, the CSV
 #                behind the figure)
 # Run            not run on its own
-# Needs          install.packages(c("dplyr", "ggplot2", "patchwork", "sf", "ragg", "readr", "tibble", "viridisLite", "scales"))
+# Needs          install.packages(c("dplyr", "ggplot2", "patchwork", "sf", "ragg", "readr", "tibble", "viridisLite", "scales", "yaml", "here"))
+#                reads params/config.yml once (match_radius_km for the "IHS within <km> km" labels, fig_scalebar_km)
 #                base packages: grDevices, grid, stats, utils. Font Arial (Windows default).
 # Colours        IHS #257de0, EiA #f47230, on-farm #00b894, on-station #f2a600 (one per source, everywhere);
 #                shape and line type are the second cue. RHoMIS and IFPRI are never drawn (owner decision D8).
@@ -27,6 +28,11 @@ NF <- list(
   fam = "Arial")
 FIG_SOURCES <- names(NF$src)
 REGIONS_NF <- c("North", "Central", "South")
+# labels and scale bar read from config (final fix wave 2026-12-19: no typed distances)
+NF_CFG <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+if (is.null(NF_CFG$match_radius_km) || is.null(NF_CFG$fig_scalebar_km)) stop("config key missing: match_radius_km or fig_scalebar_km", call. = FALSE)
+NEAR <- paste0("IHS within ", NF_CFG$match_radius_km, " km")          # e.g. "IHS within 20 km"
+SCALEBAR_KM <- as.numeric(unlist(NF_CFG$fig_scalebar_km))                # c(0, 20, 50, 100)
 
 theme_nf <- function() {
   ggplot2::theme_classic(base_size = 7, base_family = NF$fam) +
@@ -58,9 +64,9 @@ save_fig_nf <- function(g, name, dir, w_mm = 183, h_mm = 120, data = NULL) {
   invisible(c(png, pdf))
 }
 
-# ---- scale bar (map in a metric CRS, here EPSG:32736) with breaks at 0, 20, 50, 100 km --------------------------------
+# ---- scale bar (map in a metric CRS, here EPSG:32736) with breaks from config fig_scalebar_km (0, 20, 50, 100 km) --------------------------------
 # `busy` = an sf object (regions, hexagons, sites) that the bar must avoid; the corner with the least overlap is used.
-scale_bar_nf <- function(bb, busy, breaks_km = c(0, 20, 50, 100), pad_km = 12, h_km = 7, label_pt = 5) {
+scale_bar_nf <- function(bb, busy, breaks_km = SCALEBAR_KM, pad_km = 12, h_km = 7, label_pt = 5) {
   w <- max(breaks_km) * 1000; h <- h_km * 1000; pad <- pad_km * 1000
   lab_h <- 16000                                                        # room for the numbers above the bar
   corners <- list(BL = c(bb[["xmin"]] + pad, bb[["ymin"]] + pad), BR = c(bb[["xmax"]] - pad - w - 14000, bb[["ymin"]] + pad),
@@ -72,15 +78,16 @@ scale_bar_nf <- function(bb, busy, breaks_km = c(0, 20, 50, 100), pad_km = 12, h
   }, numeric(1))
   best <- names(which.min(score)); o <- corners[[best]]
   x0 <- o[1]; y0 <- o[2]
-  seg <- data.frame(xmin = x0 + c(0, 50000) * 1, xmax = x0 + c(20000, 100000), fill = c("black", "black"))
-  seg <- data.frame(xmin = x0 + c(0, 20000, 50000), xmax = x0 + c(20000, 50000, 100000), fill = c("black", "white", "black"))
+  nb <- length(breaks_km); stopifnot(nb >= 2, breaks_km[1] == 0, !is.unsorted(breaks_km))
+  seg <- data.frame(xmin = x0 + utils::head(breaks_km, -1) * 1000, xmax = x0 + breaks_km[-1] * 1000,
+                    fill = rep_len(c("black", "white"), nb - 1))   # alternating segments
   list(corner = best, scores = score,
        layers = list(
          ggplot2::geom_rect(data = seg, ggplot2::aes(xmin = xmin, xmax = xmax, ymin = y0, ymax = y0 + h, fill = NULL),
                             fill = seg$fill, colour = NF$ink, linewidth = 0.25, inherit.aes = FALSE),
          ggplot2::geom_text(data = data.frame(x = x0 + breaks_km * 1000, y = y0 + h + 3500, l = as.character(breaks_km)),
                             ggplot2::aes(x, y, label = l), size = label_pt / ggplot2::.pt, family = NF$fam, colour = NF$ink, vjust = 0, inherit.aes = FALSE),
-         ggplot2::geom_text(data = data.frame(x = x0 + 100000 + 3000, y = y0 + h / 2, l = "km"),
+         ggplot2::geom_text(data = data.frame(x = x0 + w + 3000, y = y0 + h / 2, l = "km"),
                             ggplot2::aes(x, y, label = l), size = label_pt / ggplot2::.pt, family = NF$fam, colour = NF$ink, hjust = 0, vjust = 0.5, inherit.aes = FALSE)),
        table = data.frame(corner = best, x0_m = x0, y0_m = y0, breaks_km = paste(breaks_km, collapse = ", ")))
 }
@@ -137,8 +144,8 @@ fig_dumbbell <- function(f1b, tag = "b") {
   src_n <- f1b |> dplyr::distinct(source, source_plots) |> dplyr::mutate(source = factor(source, FIG_SOURCES))
   dd <- dplyr::bind_rows(
     f1b |> dplyr::transmute(source, variable, type = "Source", m = source_median, lo = source_low, hi = source_high),
-    f1b |> dplyr::transmute(source, variable, type = "IHS within 20 km", m = ihs_near_median, lo = ihs_near_low, hi = ihs_near_high)) |>
-    dplyr::mutate(source = factor(source, FIG_SOURCES), variable = factor(variable, names(vl), vl), type = factor(type, c("Source", "IHS within 20 km")),
+    f1b |> dplyr::transmute(source, variable, type = NEAR, m = ihs_near_median, lo = ihs_near_low, hi = ihs_near_high)) |>
+    dplyr::mutate(source = factor(source, FIG_SOURCES), variable = factor(variable, names(vl), vl), type = factor(type, c("Source", NEAR)),
                   fill = ifelse(type == "Source", NF$src[as.character(source)], "white"))
   wide <- f1b |> dplyr::mutate(source = factor(source, FIG_SOURCES), variable = factor(variable, names(vl), vl))
   ggplot2::ggplot() +
@@ -147,7 +154,7 @@ fig_dumbbell <- function(f1b, tag = "b") {
     ggplot2::geom_point(data = dd, ggplot2::aes(m, source, colour = source, shape = type, fill = fill), size = 2, stroke = 0.6) +
     ggplot2::facet_grid(source ~ variable, scales = "free", switch = "y", labeller = ggplot2::labeller(source = src_short)) +
     ggplot2::scale_colour_manual(values = NF$src, guide = "none") + ggplot2::scale_fill_identity() +
-    ggplot2::scale_shape_manual(values = c(Source = 21, `IHS within 20 km` = 21), name = "Median and 95% CI",
+    ggplot2::scale_shape_manual(values = stats::setNames(c(21, 21), c("Source", NEAR)), name = "Median and 95% CI",
                                 guide = ggplot2::guide_legend(order = 4, override.aes = list(fill = c("grey35", "white"), colour = "grey35", size = 2))) +
     ggplot2::scale_y_discrete(expand = ggplot2::expansion(add = 0.7)) + ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0.1, 0.1)), breaks = scales::breaks_pretty(3), labels = scales::label_comma()) +
     ggplot2::labs(x = NULL, y = NULL, tag = tag) +
@@ -159,8 +166,8 @@ fig_dumbbell <- function(f1b, tag = "b") {
 
 # ---- Fig 3: N rate, yield, PFP-N (rows) x Malawi, North, Central, South (columns) against harvest year -------------------------
 F3_SERIES <- c("IHS all", "IHPS", "IHS near EiA crop cuts", "IHS near On-farm trials", "IHS near On-station trials", FIG_SOURCES)
-F3_LAB <- c(`IHS all` = "IHS, all plots", IHPS = "IHPS panel", `IHS near EiA crop cuts` = "IHS within 20 km of EiA sites",
-            `IHS near On-farm trials` = "IHS within 20 km of on-farm trials", `IHS near On-station trials` = "IHS within 20 km of on-station trials",
+F3_LAB <- c(`IHS all` = "IHS, all plots", IHPS = "IHPS panel", `IHS near EiA crop cuts` = paste(NEAR, "of EiA sites"),
+            `IHS near On-farm trials` = paste(NEAR, "of on-farm trials"), `IHS near On-station trials` = paste(NEAR, "of on-station trials"),
             `EiA crop cuts` = "EiA crop cuts", `On-farm trials` = "On-farm trials", `On-station trials` = "On-station trials")
 f3_style <- function() {
   src_of <- function(s) sub("^IHS near ", "", s)
@@ -206,8 +213,8 @@ fig_f3 <- function(f3) {
 fig_f7b <- function(f7, panels = c("North", "Central", "South", "Malawi"), nrow = 2, tag = "b", legend = TRUE, y_max = NA_real_) {
   f7 <- f7 |> dplyr::filter(drawn, region %in% panels) |> dplyr::mutate(region = factor(region, panels))
   ser <- c("IHS all", "IHS near EiA crop cuts", "IHS near On-farm trials", "IHS near On-station trials", FIG_SOURCES)
-  lab <- c(`IHS all` = "IHS, all plots", `IHS near EiA crop cuts` = "IHS within 20 km of EiA sites", `IHS near On-farm trials` = "IHS within 20 km of on-farm trials",
-           `IHS near On-station trials` = "IHS within 20 km of on-station trials", `EiA crop cuts` = "EiA crop cuts", `On-farm trials` = "On-farm trials", `On-station trials` = "On-station trials")
+  lab <- c(`IHS all` = "IHS, all plots", `IHS near EiA crop cuts` = paste(NEAR, "of EiA sites"), `IHS near On-farm trials` = paste(NEAR, "of on-farm trials"),
+           `IHS near On-station trials` = paste(NEAR, "of on-station trials"), `EiA crop cuts` = "EiA crop cuts", `On-farm trials` = "On-farm trials", `On-station trials` = "On-station trials")
   src_of <- function(s) sub("^IHS near ", "", s)
   col <- c(`IHS all` = NF$ihs, stats::setNames(NF$src[src_of(ser[2:4])], ser[2:4]), NF$src)[ser]
   shp <- c(`IHS all` = NA, stats::setNames(rep(NA, 3), ser[2:4]), NF$shape_src)[ser]
@@ -240,7 +247,7 @@ fig_optionB <- function(f7, regions = REGIONS_NF) {
   f7 <- f7 |> dplyr::filter(drawn)
   g <- tidyr::expand_grid(region = regions, source = FIG_SOURCES)
   ln <- dplyr::inner_join(g, f7 |> dplyr::filter(kind == "line", grepl("^IHS near", series)) |> dplyr::mutate(source = sub("^IHS near ", "", series)),
-                          by = c("region", "source"), relationship = "one-to-many") |> dplyr::mutate(what = "IHS within 20 km")
+                          by = c("region", "source"), relationship = "one-to-many") |> dplyr::mutate(what = NEAR)
   pt <- dplyr::inner_join(g, f7 |> dplyr::filter(grepl("^point", kind)) |> dplyr::mutate(source = series), by = c("region", "source"), relationship = "one-to-many") |> dplyr::mutate(what = "Source")
   has <- g |> dplyr::mutate(has = paste(region, source) %in% c(paste(pt$region, pt$source), paste(ln$region, ln$source)))
   fx <- function(x) dplyr::mutate(x, region = factor(region, regions), source = factor(source, FIG_SOURCES))
@@ -253,10 +260,10 @@ fig_optionB <- function(f7, regions = REGIONS_NF) {
     ggplot2::geom_point(data = pt, ggplot2::aes(colour = source, shape = source), size = 1.8) +
     ggplot2::geom_text(data = emp, ggplot2::aes(label = lab), size = 6 / ggplot2::.pt, family = NF$fam, colour = NF$ink2, vjust = -1) +
     ggplot2::facet_grid(region ~ source, drop = FALSE) +
-    ggplot2::scale_colour_manual(values = c(NF$src, `IHS within 20 km` = NF$ihs), breaks = c(FIG_SOURCES, "IHS within 20 km"), limits = c(FIG_SOURCES, "IHS within 20 km"), drop = FALSE, name = NULL,
+    ggplot2::scale_colour_manual(values = c(NF$src, stats::setNames(NF$ihs, NEAR)), breaks = c(FIG_SOURCES, NEAR), limits = c(FIG_SOURCES, NEAR), drop = FALSE, name = NULL,
                                  guide = ggplot2::guide_legend(override.aes = list(linetype = c("blank", "blank", "blank", "22"), shape = c(unname(NF$shape_src), NA)))) +
     ggplot2::scale_shape_manual(values = NF$shape_src, guide = "none") +
-    ggplot2::scale_linetype_manual(values = c(`IHS within 20 km` = "22"), guide = "none") +
+    ggplot2::scale_linetype_manual(values = stats::setNames("22", NEAR), guide = "none") +
     ggplot2::scale_x_continuous(breaks = seq(0, 150, 50), limits = c(10, 155)) + ggplot2::scale_y_continuous(limits = c(0, NA)) +
     ggplot2::labs(x = "N rate (kg N ha\u207b\u00b9)", y = "PFP-N (kg kg\u207b\u00b9)") +
     theme_nf() + ggplot2::theme(legend.position = "bottom", legend.key.width = grid::unit(6, "mm"), strip.text = ggplot2::element_text(face = "bold", size = 7),
@@ -282,23 +289,26 @@ fig8_survey <- function(ae, bk) {
   sv
 }
 
-# manuscript Fig 8: survey methods in colour; trials as horizontal reference lines (on-farm dotted, on-station dashed) with a grey 95% CI band
+# manuscript Fig 8: survey methods in colour; trials as horizontal reference lines (on-farm dotted, on-station dashed), each with its 95% CI
+# band: on-farm darker grey, on-station lighter grey (final fix wave 2026-12-19: distinguishable where they overlap), both in the trial legend
 # ref = rows setting, n, median, ci_low, ci_high (pooled over all trials with a zero-N control, bootstrap over trials)
 fig8_main <- function(sv, ref, xlim = c(2009, 2025), tag = NULL) {
   ref <- ref |> dplyr::mutate(setting = factor(setting, c("on-farm", "on-station")),
                               lab = factor(sprintf("%s (n = %s)", ifelse(setting == "on-farm", "On-farm trials", "On-station trials"), format(n, big.mark = ",", trim = TRUE))))
   ref <- ref |> dplyr::arrange(setting); ref$lab <- factor(as.character(ref$lab), as.character(ref$lab))
   lt <- c(F8_LT, stats::setNames(c("13", "42")[seq_len(nrow(ref))], levels(ref$lab)))   # one linetype scale; its legend lists the trial lines only
+  band <- stats::setNames(c("grey15", "grey85")[seq_len(nrow(ref))], levels(ref$lab))       # on-farm darker, on-station lighter
+  leg <- "Trials (median, 95% CI)"   # same title and breaks for fill and linetype -> one merged legend
   ggplot2::ggplot(sv, ggplot2::aes(year, estimate)) +
-    ggplot2::geom_rect(data = ref, ggplot2::aes(xmin = -Inf, xmax = Inf, ymin = ci_low, ymax = ci_high), inherit.aes = FALSE, fill = "grey60", alpha = 0.18) +
+    ggplot2::geom_rect(data = ref, ggplot2::aes(xmin = -Inf, xmax = Inf, ymin = ci_low, ymax = ci_high, fill = lab), inherit.aes = FALSE, alpha = 0.3) +
     ggplot2::geom_hline(data = ref, ggplot2::aes(yintercept = median, linetype = lab), colour = NF$ink2, linewidth = 0.4) +
-    ggplot2::scale_linetype_manual(values = lt, breaks = levels(ref$lab), name = "Trials (median, 95% CI)", guide = ggplot2::guide_legend(order = 2, override.aes = list(colour = NF$ink2, linewidth = 0.4))) +
+    ggplot2::scale_linetype_manual(values = lt, breaks = levels(ref$lab), name = leg, guide = ggplot2::guide_legend(order = 2, override.aes = list(colour = NF$ink2, linewidth = 0.4))) +
     ggplot2::geom_hline(yintercept = 0, colour = NF$ink2, linewidth = 0.25) +
-    ggplot2::geom_ribbon(ggplot2::aes(ymin = ci_low, ymax = ci_high, fill = series, group = series), alpha = 0.12, colour = NA) +
+    ggplot2::geom_ribbon(ggplot2::aes(ymin = ci_low, ymax = ci_high, fill = series, group = series), alpha = 0.12, colour = NA, show.legend = FALSE) +
     ggplot2::geom_line(ggplot2::aes(colour = series, linetype = series), linewidth = 0.5) +
     ggplot2::geom_point(ggplot2::aes(colour = series, shape = series), size = 1.5) +
     ggplot2::scale_colour_manual(values = F8_COL, name = "Farmers' fields (IHS)", guide = ggplot2::guide_legend(order = 1, override.aes = list(linetype = unname(F8_LT), shape = unname(F8_SH), linewidth = 0.5))) +
-    ggplot2::scale_fill_manual(values = F8_COL, guide = "none") +
+    ggplot2::scale_fill_manual(values = c(F8_COL, band), breaks = levels(ref$lab), name = leg, guide = ggplot2::guide_legend(order = 2)) +
     ggplot2::scale_shape_manual(values = F8_SH, guide = "none") +
     ggplot2::scale_x_continuous(limits = xlim, breaks = c(2010, 2013, 2016, 2019, 2024), expand = ggplot2::expansion(0)) +
     ggplot2::scale_y_continuous(expand = ggplot2::expansion(c(0.02, 0.05))) +

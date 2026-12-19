@@ -81,6 +81,8 @@ stopifnot(!anyNA(cu$scen), !anyNA(cu$area))
 cu_all <- cu
 placeholder_2050 <- isTRUE(cfg$rain2050$use_placeholder)
 if (placeholder_2050) cu <- dplyr::filter(cu, !grepl("^2050", scenario))   # 2050 rests on today's rainfall: report only
+# the future_basis note ("PLACEHOLDER ...") describes the 2050 rows only: dropped when none is drawn
+if (!any(grepl("^2050", cu$scenario))) cu <- dplyr::select(cu, -dplyr::any_of("future_basis"))
 readr::write_csv(cu, file.path(sup_dir, "SR6_response_curves_data.csv"))
 gc_ <- ggplot2::ggplot(cu, ggplot2::aes(N, yield, colour = scen, fill = scen, linetype = scen)) +
   ggplot2::geom_ribbon(ggplot2::aes(ymin = low, ymax = high), alpha = 0.10, colour = NA) +

@@ -71,6 +71,7 @@ fig1_hex_min_eas,3,3,
 trial_year_min_n,10,10,
 trial_year_bin_width,3,3,
 waves,"2010, 2013, 2016, 2019, 2024","2010, 2013, 2016, 2019, 2024",
+fig_scalebar_km,0;20;50;100,"0, 20, 50 and 100",config fig_scalebar_km
 shelling_ratios_s5,0.6;0.85;1,"0.60, 0.85 and 1.00",config harvest: shelling_ratio_robust (S5)
 wb_maize_combos,44,44,C0c_conversion_counts: wb_maize_combos
 wb_combos_all_regions,40,40,C0c_conversion_counts: wb_combos_all_regions
@@ -760,18 +761,18 @@ t1_eia_pfp_lo,41.332,41.3,T1 median PFP-N
 t1_eia_pfp_hi,55.3,55.3,T1 median PFP-N
 t1_onfarm_plots,3920,"3,920",T1_sources_national
 t1_onfarm_sites,202,202,T1
-t1_onfarm_trials,285,285,T1
-t1_onfarm_trials0N,237,237,T1
+t1_onfarm_trials,365,365,T1
+t1_onfarm_trials0N,246,246,T1
 t1_onfarm_period,1996-2023 (1035 plots without year),1996–2023 (1035 plots without year),T1 (en dash between years in the printed form)
 t1_onfarm_N,69,69.0,T1 median N rate (95% CI)
 t1_onfarm_N_lo,69,69.0,T1 median N rate (95% CI)
 t1_onfarm_N_hi,69,69.0,T1 median N rate (95% CI)
 t1_onfarm_yield,3590,"3,590",T1 median yield
-t1_onfarm_yield_lo,3357,"3,357",T1 median yield
-t1_onfarm_yield_hi,3858.05,"3,858",T1 median yield
+t1_onfarm_yield_lo,3353.98,"3,354",T1 median yield
+t1_onfarm_yield_hi,3846.61,"3,847",T1 median yield
 t1_onfarm_pfp,53.141,53.1,T1 median PFP-N
-t1_onfarm_pfp_lo,47.065,47.1,T1 median PFP-N
-t1_onfarm_pfp_hi,58.964,59.0,T1 median PFP-N
+t1_onfarm_pfp_lo,47.191,47.2,T1 median PFP-N
+t1_onfarm_pfp_hi,58.748,58.7,T1 median PFP-N
 t1_onstation_plots,170,170,T1_sources_national
 t1_onstation_sites,5,5,T1
 t1_onstation_trials,22,22,T1
@@ -842,8 +843,17 @@ win_eia_60,52.139,52.1,RV7
 win_ihs_100,15.217,15.2,RV7 median PFP-N +/-15%
 win_eia_100,29.112,29.1,RV7
 f3_onstation_bins_drawn,0,0,F3: on-station year bins with >= 10 trials (none)
-f3_undated_onfarm,112,112,F3 undated on-farm trials (Malawi)
+f3_undated_onfarm,120,120,F3 undated on-farm trials (Malawi)
 f3_onfarm_2023_trials,14,14,F3 2023 on-farm trials (Malawi)
+f3_first_window,2005-2007,2005–2007,F3_trial_bins_dropped: earliest drawn trial window (any panel)
+f1a_eia_points_001deg,35,35,F1a_eia_cells (03m)
+f1a_eia_plots,127,127,F1a_eia_cells (03m)
+f1a_eia_cells,11,11,F1a_eia_cells (03m)
+f1a_eia_cells_kept,5,5,F1a_eia_cells (03m)
+f1a_eia_cells_dropped,6,6,F1a_eia_cells (03m)
+f1a_eia_plots_dropped,7,7,F1a_eia_cells (03m)
+f1a_eia_cell_deg,0.05,0.05,F1a_eia_cells (03m)
+f1a_eia_min_plots,3,3,F1a_eia_cells (03m)
 ae_reg_2010,7.326,7.3,H5_agronomic_efficiency
 ae_reg_2010_lo,6.388,6.4,H5_agronomic_efficiency
 ae_reg_2010_hi,8.263,8.3,H5_agronomic_efficiency
@@ -951,17 +961,17 @@ dr_ebal_diff_hi,2.175,+2.2,RV6 El Nino minus other waves
 dr_ebal_trend,0.2665,0.27,RV6 linear trend in AE (kg/kg per year)
 dr_ebal_trend_lo,0.1538,0.15,RV6 linear trend in AE (kg/kg per year)
 dr_ebal_trend_hi,0.3793,0.38,RV6 linear trend in AE (kg/kg per year)
-trial_onfarm,22.54,22.5,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
-trial_onfarm_lo,17.25,17.2,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
-trial_onfarm_hi,25.3,25.3,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
-trial_onfarm_n,237,237,R5 trials
-trial_onfarm_dated,133,133,R5 dated trials
-trial_onfarm_undated,104,104,R5 undated trials
+trial_onfarm,23.112,23.1,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
+trial_onfarm_lo,18.909,18.9,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
+trial_onfarm_hi,27.224,27.2,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
+trial_onfarm_n,246,246,R5 trials
+trial_onfarm_dated,139,139,R5 dated trials
+trial_onfarm_undated,107,107,R5 undated trials
 trial_onfarm_first,1996,1996,R5
 trial_onfarm_last,2023,2023,R5
-trial_onfarm_slope,1.4879,+1.49,R5 slope of trial AE on harvest year (personal report figure)
-trial_onfarm_slope_lo,0.502,+0.50,R5 slope of trial AE on harvest year (personal report figure)
-trial_onfarm_slope_hi,2.6488,+2.65,R5 slope of trial AE on harvest year (personal report figure)
+trial_onfarm_slope,1.3527,+1.35,R5 slope of trial AE on harvest year (personal report figure)
+trial_onfarm_slope_lo,0.3995,+0.40,R5 slope of trial AE on harvest year (personal report figure)
+trial_onfarm_slope_hi,2.4344,+2.43,R5 slope of trial AE on harvest year (personal report figure)
 trial_onstation,25.791,25.8,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
 trial_onstation_lo,8.665,8.7,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
 trial_onstation_hi,37.413,37.4,"R5_trial_ae_summary: median AE over all trials with a zero-N control, bootstrap 95% CI"
@@ -971,11 +981,11 @@ trial_onstation_undated,0,0,R5 undated trials
 trial_onstation_first,1994,1994,R5
 trial_onstation_last,2010,2010,R5
 trial_onstation_slope,0.1093,+0.11,R5 slope of trial AE on harvest year (personal report figure)
-trial_onstation_slope_lo,-2.0406,−2.04,R5 slope of trial AE on harvest year (personal report figure)
-trial_onstation_slope_hi,1.4629,+1.46,R5 slope of trial AE on harvest year (personal report figure)
-trial_unknown_setting,6,6,R5 trials with no on-farm/on-station setting
+trial_onstation_slope_lo,-2.0146,−2.01,R5 slope of trial AE on harvest year (personal report figure)
+trial_onstation_slope_hi,1.5394,+1.54,R5 slope of trial AE on harvest year (personal report figure)
+trial_unknown_setting,24,24,R5 trials with no on-farm/on-station setting
 trialseason_2010,6.788,6.8,R5_trial_ae_by_season on-farm median
-trialseason_2010_n,26,26,R5 trials
+trialseason_2010_n,28,28,R5 trials
 trialseason_2016,28.45,28.5,R5_trial_ae_by_season on-farm median
 trialseason_2016_n,25,25,R5 trials
 trialseason_2020,50.116,50.1,R5_trial_ae_by_season on-farm median

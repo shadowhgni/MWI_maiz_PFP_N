@@ -4,7 +4,7 @@
 # What it does (owner decision D6: option B in the personal report, option C in the paper)
 #   OptB_all_regions   rows = North, Central, South; columns = EiA crop cuts, on-farm trials, on-station trials.
 #                      Each panel: the source's PFP-N at its tested N rates (points, IQR bars, source colour) against the
-#                      PFP-N line (median, IQR band, blue dashed) of IHS plots within 20 km of that source's sites.
+#                      PFP-N line (median, IQR band, blue dashed) of IHS plots within match_radius_km (config, 20 km) of that source's sites.
 #                      A source absent from a region gives an empty panel that says so (no error).
 #   OptB_<Region>      the same for one region (3 panels in a row).
 #   Fig7b_<Region>     Fig. 7b (PFP-N against N rate, IHS all plots + IHS near each source + the sources) for one region,
@@ -15,7 +15,7 @@
 #                      a linear trend (bootstrap band) per trial setting, survey methods in blue. Shows that trials from different
 #                      studies do not represent the same population over time (owner, 2026-12-19). Plus Fig8_trials_points_trend_four_panels
 #                      (one panel per survey method; moved here from the manuscript supplement).
-#   Every figure also has its data csv next to it. Maps use the same scale bar rule as the paper (see 04_figures.R).
+#   Every figure also has its data csv next to it. No map is drawn here.
 # Reads   pfpn_manuscript/tables/F7b_curves.csv, T1_sources_region.csv (03m), H5_agronomic_efficiency.csv, B1_burke_type_ae.csv,
 #         R5_trial_ae_points.csv, R5_trial_ae_trend.csv (03e); pfpn_manuscript/params/config.yml;
 #         pfpn_manuscript/scripts/lib_fig_nf.R. No plot-level data.
@@ -24,7 +24,7 @@
 # Run     open R in the project root (PFP_N_MWI/), not as Administrator, then
 #           source("pfpn_manuscript/scripts/04j_figures_report.R")        (about 1 min; after step 03m)
 #         or as step 04j of run_all.R.
-# Needs   install.packages(c("dplyr", "tidyr", "readr", "yaml", "here", "ggplot2", "ragg", "scales", "tibble"))
+# Needs   install.packages(c("dplyr", "tidyr", "readr", "yaml", "here", "ggplot2", "ragg", "scales", "tibble", "patchwork"))
 #         base packages: grDevices, grid, stats, utils. Font Arial.
 # ==============================================================================
 

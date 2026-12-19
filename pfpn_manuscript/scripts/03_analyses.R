@@ -134,7 +134,7 @@ say("H3 variance decomposition done")
 rung_lab <- c(L1 = "L1 as compiled (label units only, any maize plot)",
               L2 = "L2 + harvest conversion (World Bank factors)",
               L3 = "L3 + measurement-error corrections on yield and N rate",
-              L4 = "L4 + sole maize only (main; unshelled ox-cart = 200 kg grain per cart, D10)",
+              L4 = paste0("L4 + sole maize only (main; unshelled ox-cart = ", cfg$harvest$oxcart_grain_kg_per_cart, " kg grain per cart, D10)"),
               L5 = "L5 + flagged plots and outliers dropped")
 lad_fit <- function(dat, yvar, wvar, fe, label, rung) {
   dat <- dat |> dplyr::mutate(.y = log(.data[[yvar]])) |> dplyr::filter(is.finite(.y))

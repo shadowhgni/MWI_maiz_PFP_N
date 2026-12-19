@@ -225,10 +225,12 @@ boot_median_ci <- function(x, cluster, B = 1000, seed = 1, w = NULL, stat = c("m
   bs <- vapply(seq_len(B), function(b) { i <- unlist(cl[sample.int(length(cl), replace = TRUE)], use.names = FALSE); est(x[i], w[i]) }, numeric(1))
   stats::setNames(c(e0, unname(stats::quantile(bs, c(.025, .975)))), nm)
 }
-# Trial unit shared by 03e (R5) and 03m: data set x place x harvest year. The place is `trial_id` only where trial_id
-# GROUPS plots, i.e. within a data set x season it has fewer distinct values than rows; where it is one value per plot
-# (a plot id, as in doi_10.7910_DVN_NZW56Q and doi_10.25502_egvm-8g12_d) it is ignored. Otherwise the place is `location`,
-# and where that is missing the coordinates rounded to 3 decimals. The attribute "rule" gives, per row, the rule used
+# Trial unit shared by 03e (R5) and 03m: data set x place x harvest year. The site is `location`, and where that is missing
+# the coordinates rounded to 3 decimals. The place is `trial_id` x site where trial_id GROUPS plots, i.e. within a data set x
+# season it has fewer distinct values than rows (final fix wave, 2026-12-19: one trial_id can span farms hundreds of km apart,
+# e.g. doi_10.18167_DVN1_DLTQWR, doi_10.7910_DVN_8AJQJJ, doi_10.7910_DVN_GXUNAZ, so the site is always part of the key);
+# where trial_id is one value per plot (a plot id, as in doi_10.7910_DVN_NZW56Q and doi_10.25502_egvm-8g12_d) it is ignored
+# and the place is the site. The attribute "rule" gives, per row, the rule used
 # ("trial_id", "location" or "coordinates").
 # setting (optional, CAROB on_farm: TRUE / FALSE / NA): on-farm and on-station plots of the same data set, place and season are
 # different fields, so they are different trials (fix round 1 of task 9, 2026-12-19: doi_10.18167_DVN1_DLTQWR place 51, 2009 and
@@ -241,7 +243,8 @@ trial_tid <- function(dataset_id, trial_id, location, lat, lon, season, setting 
   n_rows <- stats::ave(seq_along(grp), grp, FUN = length)
   n_ids <- stats::ave(as.character(trial_id), grp, FUN = function(z) length(unique(z[!is.na(z)])))
   use_id <- !is.na(trial_id) & as.numeric(n_ids) < n_rows
-  place <- ifelse(use_id, as.character(trial_id), ifelse(!is.na(location), as.character(location), paste(round(lat, 3), round(lon, 3))))
+  site <- ifelse(!is.na(location), as.character(location), paste(round(lat, 3), round(lon, 3)))
+  place <- ifelse(use_id, paste(trial_id, site), site)
   out <- paste(dataset_id, place, season)
   if (!is.null(setting)) {
     setting <- rep_len(setting, n)

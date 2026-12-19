@@ -113,6 +113,9 @@ add("seed_rate_min", cfg$covariates$seed_rate_flag_kg_ha[1]); add("seed_rate_max
 add("match_radius_km", cfg$match_radius_km); add("fig1_hex_km", cfg$fig1_hex_km); add("fig1_hex_min_eas", cfg$fig1_hex_min_eas)
 add("trial_year_min_n", cfg$trial_year_min_n); add("trial_year_bin_width", cfg$trial_year_bin_width)
 add("waves", paste(sort(unique(l4$wave)), collapse = ", "))
+# map scale bar breaks (config fig_scalebar_km), printed "0, 20, 50 and 100"
+sbk <- as.numeric(unlist(cfg$fig_scalebar_km)); if (length(sbk) < 2) stop("config fig_scalebar_km needs at least two breaks", call. = FALSE)
+add("fig_scalebar_km", paste(sbk, collapse = ";"), "config fig_scalebar_km", paste0(paste(utils::head(sbk, -1), collapse = ", "), " and ", utils::tail(sbk, 1)))
 # S5 shelling ratios, printed "0.60, 0.85 and 1.00" (fix round 1, F4)
 sr <- formatC(sort(as.numeric(cfg$harvest$shelling_ratio_robust)), format = "f", digits = 2)
 if (length(sr) < 2) stop("config harvest: shelling_ratio_robust needs at least two ratios", call. = FALSE)
@@ -348,6 +351,13 @@ f3d <- tb("F3_trial_bins_dropped.csv")
 add("f3_onstation_bins_drawn", sum(f3d$drawn[f3d$series == "On-station trials"]), "F3: on-station year bins with >= 10 trials (none)")
 add("f3_undated_onfarm", one(f3d |> dplyr::filter(region == "Malawi", series == "On-farm trials", bin == "undated"), "undated")$trials, "F3 undated on-farm trials (Malawi)")
 x <- one(f3d |> dplyr::filter(region == "Malawi", series == "On-farm trials", bin == "2023"), "2023"); add("f3_onfarm_2023_trials", x$trials, "F3 2023 on-farm trials (Malawi)")
+# earliest trial window drawn in any Fig 3 panel (final fix wave, m3)
+fw <- f3d |> dplyr::filter(drawn, bin != "undated") |> dplyr::mutate(start = as.numeric(substr(bin, 1, 4))) |> dplyr::arrange(start)
+if (nrow(fw) == 0) stop("F3: no trial window drawn", call. = FALSE)
+add("f3_first_window", fw$bin[1], "F3_trial_bins_dropped: earliest drawn trial window (any panel)", gsub("-", "\u2013", fw$bin[1]))
+# Fig 1a EiA crop cuts aggregated to cells (03m F1a_eia_cells; final fix wave, I2)
+ec <- tb("F1a_eia_cells.csv")
+for (nm in ec$name) add(paste0("f1a_", nm), ec$value[ec$name == nm], "F1a_eia_cells (03m)", if (grepl("deg", nm)) as.character(ec$value[ec$name == nm]) else fm(ec$value[ec$name == nm], 0))
 
 # ---- 10. agronomic efficiency (H5, B1, RV6, R5, R6, CMP1, CMP2) -----------------------------------
 h5 <- tb("H5_agronomic_efficiency.csv")

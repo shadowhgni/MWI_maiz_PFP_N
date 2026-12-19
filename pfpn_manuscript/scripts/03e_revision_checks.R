@@ -172,7 +172,8 @@ say("R5 done: ", dplyr::n_distinct(ae_t$tid), " trial-seasons with a zero-N cont
 
 # ---- R5b trial AE by harvest year, bootstrap over trials (Fig 8) -------------------------------------------
 # Harvest year = season end year (planting from August on -> next year; trials without a planting date stay undated).
-# A "trial" is one dataset x trial/location x season (tid). Trial AE = median over its tested N rates of
+# A "trial" is one data set x place x season x setting (tid, lib trial_tid: place = trial_id x site where trial_id groups plots,
+# else the site; site = location, else coordinates to 3 decimals). One setting per tid, so on_farm[1] is that setting. Trial AE = median over its tested N rates of
 # (yield - mean zero-N yield) / N. Setting = CAROB on_farm (TRUE on-farm, FALSE on-station, NA unknown, not drawn).
 # Years with < trial_year_min_n trials are pooled in trial_year_bin_width-year windows; bins still below the minimum are dropped.
 set.seed(cfg$seed)
