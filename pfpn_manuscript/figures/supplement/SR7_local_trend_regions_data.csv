@@ -1,7 +1,7 @@
 quantity,pct_year,low,high,p_below_zero,cells,share_cells_decline,share_cells_increase,panel,lab,sig
-"mean local slope, Central",-3.182368520970169,-7.270721456630591,0.36098392013650393,0.956,1336,0.34805389221556887,NA,Mean local trend,Central,95% interval includes 0
-"mean local slope, North",0.13483971216530222,-3.7743819049349314,3.972426372910331,0.474,1160,0,NA,Mean local trend,North,95% interval includes 0
-"mean local slope, South",-2.146375333604744,-6.136244485349984,1.7869192368897613,0.86,1180,0.326271186440678,NA,Mean local trend,South,95% interval includes 0
-"difference, Central minus North",-3.3482283955925785,-4.432482962977835,-2.236502882896474,1,NA,NA,NA,Difference between regions,Central minus North,95% interval excludes 0
-"difference, Central minus South",-1.1554910165705423,-2.2535931092122263,-0.1920884811545842,0.986,NA,NA,NA,Difference between regions,Central minus South,95% interval excludes 0
-"difference, North minus South",2.250443302863614,0.8439444760700798,3.9660237210909166,0.002,NA,NA,NA,Difference between regions,North minus South,95% interval excludes 0
+"mean local slope, Central",-0.1938831272145891,-2.6757264167108885,2.1384425729220835,0.568,1336,0.06362275449101797,NA,Mean local trend,Central,95% interval includes 0
+"mean local slope, North",0.5679759577500443,-1.8044024862664545,2.930868007647036,0.298,1160,0,NA,Mean local trend,North,95% interval includes 0
+"mean local slope, South",-1.592144376046889,-4.1563022211539735,0.7665083555171481,0.892,1180,0.3398305084745763,NA,Mean local trend,South,95% interval includes 0
+"difference, Central minus North",-0.8081560619859207,-1.7298637946264406,0.22696381037350388,0.926,NA,NA,NA,Difference between regions,Central minus North,95% interval includes 0
+"difference, Central minus South",1.3987775525669877,0.43742741160630594,2.4093587800674943,0.002,NA,NA,NA,Difference between regions,Central minus South,95% interval excludes 0
+"difference, North minus South",2.21468658011601,0.8207634416367515,3.6543171278760056,0.002,NA,NA,NA,Difference between regions,North minus South,95% interval excludes 0

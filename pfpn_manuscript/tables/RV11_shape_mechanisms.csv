@@ -1,55 +1,55 @@
 shape,k,area,scenario,metric,estimate,low,high
-exponential,100,North (Mzimba),"now, no El Nino",yield at zero N (kg/ha),863.7144019681334,802.965226750902,927.1441832539971
-exponential,100,North (Mzimba),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),11.606168936756944,10.434671475125036,12.745175207293881
-exponential,100,North (Mzimba),"now, no El Nino",yield at 150 kg N/ha (kg/ha),2426.5166388492635,2257.9977826753475,2608.379230819697
-exponential,100,North (Mzimba),"now, El Nino",yield at zero N (kg/ha),808.347398418955,752.4141508582977,863.6052266052485
-exponential,100,North (Mzimba),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),11.878917960955697,10.807720806136906,13.050616076100084
-exponential,100,North (Mzimba),"now, El Nino",yield at 150 kg N/ha (kg/ha),2433.0130107931323,2254.083662903357,2634.1631059289157
-exponential,100,Central (Lilongwe),"now, no El Nino",yield at zero N (kg/ha),1135.5212560806171,1089.4032746076643,1186.3947436720528
-exponential,100,Central (Lilongwe),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),18.84213337422474,17.630866822958012,19.903250885578373
-exponential,100,Central (Lilongwe),"now, no El Nino",yield at 150 kg N/ha (kg/ha),3738.6941649719365,3540.3893453782875,3918.0823579733133
-exponential,100,Central (Lilongwe),"now, El Nino",yield at zero N (kg/ha),1087.259293774666,1039.458338072045,1142.214108753978
-exponential,100,Central (Lilongwe),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),19.13123104231351,18.00393237272207,20.343344298365174
-exponential,100,Central (Lilongwe),"now, El Nino",yield at 150 kg N/ha (kg/ha),3768.1130164606448,3579.6224537553935,3991.081938358316
-exponential,100,South (Zomba-Machinga),"now, no El Nino",yield at zero N (kg/ha),753.9230840704286,707.9869659648748,795.6416479520271
-exponential,100,South (Zomba-Machinga),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),9.010117340091732,7.941500685100401,10.056248705535719
-exponential,100,South (Zomba-Machinga),"now, no El Nino",yield at 150 kg N/ha (kg/ha),1919.2653435363889,1760.6683086343503,2077.1590756108058
-exponential,100,South (Zomba-Machinga),"now, El Nino",yield at zero N (kg/ha),687.4553970742459,647.9606208067535,726.0714105926918
-exponential,100,South (Zomba-Machinga),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),9.237726337613605,8.179452632545791,10.239846752670843
-exponential,100,South (Zomba-Machinga),"now, El Nino",yield at 150 kg N/ha (kg/ha),1909.4428183690854,1748.7971587858628,2067.3176823350577
-quadratic,NA,North (Mzimba),"now, no El Nino",yield at zero N (kg/ha),886.5063723803917,828.7122030627344,951.6566666176077
-quadratic,NA,North (Mzimba),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),10.960487764428725,10.037050592586642,11.90350620622098
-quadratic,NA,North (Mzimba),"now, no El Nino",yield at 150 kg N/ha (kg/ha),2524.953599316323,2360.1070212531386,2736.971518414779
-quadratic,NA,North (Mzimba),"now, El Nino",yield at zero N (kg/ha),836.9518704097915,785.024925521217,890.6719172183256
-quadratic,NA,North (Mzimba),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),10.927587794158148,10.038356606714487,11.87990870577968
-quadratic,NA,North (Mzimba),"now, El Nino",yield at 150 kg N/ha (kg/ha),2524.5727562278657,2346.879892426098,2708.0794072549043
-quadratic,NA,Central (Lilongwe),"now, no El Nino",yield at zero N (kg/ha),1177.685063393344,1129.3589558109043,1220.89176549667
-quadratic,NA,Central (Lilongwe),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),16.962744344725746,16.076845978083014,18.056210318542334
-quadratic,NA,Central (Lilongwe),"now, no El Nino",yield at 150 kg N/ha (kg/ha),3926.937763940434,3694.723489004148,4192.430642860198
-quadratic,NA,Central (Lilongwe),"now, El Nino",yield at zero N (kg/ha),1134.7455415681106,1091.3660713465706,1178.6814499365264
-quadratic,NA,Central (Lilongwe),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),16.976472269917714,15.988773554385194,18.08508735813664
-quadratic,NA,Central (Lilongwe),"now, El Nino",yield at 150 kg N/ha (kg/ha),3956.307821111297,3722.0588650450545,4216.110575968169
-quadratic,NA,South (Zomba-Machinga),"now, no El Nino",yield at zero N (kg/ha),751.3023956096863,713.9599704224001,795.1969777911231
-quadratic,NA,South (Zomba-Machinga),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),9.029933370630864,8.155551419233666,9.867686472770657
-quadratic,NA,South (Zomba-Machinga),"now, no El Nino",yield at 150 kg N/ha (kg/ha),2061.8799799218677,1878.8129381305803,2234.325255082954
-quadratic,NA,South (Zomba-Machinga),"now, El Nino",yield at zero N (kg/ha),690.9116099568863,657.7980126461518,728.5728530465442
-quadratic,NA,South (Zomba-Machinga),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),8.932712350459221,8.173720247835877,9.697126532833348
-quadratic,NA,South (Zomba-Machinga),"now, El Nino",yield at 150 kg N/ha (kg/ha),2049.7859332228345,1889.2171320795733,2223.4525127166144
-linear-plateau,110,North (Mzimba),"now, no El Nino",yield at zero N (kg/ha),899.0885600558207,834.377528926385,976.6243244203729
-linear-plateau,110,North (Mzimba),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),10.402167806419666,9.251649522767606,11.58609337305921
-linear-plateau,110,North (Mzimba),"now, no El Nino",yield at 150 kg N/ha (kg/ha),2394.3018383838626,2209.2230221553664,2595.2702038025154
-linear-plateau,110,North (Mzimba),"now, El Nino",yield at zero N (kg/ha),842.1182840461864,781.5745188034434,906.3691477800671
-linear-plateau,110,North (Mzimba),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),10.665075757416226,9.67707068514545,11.853306406075689
-linear-plateau,110,North (Mzimba),"now, El Nino",yield at 150 kg N/ha (kg/ha),2400.9517451031047,2231.5586381558487,2620.184567400122
-linear-plateau,110,Central (Lilongwe),"now, no El Nino",yield at zero N (kg/ha),1191.070514407229,1141.0945819156236,1241.8640884742883
-linear-plateau,110,Central (Lilongwe),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),16.690735382769766,15.624656534404387,17.860868346458016
-linear-plateau,110,Central (Lilongwe),"now, no El Nino",yield at 150 kg N/ha (kg/ha),3652.2095682857744,3469.6513440477875,3865.4859131052935
-linear-plateau,110,Central (Lilongwe),"now, El Nino",yield at zero N (kg/ha),1140.3392033885582,1094.2435958062306,1194.2748172666238
-linear-plateau,110,Central (Lilongwe),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),16.947590925064116,15.95827233251531,18.04872848241707
-linear-plateau,110,Central (Lilongwe),"now, El Nino",yield at 150 kg N/ha (kg/ha),3676.4241499822,3510.7082511981735,3880.342805095387
-linear-plateau,110,South (Zomba-Machinga),"now, no El Nino",yield at zero N (kg/ha),774.3212958871749,730.2598905631753,820.4183530874323
-linear-plateau,110,South (Zomba-Machinga),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),8.299600018236077,7.455019161376892,9.12459677438791
-linear-plateau,110,South (Zomba-Machinga),"now, no El Nino",yield at 150 kg N/ha (kg/ha),1931.2148463636163,1803.3224597418557,2066.1080435144954
-linear-plateau,110,South (Zomba-Machinga),"now, El Nino",yield at zero N (kg/ha),705.9029055484433,666.8511577056486,745.896769355766
-linear-plateau,110,South (Zomba-Machinga),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),8.491148074993667,7.653511276712556,9.387786577425574
-linear-plateau,110,South (Zomba-Machinga),"now, El Nino",yield at 150 kg N/ha (kg/ha),1917.9120545512653,1770.0060152598062,2063.2565918835685
+exponential,100,North (Mzimba),"now, no El Nino",yield at zero N (kg/ha),782.1811110763688,731.1039475435482,838.8093538593125
+exponential,100,North (Mzimba),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),10.646902759436157,9.341539460880842,11.658613702991694
+exponential,100,North (Mzimba),"now, no El Nino",yield at 150 kg N/ha (kg/ha),2221.9691701623115,2052.373153883632,2376.8969496089776
+exponential,100,North (Mzimba),"now, El Nino",yield at zero N (kg/ha),729.0773226298015,679.8053300168049,781.7453529221876
+exponential,100,North (Mzimba),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),10.751461922583806,9.658927297646052,11.75562844509452
+exponential,100,North (Mzimba),"now, El Nino",yield at 150 kg N/ha (kg/ha),2203.157789546759,2041.6537553941405,2364.144389009597
+exponential,100,Central (Lilongwe),"now, no El Nino",yield at zero N (kg/ha),893.2633405095796,858.6396347318218,933.1548936237095
+exponential,100,Central (Lilongwe),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),14.574663107183568,13.68251454320733,15.492001874151725
+exponential,100,Central (Lilongwe),"now, no El Nino",yield at 150 kg N/ha (kg/ha),2899.96458508926,2764.6028059230543,3050.089787394387
+exponential,100,Central (Lilongwe),"now, El Nino",yield at zero N (kg/ha),848.8395673240692,813.4401472039874,888.051198598301
+exponential,100,Central (Lilongwe),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),14.634612088364756,13.755404800243662,15.436925400411853
+exponential,100,Central (Lilongwe),"now, El Nino",yield at 150 kg N/ha (kg/ha),2890.215679491259,2746.5346838949126,3027.1355610801475
+exponential,100,South (Zomba-Machinga),"now, no El Nino",yield at zero N (kg/ha),715.5830861149249,676.6419609280744,753.8773316978583
+exponential,100,South (Zomba-Machinga),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),9.1821562580051,8.252452153345327,10.16167497477479
+exponential,100,South (Zomba-Machinga),"now, no El Nino",yield at 150 kg N/ha (kg/ha),1918.8599633644965,1781.2343532819825,2071.279846747175
+exponential,100,South (Zomba-Machinga),"now, El Nino",yield at zero N (kg/ha),646.7152052696729,616.0957426546465,685.5985950581554
+exponential,100,South (Zomba-Machinga),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),9.22245368765844,8.248310695839496,10.211409846483594
+exponential,100,South (Zomba-Machinga),"now, El Nino",yield at 150 kg N/ha (kg/ha),1881.237699347533,1734.2506013123034,2029.5037765803233
+quadratic,NA,North (Mzimba),"now, no El Nino",yield at zero N (kg/ha),810.1836698072549,761.6114459879159,864.4904553103793
+quadratic,NA,North (Mzimba),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),9.73406476811319,8.988719274612315,10.55692575681952
+quadratic,NA,North (Mzimba),"now, no El Nino",yield at 150 kg N/ha (kg/ha),2294.652387034063,2113.0328888921117,2477.609010024971
+quadratic,NA,North (Mzimba),"now, El Nino",yield at zero N (kg/ha),759.9384384621575,715.8376023270348,807.780787498637
+quadratic,NA,North (Mzimba),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),9.638007181906609,8.93174963340213,10.411866734582556
+quadratic,NA,North (Mzimba),"now, El Nino",yield at 150 kg N/ha (kg/ha),2275.8727773447054,2098.829128555549,2439.864723426521
+quadratic,NA,Central (Lilongwe),"now, no El Nino",yield at zero N (kg/ha),924.2741601898005,885.4318906482131,959.4466621966483
+quadratic,NA,Central (Lilongwe),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),13.09618516556426,12.327593985618382,13.834684214408293
+quadratic,NA,Central (Lilongwe),"now, no El Nino",yield at 150 kg N/ha (kg/ha),3092.352195239678,2922.7416217482523,3245.1956423065803
+quadratic,NA,Central (Lilongwe),"now, El Nino",yield at zero N (kg/ha),881.4271788364974,846.5622753534019,914.7617212045275
+quadratic,NA,Central (Lilongwe),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),12.972271657571744,12.205865183446935,13.668653060580677
+quadratic,NA,Central (Lilongwe),"now, El Nino",yield at 150 kg N/ha (kg/ha),3081.9559738272415,2908.6257688547657,3258.830302969124
+quadratic,NA,South (Zomba-Machinga),"now, no El Nino",yield at zero N (kg/ha),722.2761386492615,686.6647860512652,756.5960170409601
+quadratic,NA,South (Zomba-Machinga),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),8.691204735356916,7.979412977097199,9.377017059469559
+quadratic,NA,South (Zomba-Machinga),"now, no El Nino",yield at 150 kg N/ha (kg/ha),2026.2937120099075,1878.684488687118,2190.530794454865
+quadratic,NA,South (Zomba-Machinga),"now, El Nino",yield at zero N (kg/ha),657.6947397550999,626.2678541028832,688.387814202553
+quadratic,NA,South (Zomba-Machinga),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),8.458927906328224,7.769872341686774,9.112713472866949
+quadratic,NA,South (Zomba-Machinga),"now, El Nino",yield at 150 kg N/ha (kg/ha),1980.9714836679382,1838.0456074639715,2148.1679681164546
+linear-plateau,120,North (Mzimba),"now, no El Nino",yield at zero N (kg/ha),820.6752727953696,771.3476852194397,877.4274298433313
+linear-plateau,120,North (Mzimba),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),9.062483988509085,8.249467813543358,9.984308981150637
+linear-plateau,120,North (Mzimba),"now, no El Nino",yield at 150 kg N/ha (kg/ha),2305.1736549798306,2150.0986116869003,2486.5831896533437
+linear-plateau,120,North (Mzimba),"now, El Nino",yield at zero N (kg/ha),765.5839379064569,718.0332886413521,819.6164471526938
+linear-plateau,120,North (Mzimba),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),9.158724314059933,8.390931801866968,10.001139268320317
+linear-plateau,120,North (Mzimba),"now, El Nino",yield at 150 kg N/ha (kg/ha),2291.7107296926597,2128.4627763090084,2453.37742698856
+linear-plateau,120,Central (Lilongwe),"now, no El Nino",yield at zero N (kg/ha),944.8940038342827,904.4880627532925,982.2545144981354
+linear-plateau,120,Central (Lilongwe),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),12.24458750228038,11.401882648723596,13.012155203557668
+linear-plateau,120,Central (Lilongwe),"now, no El Nino",yield at 150 kg N/ha (kg/ha),2991.72105968936,2813.837786483701,3157.3884920464698
+linear-plateau,120,Central (Lilongwe),"now, El Nino",yield at zero N (kg/ha),897.9765049431954,856.1582922085547,934.2906603255259
+linear-plateau,120,Central (Lilongwe),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),12.320857919136515,11.495346453724437,13.226581694015
+linear-plateau,120,Central (Lilongwe),"now, El Nino",yield at 150 kg N/ha (kg/ha),2991.574325127449,2820.7245702350733,3191.1792279961273
+linear-plateau,120,South (Zomba-Machinga),"now, no El Nino",yield at zero N (kg/ha),743.297443862986,706.1314584162063,782.9161652789867
+linear-plateau,120,South (Zomba-Machinga),"now, no El Nino",AE-N at 60 kg N/ha (kg/kg),7.8936499553605834,7.0529030281556055,8.773614606840768
+linear-plateau,120,South (Zomba-Machinga),"now, no El Nino",yield at 150 kg N/ha (kg/ha),1999.819567018853,1851.9204246037525,2166.2001785067496
+linear-plateau,120,South (Zomba-Machinga),"now, El Nino",yield at zero N (kg/ha),672.4953184040293,641.2559843740422,710.9622001841675
+linear-plateau,120,South (Zomba-Machinga),"now, El Nino",AE-N at 60 kg N/ha (kg/kg),7.942418369328194,7.080772503066233,8.861950307007433
+linear-plateau,120,South (Zomba-Machinga),"now, El Nino",yield at 150 kg N/ha (kg/ha),1970.4756073119784,1815.0232451220058,2159.731570243812
