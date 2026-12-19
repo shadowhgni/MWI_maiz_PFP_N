@@ -82,13 +82,13 @@ covariates:
   plant_day_unknown: 15            # month known, half not asked (2010) or not matching
   season_start_month: 8            # planting from August on belongs to the season ending next year
   duration_days: [60, 300]         # planting -> harvest; outside -> NA
-  seed_rate_flag_kg_ha: [5, 100]   # seed rate below / above: flagged, not cleaned (decision card 2026-12-19; owner decides)
+  seed_rate_flag_kg_ha: [5, 100]   # seed rate below / above: set to NA, never capped or imputed (owner decision B, 2026-12-19, card 2026-12-19_seed_rate_card.md)
   seed_join_min: [0.85, 0.98]      # share of L4 plots with a known seed_kg: stop below the first, log below the second
   residue_rounds: [2013, 2019, 2024]   # residue fate / burning comparable (2016 asked only on cover-crop plots)
   # model terms (03c): clim = climate index (climate: main_index), clim2 = its square, gdd_100 = GDD / 100,
   # plant_period = planting month (2010 has no half-month; plant_half is a 2013-2024 check)
-  tier1: [clim, clim2, OM_used, plant_period, seed]   # seed = local (reference) / OPV / hybrid, owner 2026-12-15 (comment C46); was improved (binary);   # owner 2026-12-14 (comment 87): gdd_100 removed (RV2: no effect on the trend, not significant, AIC lower without); put it back to restore the earlier model
-  tier2_extra: [cover_left, cultivated_prev, burned, residue_removed, tillage]   # residue_removed = residue_fate "removed" (retained = reference; burned separate)
+  tier1: [clim, clim2, OM_used, plant_period, seed, log_seed]   # log_seed = log(seed_kg / area_ha), rates outside seed_rate_flag_kg_ha set to NA (owner decision B 2026-12-19, design D11, D12); seed = local (reference) / OPV / hybrid, owner 2026-12-15 (comment C46); was improved (binary);   # owner 2026-12-14 (comment 87): gdd_100 removed (RV2: no effect on the trend, not significant, AIC lower without); put it back to restore the earlier model
+  tier2_extra: [cover_left, cultivated_prev, burned, residue_removed, tillage, weedings, weeks_first_weeding]   # weedings, weeks_first_weeding: design D11 (2026-12-19); residue_removed = residue_fate "removed" (retained = reference; burned separate)
 
 # Climate covariates (01d_climate_covariates.R; index chosen by 01e_select_climate_index.R)
 climate:

@@ -64,6 +64,7 @@ log_err <- function(step, unit, msg) {
   utils::write.table(row, f, sep = ",", row.names = FALSE, col.names = !file.exists(f), append = file.exists(f))
 }
 set.seed(cfg$seed)
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # seed_rate_clean()
 t0 <- Sys.time()
 key <- c("source", "hhid", "plot_id")
 pct <- function(x) 100 * (exp(x) - 1)
@@ -80,7 +81,7 @@ idx_all <- c(idx_old, idx_new)
 ea <- a |> dplyr::filter(geo_level %in% "EA (modified coordinates)", !is.na(lat), !is.na(lon))
 dist_xy <- ea |> dplyr::distinct(adm2, lat, lon) |> dplyr::summarise(dlat = mean(lat), dlon = mean(lon), .by = adm2)
 d <- a |> dplyr::filter(!panel, L4) |>
-  dplyr::left_join(sv |> dplyr::select(dplyr::all_of(key), plant_period, improved, seed), by = key, relationship = "one-to-one") |>
+  dplyr::left_join(sv |> dplyr::select(dplyr::all_of(key), plant_period, improved, seed, seed_kg), by = key, relationship = "one-to-one") |>
   dplyr::left_join(cl |> dplyr::select(dplyr::all_of(key), gdd, dplyr::all_of(idx_old)), by = key, relationship = "one-to-one") |>
   dplyr::left_join(wx |> dplyr::select(dplyr::all_of(key), dplyr::all_of(idx_new)), by = key, relationship = "one-to-one") |>
   dplyr::left_join(dist_xy, by = "adm2", relationship = "many-to-one") |>
@@ -88,6 +89,12 @@ d <- a |> dplyr::filter(!panel, L4) |>
                 OM_used = dplyr::coalesce(as.logical(OM_used), FALSE), gdd_100 = gdd / 100,
                 plant_period = factor(plant_period), improved = as.logical(improved),
                 seed = factor(seed, levels = c("local", "OPV", "hybrid")))
+# seed rate (owner decision B, 2026-12-19; same rule as 03c): area_ha must be > 0 for every L4 plot; rates outside
+# cfg covariates: seed_rate_flag_kg_ha become NA, so those plots leave this model too
+a_ok <- !is.na(d$area_ha) & d$area_ha > 0
+if (any(d$L4 %in% TRUE & !a_ok)) stop("area_ha is missing or not > 0 for ", sum(d$L4 %in% TRUE & !a_ok), " L4 plots: seed rate cannot be computed", call. = FALSE)
+d$log_seed <- NA_real_
+d$log_seed[a_ok] <- log(seed_rate_clean(d$seed_kg[a_ok], d$area_ha[a_ok], unlist(cfg$covariates$seed_rate_flag_kg_ha)))
 km <- terra::project(terra::vect(cbind(d$dlon, d$dlat), crs = "EPSG:4326"), cfg$climate$model$crs)
 d$X <- terra::crds(km)[, 1] / 1000; d$Y <- terra::crds(km)[, 2] / 1000
 ctrl <- setdiff(unlist(cfg$covariates$tier1), c("clim", "clim2"))

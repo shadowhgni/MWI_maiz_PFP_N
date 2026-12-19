@@ -74,6 +74,7 @@ log_err <- function(step, unit, msg) {
   utils::write.table(row, f, sep = ",", row.names = FALSE, col.names = !file.exists(f), append = file.exists(f))
 }
 set.seed(cfg$seed)
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # seed_rate_clean()
 t0 <- Sys.time()
 el <- function() round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1)
 pct <- function(x) 100 * (exp(x) - 1)
@@ -107,11 +108,17 @@ idx <- cfg$climate$main_index
 ea <- a |> dplyr::filter(geo_level %in% "EA (modified coordinates)", !is.na(lat), !is.na(lon))
 dist_xy <- ea |> dplyr::distinct(adm2, lat, lon) |> dplyr::summarise(dlat = mean(lat), dlon = mean(lon), .by = adm2)
 d <- a |>
-  dplyr::left_join(sv |> dplyr::select(dplyr::all_of(key), plant_period, improved, seed), by = key, relationship = "one-to-one") |>
+  dplyr::left_join(sv |> dplyr::select(dplyr::all_of(key), plant_period, improved, seed, seed_kg), by = key, relationship = "one-to-one") |>
   dplyr::left_join(cl |> dplyr::select(dplyr::all_of(key), clim_loc, gdd, dplyr::all_of(idx)), by = key, relationship = "one-to-one") |>
   dplyr::left_join(dist_xy, by = "adm2", relationship = "many-to-one") |>
   dplyr::mutate(OM_used = dplyr::coalesce(as.logical(OM_used), FALSE), clim = .data[[idx]], clim2 = clim^2, gdd_100 = gdd / 100,
                 plant_period = factor(plant_period))
+# seed rate (owner decision B, 2026-12-19; same rule as 03c): area_ha must be > 0 for every L4 plot; rates outside
+# cfg covariates: seed_rate_flag_kg_ha become NA, so those plots leave this model too
+a_ok <- !is.na(d$area_ha) & d$area_ha > 0
+if (any(d$L4 %in% TRUE & !a_ok)) stop("area_ha is missing or not > 0 for ", sum(d$L4 %in% TRUE & !a_ok), " L4 plots: seed rate cannot be computed", call. = FALSE)
+d$log_seed <- NA_real_
+d$log_seed[a_ok] <- log(seed_rate_clean(d$seed_kg[a_ok], d$area_ha[a_ok], unlist(cfg$covariates$seed_rate_flag_kg_ha)))
 kd <- terra::crds(terra::project(terra::vect(cbind(d$dlon, d$dlat), crs = "EPSG:4326"), cfg$climate$model$crs), df = TRUE) / 1000
 stopifnot(nrow(kd) == nrow(d))
 d$X <- kd$x; d$Y <- kd$y
@@ -167,7 +174,7 @@ cm <- readRDS(p(cfg$paths$interim, "controlled_models.rds")); m2 <- cm$m2
 sg <- readRDS(p(cfg$paths$interim, "svc_grid.rds"))
 gxy <- terra::crds(terra::project(terra::vect(cbind(sg$lon, sg$lat), crs = "EPSG:4326"), cfg$climate$model$crs), df = TRUE) / 1000
 cs_m2 <- m2$data
-nd <- tibble::tibble(lon = sg$lon, lat = sg$lat, X = gxy$x, Y = gxy$y, t10 = 0, clim = 0, clim2 = 0, gdd_100 = mean(cs_m2$gdd_100),
+nd <- tibble::tibble(lon = sg$lon, lat = sg$lat, X = gxy$x, Y = gxy$y, t10 = 0, clim = 0, clim2 = 0, log_seed = mean(cs_m2$log_seed), gdd_100 = mean(cs_m2$gdd_100),
                      OM_used = FALSE, improved = FALSE, seed = factor("local", levels = levels(cs_m2$seed)),
                      plant_period = factor(names(which.max(table(cs_m2$plant_period))), levels = levels(cs_m2$plant_period)))
 zs <- stats::predict(m2, newdata = nd, nsim = rv$svc_nsim, sims_var = "zeta_s")

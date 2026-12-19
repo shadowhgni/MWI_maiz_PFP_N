@@ -1,6 +1,6 @@
 # Seed-rate decision card (2026-12-19)
 
-Status: **WAITING FOR THE OWNER.** Nothing below has been applied: `seed_kg` in `interim/survey_covariates.rds` is the raw converted value, and the flags are only counted. Task 3 must not start before the owner picks A, B, C or D.
+Status: **Decided by the owner (DH) on 2026-12-19: option B** (set to NA outside 5-100 kg/ha; never capped or imputed).
 
 ## What was measured
 

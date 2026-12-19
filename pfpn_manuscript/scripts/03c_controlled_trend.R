@@ -8,11 +8,15 @@
 #   main_index, chosen in 01e) and clim^2; gdd = growing degree days planting ->
 #   harvest (per 100 degC days); OM_used (organic fertiliser); plant_period
 #   (month of planting; half-month is not asked in 2010, so it is a 2013-2024
-#   check); seed (local / OPV / hybrid; owner 2026-12-15, was improved = hybrid or OPV). Term lists: config covariates: tier1, tier2_extra.
+#   check); seed (local / OPV / hybrid; owner 2026-12-15, was improved = hybrid or OPV);
+#   log_seed = log(seed_kg / area_ha) (design D11; owner decision B of 2026-12-19: a rate
+#   outside config covariates: seed_rate_flag_kg_ha is set to NA, never capped or
+#   imputed, so those plots leave the tier-1 models). Term lists: config covariates: tier1, tier2_extra.
 #   Tier 2 controls (2013, 2019, 2024 only): cover_left (crop left in the field
 #   before planting, the previous-crop proxy), cultivated_prev (plot cultivated
 #   last season), burned (residue or field burned before planting),
-#   residue_removed, tillage (ridging / conservation / other).
+#   residue_removed, tillage (ridging / conservation / other), weedings (number of
+#   weedings) and weeks_first_weeding (weeks after planting; design D11).
 #
 #   Model 1 (main inference), sdmTMB with a spatial random field omega(s)
 #   (Matern, SPDE mesh, cutoff from config) and IHS cross-section weights:
@@ -47,6 +51,7 @@
 #         pfpn_manuscript/tables/C5_robustness_controlled.csv
 #         pfpn_manuscript/tables/C6_svc_slope_summary.csv     Model 2 map summary
 #         pfpn_manuscript/tables/C0_sample_controlled.csv     plots per round and tier
+#         pfpn_manuscript/tables/C0b_seed_drops.csv           L4 plots lost per round: unknown seed / seed out of range / other control
 #         pfpn_manuscript/interim/controlled_models.rds, svc_grid.rds (internal)
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/03c_controlled_trend.R")   (~10-25 min on a PC)
@@ -74,6 +79,7 @@ log_err <- function(step, unit, msg) {
   utils::write.table(row, f, sep = ",", row.names = FALSE, col.names = !file.exists(f), append = file.exists(f))
 }
 set.seed(cfg$seed)
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # seed_rate_clean()
 t0 <- Sys.time()
 key <- c("source", "hhid", "plot_id")
 idx <- cfg$climate$main_index
@@ -89,7 +95,7 @@ cl_idx <- grep("^(spi|spei|anom)_", names(cl), value = TRUE)
 ea <- a |> dplyr::filter(geo_level %in% "EA (modified coordinates)", !is.na(lat), !is.na(lon))
 dist_xy <- ea |> dplyr::distinct(adm2, lat, lon) |> dplyr::summarise(dlat = mean(lat), dlon = mean(lon), .by = adm2)
 d <- a |>
-  dplyr::left_join(sv |> dplyr::select(dplyr::all_of(key), plant_period, plant_half, improved, seed, cover_left, cultivated_prev, residue_fate, burned, tillage),
+  dplyr::left_join(sv |> dplyr::select(dplyr::all_of(key), plant_period, plant_half, improved, seed, seed_kg, weedings, weeks_first_weeding, cover_left, cultivated_prev, residue_fate, burned, tillage),
                    by = key, relationship = "one-to-one") |>
   dplyr::left_join(cl |> dplyr::select(dplyr::all_of(key), season, season_imputed, clim_loc, gdd, dplyr::all_of(cl_idx)),
                    by = key, relationship = "one-to-one") |>
@@ -104,6 +110,13 @@ d <- a |>
                 tillage = factor(tillage, levels = c("ridging", "conservation", "other")),
                 ea_lat = dplyr::if_else(clim_loc == "EA", lat, dlat),
                 ea_lon = dplyr::if_else(clim_loc == "EA", lon, dlon))
+# seed rate (owner decision B, 2026-12-19): area_ha must be > 0 for every L4 plot (stops otherwise);
+# rates outside cfg covariates: seed_rate_flag_kg_ha become NA (never capped or imputed)
+a_ok <- !is.na(d$area_ha) & d$area_ha > 0
+if (any(d$L4 %in% TRUE & !a_ok)) stop("area_ha is missing or not > 0 for ", sum(d$L4 %in% TRUE & !a_ok), " L4 plots: seed rate cannot be computed", call. = FALSE)
+d$seed_rate <- NA_real_
+d$seed_rate[a_ok] <- seed_rate_clean(d$seed_kg[a_ok], d$area_ha[a_ok], unlist(cfg$covariates$seed_rate_flag_kg_ha))
+d$log_seed <- log(d$seed_rate)
 to_km <- function(lon, lat) {
   ok <- !is.na(lon) & !is.na(lat); out <- matrix(NA_real_, length(lon), 2)
   v <- terra::project(terra::vect(cbind(lon[ok], lat[ok]), crs = "EPSG:4326"), cfg$climate$model$crs)
@@ -131,8 +144,23 @@ samp <- dplyr::bind_rows(
   cs2 |> dplyr::count(wave, name = "plots") |> dplyr::mutate(sample = "tier 2 controls complete (2013, 2019, 2024)"),
   pn1 |> dplyr::count(wave, name = "plots") |> dplyr::mutate(sample = "panel, tier 1 complete"))
 tab(samp, "C0_sample_controlled")
-lost <- cs |> dplyr::anti_join(cs1, by = key) |> dplyr::count(wave)
-for (i in seq_len(nrow(lost))) log_err("tier1_complete_case", lost$wave[i], paste(lost$n[i], "L4 plots lack a tier-1 control (planting date, location): out of controlled models; uncontrolled shown on same plots"))
+# plots lost from the tier-1 models, per wave, split: seed not known (seed_kg NA) / seed rate out of range (set NA, decision B) /
+# another tier-1 control missing (only counted when the seed rate is fine)
+seed_state <- function(x) dplyr::case_when(is.na(x$seed_kg) ~ "unknown_seed", is.na(x$seed_rate) ~ "seed_out_of_range", .default = "seed_ok")
+lost_all <- cs |> dplyr::anti_join(cs1, by = key) |> dplyr::mutate(why = seed_state(dplyr::pick(dplyr::everything())))
+sd_tab <- cs |> dplyr::mutate(why = seed_state(dplyr::pick(dplyr::everything()))) |>
+  dplyr::summarise(L4_plots = dplyr::n(), dropped_unknown_seed = sum(why == "unknown_seed"), dropped_seed_out_of_range = sum(why == "seed_out_of_range"),
+                   .by = wave) |>
+  dplyr::left_join(lost_all |> dplyr::summarise(dropped_other_controls = sum(why == "seed_ok"), dropped_any = dplyr::n(), .by = wave), by = "wave", relationship = "one-to-one") |>
+  dplyr::mutate(dplyr::across(c(dropped_other_controls, dropped_any), ~ dplyr::coalesce(.x, 0L)),
+                tier1_plots = L4_plots - dropped_any, pct_seed_known = 100 * (1 - dropped_unknown_seed / L4_plots)) |>
+  dplyr::arrange(wave)
+tab(sd_tab, "C0b_seed_drops")
+for (i in seq_len(nrow(sd_tab))) log_err("tier1_complete_case", sd_tab$wave[i],
+  paste0(sd_tab$dropped_any[i], " of ", sd_tab$L4_plots[i], " L4 plots out of the tier-1 models: ", sd_tab$dropped_unknown_seed[i], " unknown seed (seed_kg NA), ",
+         sd_tab$dropped_seed_out_of_range[i], " seed rate outside [", paste(unlist(cfg$covariates$seed_rate_flag_kg_ha), collapse = ", "),
+         "] kg/ha (set NA, decision B 2026-12-19), ", sd_tab$dropped_other_controls[i],
+         " other controls (planting date, location; counted only when the seed rate is fine); uncontrolled shown on the same plots"))
 say("tier 1: ", nrow(cs1), " of ", nrow(cs), " L4 cross-section plots; tier 2: ", nrow(cs2), "; panel: ", nrow(pn1))
 
 # ---- helpers: contrasts of round effects ---------------------------------------------------------
@@ -181,6 +209,13 @@ for (y in names(outs)) for (spec in c("uncontrolled", "tier 1")) {
                                            estimate = bd, se = sqrt(diag(Vd)), ci_low = bd - 1.96 * sqrt(diag(Vd)), ci_high = bd + 1.96 * sqrt(diag(Vd)))
   say("Model 1 ", y, " ", spec, " done (sanity ", attr(m, "sanity_ok"), ")")
 }
+# same plots, tier 1 without log_seed (what the seed rate changes; D11)
+rhs1_nols <- paste(setdiff(t1, "log_seed"), collapse = " + ")
+m <- fit_sdm(cs1, "log_pfp", rhs1_nols, "tier 1 without log_seed, same plots")
+wb <- wave_b_sdm(m); L <- rbind(0, cbind(-1, diag(length(wb$b) - 1))); Vd <- L %*% wb$V %*% t(L); bd <- as.numeric(L %*% wb$b)
+res[[length(res) + 1]] <- contr(bd, Vd, wb$yrs, "Model 1 sdmTMB, spatial field") |>
+  dplyr::mutate(outcome = "PFP-N", controls = "tier 1 without log_seed (same plots)", plots = nrow(cs1), sanity_ok = attr(m, "sanity_ok"))
+say("Model 1 PFP-N tier 1 without log_seed (same plots) done")
 # tier 2 (2013, 2019, 2024)
 for (y in names(outs)) for (spec in c("uncontrolled", "tier 2")) {
   rhs <- if (spec == "uncontrolled") "" else rhs2
@@ -275,7 +310,7 @@ loc <- unique(cs1[, c("X", "Y")])
 nn <- vapply(seq_len(nrow(gxy)), function(i) min(sqrt((loc$X - gxy$x[i])^2 + (loc$Y - gxy$y[i])^2)), numeric(1))
 keep <- nn <= cfg$climate$model$svc_map_max_km
 nd <- tibble::tibble(lon = gp$x[keep], lat = gp$y[keep], X = gxy$x[keep], Y = gxy$y[keep], t10 = 0,
-                     clim = 0, clim2 = 0, gdd_100 = mean(cs1$gdd_100), OM_used = FALSE, improved = FALSE, seed = factor("local", levels = levels(cs1$seed)),
+                     clim = 0, clim2 = 0, log_seed = mean(cs1$log_seed), gdd_100 = mean(cs1$gdd_100), OM_used = FALSE, improved = FALSE, seed = factor("local", levels = levels(cs1$seed)),
                      plant_period = factor(names(which.max(table(cs1$plant_period))), levels = levels(cs1$plant_period)))
 pr <- stats::predict(m2, newdata = nd)
 zcol <- grep("^zeta_s", names(pr), value = TRUE)[1]
@@ -300,6 +335,7 @@ add_rob <- function(dat, yv, label, rhs = rhs1, wv = "w_cs", fe = "adm2", cl = ~
 dl <- d |> dplyr::filter(!panel) |> cc1()
 rung <- c(L1 = "pfp_L1", L2 = "pfp_L2", L3 = "pfp", L4 = "pfp", L5 = "pfp")
 for (r in names(rung)) add_rob(dl |> dplyr::filter(.data[[r]] %in% TRUE), rung[[r]], paste("rung", r, if (r == "L4") "(main)" else ""))
+add_rob(cs1, "pfp", "tier 1 without log_seed (same plots)", rhs = rhs1_nols)
 add_rob(cs1 |> dplyr::filter(!flag_unshelled), "pfp", "S6 unshelled harvests dropped")
 add_rob(cs1 |> dplyr::filter(!(flag_unshelled & unit_group %in% "ox-cart")), "pfp", "S8 unshelled ox-cart harvests dropped")
 add_rob(cs1 |> dplyr::filter(clim_loc == "EA"), "pfp", "plots with EA coordinates only (no 2024)")

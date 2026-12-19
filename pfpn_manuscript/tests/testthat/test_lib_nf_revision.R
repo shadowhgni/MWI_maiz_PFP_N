@@ -40,3 +40,13 @@ test_that("shelling-ratio rungs keep ox-carts at 200 kg; main_ox modes A and B",
   expect_true(is.na(b$harvest_kg[1])); expect_false(anyNA(b$harvest_kg[2:3]))
   expect_error(apply_H1_H2(d[, c("harvest_qty", "kg_label", "kg_wb", "cond")], 200, 0.77, numeric(0)))
 })
+
+# ---- Task 3: seed rate, owner decision B of 2026-12-19 ---------------------------
+test_that("seed_rate_clean sets rates outside the bounds to NA, never caps", {
+  expect_equal(seed_rate_clean(c(10, 1, 0.3, NA), c(0.5, 1, 0.001, 1), c(5, 100)), c(20, NA, NA, NA))
+  expect_equal(seed_rate_clean(c(5, 100, 100.5), c(1, 1, 1), c(5, 100)), c(5, 100, NA))   # bounds inclusive
+})
+test_that("seed_rate_clean stops on a non-positive or missing area", {
+  expect_error(seed_rate_clean(c(1, 2), c(1, 0), c(5, 100)), "area_ha")
+  expect_error(seed_rate_clean(c(1, 2), c(1, NA), c(5, 100)), "area_ha")
+})

@@ -40,8 +40,8 @@
 #         asked from 2013 on only.
 #       - soil_quality good / fair / poor (ag_d22; not asked in 2024), soil_type
 #         sandy / loam (between sandy and clay) / clay / other (ag_d21; not asked in
-#         2024), erosion none / low / high (ag_d23; "moderate" and "high" are pooled
-#         as high), slope flat / slight / moderate / steep (ag_d26), wetland (ag_d27).
+#         2024), erosion none / low / moderate / high (ag_d23; all four questionnaire
+#         levels kept, owner 2026-12-19), slope flat / slight / moderate / steep (ag_d26), wetland (ag_d27).
 #       A variable absent from a source's file is NA, with one "not asked" row per
 #       source and variable in logs/errors.csv; a label that is not mapped is logged.
 #       Missing values are never filled in.
@@ -156,7 +156,7 @@ read_source <- function(r) {
     weeks_first_weeding = if (has("ag_d39_2")) as.numeric(haven::zap_labels(d$ag_d39_2)) else NA_real_,
     soil_quality = if (has("ag_d22")) map_lab(d$ag_d22, list(good = "^good", fair = "^fair", poor = "^poor"), r$source, "ag_d22") else NA_character_,
     soil_type = if (has("ag_d21")) map_lab(d$ag_d21, list(loam = "^between", sandy = "^sandy", clay = "^clay", other = "^other"), r$source, "ag_d21") else NA_character_,
-    erosion = if (has("ag_d23")) map_lab(d$ag_d23, list(none = "^no erosion", low = "^low", high = "^(moderate|high)"), r$source, "ag_d23") else NA_character_,
+    erosion = if (has("ag_d23")) map_lab(d$ag_d23, list(none = "^no erosion", low = "^low", moderate = "^moderate", high = "^high"), r$source, "ag_d23") else NA_character_,
     slope = if (has("ag_d26")) map_lab(d$ag_d26, list(flat = "^flat", slight = "^slight", moderate = "^moderate", steep = "^steep"), r$source, "ag_d26") else NA_character_,
     wetland = if (has("ag_d27")) yes(d$ag_d27) else NA)
   for (v in c("ag_d39_1", "ag_d39_2", "ag_d21", "ag_d22", "ag_d23", "ag_d26", "ag_d27"))
@@ -220,7 +220,7 @@ cov <- cov |>
     seed = factor(c("local", "OPV", "hybrid")[seed_rank], levels = c("local", "OPV", "hybrid")),
     soil_quality = factor(soil_quality, levels = c("good", "fair", "poor")),
     soil_type = factor(soil_type, levels = c("sandy", "loam", "clay", "other")),
-    erosion = factor(erosion, levels = c("none", "low", "high")),
+    erosion = factor(erosion, levels = c("none", "low", "moderate", "high")),
     slope = factor(slope, levels = c("flat", "slight", "moderate", "steep"))) |>
   dplyr::select(source, hhid, plot_id, season_end, plant_date, harvest_date, duration, plant_period, plant_half, half_ok,
                 improved, seed, n_maize_rows, cultivated_prev, cover_left, residue_fate, burned, tillage,
@@ -275,6 +275,7 @@ tab <- chk |>
     pct_soil_good = pc(soil_quality[!is.na(soil_quality)] == "good"), pct_soil_fair = pc(soil_quality[!is.na(soil_quality)] == "fair"),
     pct_soil_poor = pc(soil_quality[!is.na(soil_quality)] == "poor"),
     pct_erosion_none = pc(erosion[!is.na(erosion)] == "none"), pct_erosion_low = pc(erosion[!is.na(erosion)] == "low"),
+    pct_erosion_moderate = pc(erosion[!is.na(erosion)] == "moderate"),
     pct_erosion_high = pc(erosion[!is.na(erosion)] == "high"),
     .by = wave) |>
   dplyr::arrange(wave)
