@@ -1,4 +1,4 @@
-setting,dated_trials,undated_trials,first_year,last_year,ae_median,slope_per_year,slope_ci_low,slope_ci_high,points_above_y_max,fig8_y_max
-on-farm,133,104,1996,2023,35,1.449326016955341,0.47432171483685176,2.61178895462763,3,80
-on-station,13,0,1994,2006,21.028985507246375,-0.9510819796145706,-3.4809113516909984,1.3587560002274097,0,80
-setting unknown,6,0,NA,NA,NA,NA,NA,NA,NA,NA
+setting,dated_trials,undated_trials,first_year,last_year,ae_median,slope_per_year,slope_ci_low,slope_ci_high,points_above_y_max,fig8_y_max,pooled_trials,pooled_median,pooled_ci_low,pooled_ci_high
+on-farm,133,104,1996,2023,35,1.449326016955341,0.47432171483685176,2.61178895462763,3,80,237,22.65,17.466666666666665,25.55
+on-station,13,0,1994,2006,21.028985507246375,-0.9510819796145706,-3.4809113516909984,1.3587560002274097,0,80,13,21.028985507246375,6.249999999999998,35.016304347826086
+setting unknown,6,0,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA

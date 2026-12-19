@@ -243,4 +243,13 @@ trial_tid <- function(dataset_id, trial_id, location, lat, lon, season) {
   attr(out, "rule") <- ifelse(use_id, "trial_id", ifelse(!is.na(location), "location", "coordinates"))
   out
 }
+# Fig 3: a comparator "IHS near <source>" is drawn only where <source> itself is drawn in the same panel (region). Rows of such
+# comparators in a panel without any row of their source are dropped (e.g. IHS near on-station trials where every on-station
+# trial bin has < trial_year_min_n trials). f = table with region, series.
+drop_orphan_near <- function(f) {
+  has <- paste(f$region, f$series)
+  near <- startsWith(f$series, "IHS near ")
+  src <- sub("^IHS near ", "", f$series)
+  f[!(near & !(paste(f$region, src) %in% has)), , drop = FALSE]
+}
 # ------------------------------- END OF SCRIPT --------------------------------

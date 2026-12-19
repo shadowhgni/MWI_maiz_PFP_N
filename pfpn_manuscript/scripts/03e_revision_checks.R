@@ -221,6 +221,16 @@ tt <- lapply(c("on-farm", "on-station"), function(s_) {
 })
 tab(dplyr::bind_rows(lapply(tt, `[[`, "grid")), "R5_trial_ae_trend")
 r5s <- dplyr::bind_rows(lapply(tt, `[[`, "sum"))
+# pooled reference per setting (manuscript Fig 8): median trial AE over ALL trials of the setting with a zero-N control (dated or
+# not), 95% CI by bootstrap over trials (trial unit = trial_tid, commit b4806c7). Trials of unknown setting are not included.
+set.seed(cfg$seed)
+pool <- lapply(c("on-farm", "on-station"), function(s_) {
+  v_ <- pts$ae[pts$setting == s_]
+  bm <- vapply(seq_len(rv$bootstrap_B), function(b) stats::median(sample(v_, length(v_), replace = TRUE)), numeric(1))
+  tibble::tibble(setting = s_, pooled_trials = length(v_), pooled_median = stats::median(v_),
+                 pooled_ci_low = unname(stats::quantile(bm, .025)), pooled_ci_high = unname(stats::quantile(bm, .975)))
+}) |> dplyr::bind_rows()
+r5s <- dplyr::left_join(r5s, pool, by = "setting", relationship = "one-to-one")
 r5s <- dplyr::bind_rows(r5s, tibble::tibble(setting = "setting unknown", dated_trials = sum(pts$setting == "setting unknown" & !is.na(pts$harvest_year)),
                                             undated_trials = sum(pts$setting == "setting unknown" & is.na(pts$harvest_year))))
 tab(r5s, "R5_trial_ae_summary")

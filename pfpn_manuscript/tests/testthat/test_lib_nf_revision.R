@@ -162,3 +162,11 @@ test_that("trial_tid ignores a per-plot trial_id and keeps one that groups plots
   k <- trial_tid("C", NA_character_, NA_character_, c(-13, -13.0004, -13), c(34, 34, 34), c(2010L, 2010L, 2011L))
   expect_equal(c(k), c("C -13 34 2010", "C -13 34 2010", "C -13 34 2011")); expect_true(all(attr(k, "rule") == "coordinates"))
 })
+
+test_that("drop_orphan_near removes a nearby-IHS comparator whose source is not drawn in that panel", {
+  f <- data.frame(region = c("Malawi", "Malawi", "Malawi", "South", "South"),
+                  series = c("IHS all", "IHS near On-station trials", "IHS near On-farm trials", "IHS near On-station trials", "On-station trials"))
+  out <- drop_orphan_near(f)
+  expect_equal(out$series, c("IHS all", "IHS near On-station trials", "On-station trials"))
+  expect_equal(out$region, c("Malawi", "South", "South"))
+})

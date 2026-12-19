@@ -11,8 +11,13 @@
 #                      one file per North, Central, South and Malawi (single panel, larger than in the paper).
 #   Table1_by_region.csv  Table 1 by region as text ("median (95% CI)"), with the "IHS within 20 km of <source>" row
 #                      under each source; RHoMIS and the IFPRI survey appear here only (owner decision D8).
+#   Fig8_trials_points_trend  Fig. 8 as drawn on 2026-12-19 before the manuscript went back to reference lines: every dated trial as a point,
+#                      a linear trend (bootstrap band) per trial setting, survey methods in blue. Shows that trials from different
+#                      studies do not represent the same population over time (owner, 2026-12-19). Plus Fig8_trials_points_trend_four_panels
+#                      (one panel per survey method; moved here from the manuscript supplement).
 #   Every figure also has its data csv next to it. Maps use the same scale bar rule as the paper (see 04_figures.R).
-# Reads   pfpn_manuscript/tables/F7b_curves.csv, T1_sources_region.csv (03m); pfpn_manuscript/params/config.yml;
+# Reads   pfpn_manuscript/tables/F7b_curves.csv, T1_sources_region.csv (03m), H5_agronomic_efficiency.csv, B1_burke_type_ae.csv,
+#         R5_trial_ae_points.csv, R5_trial_ae_trend.csv (03e); pfpn_manuscript/params/config.yml;
 #         pfpn_manuscript/scripts/lib_fig_nf.R. No plot-level data.
 # Writes  pfpn_manuscript/reports/figures/OptB_*.png/.pdf/.csv, Fig7b_*.png/.pdf/.csv, Table1_by_region.csv
 #         (the folder is ignored by git: these figures are for the personal report only)
@@ -53,6 +58,17 @@ for (r_ in c(fig_regions, "Malawi")) {
   d_ <- f7 |> dplyr::filter(drawn, region == r_)
   save_fig_nf(fig_f7b(f7, panels = r_, nrow = 1, tag = ""), paste0("Fig7b_", r_), out_dir, w_mm = 120, h_mm = 100, data = d_)
 }
+
+# ---- Fig 8 with every trial as a point and a trend per setting (personal report) --------------------------------------------------
+sv8 <- fig8_survey(tb("H5_agronomic_efficiency.csv"), tb("B1_burke_type_ae.csv"))
+tp8 <- tb("R5_trial_ae_points.csv"); tg8 <- tb("R5_trial_ae_trend.csv")
+f8_csv <- dplyr::bind_rows(
+  sv8 |> dplyr::transmute(element = "survey estimate and 95% CI", series = as.character(series), year, value = estimate, ci_low, ci_high),
+  tp8 |> dplyr::transmute(element = "trial point (one trial)", series = setting, year = harvest_year, value = ae, n_plots, above_y_max),
+  tg8 |> dplyr::transmute(element = "trial linear trend and 95% band", series = setting, year, value = fit, ci_low = lo, ci_high = hi))
+f8_args <- list(sv = sv8, tp = tp8, tg = tg8, ymin = cfg$fig8_y_min, ymax = cfg$fig8_y_max, trend = isTRUE(cfg$fig8_trial_trend))
+save_fig_nf(do.call(fig8_personal, f8_args), "Fig8_trials_points_trend", out_dir, w_mm = 183, h_mm = 85, data = f8_csv)
+save_fig_nf(do.call(fig8_personal, c(f8_args, list(four_panel = TRUE))), "Fig8_trials_points_trend_four_panels", out_dir, w_mm = 183, h_mm = 120, data = f8_csv)
 
 # ---- Table 1 by region as text ---------------------------------------------------------------------------------------------------
 fmt <- function(m, lo, hi, d = 0) ifelse(is.na(m), "", ifelse(is.na(lo), sprintf(paste0("%.", d, "f"), m),

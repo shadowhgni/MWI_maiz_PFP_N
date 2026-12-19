@@ -4,7 +4,7 @@
 # What it does   Defines (no side effects, nothing is run): the source colours / shapes / line types, the Nature-style
 #                theme, save_fig_nf(), a map scale bar with breaks at 0, 20, 50 and 100 km placed in the emptiest
 #                corner, and one drawing function per figure: fig_map(), fig_dumbbell(), fig_f3(), fig_f7b(),
-#                fig_optionB(). All of them read the Task 6 tables (03m) or the map layers (Fig1a_map_layers.gpkg);
+#                fig_optionB(), fig8_survey(), fig8_main(), fig8_personal(). All of them read the Task 6 tables (03m) or the map layers (Fig1a_map_layers.gpkg);
 #                none reads plot-level data.
 # Reads          nothing by itself; used by 04_figures.R, 05_supplement.R and 04j_figures_report.R through
 #                source(here::here("pfpn_manuscript", "scripts", "lib_fig_nf.R"))
@@ -104,6 +104,9 @@ fig_map <- function(lay, tag = "a") {
     ggplot2::geom_sf(data = reg, fill = NA, colour = NF$ink2, linewidth = 0.3) +
     ggplot2::geom_sf(data = d24, ggplot2::aes(shape = source, colour = source), size = 1.3, stroke = 0.35, fill = NA) +
     ggplot2::geom_sf(data = st, ggplot2::aes(shape = source, fill = harvest_year, colour = source), size = 1.8, stroke = 0.3) +
+    ggplot2::geom_sf(data = st[is.na(st$harvest_year), ], ggplot2::aes(shape = source, colour = source, size = "Year unknown"), fill = "grey75", stroke = 0.3) +
+    ggplot2::scale_size_manual(values = c(`Year unknown` = 1.8), name = NULL,
+                               guide = ggplot2::guide_legend(order = 2, override.aes = list(shape = 22, fill = "grey75", colour = "black", size = 2))) +
     ggplot2::scale_alpha_continuous(range = c(0.25, 0.9), breaks = scales::breaks_pretty(3), name = "IHS EAs per\n10-km cell",
                                     guide = ggplot2::guide_legend(order = 3, override.aes = list(fill = NF$ihs, colour = NA, shape = 22, size = 3))) +
     ggplot2::scale_shape_manual(values = c(NF$shape_map, `IHS 2024 (district)` = 1), breaks = lev_all, limits = lev_all, drop = FALSE, name = "Source",
@@ -142,7 +145,7 @@ fig_dumbbell <- function(f1b, tag = "b") {
     ggplot2::scale_colour_manual(values = NF$src, guide = "none") + ggplot2::scale_fill_identity() +
     ggplot2::scale_shape_manual(values = c(Source = 21, `IHS within 20 km` = 21), name = "Median and 95% CI",
                                 guide = ggplot2::guide_legend(order = 4, override.aes = list(fill = c("grey35", "white"), colour = "grey35", size = 2))) +
-    ggplot2::scale_y_discrete(expand = ggplot2::expansion(add = 0.7)) + ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0.08, 0.12)), limits = c(0, NA), breaks = scales::breaks_pretty(3)) +
+    ggplot2::scale_y_discrete(expand = ggplot2::expansion(add = 0.7)) + ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0.1, 0.1)), breaks = scales::breaks_pretty(3), labels = scales::label_comma()) +
     ggplot2::labs(x = NULL, y = NULL, tag = tag) +
     theme_nf() + ggplot2::theme(axis.text.y = ggplot2::element_blank(), axis.ticks.y = ggplot2::element_blank(), axis.line.y = ggplot2::element_blank(),
                                 strip.placement = "outside", strip.text.y.left = ggplot2::element_text(angle = 0, hjust = 1, size = 6.5),
@@ -196,7 +199,7 @@ fig_f3 <- function(f3) {
 }
 
 # ---- Fig 7b: PFP-N against N rate, one panel per region ------------------------------------------------------------------------
-fig_f7b <- function(f7, panels = c("North", "Central", "South", "Malawi"), nrow = 2, tag = "b", legend = TRUE) {
+fig_f7b <- function(f7, panels = c("North", "Central", "South", "Malawi"), nrow = 2, tag = "b", legend = TRUE, y_max = NA_real_) {
   f7 <- f7 |> dplyr::filter(drawn, region %in% panels) |> dplyr::mutate(region = factor(region, panels))
   ser <- c("IHS all", "IHS near EiA crop cuts", "IHS near On-farm trials", "IHS near On-station trials", FIG_SOURCES)
   lab <- c(`IHS all` = "IHS, all plots", `IHS near EiA crop cuts` = "IHS within 20 km of EiA sites", `IHS near On-farm trials` = "IHS within 20 km of on-farm trials",
@@ -219,7 +222,8 @@ fig_f7b <- function(f7, panels = c("North", "Central", "South", "Malawi"), nrow 
     ggplot2::scale_shape_manual(values = shp, labels = lab[pres], breaks = pres, name = NULL, na.value = NA, drop = FALSE) +
     ggplot2::scale_linetype_manual(values = lt, labels = lab[pres], breaks = pres, name = NULL, drop = FALSE) +
     ggplot2::scale_x_continuous(breaks = seq(0, 150, 50), limits = c(10, 155)) +
-    ggplot2::scale_y_continuous(limits = c(0, NA), expand = ggplot2::expansion(c(0, 0.03))) +
+    ggplot2::scale_y_continuous(expand = ggplot2::expansion(c(0, 0.03))) +
+    ggplot2::coord_cartesian(ylim = c(0, y_max)) +                 # a cap cuts the drawing only; no row is dropped
     ggplot2::labs(x = "N rate (kg N ha\u207b\u00b9)", y = "PFP-N (kg kg\u207b\u00b9)", tag = tag) +
     ggplot2::guides(colour = ggplot2::guide_legend(ncol = 2, byrow = TRUE, override.aes = list(linewidth = 0.5))) +
     theme_nf() + ggplot2::theme(legend.position = if (legend) "bottom" else "none", legend.key.width = grid::unit(6, "mm"),
@@ -253,5 +257,90 @@ fig_optionB <- function(f7, regions = REGIONS_NF) {
     ggplot2::labs(x = "N rate (kg N ha\u207b\u00b9)", y = "PFP-N (kg kg\u207b\u00b9)") +
     theme_nf() + ggplot2::theme(legend.position = "bottom", legend.key.width = grid::unit(6, "mm"), strip.text = ggplot2::element_text(face = "bold", size = 7),
                                 panel.grid.major.x = ggplot2::element_line(colour = NF$grid, linewidth = 0.25))
+}
+# ---- Fig 8: agronomic efficiency of N (AE) -----------------------------------------------------------------------------------
+# Survey methods: one colour each (Okabe-Ito, colour-blind-safe, none equal to a source colour), line type + symbol as second cue.
+F8_LEV <- c("unadjusted regression", "propensity-score matching", "entropy balancing", "production function (Burke-type)")
+F8_LAB <- c("Regression", "Propensity-score matching", "Entropy balancing", "Production function")
+F8_COL <- stats::setNames(c("#0072B2", "#D55E00", "#009E73", "#CC79A7"), F8_LAB)
+F8_LT  <- stats::setNames(c("solid", "22", "dotted", "dotdash"), F8_LAB)
+F8_SH  <- stats::setNames(c(16, 17, 15, 18), F8_LAB)
+
+# survey AE series: ae = H5 table, bk = B1 Burke-type table; returns source, series (factor), year, estimate, ci_low, ci_high
+fig8_survey <- function(ae, bk) {
+  bk <- bk |> dplyr::filter(measure == "AE-N (average effect)", grepl("cross-section", design)) |>
+    dplyr::transmute(model = "production function (Burke-type)", wave = as.character(wave), estimate, ci_low, ci_high)
+  sv <- ae |> dplyr::filter(!grepl("trials", wave), wave != "pooled") |> dplyr::select(model, wave, estimate, ci_low, ci_high) |>
+    dplyr::bind_rows(bk) |>
+    dplyr::mutate(series = factor(F8_LAB[match(model, F8_LEV)], F8_LAB), year = as.numeric(wave), source = "Surveys (IHS)") |>
+    dplyr::select(source, series, year, estimate, ci_low, ci_high) |> dplyr::arrange(series, year)
+  stopifnot(!anyNA(sv$series), nrow(sv) == 20)
+  sv
+}
+
+# manuscript Fig 8: survey methods in colour; trials as horizontal reference lines (on-farm dotted, on-station dashed) with a grey 95% CI band
+# ref = rows setting, n, median, ci_low, ci_high (pooled over all trials with a zero-N control, bootstrap over trials)
+fig8_main <- function(sv, ref, xlim = c(2009, 2025), tag = NULL) {
+  ref <- ref |> dplyr::mutate(setting = factor(setting, c("on-farm", "on-station")),
+                              lab = factor(sprintf("%s (n = %s)", ifelse(setting == "on-farm", "On-farm trials", "On-station trials"), format(n, big.mark = ",", trim = TRUE))))
+  ref <- ref |> dplyr::arrange(setting); ref$lab <- factor(as.character(ref$lab), as.character(ref$lab))
+  lt <- c(F8_LT, stats::setNames(c("13", "42")[seq_len(nrow(ref))], levels(ref$lab)))   # one linetype scale; its legend lists the trial lines only
+  ggplot2::ggplot(sv, ggplot2::aes(year, estimate)) +
+    ggplot2::geom_rect(data = ref, ggplot2::aes(xmin = -Inf, xmax = Inf, ymin = ci_low, ymax = ci_high), inherit.aes = FALSE, fill = "grey60", alpha = 0.18) +
+    ggplot2::geom_hline(data = ref, ggplot2::aes(yintercept = median, linetype = lab), colour = NF$ink2, linewidth = 0.4) +
+    ggplot2::scale_linetype_manual(values = lt, breaks = levels(ref$lab), name = "Trials (median, 95% CI)", guide = ggplot2::guide_legend(order = 2, override.aes = list(colour = NF$ink2, linewidth = 0.4))) +
+    ggplot2::geom_hline(yintercept = 0, colour = NF$ink2, linewidth = 0.25) +
+    ggplot2::geom_ribbon(ggplot2::aes(ymin = ci_low, ymax = ci_high, fill = series, group = series), alpha = 0.12, colour = NA) +
+    ggplot2::geom_line(ggplot2::aes(colour = series, linetype = series), linewidth = 0.5) +
+    ggplot2::geom_point(ggplot2::aes(colour = series, shape = series), size = 1.5) +
+    ggplot2::scale_colour_manual(values = F8_COL, name = "Farmers' fields (IHS)", guide = ggplot2::guide_legend(order = 1, override.aes = list(linetype = unname(F8_LT), shape = unname(F8_SH), linewidth = 0.5))) +
+    ggplot2::scale_fill_manual(values = F8_COL, guide = "none") +
+    ggplot2::scale_shape_manual(values = F8_SH, guide = "none") +
+    ggplot2::scale_x_continuous(limits = xlim, breaks = c(2010, 2013, 2016, 2019, 2024), expand = ggplot2::expansion(0)) +
+    ggplot2::scale_y_continuous(expand = ggplot2::expansion(c(0.02, 0.05))) +
+    ggplot2::labs(x = "Harvest year", y = expression("Agronomic efficiency of N (kg kg"^-1*")"), tag = tag) +
+    theme_nf() + ggplot2::theme(legend.position = "right", legend.key.width = grid::unit(8, "mm"), legend.title = ggplot2::element_text(size = 6.5))
+}
+
+# personal report: every dated trial as a point, one linear trend per setting (bootstrap band), survey methods in blue (shape/line
+# type only); four_panel = one panel per survey method with the trial points and trends repeated in each. tp = R5_trial_ae_points,
+# tg = R5_trial_ae_trend.
+fig8_personal <- function(sv, tp, tg, ymin = -2, ymax = 80, trend = TRUE, four_panel = FALSE, xlim = c(1993, 2024)) {
+  tl <- c("On-farm trials", "On-station trials")
+  fx <- function(d) dplyr::mutate(d, series = factor(ifelse(setting == "on-farm", tl[1], tl[2]), tl))
+  tp <- fx(tp); tg <- fx(tg)
+  lev <- c(F8_LAB, tl)
+  colv <- stats::setNames(c(rep(NF$ihs, 4), NF$onfarm, NF$onstation), lev)
+  ltv <- stats::setNames(c("solid", "22", "dotted", "dotdash", "solid", "solid"), lev)
+  shv <- stats::setNames(c(16, 17, 15, 18, 16, 16), lev)
+  sv <- sv |> dplyr::mutate(series = factor(as.character(series), lev))
+  rep_ <- function(d) d
+  if (four_panel) {
+    sv <- dplyr::bind_rows(lapply(seq_along(F8_LAB), function(i) sv |> dplyr::filter(series == F8_LAB[i]) |> dplyr::mutate(panel = paste0(letters[i], "  ", F8_LAB[i])))) |>
+      dplyr::mutate(panel = factor(panel, unique(panel)))
+    rep_ <- function(d) dplyr::bind_rows(lapply(levels(sv$panel), function(pn) dplyr::mutate(d, panel = factor(pn, levels(sv$panel)))))
+  }
+  g <- ggplot2::ggplot(sv, ggplot2::aes(year, estimate)) +
+    ggplot2::geom_hline(yintercept = 0, colour = NF$ink2, linewidth = 0.25) +
+    ggplot2::geom_point(data = rep_(tp), ggplot2::aes(x = harvest_year, y = ae, colour = series), shape = 16, size = 0.8, alpha = 0.5, show.legend = FALSE)
+  if (trend) g <- g +
+    ggplot2::geom_ribbon(data = rep_(tg), ggplot2::aes(x = year, y = fit, ymin = lo, ymax = hi, fill = series, group = series), alpha = 0.12, colour = NA) +
+    ggplot2::geom_line(data = rep_(tg), ggplot2::aes(x = year, y = fit, colour = series, linetype = series), linewidth = 0.5)
+  g <- g +
+    ggplot2::geom_ribbon(ggplot2::aes(ymin = ci_low, ymax = ci_high, fill = series, group = series), alpha = 0.12, colour = NA) +
+    ggplot2::geom_line(ggplot2::aes(colour = series, linetype = series), linewidth = 0.5) +
+    ggplot2::geom_point(ggplot2::aes(colour = series, shape = series), size = 1.4) +
+    ggplot2::scale_colour_manual(values = colv, breaks = lev, limits = lev, name = NULL,
+                                 guide = ggplot2::guide_legend(nrow = if (four_panel) 2 else NULL, byrow = TRUE,
+                                                               override.aes = list(shape = c(16, 17, 15, 18, NA, NA), linetype = unname(ltv), linewidth = 0.5, alpha = 1))) +
+    ggplot2::scale_fill_manual(values = colv, guide = "none") + ggplot2::scale_linetype_manual(values = ltv, guide = "none") + ggplot2::scale_shape_manual(values = shv, guide = "none") +
+    ggplot2::scale_x_continuous(limits = xlim, breaks = seq(1995, 2024, 5), expand = ggplot2::expansion(c(0.01, 0.02))) +
+    ggplot2::scale_y_continuous(breaks = seq(0, ymax, 20), expand = ggplot2::expansion(c(0, 0.02))) +
+    ggplot2::coord_cartesian(ylim = c(ymin, ymax)) +
+    ggplot2::labs(x = "Harvest year", y = expression("Agronomic efficiency of N (kg kg"^-1*")")) +
+    theme_nf() + ggplot2::theme(legend.key.width = grid::unit(8, "mm"), legend.position = if (four_panel) "bottom" else "right",
+                                strip.text = ggplot2::element_text(face = "bold", size = 7, hjust = 0), panel.spacing = grid::unit(4, "mm"))
+  if (four_panel) g <- g + ggplot2::facet_wrap(~panel, nrow = 2)
+  g
 }
 # ------------------------------- END OF SCRIPT --------------------------------

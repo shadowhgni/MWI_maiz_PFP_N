@@ -341,6 +341,11 @@ ea_u <- sf::st_transform(sf::st_as_sf(ea_pts, coords = c("lon", "lat"), crs = 43
 hexg <- sf::st_sf(geometry = sf::st_make_grid(sf::st_union(sf::st_buffer(gadm_r, 20000)), cellsize = 10000, square = FALSE))
 hexg$n_eas <- lengths(sf::st_intersects(hexg, ea_u))
 hexg <- hexg[hexg$n_eas > 0, ]
+# privacy margin (owner 2026-12-19): cells with fewer than fig1_hex_min_eas EAs are not exported or drawn
+hex_min <- cfg$fig1_hex_min_eas; stopifnot(is.numeric(hex_min), hex_min >= 1)
+n_hex_all <- nrow(hexg); n_hex_sup <- sum(hexg$n_eas < hex_min); n_ea_sup <- sum(hexg$n_eas[hexg$n_eas < hex_min])
+hexg <- hexg[hexg$n_eas >= hex_min, ]
+say("Fig 1a hexagons: ", n_hex_sup, " of ", n_hex_all, " cells with < ", hex_min, " EAs suppressed (", n_ea_sup, " EAs), ", nrow(hexg), " drawn")
 dist24 <- a |> dplyr::filter(wave == 2024, is.finite(lon), is.finite(lat)) |>
   dplyr::mutate(lon = round(lon, 2), lat = round(lat, 2)) |> dplyr::count(lon, lat, name = "plots")
 d24_sf <- sf::st_as_sf(dist24, coords = c("lon", "lat"), crs = 4326, remove = FALSE)
