@@ -1,0 +1,325 @@
+# ==============================================================================
+# 03m_sources_matched.R - every source next to the national survey (IHS) in the SAME PLACES
+# ------------------------------------------------------------------------------
+# What it does
+#   Compares N rate, maize yield and PFP-N (grain kg per kg N) of each source with IHS plots whose
+#   enumeration area (EA) lies within `match_radius_km` (config, 20 km) of at least one site of that source
+#   ("nearby IHS"). Space only, not time (design D5). All sources use the same sample rule: maize, N rate inside
+#   the main-sample window (filters$n_window_kg_ha, 10-300 kg N/ha), yield > 0, one value per plot (survey plot,
+#   crop-cut plot, experimental trial plot). IHS = cross-section main sample L4 (200 kg grain per ox-cart),
+#   survey-weighted (w_cs); IHPS = panel L4 (w_panel). Nearby IHS uses EA coordinates of 2010-2019 only (2024 has
+#   district locations), so 2024 is in the national and regional rows but never in a "nearby" row.
+#   Cluster bootstrap CIs (revision$bootstrap_B replicates): by EA for IHS / IHPS, by site for EiA crop cuts,
+#   RHoMIS and the IFPRI survey, by trial for trials (trial = data set x trial/location x harvest year, the
+#   key of 03e R5).
+#   Outputs (aggregates only; no household, plot, trial or site id, no coordinates; the near/far flag of a
+#   plot exists in memory only):
+#     T1_sources_national.csv  Table 1: one row per source (IHS, IHPS, RHoMIS, IFPRI, EiA, on-farm, on-station)
+#     T1_sources_region.csv    the same for North / Central / South, plus "IHS within <km> km of <source>" rows
+#                              under each source. A source absent from a region has no rows.
+#     F1b_dumbbells.csv        Fig 1b: EiA, on-farm, on-station vs their nearby IHS (national pooling)
+#     F3_by_year.csv           Fig 3: region x variable x series x year, geometric mean with 95% CI
+#                              (Malawi, North, Central, South; IHS survey-weighted; trial years pooled by
+#                              trial_year_bins, bins below trial_year_min_n trials dropped and listed in
+#                              F3_trial_bins_dropped.csv)
+#     F7b_curves.csv           Fig 7b: region x series x N rate, median and IQR of PFP-N (IHS windows of
+#                              +/- review$n_window_rel around the N rates of review$n_line_grid; sources at their
+#                              tested rates)
+#     M1_matched_counts.csv    how many IHS plots / EAs lie near each source, by region and wave
+#   RHoMIS and IFPRI appear in T1 only (owner decision D8), never in F1b, F3 or F7b.
+# Reads   pfpn_manuscript/interim/analysis_plots.rds (02); pfpn_compiled/pfpn_unified.rds;
+#         pfpn_compiled/raw/carob_agronomy/carob_agronomy_latest-cc.csv; pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds;
+#         pfpn_manuscript/scripts/lib_nf_revision.R; pfpn_manuscript/params/config.yml
+# Writes  pfpn_manuscript/tables/T1_sources_national.csv, T1_sources_region.csv, F1b_dumbbells.csv,
+#         F3_by_year.csv, F3_trial_bins_dropped.csv, F7b_curves.csv, M1_matched_counts.csv;
+#         logs/errors.csv (rows appended: dropped rows, bins and sources without a region), logs/run_log.txt
+# Run     open R in the project root (PFP_N_MWI/), not as Administrator, then
+#           source("pfpn_manuscript/scripts/03m_sources_matched.R")      (about 5-10 min)
+#         or as step 03m of run_all.R. Test: Rscript -e "testthat::test_file('pfpn_manuscript/tests/testthat/test_lib_nf_revision.R')"
+# Needs   install.packages(c("dplyr", "tidyr", "readr", "yaml", "here", "tibble", "sf", "terra", "purrr"))
+#         base packages: stats, utils, tools
+#         run 02_build_sample.R first (analysis_plots.rds)
+# ==============================================================================
+
+rm(list = ls())
+
+pkgs <- c("dplyr", "tidyr", "readr", "yaml", "here", "tibble", "sf", "terra", "purrr")
+miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
+if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
+
+cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+p   <- function(...) here::here(...)
+source(p("pfpn_manuscript", "scripts", "lib_nf_revision.R"))
+tab <- function(x, f) readr::write_csv(x, p(cfg$paths$tables, paste0(f, ".csv")))
+say <- function(...) {
+  msg <- paste0(format(Sys.time(), "%Y-%m-%dT%H:%M:%S"), " [03m_sources_matched] ", ...)
+  message(msg); dir.create(p("logs"), showWarnings = FALSE); cat(msg, "\n", file = p("logs", "run_log.txt"), append = TRUE)
+}
+log_err <- function(step, unit, msg) {
+  f <- p("logs", "errors.csv"); dir.create(dirname(f), showWarnings = FALSE)
+  row <- data.frame(time = format(Sys.time(), "%Y-%m-%d %H:%M:%S"), skill = "pfpn_manuscript", step = step, unit = unit,
+                    file = "03m_sources_matched.R", error = msg)
+  utils::write.table(row, f, sep = ",", row.names = FALSE, col.names = !file.exists(f), append = file.exists(f), qmethod = "double")
+  message("LOGGED ", step, " ", unit, ": ", msg)
+}
+t0 <- Sys.time(); el <- function() round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1)
+
+km    <- cfg$match_radius_km
+B     <- cfg$revision$bootstrap_B
+nwin  <- unlist(cfg$filters$n_window_kg_ha)
+min_n <- cfg$trial_year_min_n
+width <- cfg$trial_year_bin_width
+rv    <- cfg$review
+stopifnot(is.numeric(km), length(nwin) == 2, is.numeric(B))
+REGIONS <- c("North", "Central", "South")
+VARS <- c(N_rate = "N_rate", yield = "yield", pfp = "pfp")
+S_IHS <- "IHS cross-section"; S_IHPS <- "IHPS panel"; S_RH <- "RHoMIS"; S_IF <- "IFPRI survey (CAROB)"
+S_EIA <- "EiA crop cuts"; S_OF <- "On-farm trials"; S_OS <- "On-station trials"
+SRC_ORDER <- c(S_IHS, S_IHPS, S_RH, S_IF, S_EIA, S_OF, S_OS)
+NEAR_SRC <- c(S_RH, S_IF, S_EIA, S_OF, S_OS)       # sources that get a "nearby IHS" row in T1
+FIG_SRC  <- c(S_EIA, S_OF, S_OS)                   # sources drawn in the figures (D8)
+near_lab <- function(s) paste0("IHS within ", km, " km of ", s)
+
+# ---- 1. region of every district (from the IHS plots) and GADM level 1 --------------------------------------------------
+key <- function(x) gsub("[^a-z]", "", tolower(x))
+a <- readRDS(p(cfg$paths$interim, "analysis_plots.rds"))
+reg_tab <- a |> dplyr::filter(!is.na(adm2), !is.na(region)) |> dplyr::distinct(adm2, region) |>
+  dplyr::mutate(k = key(adm2), region = tools::toTitleCase(tolower(region))) |> dplyr::distinct(k, .keep_all = TRUE)
+gadm <- readRDS(p(cfg$paths$gadm, "gadm41_MWI_1_pk.rds"))
+gadm <- sf::st_as_sf(if (inherits(gadm, "PackedSpatVector")) terra::unwrap(gadm) else gadm)
+gadm$k <- key(gadm$NAME_1)
+gadm$region <- reg_tab$region[match(gadm$k, reg_tab$k)]
+if (anyNA(gadm$region)) {
+  msg <- paste("GADM districts without a region in the IHS plots:", paste(gadm$NAME_1[is.na(gadm$region)], collapse = ", "))
+  log_err("district_region", "gadm", msg); stop(msg, call. = FALSE)
+}
+gadm_r <- gadm |> dplyr::group_by(region) |> dplyr::summarise(.groups = "drop") |> sf::st_transform(32736)
+# region of lon/lat points: the region polygon that contains the point (nearest region within 5 km otherwise; farther -> NA, logged)
+region_of <- function(lon, lat, adm2 = NA_character_) {
+  out <- rep(NA_character_, length(lon)); has <- is.finite(lon) & is.finite(lat)
+  if (any(has)) {
+    pt <- sf::st_transform(sf::st_as_sf(data.frame(lon = lon[has], lat = lat[has]), coords = c("lon", "lat"), crs = 4326), 32736)
+    nf <- sf::st_nearest_feature(pt, gadm_r)
+    dist <- as.numeric(sf::st_distance(pt, gadm_r[nf, ], by_element = TRUE))
+    r <- gadm_r$region[nf]; r[dist > 5000] <- NA_character_
+    out[has] <- r
+  }
+  nok <- is.na(out) & !is.na(adm2)
+  if (any(nok)) out[nok] <- reg_tab$region[match(key(adm2[nok]), reg_tab$k)]
+  out
+}
+
+# ---- 2. the seven samples in one long table (in memory only) --------------------------------------------------------------
+m4 <- a |> dplyr::filter(L4)
+mk_ihs <- function(x, label, wcol) x |>
+  dplyr::transmute(series = label, region = tools::toTitleCase(tolower(region)), year = as.integer(wave), lon = lon, lat = lat,
+                   site = paste(source, ea_id), cluster = paste(source, ea_id), tid = NA_character_,
+                   N_rate = N_rate, yield = yield, pfp = pfp, w = .data[[wcol]],
+                   near_ok = wave <= 2019 & geo_level %in% "EA (modified coordinates)" & is.finite(lon) & is.finite(lat))
+ihs  <- mk_ihs(m4 |> dplyr::filter(!panel), S_IHS, "w_cs")
+ihps <- mk_ihs(m4 |> dplyr::filter(panel), S_IHPS, "w_panel")
+stopifnot(!anyNA(ihs$w), !anyNA(ihs$region))
+n_nw <- sum(is.na(ihps$w))
+if (n_nw > 0) {
+  log_err("ihps_weight", "IHPS", paste(n_nw, "IHPS main-sample plots have no panel weight: left out of every IHPS row (weighted medians need it)"))
+  ihps <- ihps |> dplyr::filter(!is.na(w))
+}
+ihps$near_ok <- FALSE
+stopifnot(!anyNA(ihps$region))
+stopifnot(nrow(ihs) + nrow(ihps) + n_nw == nrow(m4), sum(m4$panel) == nrow(ihps) + n_nw)   # every L4 plot is in exactly one IHS series
+
+u <- readRDS(p(cfg$paths$unified)) |>
+  dplyr::filter(crop == cfg$focus_crop, tolower(country) == "malawi", source %in% c("RHoMIS", "carob_survey", "EiA_2022_survey"))
+yr <- function(d) suppressWarnings(as.integer(substr(as.character(d), 1, 4)))
+oth <- u |> dplyr::filter(is.finite(N_fertilizer), N_fertilizer >= nwin[1], N_fertilizer <= nwin[2])
+bad_y <- oth |> dplyr::filter(!(is.finite(yield) & yield > 0))
+for (s_ in unique(bad_y$source)) log_err("yield_not_positive", s_, paste(sum(bad_y$source == s_), "plots in the N window with yield 0 or missing left out (PFP-N geometric mean needs > 0)"))
+oth <- oth |> dplyr::filter(is.finite(yield), yield > 0) |>
+  dplyr::transmute(series = c(RHoMIS = S_RH, carob_survey = S_IF, EiA_2022_survey = S_EIA)[source],
+                   adm2, year = yr(date), lon = longitude, lat = latitude,
+                   site = ifelse(is.finite(longitude), paste(round(longitude, 3), round(latitude, 3)), NA_character_),
+                   N_rate = N_fertilizer, yield = yield, pfp = yield / N_fertilizer)
+oth$region <- region_of(oth$lon, oth$lat, oth$adm2)
+oth$cluster <- dplyr::coalesce(oth$site, paste("nosite", seq_len(nrow(oth)))); oth$tid <- NA_character_; oth$w <- NA_real_
+oth$near_ok <- FALSE; oth <- oth |> dplyr::select(-adm2)
+
+# trials: raw CAROB, same filters, harvest year and trial key as 03e (R5)
+cr <- readr::read_csv(p("pfpn_compiled", "raw", "carob_agronomy", "carob_agronomy_latest-cc.csv"), show_col_types = FALSE, guess_max = 1e5,
+                      col_select = c(dataset_id, trial_id, country, crop, on_farm, planting_date, N_fertilizer, yield, adm2, location, latitude, longitude)) |>
+  dplyr::filter(country == "Malawi", crop == "maize", !is.na(yield), yield > 0, !is.na(N_fertilizer))
+pd  <- as.character(cr$planting_date)
+pyr <- suppressWarnings(as.integer(substr(pd, 1, 4)))
+pmo <- suppressWarnings(ifelse(grepl("^[0-9]{4}-[0-9]{2}", pd), as.integer(substr(pd, 6, 7)), NA_integer_))
+cr$season <- ifelse(!is.na(pmo) & pmo >= cfg$covariates$season_start_month, pyr + 1L, pyr)
+cr$tid <- trial_tid(cr$dataset_id, cr$trial_id, cr$location, cr$latitude, cr$longitude, cr$season)
+ctrl_tid <- unique(cr$tid[cr$N_fertilizer == 0])                    # trials with a zero-N control (as 03e ctrl)
+trw <- cr |> dplyr::filter(N_fertilizer >= nwin[1], N_fertilizer <= nwin[2])
+unk <- trw |> dplyr::filter(!(on_farm %in% c(TRUE, FALSE)))
+if (nrow(unk) > 0) log_err("trial_setting", "carob", paste(nrow(unk), "trial plots in the N window (", dplyr::n_distinct(unk$tid), "trials) have no on-farm / on-station setting: not in Table 1 or the figures"))
+trw <- trw |> dplyr::filter(on_farm %in% c(TRUE, FALSE)) |>
+  dplyr::transmute(series = ifelse(on_farm, S_OF, S_OS), adm2, year = season, lon = longitude, lat = latitude,
+                   site = ifelse(is.finite(longitude), paste(round(longitude, 3), round(latitude, 3)), NA_character_),
+                   N_rate = N_fertilizer, yield = yield, pfp = yield / N_fertilizer, tid = tid)
+trw$region <- region_of(trw$lon, trw$lat, trw$adm2)
+trw$cluster <- trw$tid; trw$w <- NA_real_; trw$near_ok <- FALSE; trw <- trw |> dplyr::select(-adm2)
+nl <- sum(!is.finite(trw$lon)); if (nl > 0) log_err("trial_coordinates", "carob", paste(nl, "on-farm / on-station trial plots in the window have no coordinates: in the national rows, not in the matching"))
+
+d <- dplyr::bind_rows(ihs, ihps, oth, trw)
+d$series <- factor(d$series, SRC_ORDER)
+nr <- d |> dplyr::filter(is.na(region)) |> dplyr::count(series)
+for (i in seq_len(nrow(nr))) log_err("no_region", as.character(nr$series[i]), paste(nr$n[i], "plots have no region (no coordinates within 5 km of a district and no district name): in the national rows only"))
+say("samples: ", paste(SRC_ORDER, as.integer(table(d$series)), sep = " ", collapse = "; "), " plots in the N window  [", el(), " min]")
+
+# ---- 3. which IHS plots are near which source (flags in memory; per region, sites of that region) ---------------------------
+ihs_i <- which(d$series == S_IHS)
+near <- lapply(stats::setNames(NEAR_SRC, NEAR_SRC), function(s_) {
+  flag <- rep(FALSE, nrow(d))
+  for (r_ in REGIONS) {
+    pl_i <- ihs_i[d$near_ok[ihs_i] & d$region[ihs_i] %in% r_]
+    st_i <- which(d$series == s_ & d$region %in% r_ & is.finite(d$lon))
+    if (length(pl_i) == 0 || length(st_i) == 0) next
+    pl <- sf::st_as_sf(d[pl_i, c("lon", "lat")], coords = c("lon", "lat"), crs = 4326)
+    st <- sf::st_as_sf(dplyr::distinct(d[st_i, c("lon", "lat")]), coords = c("lon", "lat"), crs = 4326)
+    flag[pl_i] <- near_sites(pl, st, km)
+  }
+  flag
+})
+d_near <- function(s_) d[near[[s_]], ]
+say("IHS plots near a source (", km, " km): ", paste(NEAR_SRC, vapply(near, sum, integer(1)), sep = " ", collapse = "; "), "  [", el(), " min]")
+
+# ---- 4. helpers: a summary row from a set of plots --------------------------------------------------------------------------
+IHS_SERIES <- c(S_IHS, S_IHPS)
+period_of <- function(x) { y <- x$year[!is.na(x$year)]
+  if (length(y) == 0) return("year not recorded"); r <- range(y)
+  paste0(if (r[1] == r[2]) r[1] else paste0(r[1], "-", r[2]), if (anyNA(x$year)) paste0(" (", sum(is.na(x$year)), " plots without year)") else "") }
+boot3 <- function(dat, v, weighted, stat = "median") boot_median_ci(dat[[v]], dat$cluster, B = B, seed = cfg$seed, w = if (weighted) dat$w else NULL, stat = stat)
+summ_row <- function(dat, label, region, period = period_of(dat), is_trial = FALSE) {
+  wt <- all(dat$series %in% IHS_SERIES)
+  out <- tibble::tibble(source = label, region = region, period = period, plots = nrow(dat),
+                        sites = dplyr::n_distinct(dat$site[!is.na(dat$site)]),
+                        trials = if (is_trial) dplyr::n_distinct(dat$tid) else NA_integer_,
+                        trials_with_zeroN = if (is_trial) dplyr::n_distinct(dat$tid[dat$tid %in% ctrl_tid]) else NA_integer_)
+  for (v in names(VARS)) {
+    r <- boot3(dat, v, wt)
+    out[[paste0(v, "_median")]] <- r[[1]]; out[[paste0(v, "_low")]] <- r[["low"]]; out[[paste0(v, "_high")]] <- r[["high"]]
+  }
+  out
+}
+cols_first <- c("source", "region", "period", "plots", "sites", "trials", "trials_with_zeroN")
+
+# ---- 5. T1 national and by region ----------------------------------------------------------------------------------------------
+say("T1 ...")
+t1n <- purrr::map(SRC_ORDER, function(s_) { x <- d |> dplyr::filter(series == s_)
+  if (nrow(x) == 0) return(NULL); summ_row(x, s_, "Malawi", is_trial = s_ %in% c(S_OF, S_OS)) }) |> dplyr::bind_rows()
+tab(t1n |> dplyr::select(-region), "T1_sources_national")
+t1r <- purrr::map(REGIONS, function(r_) purrr::map(SRC_ORDER, function(s_) {
+  x <- d |> dplyr::filter(series == s_, region %in% r_)
+  if (nrow(x) == 0) return(NULL)                                       # absent source: no rows
+  rows <- list(summ_row(x, s_, r_, is_trial = s_ %in% c(S_OF, S_OS)))
+  if (s_ %in% NEAR_SRC) { y <- d_near(s_) |> dplyr::filter(region %in% r_)
+    if (nrow(y) > 0) rows[[2]] <- summ_row(y, near_lab(s_), r_) }
+  dplyr::bind_rows(rows) }) |> dplyr::bind_rows()) |> dplyr::bind_rows()
+tab(t1r, "T1_sources_region")
+say("T1 done: ", nrow(t1n), " national rows, ", nrow(t1r), " regional rows  [", el(), " min]")
+
+# ---- 6. M1 counts of what is near what -----------------------------------------------------------------------------------------
+m1 <- purrr::map(NEAR_SRC, function(s_) {
+  yy <- d_near(s_)
+  src <- d |> dplyr::filter(series == s_) |> dplyr::summarise(source_plots = dplyr::n(), source_sites = dplyr::n_distinct(site[!is.na(site)]), .by = region)
+  nn <- yy |> dplyr::summarise(ihs_plots_near = dplyr::n(), ihs_eas_near = dplyr::n_distinct(site), .by = c(region, year))
+  all_w <- tidyr::expand_grid(region = REGIONS, year = c(2010L, 2013L, 2016L, 2019L)) |>
+    dplyr::left_join(nn, by = c("region", "year"), relationship = "one-to-one") |>
+    dplyr::left_join(src, by = "region", relationship = "many-to-one")
+  all_w |> dplyr::mutate(source = s_, ihs_plots_near = dplyr::coalesce(ihs_plots_near, 0L), ihs_eas_near = dplyr::coalesce(ihs_eas_near, 0L),
+                         source_plots = dplyr::coalesce(source_plots, 0L), source_sites = dplyr::coalesce(source_sites, 0L))
+}) |> dplyr::bind_rows() |>
+  dplyr::mutate(ihs_plots_eligible = vapply(seq_len(dplyr::n()), function(i) sum(d$series == S_IHS & d$near_ok & d$region %in% region[i] & d$year == year[i]), integer(1))) |>
+  dplyr::select(source, region, wave = year, source_plots, source_sites, ihs_plots_eligible, ihs_plots_near, ihs_eas_near)
+tab(m1, "M1_matched_counts")
+
+# ---- 7. F1b dumbbells (national pooling) -----------------------------------------------------------------------------------------
+say("F1b ...")
+f1b <- purrr::map(FIG_SRC, function(s_) {
+  x <- d |> dplyr::filter(series == s_); y <- d_near(s_)
+  if (nrow(x) == 0) return(NULL)
+  purrr::map(names(VARS), function(v) {
+    a_ <- boot3(x, v, FALSE); b_ <- if (nrow(y) > 0) boot3(y, v, TRUE) else c(NA_real_, NA_real_, NA_real_)
+    tibble::tibble(source = s_, variable = v, source_plots = nrow(x), source_median = a_[[1]], source_low = a_[["low"]], source_high = a_[["high"]],
+                   ihs_near_plots = nrow(y), ihs_near_median = b_[[1]], ihs_near_low = b_[[2]], ihs_near_high = b_[[3]])
+  }) |> dplyr::bind_rows() }) |> dplyr::bind_rows()
+tab(f1b, "F1b_dumbbells")
+
+# ---- 8. F3 by harvest year: geometric mean with CI --------------------------------------------------------------------------------
+say("F3 ...")
+PANELS <- c("Malawi", REGIONS)
+in_panel <- function(x, r_) if (r_ == "Malawi") x else x |> dplyr::filter(region %in% r_)
+gm_rows <- function(dat, panel, series, year_lab, mid_year, weighted) {
+  purrr::map(names(VARS), function(v) { r <- boot3(dat, v, weighted, "gmean")
+    tibble::tibble(region = panel, variable = v, series = series, year = year_lab, mid_year = mid_year, plots = nrow(dat),
+                   clusters = dplyr::n_distinct(dat$cluster), gmean = r[[1]], low = r[["low"]], high = r[["high"]]) }) |> dplyr::bind_rows()
+}
+f3 <- list(); dropped <- list(); k <- 0
+present <- function(s_, panel) nrow(in_panel(d |> dplyr::filter(series == s_), panel)) > 0
+for (panel in PANELS) {
+  # IHS all and IHS near each source present in the panel: one point per wave
+  ser <- list(list(S_IHS, "IHS all", in_panel(d |> dplyr::filter(series == S_IHS), panel)))
+  if (panel == "Malawi") ser <- c(ser, list(list(S_IHPS, "IHPS", d |> dplyr::filter(series == S_IHPS))))
+  for (s_ in FIG_SRC) if (present(s_, panel)) ser <- c(ser, list(list(s_, paste("IHS near", s_), in_panel(d_near(s_), panel))))
+  for (sx in ser) { x <- sx[[3]]
+    for (w_ in sort(unique(x$year))) { k <- k + 1; f3[[k]] <- gm_rows(x |> dplyr::filter(year == w_), panel, sx[[2]], as.character(w_), w_, TRUE) } }
+  # EiA: one year; trials: yearly or pooled bins (>= min_n trials), undated trials not drawn
+  x <- in_panel(d |> dplyr::filter(series == S_EIA), panel)
+  for (w_ in sort(unique(x$year))) { k <- k + 1; f3[[k]] <- gm_rows(x |> dplyr::filter(year == w_), panel, S_EIA, as.character(w_), w_, FALSE) }
+  for (s_ in c(S_OF, S_OS)) {
+    x <- in_panel(d |> dplyr::filter(series == s_), panel); if (nrow(x) == 0) next
+    x$bin <- trial_year_bins(x$year, x$tid, min_n = min_n, width = width)
+    ntr <- tapply(x$tid[!is.na(x$bin)], x$bin[!is.na(x$bin)], function(z) length(unique(z)))
+    und <- x |> dplyr::filter(is.na(bin))
+    dropped[[length(dropped) + 1]] <- tibble::tibble(region = panel, series = s_, bin = c(names(ntr), "undated"),
+      trials = c(as.integer(ntr), dplyr::n_distinct(und$tid)), plots = c(as.integer(table(x$bin[!is.na(x$bin)])[names(ntr)]), nrow(und)),
+      drawn = c(as.integer(ntr) >= min_n, FALSE))
+    for (b_ in names(ntr)[ntr >= min_n]) {
+      yy <- x |> dplyr::filter(bin %in% b_); mid <- mean(as.numeric(strsplit(b_, "-")[[1]]))
+      k <- k + 1; f3[[k]] <- gm_rows(yy, panel, s_, b_, mid, FALSE) }
+  }
+  say("F3 panel ", panel, " done  [", el(), " min]")
+}
+f3 <- dplyr::bind_rows(f3) |> dplyr::mutate(region = factor(region, PANELS)) |> dplyr::arrange(region, variable, series, mid_year) |> dplyr::mutate(region = as.character(region))
+tab(f3, "F3_by_year")
+f3d <- dplyr::bind_rows(dropped) |> dplyr::arrange(region, series, bin)
+tab(f3d, "F3_trial_bins_dropped")
+for (i in which(!f3d$drawn & f3d$bin != "undated")) log_err("trial_year_bin", paste(f3d$region[i], f3d$series[i], f3d$bin[i]), paste("bin with", f3d$trials[i], "trials (< trial_year_min_n) not drawn in Fig 3"))
+nund <- f3d |> dplyr::filter(bin == "undated", region == "Malawi", trials > 0)
+for (i in seq_len(nrow(nund))) log_err("trial_year", nund$series[i], paste(nund$trials[i], "trials (", nund$plots[i], "plots) have no planting date: not drawn in Fig 3 (in Table 1 and Fig 1b)"))
+
+# ---- 9. F7b curves: PFP-N against N rate, median and IQR -----------------------------------------------------------------------------
+say("F7b ...")
+gr <- seq(rv$n_line_grid[1], rv$n_line_grid[2], by = rv$n_line_grid[3])
+win <- function(x, centres) purrr::map(centres, function(c0) { z <- x$pfp[is.finite(x$pfp) & abs(x$N_rate / c0 - 1) <= rv$n_window_rel]
+  tibble::tibble(N_mid = c0, n = length(z), median = if (length(z)) stats::median(z) else NA_real_,
+                 q25 = if (length(z)) unname(stats::quantile(z, .25)) else NA_real_, q75 = if (length(z)) unname(stats::quantile(z, .75)) else NA_real_) }) |> dplyr::bind_rows()
+# tested rates of the trials (rounded to kg N/ha) with at least min_trial_obs_per_rate plots, per panel; EiA is read in windows at the pooled trial rates
+tested <- function(x) { z <- x |> dplyr::mutate(N_mid = round(N_rate)) |>
+    dplyr::summarise(n = dplyr::n(), median = stats::median(pfp), q25 = unname(stats::quantile(pfp, .25)), q75 = unname(stats::quantile(pfp, .75)), .by = N_mid)
+  dplyr::arrange(z, N_mid) }
+trial_all <- d |> dplyr::filter(series %in% c(S_OF, S_OS))
+trial_rates <- sort(unique(tested(trial_all) |> dplyr::filter(n >= cfg$revision$min_trial_obs_per_rate) |> dplyr::pull(N_mid)))
+f7 <- list()
+for (panel in PANELS) {
+  add <- function(series, kind, tbl) f7[[length(f7) + 1]] <<- dplyr::mutate(tbl, region = panel, series = series, kind = kind, .before = 1)
+  add("IHS all", "line", win(in_panel(d |> dplyr::filter(series == S_IHS), panel), gr))
+  for (s_ in FIG_SRC) if (present(s_, panel)) {
+    add(paste("IHS near", s_), "line", win(in_panel(d_near(s_), panel), gr))
+    x <- in_panel(d |> dplyr::filter(series == s_), panel)
+    if (s_ == S_EIA) add(s_, "point (window at tested rate)", win(x, trial_rates))
+    else add(s_, "point (tested rate)", tested(x) |> dplyr::filter(n >= cfg$revision$min_trial_obs_per_rate))
+  }
+}
+f7 <- dplyr::bind_rows(f7) |> dplyr::mutate(drawn = n >= rv$min_plots_window | grepl("tested rate\\)$", kind) & n >= cfg$revision$min_trial_obs_per_rate)
+tab(f7 |> dplyr::select(region, series, kind, N_mid, n, median, q25, q75, drawn), "F7b_curves")
+
+# ---- 10. printouts for the run log ------------------------------------------------------------------------------------------------------
+say("F3 rows per region x series: ", paste(utils::capture.output(print(as.data.frame(table(f3$region, f3$series)) |> dplyr::filter(Freq > 0), row.names = FALSE)), collapse = " | "))
+say("F7b drawn rows per region x series: ", paste(utils::capture.output(print(as.data.frame(table(f7$region[f7$drawn], f7$series[f7$drawn])) |> dplyr::filter(Freq > 0), row.names = FALSE)), collapse = " | "))
+say("03m done in ", el(), " min")
+# ------------------------------- END OF SCRIPT --------------------------------

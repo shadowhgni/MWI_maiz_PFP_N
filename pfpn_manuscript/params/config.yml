@@ -57,6 +57,7 @@ trial_year_bin_width: 3             # years with fewer trials are pooled in wind
 fig8_trial_trend: true             # Fig 8: draw a linear trend (bootstrap band) per trial setting; false = points only
 fig8_y_min: -2                      # Fig 8 y-axis lower limit, slightly below 0 so that trials with AE near 0 show whole
 fig8_y_max: 80                      # Fig 8 y-axis upper limit (kg/kg); trial points above it are not dropped, only cut off, and are counted in R5_trial_ae_summary.csv
+match_radius_km: 20               # 03m: an IHS plot is "near" a source if its EA lies within this distance of one of the source's sites (design D5)
 
 # Checks asked in the owner's review comments of 2026-12-13 (03e_revision_checks.R)
 revision:

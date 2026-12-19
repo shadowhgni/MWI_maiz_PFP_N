@@ -111,3 +111,47 @@ test_that("trial_trend recovers the slope of a noiseless line and brackets it", 
   expect_equal(range(tt$grid$year), c(1995, 2020))
   expect_true(all(tt$grid$lo <= tt$grid$fit & tt$grid$fit <= tt$grid$hi))
 })
+
+# ---- Task 6: sources in the same places (03m) ---------------------------------
+site_toy <- sf::st_as_sf(data.frame(x = 33.8, y = -13.9), coords = c("x", "y"), crs = 4326)
+ihs_toy  <- sf::st_as_sf(data.frame(x = c(33.8, 34.1), y = c(-14.05, -13.9), region = c("Central", "Central")),
+                         coords = c("x", "y"), crs = 4326)
+sites_toy <- site_toy
+
+test_that("near_sites uses metres, not degrees", {
+  expect_equal(near_sites(ihs_toy, site_toy, 20), c(TRUE, FALSE))   # about 17 km and 32 km
+  expect_equal(near_sites(ihs_toy, site_toy, 40), c(TRUE, TRUE))
+})
+
+test_that("an absent source gives zero rows, not an error", {
+  expect_equal(nrow(matched_rows(plots = ihs_toy, sites = sites_toy[0, ], km = 20)), 0L)
+  expect_equal(near_sites(ihs_toy, sites_toy[0, ], 20), c(FALSE, FALSE))
+  expect_equal(nrow(matched_rows(plots = ihs_toy, sites = sites_toy, km = 20)), 1L)
+})
+
+test_that("boot_median_ci: median inside its CI, cluster resampling widens it, seed repeats", {
+  set.seed(1); x <- stats::rlnorm(400, 3, 0.5); cl <- rep(1:40, each = 10)
+  a <- boot_median_ci(x, cl, B = 300, seed = 7); b <- boot_median_ci(x, cl, B = 300, seed = 7)
+  expect_equal(a, b)
+  expect_equal(unname(a[["median"]]), stats::median(x))
+  expect_true(a[["low"]] <= a[["median"]] && a[["median"]] <= a[["high"]])
+  expect_equal(names(a), c("median", "low", "high"))
+  # a clustered sample (all plots of a cluster equal) has a wider CI than the same values drawn independently
+  xc <- rep(stats::rlnorm(40, 3, 0.5), each = 10)
+  w_cl <- boot_median_ci(xc, cl, B = 300, seed = 3); w_ind <- boot_median_ci(xc, seq_along(xc), B = 300, seed = 3)
+  expect_true((w_cl[["high"]] - w_cl[["low"]]) > (w_ind[["high"]] - w_ind[["low"]]))
+})
+
+test_that("boot_median_ci handles weights, the geometric mean, a single cluster and empty input", {
+  expect_equal(unname(boot_median_ci(c(1, 2, 10), 1:3, B = 50, seed = 1, w = c(1, 1, 5))[["median"]]), 10)
+  g <- boot_median_ci(c(1, 100), 1:2, B = 50, seed = 1, stat = "gmean")
+  expect_equal(names(g)[1], "gmean"); expect_equal(unname(g[["gmean"]]), 10)
+  one <- boot_median_ci(c(1, 2, 3), c(1, 1, 1), B = 50, seed = 1)
+  expect_true(is.na(one[["low"]]) && is.na(one[["high"]]) && one[["median"]] == 2)   # one cluster: no CI
+  expect_true(all(is.na(boot_median_ci(numeric(0), numeric(0), B = 10, seed = 1))))
+})
+
+test_that("trial_tid gives the 03e trial key", {
+  k <- trial_tid("d1", c("t1", NA, NA), c("loc", "locB", NA), c(-13, -13, -13.0004), c(34, 34, 34), c(2010L, 2011L, NA))
+  expect_equal(k, c("d1 t1 2010", "d1 locB 2011", "d1 -13 34 NA"))
+})

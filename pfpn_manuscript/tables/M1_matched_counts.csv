@@ -1,0 +1,61 @@
+source,region,wave,source_plots,source_sites,ihs_plots_eligible,ihs_plots_near,ihs_eas_near
+RHoMIS,North,2010,0,0,501,0,0
+RHoMIS,North,2013,0,0,324,0,0
+RHoMIS,North,2016,0,0,363,0,0
+RHoMIS,North,2019,0,0,275,0,0
+RHoMIS,Central,2010,22,4,1497,221,31
+RHoMIS,Central,2013,22,4,494,147,36
+RHoMIS,Central,2016,22,4,931,161,49
+RHoMIS,Central,2019,22,4,787,97,42
+RHoMIS,South,2010,2,1,820,27,10
+RHoMIS,South,2013,2,1,347,29,8
+RHoMIS,South,2016,2,1,605,19,9
+RHoMIS,South,2019,2,1,317,21,8
+IFPRI survey (CAROB),North,2010,1,1,501,31,11
+IFPRI survey (CAROB),North,2013,1,1,324,30,10
+IFPRI survey (CAROB),North,2016,1,1,363,56,23
+IFPRI survey (CAROB),North,2019,1,1,275,23,12
+IFPRI survey (CAROB),Central,2010,7,4,1497,102,22
+IFPRI survey (CAROB),Central,2013,7,4,494,89,19
+IFPRI survey (CAROB),Central,2016,7,4,931,133,29
+IFPRI survey (CAROB),Central,2019,7,4,787,93,27
+IFPRI survey (CAROB),South,2010,11,7,820,178,47
+IFPRI survey (CAROB),South,2013,11,7,347,77,24
+IFPRI survey (CAROB),South,2016,11,7,605,135,53
+IFPRI survey (CAROB),South,2019,11,7,317,53,30
+EiA crop cuts,North,2010,0,0,501,0,0
+EiA crop cuts,North,2013,0,0,324,0,0
+EiA crop cuts,North,2016,0,0,363,0,0
+EiA crop cuts,North,2019,0,0,275,0,0
+EiA crop cuts,Central,2010,127,35,1497,249,33
+EiA crop cuts,Central,2013,127,35,494,136,35
+EiA crop cuts,Central,2016,127,35,931,119,44
+EiA crop cuts,Central,2019,127,35,787,102,42
+EiA crop cuts,South,2010,0,0,820,0,0
+EiA crop cuts,South,2013,0,0,347,0,0
+EiA crop cuts,South,2016,0,0,605,0,0
+EiA crop cuts,South,2019,0,0,317,0,0
+On-farm trials,North,2010,342,50,501,73,17
+On-farm trials,North,2013,342,50,324,40,13
+On-farm trials,North,2016,342,50,363,89,32
+On-farm trials,North,2019,342,50,275,40,18
+On-farm trials,Central,2010,2000,84,1497,948,124
+On-farm trials,Central,2013,2000,84,494,371,70
+On-farm trials,Central,2016,2000,84,931,631,155
+On-farm trials,Central,2019,2000,84,787,498,149
+On-farm trials,South,2010,1578,68,820,505,116
+On-farm trials,South,2013,1578,68,347,274,62
+On-farm trials,South,2016,1578,68,605,359,135
+On-farm trials,South,2019,1578,68,317,171,79
+On-station trials,North,2010,0,0,501,0,0
+On-station trials,North,2013,0,0,324,0,0
+On-station trials,North,2016,0,0,363,0,0
+On-station trials,North,2019,0,0,275,0,0
+On-station trials,Central,2010,60,3,1497,169,29
+On-station trials,Central,2013,60,3,494,178,40
+On-station trials,Central,2016,60,3,931,167,48
+On-station trials,Central,2019,60,3,787,91,42
+On-station trials,South,2010,110,2,820,74,17
+On-station trials,South,2013,110,2,347,39,10
+On-station trials,South,2016,110,2,605,53,15
+On-station trials,South,2019,110,2,317,41,11

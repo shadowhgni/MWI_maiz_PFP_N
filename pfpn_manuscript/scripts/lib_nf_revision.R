@@ -10,13 +10,14 @@
 #     smd(x, treat, w), pooled_sd, smd_band, expand_cov   standardised mean difference helpers (03l).
 #     trial_year_bins(year, trial_id, min_n, width)  year labels for the trial AE series (Fig 8).
 #     trial_trend(year, ae, B)  linear trend of trial AE on harvest year with bootstrap band (Fig 8).
+#     near_sites, matched_rows, boot_median_ci, wmedian, trial_tid   sources in the same places, 20 km matching, cluster bootstrap (03m).
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing
 # Writes  nothing
 # Run     not run on its own: source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))
 #         Tests: Rscript -e "testthat::test_file('pfpn_manuscript/tests/testthat/test_lib_nf_revision.R')"
-# Needs   base R only for the seed and smd helpers (testthat for the tests); the ae_* helpers call dplyr, MatchIt,
+# Needs   base R only for the seed and smd helpers (testthat for the tests); near_sites() calls sf, trial_tid() dplyr; the ae_* helpers call dplyr, MatchIt,
 #         WeightIt and fixest with package prefixes. No rm(): scripts source this file.
 # ==============================================================================
 
@@ -192,5 +193,40 @@ trial_trend <- function(year, ae, B = 1000, n_grid = 40) {
   list(slope = unname(f0[1]), slope_low = q(1, .025), slope_high = q(1, .975), n = length(year),
        grid = data.frame(year = grid, fit = f0[-1], lo = vapply(2:(n_grid + 1), q, numeric(1), pr = .025),
                          hi = vapply(2:(n_grid + 1), q, numeric(1), pr = .975)))
+}
+# ---- Task 6 (03m): sources in the same places ---------------------------------------------------------------------
+# near_sites(): TRUE for each plot within `km` of at least one site. Both inputs are sf points (any CRS); distances are
+# computed in metres in EPSG:32736 (UTM 36S, central Malawi), never in degrees. No sites -> all FALSE.
+near_sites <- function(plots_sf, sites_sf, km) {
+  if (nrow(plots_sf) == 0) return(logical(0))
+  if (nrow(sites_sf) == 0) return(rep(FALSE, nrow(plots_sf)))
+  pu <- sf::st_transform(sf::st_geometry(plots_sf), 32736); su <- sf::st_transform(sf::st_geometry(sites_sf), 32736)
+  lengths(sf::st_is_within_distance(pu, su, dist = km * 1000)) > 0
+}
+# matched_rows(): the plots (rows of the sf table) within `km` of at least one site; zero rows if there is no site.
+matched_rows <- function(plots, sites, km) plots[near_sites(plots, sites, km), ]
+# Weighted median: smallest value whose cumulative weight reaches half of the total.
+wmedian <- function(x, w) { o <- order(x); x <- x[o]; cw <- cumsum(w[o]) / sum(w); x[which(cw >= 0.5)[1]] }
+# boot_median_ci(): estimate and 95% percentile CI of a median (stat = "median") or geometric mean (stat = "gmean",
+# values > 0 only), optionally weighted (w), by a cluster bootstrap: clusters are resampled with replacement, all their
+# plots kept. Returns c(median, low, high) (first name is "gmean" for stat = "gmean"). With fewer than two clusters the
+# CI is NA (nothing to resample). set.seed(seed) is called inside, so the same call gives the same CI.
+boot_median_ci <- function(x, cluster, B = 1000, seed = 1, w = NULL, stat = c("median", "gmean")) {
+  stat <- match.arg(stat); nm <- c(if (stat == "median") "median" else "gmean", "low", "high")
+  if (is.null(w)) w <- rep(1, length(x))
+  ok <- is.finite(x) & is.finite(w) & w > 0 & (stat == "median" | x > 0)
+  x <- x[ok]; w <- w[ok]; cluster <- cluster[ok]
+  if (length(x) == 0) return(stats::setNames(rep(NA_real_, 3), nm))
+  est <- function(xx, ww) if (stat == "gmean") exp(sum(ww * log(xx)) / sum(ww)) else if (all(ww == ww[1])) stats::median(xx) else wmedian(xx, ww)
+  e0 <- est(x, w)
+  cl <- split(seq_along(x), cluster)
+  if (length(cl) < 2) return(stats::setNames(c(e0, NA_real_, NA_real_), nm))
+  set.seed(seed)
+  bs <- vapply(seq_len(B), function(b) { i <- unlist(cl[sample.int(length(cl), replace = TRUE)], use.names = FALSE); est(x[i], w[i]) }, numeric(1))
+  stats::setNames(c(e0, unname(stats::quantile(bs, c(.025, .975)))), nm)
+}
+# Trial key shared with 03e (R5): data set x (trial_id, else location, else rounded coordinates) x harvest year.
+trial_tid <- function(dataset_id, trial_id, location, lat, lon, season) {
+  paste(dataset_id, dplyr::coalesce(trial_id, location, paste(round(lat, 3), round(lon, 3))), season)
 }
 # ------------------------------- END OF SCRIPT --------------------------------
