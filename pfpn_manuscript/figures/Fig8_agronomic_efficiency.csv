@@ -1,24 +1,233 @@
-source,series,year,estimate,ci_low,ci_high,trials,bin
-Surveys (IHS),Regression,2010,7.325760508910902,6.388329614392819,8.263191403428985,NA,NA
-Surveys (IHS),Regression,2013,7.623354797354861,6.369942896070396,8.876766698639326,NA,NA
-Surveys (IHS),Regression,2016,8.112863737833552,7.126833771949284,9.09889370371782,NA,NA
-Surveys (IHS),Regression,2019,9.42298189473162,8.23854456539436,10.607419224068876,NA,NA
-Surveys (IHS),Regression,2024,10.375393429349296,9.258259286258642,11.49252757243995,NA,NA
-Surveys (IHS),Propensity-score matching,2010,8.043046855783354,7.0524508771369865,9.033642834429722,NA,NA
-Surveys (IHS),Propensity-score matching,2013,8.280600938968071,6.949801459015041,9.6114004189211,NA,NA
-Surveys (IHS),Propensity-score matching,2016,8.542579985680606,7.453748270751624,9.631411700609586,NA,NA
-Surveys (IHS),Propensity-score matching,2019,10.342855588232434,9.114338026705637,11.571373149759232,NA,NA
-Surveys (IHS),Propensity-score matching,2024,10.940461043730398,9.728460694071684,12.152461393389112,NA,NA
-Surveys (IHS),Entropy balancing,2010,7.307165474353522,6.403706269116362,8.210624679590683,NA,NA
-Surveys (IHS),Entropy balancing,2013,6.953205401938048,5.680832956287597,8.225577847588498,NA,NA
-Surveys (IHS),Entropy balancing,2016,8.206635401155236,7.23775164911335,9.175519153197122,NA,NA
-Surveys (IHS),Entropy balancing,2019,10.049221644987774,8.878812625522741,11.219630664452808,NA,NA
-Surveys (IHS),Entropy balancing,2024,10.614914612179026,9.46614626826916,11.763682956088893,NA,NA
-Surveys (IHS),Production function,2010,9.584136764564104,7.954691801619674,11.230905593956347,NA,NA
-Surveys (IHS),Production function,2013,9.06574988852154,6.54862475627277,11.734184044255388,NA,NA
-Surveys (IHS),Production function,2016,9.940025849585744,8.3714908455956,11.727263359123397,NA,NA
-Surveys (IHS),Production function,2019,10.308126939299182,8.410986743361153,11.718463690036971,NA,NA
-Surveys (IHS),Production function,2024,10.24220026118941,8.552795370016227,11.816941339786863,NA,NA
-Trials,On-farm trials,2010,5.6514999999999995,3.734,7.896,26,2010
-Trials,On-farm trials,2016,29.65,17.466666666666665,35.46666666666667,25,2016
-Trials,On-farm trials,2020,47.36231884057971,43.48550724637681,54.380434782608695,59,2020
+element,series,year,value,ci_low,ci_high,n_plots,above_y_max
+survey estimate and 95% CI,Regression,2010,7.325760508910902,6.388329614392819,8.263191403428985,NA,NA
+survey estimate and 95% CI,Regression,2013,7.623354797354861,6.369942896070396,8.876766698639326,NA,NA
+survey estimate and 95% CI,Regression,2016,8.112863737833552,7.126833771949284,9.09889370371782,NA,NA
+survey estimate and 95% CI,Regression,2019,9.42298189473162,8.23854456539436,10.607419224068876,NA,NA
+survey estimate and 95% CI,Regression,2024,10.375393429349296,9.258259286258642,11.49252757243995,NA,NA
+survey estimate and 95% CI,Propensity-score matching,2010,8.043046855783354,7.0524508771369865,9.033642834429722,NA,NA
+survey estimate and 95% CI,Propensity-score matching,2013,8.280600938968071,6.949801459015041,9.6114004189211,NA,NA
+survey estimate and 95% CI,Propensity-score matching,2016,8.542579985680606,7.453748270751624,9.631411700609586,NA,NA
+survey estimate and 95% CI,Propensity-score matching,2019,10.342855588232434,9.114338026705637,11.571373149759232,NA,NA
+survey estimate and 95% CI,Propensity-score matching,2024,10.940461043730398,9.728460694071684,12.152461393389112,NA,NA
+survey estimate and 95% CI,Entropy balancing,2010,7.307165474353522,6.403706269116362,8.210624679590683,NA,NA
+survey estimate and 95% CI,Entropy balancing,2013,6.953205401938048,5.680832956287597,8.225577847588498,NA,NA
+survey estimate and 95% CI,Entropy balancing,2016,8.206635401155236,7.23775164911335,9.175519153197122,NA,NA
+survey estimate and 95% CI,Entropy balancing,2019,10.049221644987774,8.878812625522741,11.219630664452808,NA,NA
+survey estimate and 95% CI,Entropy balancing,2024,10.614914612179026,9.46614626826916,11.763682956088893,NA,NA
+survey estimate and 95% CI,Production function,2010,9.584136764564104,7.954691801619674,11.230905593956347,NA,NA
+survey estimate and 95% CI,Production function,2013,9.06574988852154,6.54862475627277,11.734184044255388,NA,NA
+survey estimate and 95% CI,Production function,2016,9.940025849585744,8.3714908455956,11.727263359123397,NA,NA
+survey estimate and 95% CI,Production function,2019,10.308126939299182,8.410986743361153,11.718463690036971,NA,NA
+survey estimate and 95% CI,Production function,2024,10.24220026118941,8.552795370016227,11.816941339786863,NA,NA
+trial point (one trial),On-farm trials,1996,10.455486542443063,NA,NA,2,FALSE
+trial point (one trial),On-farm trials,2002,58,NA,NA,2,FALSE
+trial point (one trial),On-farm trials,2003,56,NA,NA,2,FALSE
+trial point (one trial),On-farm trials,2004,105,NA,NA,2,TRUE
+trial point (one trial),On-farm trials,2005,94,NA,NA,2,TRUE
+trial point (one trial),On-farm trials,2008,20.268115942028984,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2009,30.030797101449274,NA,NA,10,FALSE
+trial point (one trial),On-farm trials,2010,29.53442028985507,NA,NA,10,FALSE
+trial point (one trial),On-farm trials,2010,41.76690821256038,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2010,10.808,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,10.4525,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,5.457999999999999,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,7.896,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,5.507999999999999,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,5.795,NA,NA,4,FALSE
+trial point (one trial),On-farm trials,2010,6.545999999999999,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,-0.32200000000000045,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,-1.32,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,1.435999999999999,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,4.395999999999999,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,4.574,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,2.894000000000001,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,6.071999999999998,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,-2.584000000000001,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,3.87,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,8.822000000000001,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,0.23199999999999815,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,2.59,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,2.5579999999999994,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,11.104,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,6.214000000000001,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,23.85,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2010,9.412,NA,NA,5,FALSE
+trial point (one trial),On-farm trials,2011,44.13526570048309,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2012,39.77536231884058,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2016,17.466666666666665,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,12.55,NA,NA,6,FALSE
+trial point (one trial),On-farm trials,2016,30.533333333333335,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,32.66666666666667,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,11.5625,NA,NA,21,FALSE
+trial point (one trial),On-farm trials,2016,40.8,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,45.5,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,53.56666666666666,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,29.06666666666667,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,51.56666666666667,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,42.05,NA,NA,14,FALSE
+trial point (one trial),On-farm trials,2016,23,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,30.9,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,12.266666666666667,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,5.35,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,29.65,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,6.35,NA,NA,6,FALSE
+trial point (one trial),On-farm trials,2016,43.25,NA,NA,14,FALSE
+trial point (one trial),On-farm trials,2016,28.3,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,57.13333333333333,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,35.46666666666667,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,12.233333333333334,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,11.016666666666666,NA,NA,14,FALSE
+trial point (one trial),On-farm trials,2016,32.6,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2016,27.866666666666664,NA,NA,7,FALSE
+trial point (one trial),On-farm trials,2020,36.471014492753625,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,38.92753623188406,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,67.19565217391305,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,52.26086956521739,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,50.108695652173914,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,45.45289855072464,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,73.69927536231884,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,44.44927536231884,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,59.52173913043478,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,64.88768115942028,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,43.65579710144928,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,61.80797101449275,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,35.1268115942029,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,37.23550724637681,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,33.427536231884055,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,33.90942028985508,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,33.39492753623188,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,40.11594202898551,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,50.88768115942029,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2020,65.56159420289855,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2020,54.380434782608695,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2020,27.304347826086957,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2020,63.34057971014493,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2020,26.89855072463768,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2020,36.13768115942029,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,44.38405797101449,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,41.36231884057971,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,25.46376811594203,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,33.42028985507247,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,39.09782608695652,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,22.35869565217391,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2020,52.79347826086956,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2020,54.71376811594203,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2020,68.1086956521739,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,53.69565217391305,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,61.73913043478261,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,75.58695652173913,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,88.76811594202898,NA,NA,18,TRUE
+trial point (one trial),On-farm trials,2020,42.69565217391305,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2020,58.11594202898551,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,67.28985507246377,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,62.61594202898551,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,44.65217391304349,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,74.10144927536231,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,63.32608695652174,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,43.15217391304348,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2020,35.44927536231884,NA,NA,15,FALSE
+trial point (one trial),On-farm trials,2020,59.81159420289855,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,43.48550724637681,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,42.630434782608695,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,47.36231884057971,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,45.92028985507247,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,35,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,79.41304347826087,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,58.97826086956522,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,51.528985507246375,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,66.28985507246378,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,59.960144927536234,NA,NA,18,FALSE
+trial point (one trial),On-farm trials,2020,38.12836438923396,NA,NA,15,FALSE
+trial point (one trial),On-station trials,1994,39.630434782608695,NA,NA,6,FALSE
+trial point (one trial),On-station trials,1995,6.249999999999998,NA,NA,6,FALSE
+trial point (one trial),On-station trials,1996,4.010869565217391,NA,NA,6,FALSE
+trial point (one trial),On-station trials,1997,41.22010869565218,NA,NA,6,FALSE
+trial point (one trial),On-station trials,1998,17.67119565217391,NA,NA,6,FALSE
+trial point (one trial),On-station trials,1999,41.97826086956522,NA,NA,6,FALSE
+trial point (one trial),On-station trials,2000,35.016304347826086,NA,NA,6,FALSE
+trial point (one trial),On-station trials,2001,8.664855072463766,NA,NA,6,FALSE
+trial point (one trial),On-station trials,2002,29.350543478260875,NA,NA,6,FALSE
+trial point (one trial),On-station trials,2003,-0.05978260869565222,NA,NA,6,FALSE
+trial point (one trial),On-station trials,2004,-3.5289855072463756,NA,NA,6,FALSE
+trial point (one trial),On-station trials,2005,21.028985507246375,NA,NA,6,FALSE
+trial point (one trial),On-station trials,2006,25.790760869565215,NA,NA,6,FALSE
+trial linear trend and 95% band,On-farm trials,1996,-4.39150691145187,-33.01718956956049,20.756421074177016,NA,NA
+trial linear trend and 95% band,On-farm trials,1996.6153846153843,-3.125341568483236,-30.91887348415337,21.27630231914343,NA,NA
+trial linear trend and 95% band,On-farm trials,1997.2307692307693,-1.8591762255146025,-28.82055739874536,21.79618356411007,NA,NA
+trial linear trend and 95% band,On-farm trials,1997.8461538461536,-0.5930108825459683,-26.72224131333912,22.316064809076487,NA,NA
+trial linear trend and 95% band,On-farm trials,1998.4615384615383,0.6731544604235751,-24.62392522793111,22.83604030790582,NA,NA
+trial linear trend and 95% band,On-farm trials,1999.076923076923,1.9393198033912995,-22.5256091425249,23.381206144581235,NA,NA
+trial linear trend and 95% band,On-farm trials,1999.6923076923076,3.2054851463599334,-20.427293057117776,23.926371981256644,NA,NA
+trial linear trend and 95% band,On-farm trials,2000.3076923076924,4.471650489329477,-18.328976971709768,24.471537817932507,NA,NA
+trial linear trend and 95% band,On-farm trials,2000.923076923077,5.737815832298111,-16.23066088630353,25.051566736688113,NA,NA
+trial linear trend and 95% band,On-farm trials,2001.5384615384617,7.003981175266745,-14.132344800896428,25.662718766188984,NA,NA
+trial linear trend and 95% band,On-farm trials,2002.1538461538464,8.270146518235379,-12.083637806869229,26.273870795690083,NA,NA
+trial linear trend and 95% band,On-farm trials,2002.7692307692307,9.536311861204013,-10.09177703118164,26.87215539352462,NA,NA
+trial linear trend and 95% band,On-farm trials,2003.3846153846157,10.802477204173556,-8.0998187884481,27.424487596536324,NA,NA
+trial linear trend and 95% band,On-farm trials,2004,12.06864254714219,-6.107860545715471,27.974552403700397,NA,NA
+trial linear trend and 95% band,On-farm trials,2004.6153846153843,13.334807890110824,-4.0897656821128745,28.523930662090248,NA,NA
+trial linear trend and 95% band,On-farm trials,2005.2307692307693,14.600973233079458,-1.9341540534161368,29.076248745916523,NA,NA
+trial linear trend and 95% band,On-farm trials,2005.8461538461536,15.867138576048092,0.22779687566817317,29.63084851576131,NA,NA
+trial linear trend and 95% band,On-farm trials,2006.4615384615383,17.133303919017635,2.409138869005051,30.18388332175956,NA,NA
+trial linear trend and 95% band,On-farm trials,2007.076923076923,18.39946926198627,4.550137822764986,30.73396804426217,NA,NA
+trial linear trend and 95% band,On-farm trials,2007.6923076923076,19.665634604954903,6.508095542007095,31.28405276676478,NA,NA
+trial linear trend and 95% band,On-farm trials,2008.3076923076924,20.931799947923537,8.455249305205758,31.8341374892674,NA,NA
+trial linear trend and 95% band,On-farm trials,2008.923076923077,22.19796529089217,10.403193689597837,32.38388498442183,NA,NA
+trial linear trend and 95% band,On-farm trials,2009.5384615384617,23.464130633860805,12.349844684054323,32.93296664762473,NA,NA
+trial linear trend and 95% band,On-farm trials,2010.1538461538464,24.73029597682944,14.486692332018084,33.55524077436054,NA,NA
+trial linear trend and 95% band,On-farm trials,2010.7692307692307,25.996461319798073,16.5146877218318,34.14332755844144,NA,NA
+trial linear trend and 95% band,On-farm trials,2011.3846153846157,27.262626662767616,18.57309893875335,34.810639068149094,NA,NA
+trial linear trend and 95% band,On-farm trials,2012,28.52879200573625,20.586133641430116,35.34757371840006,NA,NA
+trial linear trend and 95% band,On-farm trials,2012.6153846153843,29.794957348704884,22.52436217967763,35.938441011528454,NA,NA
+trial linear trend and 95% band,On-farm trials,2013.2307692307693,31.06112269167352,24.5239357659309,36.770998520857766,NA,NA
+trial linear trend and 95% band,On-farm trials,2013.8461538461536,32.32728803464215,26.59053233828995,37.60693674848639,NA,NA
+trial linear trend and 95% band,On-farm trials,2014.4615384615383,33.593453377611695,28.51333608130876,38.38296985595186,NA,NA
+trial linear trend and 95% band,On-farm trials,2015.076923076923,34.85961872058033,30.474569437163176,39.07492782950212,NA,NA
+trial linear trend and 95% band,On-farm trials,2015.6923076923076,36.12578406354896,32.433955323677175,39.8532837980919,NA,NA
+trial linear trend and 95% band,On-farm trials,2016.3076923076924,37.3919494065176,33.997263326068385,40.772430664430495,NA,NA
+trial linear trend and 95% band,On-farm trials,2016.923076923077,38.65811474948623,35.501469850228595,41.72030108701734,NA,NA
+trial linear trend and 95% band,On-farm trials,2017.5384615384617,39.924280092454865,36.81959657654433,42.89892875075708,NA,NA
+trial linear trend and 95% band,On-farm trials,2018.1538461538464,41.19044543542441,38.06945698102678,44.151767519139,NA,NA
+trial linear trend and 95% band,On-farm trials,2018.7692307692307,42.45661077839304,39.03267921499632,45.63898436251041,NA,NA
+trial linear trend and 95% band,On-farm trials,2019.3846153846157,43.72277612136168,39.93169444868679,47.305638022991225,NA,NA
+trial linear trend and 95% band,On-farm trials,2020,44.98894146433031,40.864384690283615,49.10972720701496,NA,NA
+trial linear trend and 95% band,On-station trials,1994,26.246765010351965,8.511163985351827,46.36876758378318,NA,NA
+trial linear trend and 95% band,On-station trials,1994.3076923076924,25.954124401239824,8.877593635607411,45.27140918165075,NA,NA
+trial linear trend and 95% band,On-station trials,1994.6153846153843,25.661483792127683,9.234217367588144,44.14656848727017,NA,NA
+trial linear trend and 95% band,On-station trials,1994.923076923077,25.368843183015542,9.3785640541263,42.96492376507592,NA,NA
+trial linear trend and 95% band,On-station trials,1995.2307692307693,25.0762025739034,9.697997676032584,41.78259639574455,NA,NA
+trial linear trend and 95% band,On-station trials,1995.5384615384617,24.78356196479126,10.036454133402405,40.62737919943397,NA,NA
+trial linear trend and 95% band,On-station trials,1995.8461538461536,24.49092135567912,10.337254128224831,39.79562035397736,NA,NA
+trial linear trend and 95% band,On-station trials,1996.1538461538464,24.198280746566752,10.591477471545042,38.72006855399579,NA,NA
+trial linear trend and 95% band,On-station trials,1996.4615384615383,23.90564013745461,10.717467965087843,37.861932644186005,NA,NA
+trial linear trend and 95% band,On-station trials,1996.7692307692307,23.61299952834247,10.883328538730822,36.71521295584332,NA,NA
+trial linear trend and 95% band,On-station trials,1997.076923076923,23.32035891923033,10.887786024307662,35.766078750788935,NA,NA
+trial linear trend and 95% band,On-station trials,1997.3846153846157,23.02771831011796,11.2634341484032,34.9772684258812,NA,NA
+trial linear trend and 95% band,On-station trials,1997.6923076923076,22.73507770100605,11.834168839748394,34.06628061083197,NA,NA
+trial linear trend and 95% band,On-station trials,1998,22.44243709189368,11.856613178357318,33.47447351229147,NA,NA
+trial linear trend and 95% band,On-station trials,1998.3076923076924,22.14979648278154,11.607140978394524,32.733092600680244,NA,NA
+trial linear trend and 95% band,On-station trials,1998.6153846153843,21.8571558736694,11.33432214358136,31.606415275547477,NA,NA
+trial linear trend and 95% band,On-station trials,1998.923076923077,21.564515264557254,11.463933645611602,31.025504745896384,NA,NA
+trial linear trend and 95% band,On-station trials,1999.2307692307693,21.271874655445117,11.661870621859563,30.435627428888797,NA,NA
+trial linear trend and 95% band,On-station trials,1999.5384615384617,20.979234046332977,11.719284413851854,29.902860263072917,NA,NA
+trial linear trend and 95% band,On-station trials,1999.8461538461536,20.686593437220836,11.789234845266392,29.201487200918223,NA,NA
+trial linear trend and 95% band,On-station trials,2000.1538461538464,20.393952828108468,11.642659349988854,28.513620419337776,NA,NA
+trial linear trend and 95% band,On-station trials,2000.4615384615383,20.101312218996327,11.59624910012107,28.30999142737497,NA,NA
+trial linear trend and 95% band,On-station trials,2000.7692307692307,19.808671609884183,11.468277808983055,27.939940317268643,NA,NA
+trial linear trend and 95% band,On-station trials,2001.076923076923,19.516031000772045,11.183240235464655,27.751117285172302,NA,NA
+trial linear trend and 95% band,On-station trials,2001.3846153846157,19.223390391659677,10.45783293167592,27.54671945587937,NA,NA
+trial linear trend and 95% band,On-station trials,2001.6923076923076,18.930749782547764,10.035751791788408,27.452438079095405,NA,NA
+trial linear trend and 95% band,On-station trials,2002,18.638109173435396,9.205719691207696,27.549403727455484,NA,NA
+trial linear trend and 95% band,On-station trials,2002.3076923076924,18.345468564323255,8.292101586712533,27.530285551880084,NA,NA
+trial linear trend and 95% band,On-station trials,2002.6153846153843,18.05282795521111,7.54743788461592,27.820501953546408,NA,NA
+trial linear trend and 95% band,On-station trials,2002.923076923077,17.760187346098974,6.550406646499391,27.82453811909718,NA,NA
+trial linear trend and 95% band,On-station trials,2003.2307692307693,17.467546736986833,5.806654439976114,27.69917105402078,NA,NA
+trial linear trend and 95% band,On-station trials,2003.5384615384617,17.174906127874692,5.143950977754957,27.836671136109505,NA,NA
+trial linear trend and 95% band,On-station trials,2003.8461538461536,16.88226551876255,4.1628620051541025,28.028323464208626,NA,NA
+trial linear trend and 95% band,On-station trials,2004.1538461538464,16.589624909650183,3.292758644139167,28.23288465624461,NA,NA
+trial linear trend and 95% band,On-station trials,2004.4615384615383,16.296984300538043,2.5237022237316067,28.45519182161809,NA,NA
+trial linear trend and 95% band,On-station trials,2004.7692307692307,16.004343691425902,1.6179544540437976,28.844323734930516,NA,NA
+trial linear trend and 95% band,On-station trials,2005.076923076923,15.71170308231376,0.7297384465954566,29.089297635534027,NA,NA
+trial linear trend and 95% band,On-station trials,2005.3846153846157,15.419062473201391,-0.2804749500359548,29.324502038535805,NA,NA
+trial linear trend and 95% band,On-station trials,2005.6923076923076,15.12642186408948,-1.1565459375929097,29.601815184292622,NA,NA
+trial linear trend and 95% band,On-station trials,2006,14.833781254977112,-1.9527598600838472,29.80992406872773,NA,NA

@@ -54,6 +54,8 @@ ae:
 seed: 20261208
 trial_year_min_n: 10                # trial AE series (Fig 8): a harvest year is drawn alone only with at least this many trials
 trial_year_bin_width: 3             # years with fewer trials are pooled in windows of this many years
+fig8_trial_trend: true             # Fig 8: draw a linear trend (bootstrap band) per trial setting; false = points only
+fig8_y_max: 80                      # Fig 8 y-axis upper limit (kg/kg); trial points above it are not dropped, only cut off, and are counted in R5_trial_ae_summary.csv
 
 # Checks asked in the owner's review comments of 2026-12-13 (03e_revision_checks.R)
 revision:

@@ -197,6 +197,31 @@ und <- tr |> dplyr::filter(is.na(season) | setting == "setting unknown") |>
 tab(dplyr::bind_rows(r5y |> dplyr::mutate(bin = as.character(bin)), und), "R5_trial_ae_by_year")
 say("R5b done: ", nrow(r5y), " drawn year bins; ", sum(und$trials), " trials not drawn (undated or setting unknown); ", nrow(dropped), " bins dropped (< ", cfg$trial_year_min_n, " trials)")
 
+# ---- R5c per-trial AE points and linear trend per setting (Fig 8, owner 2026-12-19) --------------------------
+# One point per dated trial (no coordinates, no farmer ids), one trend of AE on harvest year per setting with a
+# bootstrap-over-trials band, and a summary row per setting (dated, undated, year range, slope, points above fig8_y_max).
+pts <- ae_t |> dplyr::summarise(ae = stats::median(ae), n_plots = dplyr::n(), season = season[1], on_farm = on_farm[1], .by = tid) |>
+  dplyr::mutate(setting = dplyr::case_when(on_farm %in% TRUE ~ "on-farm", on_farm %in% FALSE ~ "on-station", TRUE ~ "setting unknown"),
+                above_y_max = ae > cfg$fig8_y_max) |>
+  dplyr::transmute(setting, harvest_year = season, ae, n_plots, above_y_max)
+tab(pts |> dplyr::filter(!is.na(harvest_year), setting != "setting unknown") |> dplyr::arrange(setting, harvest_year), "R5_trial_ae_points")
+set.seed(cfg$seed)
+tt <- lapply(c("on-farm", "on-station"), function(s_) {
+  d_ <- pts |> dplyr::filter(setting == s_, !is.na(harvest_year))
+  t_ <- trial_trend(d_$harvest_year, d_$ae, B = rv$bootstrap_B)
+  list(grid = dplyr::mutate(t_$grid, setting = s_),
+       sum = tibble::tibble(setting = s_, dated_trials = nrow(d_), undated_trials = sum(pts$setting == s_ & is.na(pts$harvest_year)),
+                            first_year = min(d_$harvest_year), last_year = max(d_$harvest_year),
+                            ae_median = stats::median(d_$ae), slope_per_year = t_$slope, slope_ci_low = t_$slope_low, slope_ci_high = t_$slope_high,
+                            points_above_y_max = sum(d_$above_y_max), fig8_y_max = cfg$fig8_y_max))
+})
+tab(dplyr::bind_rows(lapply(tt, `[[`, "grid")), "R5_trial_ae_trend")
+r5s <- dplyr::bind_rows(lapply(tt, `[[`, "sum"))
+r5s <- dplyr::bind_rows(r5s, tibble::tibble(setting = "setting unknown", dated_trials = sum(pts$setting == "setting unknown" & !is.na(pts$harvest_year)),
+                                            undated_trials = sum(pts$setting == "setting unknown" & is.na(pts$harvest_year))))
+tab(r5s, "R5_trial_ae_summary")
+say("R5c done: ", paste(r5s$setting, r5s$dated_trials, "dated /", r5s$undated_trials, "undated", collapse = "; "))
+
 # ---- R6 survey AE: spatially restricted controls, soil covariates -------------------------------------------
 soil <- c(soc = rv$soil_soc, clay = rv$soil_clay, ph = rv$soil_ph)
 srs <- lapply(soil, function(f) terra::rast(p(f)))

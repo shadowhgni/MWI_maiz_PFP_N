@@ -97,3 +97,17 @@ test_that("years with <10 trials are pooled into 3-year bins; NA stays NA", {
   expect_equal(unique(b[13:15]), "2001-2003")
   expect_true(is.na(b[16]))
 })
+
+test_that("pooled bin label uses the years actually pooled", {
+  b <- trial_year_bins(c(2001L, 2003L, 2004L), c("a", "b", "c"))
+  expect_equal(b, c("2001-2003", "2001-2003", "2004"))
+})
+
+test_that("trial_trend recovers the slope of a noiseless line and brackets it", {
+  set.seed(1); y <- rep(1995:2020, each = 3); a <- 2 + 0.5 * (y - 1995) + stats::rnorm(length(y), 0, 0.1)
+  tt <- trial_trend(y, a, B = 200)
+  expect_equal(tt$slope, 0.5, tolerance = 0.02)
+  expect_true(tt$slope_low < 0.5 && tt$slope_high > 0.5)
+  expect_equal(range(tt$grid$year), c(1995, 2020))
+  expect_true(all(tt$grid$lo <= tt$grid$fit & tt$grid$fit <= tt$grid$hi))
+})

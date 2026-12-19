@@ -9,6 +9,7 @@
 #     seed_rate_clean(seed_kg, area_ha, bounds)  seed rate kg/ha, NA outside bounds.
 #     smd(x, treat, w), pooled_sd, smd_band, expand_cov   standardised mean difference helpers (03l).
 #     trial_year_bins(year, trial_id, min_n, width)  year labels for the trial AE series (Fig 8).
+#     trial_trend(year, ae, B)  linear trend of trial AE on harvest year with bootstrap band (Fig 8).
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing
@@ -160,7 +161,7 @@ ae_feols <- function(dat, wts) {
 # Year labels for trial series (Task 5). A year with at least min_n distinct trials keeps its own label ("2005").
 # Years with fewer trials are pooled in windows of `width` years that start at the earliest still-unpooled
 # small year (so 2001, 2002, 2003 -> "2001-2003"); an unknown year stays NA. Windows are not anchored on 1990:
-# the test case (2001-2003) fixes the start at the first small year. A pooled bin that is still below min_n is
+# the test case (2001-2003) fixes the start at the first small year. The label is min-max of the pooled years. A pooled bin that is still below min_n is
 # returned with its label; the caller drops it and logs it (the function never deletes rows).
 trial_year_bins <- function(year, trial_id, min_n = 10, width = 3) {
   year <- as.integer(year); out <- rep(NA_character_, length(year))
@@ -171,10 +172,25 @@ trial_year_bins <- function(year, trial_id, min_n = 10, width = 3) {
   small <- sort(unique(year[ok & !(year %in% big)]))
   while (length(small) > 0) {
     st <- small[1]
-    lab <- paste0(st, "-", st + width - 1)
-    out[ok & year >= st & year <= st + width - 1 & !(year %in% big)] <- lab
+    in_w <- ok & year >= st & year <= st + width - 1 & !(year %in% big)
+    r <- range(year[in_w])   # label from the years actually pooled, not from the window
+    out[in_w] <- if (r[1] == r[2]) as.character(r[1]) else paste0(r[1], "-", r[2])
     small <- small[small > st + width - 1]
   }
   out
+}
+# Linear trend of trial AE on harvest year (Fig 8). year and ae are one value per trial. Returns slope (kg/kg per year)
+# with a percentile CI from a bootstrap over trials, and the fitted line with its band on the observed year range.
+trial_trend <- function(year, ae, B = 1000, n_grid = 40) {
+  ok <- is.finite(year) & is.finite(ae); year <- year[ok]; ae <- ae[ok]
+  grid <- seq(min(year), max(year), length.out = n_grid)
+  fitf <- function(i) { if (length(unique(year[i])) < 2) return(rep(NA_real_, n_grid + 1))
+    b <- stats::coef(stats::lm.fit(cbind(1, year[i]), ae[i])); c(b[2], b[1] + b[2] * grid) }
+  f0 <- fitf(seq_along(year))
+  bs <- vapply(seq_len(B), function(k) fitf(sample.int(length(year), replace = TRUE)), numeric(n_grid + 1))
+  q <- function(r, pr) unname(stats::quantile(bs[r, ], pr, na.rm = TRUE))
+  list(slope = unname(f0[1]), slope_low = q(1, .025), slope_high = q(1, .975), n = length(year),
+       grid = data.frame(year = grid, fit = f0[-1], lo = vapply(2:(n_grid + 1), q, numeric(1), pr = .025),
+                         hi = vapply(2:(n_grid + 1), q, numeric(1), pr = .975)))
 }
 # ------------------------------- END OF SCRIPT --------------------------------
