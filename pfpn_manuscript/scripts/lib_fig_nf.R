@@ -15,7 +15,10 @@
 # Needs          install.packages(c("dplyr", "ggplot2", "patchwork", "sf", "ragg", "readr", "tibble", "viridisLite", "scales", "yaml", "here"))
 #                reads params/config.yml once (match_radius_km for the "IHS within <km> km" labels, fig_scalebar_km)
 #                base packages: grDevices, grid, stats, utils. Font Arial (Windows default).
-# Colours        IHS #257de0, crop-cut surveys (EiA + AIDI) #f47230, on-farm #00b894, on-station #f2a600 (one per source, everywhere);
+# Colours        IHS #257de0, crop-cut surveys (EiA + AIDI pooled) #f47230, on-farm #00b894, on-station #f2a600 (one per source, everywhere);
+#                Fig 1 only (round 3 task 1) splits the crop cuts: EiA 2022/23 #cc79a7 and AIDI 2023/24 #7a0177 (NF_CC; Okabe-Ito reddish purple
+#                and a dark purple; CIELAB distance >= 44 to each other and to the four colours above, >= 34 under simulated red-green
+#                colour blindness); the pooled "both" row of Fig 1b keeps #f47230.
 #                shape and line type are the second cue. RHoMIS and IFPRI are never drawn (owner decision D8).
 # ==============================================================================
 
@@ -35,6 +38,14 @@ NF_CFG <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.
 if (is.null(NF_CFG$match_radius_km) || is.null(NF_CFG$fig_scalebar_km)) stop("config key missing: match_radius_km or fig_scalebar_km", call. = FALSE)
 NEAR <- paste0("IHS within ", NF_CFG$match_radius_km, " km")          # e.g. "IHS within 20 km"
 SCALEBAR_KM <- as.numeric(unlist(NF_CFG$fig_scalebar_km))                # c(0, 20, 50, 100)
+# Fig 1 only (round 3 task 1, owner R3-2): the crop-cut surveys drawn apart; labels from config sources$crop_cut_labels
+CC_LAB <- unlist(NF_CFG$sources$crop_cut_labels)
+if (!all(c("eia", "aidi", "both") %in% names(CC_LAB)) || anyNA(CC_LAB) || anyDuplicated(CC_LAB) > 0) stop("config key missing or incomplete: sources$crop_cut_labels (eia, aidi, both)", call. = FALSE)
+NF_CC <- c(eia = "#cc79a7", aidi = "#7a0177", both = NF$eia)                        # colour of each crop-cut row / map series
+CC_COL <- stats::setNames(NF_CC, CC_LAB[names(NF_CC)])
+F1B_SRC <- c(CC_LAB[["eia"]], CC_LAB[["aidi"]], CC_LAB[["both"]], "On-farm trials", "On-station trials")   # rows of Fig 1b, top to bottom
+F1B_COL <- c(CC_COL, NF$src[c("On-farm trials", "On-station trials")])[F1B_SRC]
+MAP_SRC <- c(CC_LAB[["eia"]], CC_LAB[["aidi"]], "On-farm trials", "On-station trials")                    # map symbols of Fig 1a
 
 theme_nf <- function() {
   ggplot2::theme_classic(base_size = 7, base_family = NF$fam) +
@@ -101,13 +112,19 @@ fig_map <- function(lay, tag = "a", hex_km, hex_min) {
   crs_m <- 32736
   tr <- function(x) sf::st_transform(x, crs_m)
   reg <- tr(lay$regions); hex <- tr(lay$ihs_hex); d24 <- tr(lay$ihs_2024_districts); st <- tr(lay$sites)
-  st$source <- factor(st$series, FIG_SOURCES)
+  if (!"survey" %in% names(st)) stop("Fig1a_map_layers.gpkg `sites` has no survey column: rerun 03m", call. = FALSE)
+  # crop-cut cells are drawn per survey (two colours, one shape); trial sites keep shape by source and fill by harvest year
+  st$source <- ifelse(st$series == "Crop-cut surveys", ifelse(st$survey %in% "EiA 2022/23", CC_LAB[["eia"]], ifelse(st$survey %in% "AIDI 2023/24", CC_LAB[["aidi"]], NA)), st$series)
+  if (anyNA(st$source) || !all(st$source %in% MAP_SRC)) stop("Fig 1a: sites with a source or survey that is not drawn: ", paste(unique(st$series[is.na(st$source) | !st$source %in% MAP_SRC]), collapse = ", "), call. = FALSE)
+  st$source <- factor(st$source, MAP_SRC)
   st <- st[order(st$harvest_year, na.last = FALSE), ]                       # later years drawn last; unknown year at the bottom
-  d24$source <- factor("IHS 2024 (district)", c(FIG_SOURCES, "IHS 2024 (district)"))
+  cc <- st[st$source %in% CC_LAB[c("eia", "aidi")], ]; st <- st[!st$source %in% CC_LAB[c("eia", "aidi")], ]   # crop cuts: own layer on top
+  d24$source <- factor("IHS 2024 (district)", c(MAP_SRC, "IHS 2024 (district)"))
   bb <- sf::st_bbox(reg)
   sb <- scale_bar_nf(bb, rbind(sf::st_sf(geometry = sf::st_geometry(reg)), sf::st_sf(geometry = sf::st_geometry(hex)), sf::st_sf(geometry = sf::st_geometry(st))))
-  yrs <- range(st$harvest_year, na.rm = TRUE)
-  lev_all <- c(FIG_SOURCES, "IHS 2024 (district)")
+  yrs <- range(st$harvest_year, na.rm = TRUE)       # colour bar = trial harvest years (crop cuts are coloured by survey)
+  lev_all <- c(MAP_SRC, "IHS 2024 (district)")
+  src_lab <- function(x) sub("^(Crop-cut survey \\w+) ", "\\1\n", x)       # two-line legend keys: a one-line AIDI label would push panel b's legend off the figure
   # hexagon legend: starts at the minimum drawn count (hex_min) and ends at the maximum
   hex_breaks <- sort(unique(round(c(hex_min, pretty(c(hex_min, max(hex$n_eas, hex_min + 1)), 3)))))
   hex_breaks <- hex_breaks[hex_breaks >= hex_min & hex_breaks <= max(hex$n_eas, hex_min + 1)]
@@ -118,12 +135,16 @@ fig_map <- function(lay, tag = "a", hex_km, hex_min) {
     ggplot2::geom_sf(data = d24, ggplot2::aes(shape = source, colour = source), size = 1.3, stroke = 0.35, fill = NA) +
     ggplot2::geom_sf(data = st, ggplot2::aes(shape = source, fill = harvest_year, colour = source), size = 1.8, stroke = 0.3) +
     ggplot2::geom_sf(data = st[is.na(st$harvest_year), ], ggplot2::aes(shape = source, colour = source), size = 1.8, fill = "grey75", stroke = 0.3, show.legend = FALSE) +
+    ggplot2::geom_sf(data = cc, ggplot2::aes(shape = source, colour = source), size = 1.8, stroke = 0.3) +
     ggplot2::scale_alpha_continuous(range = c(0.25, 0.9), limits = c(hex_min, max(hex$n_eas, hex_min + 1)), breaks = hex_breaks, name = paste0("IHS EAs per\n", hex_km, "-km cell"),
                                     guide = ggplot2::guide_legend(order = 3, override.aes = list(fill = NF$ihs, colour = NA, shape = 22, size = 3))) +
-    ggplot2::scale_shape_manual(values = c(NF$shape_map, `IHS 2024 (district)` = 1), breaks = lev_all, limits = lev_all, drop = FALSE, name = "Source",
-                                guide = ggplot2::guide_legend(order = 1, override.aes = list(fill = c("grey70", "grey70", "grey70", NA), size = 2))) +
-    ggplot2::scale_colour_manual(values = c(stats::setNames(rep("black", 3), FIG_SOURCES), `IHS 2024 (district)` = NF$ihs), breaks = lev_all, limits = lev_all,
-                                 drop = FALSE, name = "Source", guide = ggplot2::guide_legend(order = 1)) +
+    # shape 17 (filled triangle, colour only) for both crop-cut surveys; trials 22 / 23 (fill = harvest year, black outline)
+    ggplot2::scale_shape_manual(values = c(stats::setNames(c(17, 17, NF$shape_map[c("On-farm trials", "On-station trials")]), MAP_SRC), `IHS 2024 (district)` = 1),
+                                breaks = lev_all, limits = lev_all, drop = FALSE, name = "Source", labels = src_lab,
+                                guide = ggplot2::guide_legend(order = 1, override.aes = list(fill = c("grey70", "grey70", "grey70", "grey70", NA), size = 2),
+                                                              theme = ggplot2::theme(legend.key.spacing.y = grid::unit(1.2, "mm"), legend.text = ggplot2::element_text(size = 6, lineheight = 0.95)))) +
+    ggplot2::scale_colour_manual(values = c(CC_COL[CC_LAB[c("eia", "aidi")]], stats::setNames(rep("black", 2), c("On-farm trials", "On-station trials")), `IHS 2024 (district)` = NF$ihs), breaks = lev_all, limits = lev_all,
+                                 drop = FALSE, name = "Source", labels = src_lab, guide = ggplot2::guide_legend(order = 1)) +
     ggplot2::scale_fill_viridis_c(option = "viridis", limits = yrs, breaks = pretty(yrs, 3), name = "Harvest year", na.value = "grey75",
                                   guide = ggplot2::guide_colourbar(order = 2, barheight = grid::unit(14, "mm"), barwidth = grid::unit(2.5, "mm"), ticks.linewidth = 0.25)) +
     sb$layers +
@@ -140,13 +161,15 @@ fig_map <- function(lay, tag = "a", hex_km, hex_min) {
 # ---- dumbbells: source median vs nearby-IHS median, rows = sources, columns = N rate, yield, PFP-N ------------------------------
 fig_dumbbell <- function(f1b, tag = "b") {
   vl <- c(N_rate = "N rate (kg N ha\u207b\u00b9)", yield = "Maize yield (kg ha\u207b\u00b9)", pfp = "PFP-N (kg kg\u207b\u00b9)")
-  src_short <- c(`Crop-cut surveys` = "Crop-cut\nsurveys", `On-farm trials` = "On-farm\ntrials", `On-station trials` = "On-station\ntrials")
-  src_n <- f1b |> dplyr::distinct(source, source_plots) |> dplyr::mutate(source = factor(source, FIG_SOURCES))
+  # rows (round 3 task 1): EiA, AIDI, both crop-cut surveys pooled, on-farm, on-station; labels from config sources$crop_cut_labels
+  if (!all(f1b$source %in% F1B_SRC)) stop("Fig 1b: sources not drawn: ", paste(setdiff(unique(f1b$source), F1B_SRC), collapse = "; "), call. = FALSE)
+  src_short <- stats::setNames(c("Crop-cut survey\nEiA 2022/23", "Crop-cut survey\nAIDI 2023/24\n(El Ni\u00f1o)", "Crop-cut\nsurveys, both", "On-farm\ntrials", "On-station\ntrials"), F1B_SRC)
+  src_short <- src_short[intersect(F1B_SRC, f1b$source)]
   dd <- dplyr::bind_rows(
     f1b |> dplyr::transmute(source, variable, type = "Source", m = source_median, lo = source_low, hi = source_high),
     f1b |> dplyr::transmute(source, variable, type = NEAR, m = ihs_near_median, lo = ihs_near_low, hi = ihs_near_high)) |>
-    dplyr::mutate(source = factor(source, FIG_SOURCES), variable = factor(variable, names(vl), vl), type = factor(type, c("Source", NEAR)),
-                  fill = ifelse(type == "Source", NF$src[as.character(source)], "white"))
+    dplyr::mutate(source = factor(source, F1B_SRC), variable = factor(variable, names(vl), vl), type = factor(type, c("Source", NEAR)),
+                  fill = ifelse(type == "Source", F1B_COL[as.character(source)], "white"))
   # owner 2026-12-20: the source row and the IHS-within-km row are dodged vertically (source above, IHS below; offset +/- DODGE_1B / 4,
   # the same as position_dodge(width = DODGE_1B) with two groups) so their 95% CIs never overlap. Each facet row holds one source, drawn
   # at y = 1; no connector between the two medians (owner 2026-12-20: only the estimates and their CIs).
@@ -156,7 +179,7 @@ fig_dumbbell <- function(f1b, tag = "b") {
     ggplot2::geom_linerange(data = dd, ggplot2::aes(xmin = lo, xmax = hi, y = y, colour = source), linewidth = 0.4) +
     ggplot2::geom_point(data = dd, ggplot2::aes(m, y, colour = source, shape = type, fill = fill), size = 2, stroke = 0.6) +
     ggplot2::facet_grid(source ~ variable, scales = "free", switch = "y", labeller = ggplot2::labeller(source = src_short)) +
-    ggplot2::scale_colour_manual(values = NF$src, guide = "none") + ggplot2::scale_fill_identity() +
+    ggplot2::scale_colour_manual(values = F1B_COL, guide = "none") + ggplot2::scale_fill_identity() +
     ggplot2::scale_shape_manual(values = stats::setNames(c(21, 21), c("Source", NEAR)), name = "Median and 95% CI",
                                 guide = ggplot2::guide_legend(order = 4, override.aes = list(fill = c("grey35", "white"), colour = "grey35", size = 2),
                                                               theme = ggplot2::theme(legend.margin = ggplot2::margin(l = 4, unit = "mm")))) +   # gap from panel a's legends

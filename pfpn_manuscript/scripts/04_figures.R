@@ -118,7 +118,8 @@ stopifnot(nrow(cs) > 0, nrow(pn) > 0, dplyr::n_distinct(cs$wave) == 5)
 
 # ==============================================================================
 # Fig 1 - where the data come from (NF revision 2026-12-19, design option C): (a) map, (b) dumbbells
-#   a: Fig1a_map_layers.gpkg (03m: sites of EiA, on-farm and on-station trials, IHS EAs as hexagon counts (cfg fig1_hex_km, 20 km, cells < 3 EAs hidden),
+#   (round 3 task 1: crop-cut surveys drawn apart in a, one colour each, and as three rows in b: EiA 2022/23, AIDI 2023/24, both)
+#   a: Fig1a_map_layers.gpkg (03m: sites of EiA and AIDI crop cuts, on-farm and on-station trials, IHS EAs as hexagon counts (cfg fig1_hex_km, 20 km, cells < 3 EAs hidden),
 #      2024 district locations, regions; no household data). b: F1b_dumbbells.csv (03m).
 # ==============================================================================
 lay <- list(sites = sf::st_read(p(cfg$paths$figures, "Fig1a_map_layers.gpkg"), layer = "sites", quiet = TRUE),

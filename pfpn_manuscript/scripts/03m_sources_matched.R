@@ -24,7 +24,8 @@
 #                              ratio-estimated only, by survey and pooled
 #     T1_sources_region.csv    the same for North / Central / South, plus "IHS within <km> km of <source>" rows
 #                              under each source. A source absent from a region has no rows.
-#     F1b_dumbbells.csv        Fig 1b: crop-cut surveys, on-farm, on-station vs their nearby IHS (national pooling)
+#     F1b_dumbbells.csv        Fig 1b: crop-cut survey EiA 2022/23, crop-cut survey AIDI 2023/24, both crop-cut surveys pooled (labels:
+#                              config sources$crop_cut_labels), on-farm, on-station vs their nearby IHS (national pooling)
 #     F3_by_year.csv           Fig 3: region x variable x series x year, geometric mean with 95% CI
 #                              (Malawi, North, Central, South; IHS survey-weighted; trial years pooled by
 #                              trial_year_bins, bins below trial_year_min_n trials dropped and listed in
@@ -36,7 +37,7 @@
 #     F1b_dumbbells_2010on.csv Fig 1b check (Supplement SR10): as F1b, but trials dated before 2010 and undated trials
 #                              left out, and the nearby-IHS flag recomputed from the sites of the remaining trials
 #     figures/Fig1a_map_layers.gpkg  Fig 1a map layers, no household data: "sites" = on-farm and on-station trial sites
-#                              (CAROB coordinates rounded to 0.01 degree, ~1 km; source, harvest year, plots, trials) and crop-cut
+#                              (CAROB coordinates rounded to 0.01 degree, ~1 km; source, survey (crop cuts only), harvest year, plots, trials) and crop-cut
 #                              surveys (EiA and AIDI) aggregated to cells of fig1_eia_cell_deg (0.05 degree, ~5 km; cell centre, plots summed;
 #                              cells with < fig1_eia_min_plots plots dropped, counts pooled and per survey in F1a_eia_cells.csv), "ihs_hex" =
 #                              number of IHS EAs (2010-2019) per hexagon (cell size fig1_hex_km, 20 km), "ihs_2024_districts" = 2024 district
@@ -96,6 +97,10 @@ S_IHS <- "IHS cross-section"; S_IHPS <- "IHPS panel"; S_RH <- "RHoMIS"; S_IF <- 
 # keeps them apart in the tables (T1 rows per survey, A2 measured-only check)
 S_EIA <- "Crop-cut surveys"; S_OF <- "On-farm trials"; S_OS <- "On-station trials"
 SV_EIA <- "EiA 2022/23"; SV_AIDI <- "AIDI 2023/24"; SV_POOL <- "pooled"
+# labels of the three crop-cut rows of Fig 1b (round 3 task 1, owner R3-2): config sources$crop_cut_labels
+CC_LAB <- unlist(cfg$sources$crop_cut_labels)
+if (!all(c("eia", "aidi", "both") %in% names(CC_LAB)) || anyNA(CC_LAB) || anyDuplicated(CC_LAB) > 0) {
+  log_err("config", "sources", "config sources$crop_cut_labels must hold three different labels: eia, aidi, both"); stop("config sources$crop_cut_labels missing or incomplete", call. = FALSE) }
 SRC_ORDER <- c(S_IHS, S_IHPS, S_RH, S_IF, S_EIA, S_OF, S_OS)
 NEAR_SRC <- c(S_RH, S_IF, S_EIA, S_OF, S_OS)       # sources that get a "nearby IHS" row in T1
 FIG_SRC  <- c(S_EIA, S_OF, S_OS)                   # sources drawn in the figures (D8)
@@ -304,16 +309,25 @@ tab(m1, "M1_matched_counts")
 
 # ---- 7. F1b dumbbells (national pooling) -----------------------------------------------------------------------------------------
 say("F1b ...")
-f1b_make <- function(only_from = NULL) purrr::map(FIG_SRC, function(s_) {
+# Crop-cut rows (round 3 task 1): EiA 2022/23, AIDI 2023/24 and both pooled (the pooled row is the one of rounds 1-2, unchanged), each against
+# the IHS plots within `km` km of ITS OWN sites; labels from config sources$crop_cut_labels. Trials: one row each, as before.
+F1B_UNITS <- list(list(lab = CC_LAB[["eia"]], s = S_EIA, sv = SV_EIA), list(lab = CC_LAB[["aidi"]], s = S_EIA, sv = SV_AIDI),
+                  list(lab = CC_LAB[["both"]], s = S_EIA, sv = NULL), list(lab = S_OF, s = S_OF, sv = NULL), list(lab = S_OS, s = S_OS, sv = NULL))
+f1b_make <- function(only_from = NULL) purrr::map(F1B_UNITS, function(u_) {
+  s_ <- u_$s
   keep <- d$series == s_ & (if (is.null(only_from) || s_ == S_EIA) TRUE else (!is.na(d$year) & d$year >= only_from))
-  x <- d[keep, ]; y <- if (is.null(only_from)) d_near(s_) else d[near_flags(s_, keep), ]
-  if (nrow(x) == 0) return(NULL)
+  if (!is.null(u_$sv)) keep <- keep & d$survey %in% u_$sv
+  x <- d[keep, ]
+  y <- if (is.null(only_from) && is.null(u_$sv)) d_near(s_) else d[near_flags(s_, keep), ]
+  if (nrow(x) == 0) { log_err("f1b", u_$lab, "no plots: row missing from F1b_dumbbells"); return(NULL) }
   purrr::map(names(VARS), function(v) {
     a_ <- boot3(x, v, FALSE); b_ <- if (nrow(y) > 0) boot3(y, v, TRUE) else c(NA_real_, NA_real_, NA_real_)
-    tibble::tibble(source = s_, variable = v, source_plots = nrow(x), source_median = a_[[1]], source_low = a_[["low"]], source_high = a_[["high"]],
+    tibble::tibble(source = u_$lab, variable = v, source_plots = nrow(x), source_median = a_[[1]], source_low = a_[["low"]], source_high = a_[["high"]],
                    ihs_near_plots = nrow(y), ihs_near_median = b_[[1]], ihs_near_low = b_[[2]], ihs_near_high = b_[[3]])
   }) |> dplyr::bind_rows() }) |> dplyr::bind_rows()
 f1b <- f1b_make(); tab(f1b, "F1b_dumbbells")
+stopifnot(setequal(f1b$source, c(CC_LAB[["eia"]], CC_LAB[["aidi"]], CC_LAB[["both"]], S_OF, S_OS)),
+          sum(f1b$source_plots[f1b$variable == "pfp" & f1b$source %in% CC_LAB[c("eia", "aidi")]]) == f1b$source_plots[f1b$variable == "pfp" & f1b$source == CC_LAB[["both"]]])
 f1b10 <- f1b_make(only_from = 2010L); tab(f1b10, "F1b_dumbbells_2010on")
 
 # ---- 8. F3 by harvest year: geometric mean with CI --------------------------------------------------------------------------------
@@ -399,7 +413,7 @@ eia_pts <- eia_raw |> dplyr::distinct(lon2 = round(lon, 2), lat2 = round(lat, 2)
 # Crop-cut surveys (EiA 2022/23 and AIDI 2023/24, owner R5): one layer, cells per harvest year (a cell holds plots of one survey),
 # the same privacy rule for both. Names "eia_*" = both surveys pooled (kept for the text keys); "cc_<survey>_*" = per survey.
 cell_of <- function(z) z |> dplyr::mutate(lon = (floor(lon / cell) + 0.5) * cell, lat = (floor(lat / cell) + 0.5) * cell) |>
-  dplyr::summarise(plots = dplyr::n(), trials = 0L, region = names(which.max(table(region))), .by = c(series, lon, lat, year))
+  dplyr::summarise(plots = dplyr::n(), trials = 0L, region = names(which.max(table(region))), .by = c(series, survey, lon, lat, year))
 eia_cells <- cell_of(eia_raw)
 eia_keep <- eia_cells |> dplyr::filter(plots >= eia_min)
 stopifnot(all(eia_keep$plots >= eia_min))

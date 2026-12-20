@@ -359,7 +359,9 @@ for (s in names(skey)) { x <- one(t1 |> dplyr::filter(source == s), s); k <- ske
   addci(paste0("t1_", k, "_yield"), x$yield_median, x$yield_low, x$yield_high, 0, FALSE, "T1 median yield")
   addci(paste0("t1_", k, "_pfp"), x$pfp_median, x$pfp_low, x$pfp_high, 1, FALSE, "T1 median PFP-N") }
 f1 <- tb("F1b_dumbbells.csv"); dk <- c("Crop-cut surveys" = "eia", "On-farm trials" = "onfarm", "On-station trials" = "onstation")
-for (s in names(dk)) for (v in c("N_rate", "yield", "pfp")) { x <- one(f1 |> dplyr::filter(source == s, variable == v), paste(s, v))
+# F1b rows carry the config labels of the crop-cut surveys (round 3 task 1); the pooled row ("both") feeds the unchanged `near_eia_*` keys
+f1_lab <- function(s) if (s == "Crop-cut surveys") cfg$sources$crop_cut_labels$both else s
+for (s in names(dk)) for (v in c("N_rate", "yield", "pfp")) { x <- one(f1 |> dplyr::filter(source == f1_lab(s), variable == v), paste(s, v))
   dec <- if (v == "yield") 0 else 1
   addci(paste0("near_", dk[[s]], "_", v), x$ihs_near_median, x$ihs_near_low, x$ihs_near_high, dec, FALSE, "F1b_dumbbells, IHS within 20 km (median, 95% CI)")
   if (v == "pfp") add(paste0("near_", dk[[s]], "_plots"), x$ihs_near_plots, "F1b IHS plots within 20 km", fm(x$ihs_near_plots, 0))

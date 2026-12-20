@@ -217,3 +217,8 @@ aidi:                               # 01h_aidi_crop_cuts.R: AIDI 2023/24 maize c
   yield_cap: 12000                  # kg/ha (grain as delivered): fields above are left out
   n_cap: 1000                       # kg N/ha: fields above are left out
   yield_moisture: 12                # dry grain converted to this moisture (%), as EiA in pfpn_scripts/02 (eia_yield_moisture = 12); null = keep dry grain as delivered
+sources:                            # labels of the crop-cut surveys in Fig 1 and Table 1 (round 3 task 1, owner R3-2, 2026-12-20); the other figures keep the pooled "Crop-cut surveys"
+  crop_cut_labels:
+    eia: "Crop-cut survey EiA 2022/23"
+    aidi: "Crop-cut survey AIDI 2023/24 (El Ni\u00f1o)"
+    both: "Crop-cut surveys, both"
