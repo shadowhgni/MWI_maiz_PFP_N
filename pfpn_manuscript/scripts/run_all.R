@@ -41,6 +41,8 @@
 #     03n : 03n_conversion_counts.R    WB factor coverage, fallback records, multi-record plots -> table C0c (seconds)
 #     03o : 03o_rf_trend.R             spatial random-forest PFP-N trend (SHAP slope, prediction ratio), block bootstrap -> tables C7* (68 min measured 2026-12-20 with rf: boot 200: 15 batches of 14 parallel refits, ~4.5 min each; after 03c)
 #     03p : 03p_rf_ae.R                spatial random-forest AE-N per wave (Fig 8 fifth method), block bootstrap -> tables RF1*, RF2_shap_n, interim/rf_ae_model.rds (29 min measured with rf: boot 200: main fits + SHAP ~9 min, 15 batches of 14 parallel refits ~1.4 min each; after 01c, 01g)
+#     03r : 03r_model_ae.R             Fig 8 methods 4 and 6: spatial-model counterfactual AE-N of the 03f pick (parameter draws; point estimates of every
+#                                      candidate M2-M6 as sensitivity) and causal-forest average partial effect (grf) -> tables MA1*, CF1 (3 min measured 2026-12-20 with M6 chosen; after 03f, 03p)
 #     03q : 03q_curves_2050_shapes.R   2050 yield-N curves, exponential vs spatial random forest, 2050 El Nino with 90th-percentile CV -> tables RC5* (20 min measured with rf: boot 200; after 03i, 03p)
 #     04  : 04_figures.R               Figs 1, 3, 5, 6, 7, 8 (Fig 1 map with scale bar, Fig 3, Fig 7b from the 03m tables)
 #     04b : 04b_figures_controlled.R   Fig 4 (local-trend map), Supplementary Fig SR5 (controlled trend)
@@ -94,7 +96,7 @@
 #                                 03k copies the main RV12 tables, 05 reads the main tables of 01/01b)
 #           3. main 04j again:    Sys.unsetenv(c("PFPN_VARIANT", "PFPN_FROM")); Sys.setenv(PFPN_ONLY = "04j"); source(...)  (~1 min;
 #                                 draws Fig 2 / Fig 4a main beside the variant, which needs 2)
-# Needs   install.packages(c("cobalt", "dplyr", "fields", "fixest", "fmesher", "ggplot2", "haven", "here",
+# Needs   install.packages(c("cobalt", "dplyr", "fields", "fixest", "fmesher", "ggplot2", "grf", "haven", "here",
 #           "lme4", "MatchIt", "mgcv", "patchwork", "purrr", "ragg", "ranger", "readr", "scales",
 #           "sdmTMB", "sf", "SPEI", "stringr", "terra", "tibble", "tidyr", "treeshap", "WeightIt",
 #           "writexl", "yaml"))   (all installed on the owner's PC, checked 2026-12-13)
@@ -128,11 +130,11 @@ log_error <- function(step, file, err) {
 }
 
 steps <- data.frame(
-  id = c("01", "01b", "01h", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03m", "03k", "03n", "03o", "03p", "03q", "04", "04b", "04c", "04d", "04e", "04f", "04h", "04j", "04g", "04i", "05", "06"),
+  id = c("01", "01b", "01h", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03m", "03k", "03n", "03o", "03p", "03r", "03q", "04", "04b", "04c", "04d", "04e", "04f", "04h", "04j", "04g", "04i", "05", "06"),
   file = c("01_area_rules.R", "01b_harvest_units.R", "01h_aidi_crop_cuts.R", "02_build_sample.R", "01c_survey_covariates.R", "03_analyses.R", "03l_comparability.R", "03b_shelling_sensitivity.R",
            "01d_climate_covariates.R", "01e_select_climate_index.R", "03c_controlled_trend.R",
            "00_get_chirps_dekadal.R", "00_get_soilgrids_mwi.R", "01f_weather_extra.R", "03e_revision_checks.R",
-           "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R", "03i_review_23h.R", "03j_carob_studies.R", "03m_sources_matched.R", "03k_oxcart_options.R", "03n_conversion_counts.R", "03o_rf_trend.R", "03p_rf_ae.R", "03q_curves_2050_shapes.R",
+           "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R", "03i_review_23h.R", "03j_carob_studies.R", "03m_sources_matched.R", "03k_oxcart_options.R", "03n_conversion_counts.R", "03o_rf_trend.R", "03p_rf_ae.R", "03r_model_ae.R", "03q_curves_2050_shapes.R",
            "04_figures.R", "04b_figures_controlled.R", "04c_figures_revision.R", "04d_figures_descriptive_maps.R", "04e_figures_response_curves.R", "04f_figures_review.R", "04h_figures_review_23h.R", "04j_figures_report.R", "04g_figures_cgspace.R", "04i_figure_ai_workflow.R",
            "05_supplement.R", "06_text_numbers.R"),
   stringsAsFactors = FALSE)

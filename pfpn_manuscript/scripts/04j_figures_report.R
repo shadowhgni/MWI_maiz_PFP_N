@@ -15,7 +15,7 @@
 #   Fig8_trials_points_trend  Fig. 8 as drawn on 2026-12-19 before the manuscript went back to reference lines: every dated trial as a point,
 #                      a linear trend (bootstrap band) per trial setting, survey methods in blue. Shows that trials from different
 #                      studies do not represent the same population over time (owner, 2026-12-19). Plus Fig8_trials_points_trend_four_panels
-#                      (one panel per survey method, five since round 2 task 5; moved here from the manuscript supplement).
+#                      (one panel per survey method, six since round 3 task 3; moved here from the manuscript supplement).
 #   Fig8_rf_ae_level_vs_log  spatial random-forest AE-N per wave (03p, RF1_rf_ae.csv): kg/ha forest (main, as in Fig 8)
 #                      next to the log-yield forest with smearing back-transform (check; round 2 task 5).
 #   Fig5_ihps_plot_term  Fig. 5 for the IHPS panel without and with a plot random intercept (03i, RV13; round 2 task 7, R8):
@@ -30,7 +30,7 @@
 #                      variant panels say "NOT RUN" in red and the gap is logged to logs/errors.csv (the main maps are never
 #                      shown twice); run the variant (run_all.R, PFPN_VARIANT), then this script again.
 #   Every figure also has its data csv next to it. No map is drawn here.
-# Reads   pfpn_manuscript/tables/F7b_curves.csv, T1_sources_region.csv (03m), H5_agronomic_efficiency.csv, B1_burke_type_ae.csv, RF1_rf_ae.csv (03p),
+# Reads   pfpn_manuscript/tables/F7b_curves.csv, T1_sources_region.csv (03m), H5_agronomic_efficiency.csv, RF1_rf_ae.csv (03p), MA1_model_ae.csv, CF1_causal_forest_ae.csv (03r),
 #         R5_trial_ae_points.csv, R5_trial_ae_trend.csv (03e), RV13_panel_plot_variance.csv (03i);
 #         figures/Fig2_descriptive_maps_<var>.tif (04d) and figures/Fig4a_local_trend_masked.csv (04b), in the main figures
 #         folder and in the variant's (params/variants/<report_compare_variant>.yml, paths: figures);
@@ -90,7 +90,8 @@ for (r_ in c(fig_regions, "Malawi")) {
 
 # ---- Fig 8 with every trial as a point and a trend per setting (personal report) --------------------------------------------------
 rf8 <- tb("RF1_rf_ae.csv")
-sv8 <- fig8_survey(tb("H5_agronomic_efficiency.csv"), tb("B1_burke_type_ae.csv"), rf8 |> dplyr::filter(role == "main"))
+sv8 <- fig8_survey(tb("H5_agronomic_efficiency.csv"), rf8 |> dplyr::filter(role == "main"), tb("MA1_model_ae.csv") |> dplyr::filter(role == "main"),
+                   tb("CF1_causal_forest_ae.csv"))
 tp8 <- tb("R5_trial_ae_points.csv"); tg8 <- tb("R5_trial_ae_trend.csv")
 f8_csv <- dplyr::bind_rows(
   sv8 |> dplyr::transmute(element = "survey estimate and 95% CI", series = as.character(series), year, value = estimate, ci_low, ci_high),

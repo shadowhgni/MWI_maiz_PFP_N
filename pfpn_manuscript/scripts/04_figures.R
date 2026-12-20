@@ -34,7 +34,7 @@
 #          trials, trials as points with interquartile bars (linear N axis); bands alpha 0.06;
 #          the three "IHS within 20 km" lines dashed "22" (crop cuts), "13" (on-farm), "42" (on-station).
 #   Fig 8  Agronomic efficiency of N (AE, extra kg grain per kg N) in farmers' fields by wave,
-#          one colour per survey method (five: regression, PSM, entropy balancing, production function, spatial random forest), points + 95% CI bars dodged inside each wave (solid = CI
+#          one colour per survey method (six since round 3 task 3: regression, PSM, entropy balancing, spatial-model counterfactual, spatial random forest, causal forest), points + 95% CI bars dodged inside each wave (solid = CI
 #          excludes 0, open = includes 0; no line joining waves), with the trial values as reference
 #          lines: on-farm trials dotted, on-station trials dashed, each the median with its 95% CI
 #          band. The points + trend version (trial points by year) is in 04j (personal report).
@@ -42,7 +42,7 @@
 #         tables F1b_dumbbells, F3_by_year, F7b_curves and figures/Fig1a_map_layers.gpkg (03m)
 #         pfpn_manuscript/tables/*.csv (from 03_analyses.R, 03b_shelling_sensitivity.R;
 #         R4_pfp_by_n_rate.csv from 03e_revision_checks.R and RV7_pfp_windows.csv
-#         from 03h_review_checks.R for Fig 7b; RF1_rf_ae.csv from 03p_rf_ae.R for Fig 8)
+#         from 03h_review_checks.R for Fig 7b; RF1_rf_ae.csv from 03p_rf_ae.R, MA1_model_ae.csv and CF1_causal_forest_ae.csv from 03r_model_ae.R for Fig 8)
 #         pfpn_manuscript/interim/analysis_plots.rds (plot level, from 02; not in git)
 #         pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds (GADM 4.1 level 1)
 # Writes  pfpn_manuscript/figures/Fig1_data_map.{png,pdf} ... Fig8_agronomic_efficiency.{png,pdf} (Figs 3-4 in 04b; numbers follow first citation, 2026-12-13)
@@ -340,12 +340,14 @@ g5a <- g5a + ggplot2::guides(colour = ggplot2::guide_legend(ncol = 1), shape = g
 save_fig_nf((g5a | g5b) + patchwork::plot_layout(widths = c(1, 1.7)), "Fig7_mixing_sources", fig_dir, w_mm = 183, h_mm = 120)
 
 # ==============================================================================
-# Fig 8 - agronomic efficiency (owner 2026-12-19): survey methods in colour (regression, PSM, entropy balancing, production function,
-# spatial random forest of 03p on the config rf_ae: scale, round 2 task 5),
+# Fig 8 - agronomic efficiency (owner 2026-12-19): survey methods in colour (regression, PSM, entropy balancing, spatial-model
+# counterfactual of the 03f pick (03r, MA1 role main), spatial random forest of 03p on the config rf_ae: scale (round 2 task 5),
+# causal forest (03r, CF1; average partial effect)); the production function left Fig 8 in round 3 (owner R3-5; B1 stays in the SI),
 # trials as horizontal reference lines (on-farm dotted, on-station dashed) with their 95% CI bands. The version with every dated
 # trial as a point and a linear trend per setting is drawn by 04j into reports/figures (personal report).
 # ==============================================================================
-sv <- fig8_survey(tb("H5_agronomic_efficiency.csv"), tb("B1_burke_type_ae.csv"), tb("RF1_rf_ae.csv") |> dplyr::filter(role == "main"))
+sv <- fig8_survey(tb("H5_agronomic_efficiency.csv"), tb("RF1_rf_ae.csv") |> dplyr::filter(role == "main"),
+                  tb("MA1_model_ae.csv") |> dplyr::filter(role == "main"), tb("CF1_causal_forest_ae.csv"))
 r5s <- tb("R5_trial_ae_summary.csv") |> dplyr::filter(setting %in% c("on-farm", "on-station"))
 stopifnot(nrow(r5s) == 2, !anyNA(r5s$pooled_median))
 ref <- r5s |> dplyr::transmute(setting, n = pooled_trials, median = pooled_median, ci_low = pooled_ci_low, ci_high = pooled_ci_high)

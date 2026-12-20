@@ -619,3 +619,86 @@ test_that("pick_curve_model: round 2 rule (lowest RMSE; within tol -> lower comp
   expect_error(pick_curve_model(ch, "M9"), "unknown candidates")
   expect_error(pick_curve_model(transform(ch, failed_blocks = 1), "M3"), "no curve candidate")
 })
+
+# ---- round 3 task 3: model-based AE-N (03r): spatial-model counterfactual and causal forest ----------------------------
+# Synthetic 03f-like sample with a KNOWN straight-line N response: yield = 1500 + 15 N + 300 R + 100 hybrid + noise, so
+# the true AE-N is 15 kg/kg on every fertilised plot; N is higher where rain is higher (confounded through R).
+ma_synth <- function(n = 800, seed = 7) {
+  set.seed(seed)
+  d <- data.frame(wave = sample(c(2010, 2013, 2016, 2019, 2024), n, replace = TRUE), X = stats::runif(n, 0, 300), Y = stats::runif(n, 0, 600))
+  d$Xe <- d$X + stats::rnorm(n, 0, 5); d$Ye <- d$Y + stats::rnorm(n, 0, 5)
+  d$R <- stats::runif(n, 3, 9); d$CV <- stats::runif(n, 0.3, 1)
+  d$N <- ifelse(stats::runif(n) < 0.3, 0, pmin(300, pmax(10, 20 * d$R + stats::rnorm(n, 0, 30))))
+  d$seed_OPV <- stats::rbinom(n, 1, 0.3); d$seed_hybrid <- (1 - d$seed_OPV) * stats::rbinom(n, 1, 0.5)
+  d$OM_used <- stats::rbinom(n, 1, 0.2); d$log_area <- log(stats::runif(n, 0.1, 1)); d$t <- (d$wave - 2017) / 10
+  d$region <- factor(ifelse(d$Y < 200, "South", ifelse(d$Y < 400, "Central", "North")))
+  d$yield <- 1500 + 15 * d$N + 300 * d$R + 100 * d$seed_hybrid + stats::rnorm(n, 0, 200)
+  d <- rc_set_n(d, d$N); d$R2 <- d$R^2
+  d
+}
+ma_cfg <- list(seed = 1, climate = list(model = list(mesh_cutoff_km = 30)), response = list(gam = list(k_N = 5, k_R = 5, k_xy = 10)),
+               weather_retest = list(rf_trees = 100, rf_min_node = 5))
+ma_fml <- yield ~ N + N2 + R + R2 + CV + NR + NCV + seed_OPV + seed_hybrid + OM_used + log_area + t
+
+test_that("rc_set_n sets N and every term built from it", {
+  d <- data.frame(N = c(10, 50), R = c(5, 6), CV = c(0.5, 0.8))
+  z <- rc_set_n(d, 0)
+  expect_equal(z$N, c(0, 0)); expect_equal(z$N2, c(0, 0)); expect_equal(z$NR, c(0, 0)); expect_equal(z$NCV, c(0, 0))
+  z <- rc_set_n(d, c(20, 30))
+  expect_equal(z$N2, c(4, 9)); expect_equal(z$NR, c(20 * 5, 30 * 6) / 100); expect_equal(z$NCV, c(20 * 0.5, 30 * 0.8) / 100)
+  expect_error(rc_set_n(d, 1:3), "3 values")
+})
+
+test_that("spatial-model counterfactual recovers a known AE-N (linear model and geo-additive model, with draws)", {
+  d <- ma_synth()
+  for (id in c("M1", "M6")) {
+    m <- rc_fit(id, d, ma_fml, ma_cfg)
+    ae <- rc_plot_ae(id, m, d)
+    expect_true(all(is.na(ae[d$N == 0]))); expect_false(anyNA(ae[d$N > 0]))
+    expect_equal(mean(ae, na.rm = TRUE), 15, tolerance = 1.5 / 15)
+    set.seed(1)
+    A <- rc_ae_draws(id, m, d, 200)
+    expect_equal(dim(A), c(sum(d$N > 0), 200)); expect_equal(attr(A, "rows"), which(d$N > 0))
+    ci <- wave_draw_ci(A, d$wave[d$N > 0])
+    expect_equal(ci$wave, c("2010", "2013", "2016", "2019", "2024", "pooled"))
+    pc <- ci[ci$wave == "pooled", ]
+    expect_true(pc$ci_low < 15 && pc$ci_high > 15)
+    expect_true(pc$ci_low < mean(ae, na.rm = TRUE) && pc$ci_high > mean(ae, na.rm = TRUE))
+  }
+  expect_error(rc_ae_draws("M5", NULL, d, 10), "rc_ae_boot")
+  expect_error(rc_plot_ae("M1", NULL, transform(d, N = -1)), "negative")
+})
+
+test_that("rc_ae_boot refits on block draws, recovers the AE and reports failed refits", {
+  d <- ma_synth(400)
+  set.seed(2); block <- spatial_blocks(d$Xe, d$Ye, 8)
+  fails <- c()
+  bt <- rc_ae_boot("M1", d, function(id, dat) rc_fit(id, dat, ma_fml, ma_cfg), block, B = 20, seed = 5,
+                   on_error = function(b, msg) fails <<- c(fails, b))
+  expect_equal(sort(unique(bt$refit)), 1:20)
+  pooled <- bt$estimate[bt$wave == "pooled"]
+  expect_equal(mean(pooled), 15, tolerance = 2 / 15)
+  bad <- rc_ae_boot("M1", d, function(id, dat) if (nrow(dat) %% 2 == 0) stop("odd failure") else rc_fit(id, dat, ma_fml, ma_cfg), block, B = 6, seed = 5,
+                    on_error = function(b, msg) fails <<- c(fails, b))
+  expect_true(length(fails) > 0)
+  expect_equal(length(unique(bad$refit)) + length(fails), 6)
+})
+
+test_that("causal forest recovers a known average partial effect on fertilised plots (grf)", {
+  skip_if_not_installed("grf")
+  d <- ma_synth(2000, seed = 11)
+  dc <- data.frame(rain_JFM = d$R * 100, dekcv_JFM = d$CV, seed = 1L + d$seed_OPV + 2L * d$seed_hybrid, OM_used = d$OM_used,
+                   log_area = d$log_area, year = d$wave, X = d$X, Y = d$Y)
+  x <- cf_covariates(dc)
+  expect_equal(colnames(x), c("R", "CV", "seed_OPV", "seed_hybrid", "OM_used", "log_area", "year", "X", "Y"))
+  expect_equal(unname(x[, "seed_hybrid"]), as.numeric(d$seed_hybrid))
+  cl <- as.integer(factor(round(d$X / 30)))               # spatial clusters, as EAs
+  cf <- grf::causal_forest(x, Y = d$yield, W = d$N, clusters = cl, num.trees = 500, seed = 1)
+  tb <- cf_ape_by_wave(cf, d$wave, d$N)
+  expect_equal(tb$wave, c("2010", "2013", "2016", "2019", "2024", "pooled"))
+  expect_equal(tb$plots[tb$wave == "pooled"], sum(d$N > 0))
+  expect_equal(tb$estimate[tb$wave == "pooled"], 15, tolerance = 2 / 15)
+  expect_true(all(tb$ci_low < tb$estimate & tb$ci_high > tb$estimate))
+  expect_error(cf_covariates(transform(dc, seed = 0L)), "seed must be coded")
+  expect_error(cf_covariates(dc[, -1]), "rain_JFM")
+})

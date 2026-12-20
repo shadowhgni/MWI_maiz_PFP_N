@@ -115,6 +115,11 @@ rf_ae:
   shap_bin_kg: 10                   # committed tables/RF2_shap_n.csv: SHAP of N binned by N (this width, kg N/ha; N = 0 its own bin), by wave and pooled; per-plot SHAP stays in interim/
   shap_bin_min_n: 5                 # RF2_shap_n.csv: 5% / 95% quantiles left blank (NA) in bins with fewer plots than this (mean and n kept)
 
+# Model-based AE-N, Fig 8 methods 4 and 6 (03r_model_ae.R; round 3 task 3, owner R3-5, 2026-12-20).
+model_ae:
+  nsim: 500                         # spatial-model counterfactual: parameter draws of the chosen model (03f pick, interim/rc_model_choice.rds) for the 95% CI (sdmTMB predict(nsim =); GAM: coefficient draws x lpmatrix). A random-forest pick (M5) uses the spatial-block bootstrap of rf: (blocks, boot) instead
+  cf_trees: 2000                    # causal forest (grf::causal_forest): trees; sample and covariates of the forest method (rf_ae: n_max), clusters = enumeration areas
+
 # Covariates of the controlled trend (owner request 2026-12-10, model choice A)
 covariates:
   lsms_dir: pfpn_compiled/raw/lsms                     # extracted LSMS / IHPS Stata files

@@ -301,7 +301,7 @@ tabs <- list(
   ae_extended       = list(tb("CMP2_ae_extra_balance.csv"), "AE with seed rate, weeding, soil quality and erosion added to the balancing set, and with the current set on the same plots (03l)"),
   matched_counts    = list(tb("M1_matched_counts.csv"), "IHS plots and EAs within 20 km of each source's sites, same region, by wave (03m)"),
   trial_ae          = list(tb("R5_trial_ae_summary.csv"), "Trial agronomic efficiency: median over all trials with a zero-N control and bootstrap 95% CI, dated and undated trials, years covered (03e; Fig. 8)"),
-  burke_type        = list(tb("B1_burke_type_ae.csv"), "Production-function AE and marginal product in the style of Burke et al. 2022 WD, with soil-carbon threshold (03g; Fig. 8)"),
+  burke_type        = list(tb("B1_burke_type_ae.csv"), "Production-function AE and marginal product in the style of Burke et al. 2022 WD, with soil-carbon threshold (03g; SI robustness: left Fig. 8 in round 3, owner R3-5)"),
   maps_medians      = list(rd(p(cfg$paths$figures, "Fig2_descriptive_maps_medians.csv")), "National medians of N rate, yield and PFP-N by wave; plots and locations (04d; Fig. 2)"),
   ae_balance        = list(tb("H5_balance.csv"), "Covariate balance for AE (03)"),
   heaping           = list(tb("S_heaping.csv"), "Rounding of N and harvest quantities (03)"),

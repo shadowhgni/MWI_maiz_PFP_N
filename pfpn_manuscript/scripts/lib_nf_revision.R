@@ -33,6 +33,9 @@
 #     pick_model, RC_COMPLEXITY, pick_curve_model, gam_draws, gam_coef_table   yield-model
 #                                  choice of 03f (round 3 task 2, R3-3/R3-4/R3-6): fit and predict M1-M6, spatial-block CV
 #                                  with out-of-fold predictions, out-of-fold bias at 0N (RC6), RMSE choice with bias tie-break.
+#     rc_set_n, rc_plot_ae, mvn_draws, rc_ae_draws, wave_draw_ci, rc_ae_boot, cf_covariates, cf_ape_by_wave   model-based
+#                                  AE-N of Fig 8 (03r; round 3 task 3, R3-5): counterfactual AE of the 03f models with parameter
+#                                  draws or block bootstrap, causal-forest average partial effect (grf).
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing at source time; load_cfg() reads params/config.yml and params/variants/<variant>.yml
@@ -40,7 +43,7 @@
 # Run     not run on its own: source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))
 #         Tests: Rscript -e "testthat::test_file('pfpn_manuscript/tests/testthat/test_lib_nf_revision.R')"
 # Needs   yaml and here for load_cfg(); base R only for the seed and smd helpers (testthat for the tests); near_sites() calls sf, trial_tid() dplyr; the ae_* helpers call dplyr, MatchIt,
-#         WeightIt and fixest with package prefixes; rc_fit()/rc_predict() call stats, dplyr, sdmTMB, ranger and mgcv. No rm(): scripts source this file.
+#         WeightIt and fixest with package prefixes; rc_fit()/rc_predict() call stats, dplyr, sdmTMB, ranger and mgcv; cf_ape_by_wave() calls grf. No rm(): scripts source this file.
 # ==============================================================================
 
 # Seed quantity in kg. Unit spellings differ by wave ("5 KG BAG", "5 kg bag",
@@ -752,5 +755,115 @@ gam_coef_table <- function(m) {
                    p.value = pt[, 4], stringsAsFactors = FALSE),
         data.frame(term = rownames(st), type = "smooth", estimate = NA_real_, std.error = NA_real_, conf.low = NA_real_,
                    conf.high = NA_real_, edf = st[, "edf"], p.value = st[, "p-value"], stringsAsFactors = FALSE), make.row.names = FALSE)
+}
+# ---- model-based AE-N (03r_model_ae.R; round 3 task 3, owner R3-5, 2026-12-20) -------------------------------------
+# Set the N rate of new data and recompute the predictors built from it in 03f (N2 = N^2 / 100, NR = N R / 100,
+# NCV = N CV / 100), so that a counterfactual "same plot at N = 0" changes every N term together. n = one value or one
+# per row.
+rc_set_n <- function(nd, n) {
+  if (!length(n) %in% c(1, nrow(nd))) stop("rc_set_n: n has ", length(n), " values for ", nrow(nd), " rows", call. = FALSE)
+  nd$N <- rep_len(n, nrow(nd))
+  nd$N2 <- nd$N^2 / 100
+  if ("R" %in% names(nd)) nd$NR <- nd$N * nd$R / 100
+  if ("CV" %in% names(nd)) nd$NCV <- nd$N * nd$CV / 100
+  nd
+}
+# Per-plot AE-N of a fitted 03f model (point prediction): (prediction at the plot's own N - prediction at N = 0) / N,
+# every other covariate as observed, kg grain per kg N. NA for unfertilised plots (N = 0).
+rc_plot_ae <- function(id, m, nd) {
+  if (!"N" %in% names(nd) || anyNA(nd$N) || any(nd$N < 0)) stop("rc_plot_ae: N missing or negative", call. = FALSE)
+  ae <- rep(NA_real_, nrow(nd)); f <- which(nd$N > 0)
+  if (!length(f)) return(ae)
+  x1 <- rc_set_n(nd[f, , drop = FALSE], nd$N[f]); x0 <- rc_set_n(x1, 0)
+  ae[f] <- (rc_predict(id, m, x1) - rc_predict(id, m, x0)) / x1$N
+  ae
+}
+# Draws from a multivariate normal (mean mu, covariance V), one draw per row (no MASS needed).
+mvn_draws <- function(mu, V, n) {
+  L <- tryCatch(chol(V), error = function(e) stop("mvn_draws: covariance not positive definite: ", conditionMessage(e), call. = FALSE))
+  matrix(stats::rnorm(n * length(mu)), n) %*% L + matrix(mu, n, length(mu), byrow = TRUE)
+}
+# Parameter draws of the per-plot AE-N of a fitted 03f model: a matrix (fertilised plots) x nsim; attr "rows" = their
+# rows in nd. The plot at its own N and at N = 0 are predicted with the SAME draw, so the difference carries the
+# uncertainty of the N response only through the parameters that touch N.
+#   M1 lm: coefficients ~ MVN(coef, vcov) x model matrix; M2-M4 sdmTMB: predict(newdata, nsim) (joint precision of
+#   fixed and random effects); M6 GAM: gam_draws() (coefficients ~ MVN(coef, Vc) x lpmatrix). M5 (forest) has no
+#   parameter draws: use rc_ae_boot(). Uses the R random-number stream: call set.seed() before.
+rc_ae_draws <- function(id, m, nd, nsim) {
+  if (!"N" %in% names(nd) || anyNA(nd$N) || any(nd$N < 0)) stop("rc_ae_draws: N missing or negative", call. = FALSE)
+  f <- which(nd$N > 0)
+  if (!length(f)) stop("rc_ae_draws: no fertilised plot", call. = FALSE)
+  x1 <- rc_set_n(nd[f, , drop = FALSE], nd$N[f]); x0 <- rc_set_n(x1, 0)
+  both <- rbind(x1, x0); n <- nrow(x1)
+  S <- switch(id,
+    M1 = { X <- stats::model.matrix(stats::delete.response(stats::terms(m)), both, xlev = m$xlevels)
+           X %*% t(mvn_draws(stats::coef(m), stats::vcov(m), nsim)) },
+    M2 = , M3 = , M4 = { if (!requireNamespace("sdmTMB", quietly = TRUE)) stop("rc_ae_draws: install.packages('sdmTMB')", call. = FALSE)
+                         b2 <- if (id == "M4") dplyr::mutate(both, X = Xe, Y = Ye) else both
+                         stats::predict(m, newdata = b2, nsim = nsim) },
+    M6 = gam_draws(m, both, nsim),
+    M5 = stop("rc_ae_draws: a random forest (M5) has no parameter draws; use rc_ae_boot()", call. = FALSE),
+    stop("rc_ae_draws: unknown model id '", id, "'", call. = FALSE))
+  S <- as.matrix(S)
+  if (nrow(S) != 2 * n || ncol(S) != nsim) stop("rc_ae_draws: draws have ", nrow(S), " x ", ncol(S), ", expected ", 2 * n, " x ", nsim, call. = FALSE)
+  out <- (S[seq_len(n), , drop = FALSE] - S[n + seq_len(n), , drop = FALSE]) / x1$N
+  attr(out, "rows") <- f
+  out
+}
+# 95% interval of the mean AE per wave (and pooled) from per-plot draws A (plots x draws): the mean over the wave's
+# plots of each draw, then its 2.5 and 97.5 percentiles. Returns wave, ci_low, ci_high, draws_mean, n_draws.
+wave_draw_ci <- function(A, wave, probs = c(0.025, 0.975)) {
+  if (nrow(A) != length(wave)) stop("wave_draw_ci: ", nrow(A), " rows of draws for ", length(wave), " waves", call. = FALSE)
+  g <- split(seq_len(nrow(A)), as.character(wave)); g$pooled <- seq_len(nrow(A))
+  do.call(rbind, lapply(names(g), function(w) {
+    mw <- colMeans(A[g[[w]], , drop = FALSE])
+    data.frame(wave = w, ci_low = unname(stats::quantile(mw, probs[1])), ci_high = unname(stats::quantile(mw, probs[2])),
+               draws_mean = mean(mw), n_draws = length(mw), stringsAsFactors = FALSE)
+  }))
+}
+# Spatial-block bootstrap of the mean AE per wave for a model without parameter draws (M5; also works for any id):
+# blocks drawn with replacement (block_boot_rows()), the model refitted with fit_fun(id, data) on the drawn rows, AE of
+# the drawn fertilised plots (rc_plot_ae()), mean per wave (wave_mean_ae()). A failed refit calls on_error(b, message)
+# and is left out; on_progress(b, B) after each refit. Seed seed + b in refit b. Returns refit, wave, estimate, n.
+rc_ae_boot <- function(id, dat, fit_fun, block, B, seed, on_error = function(b, msg) NULL, on_progress = function(b, B) NULL) {
+  if (length(block) != nrow(dat) || anyNA(block)) stop("rc_ae_boot: one block per plot needed", call. = FALSE)
+  out <- list()
+  for (b in seq_len(B)) {
+    set.seed(seed + b)
+    r <- block_boot_rows(block)
+    out[[b]] <- tryCatch({
+      db <- dat[r, , drop = FALSE]; m <- fit_fun(id, db)
+      cbind(refit = b, wave_mean_ae(rc_plot_ae(id, m, db), db$wave))
+    }, error = function(e) { on_error(b, conditionMessage(e)); NULL })
+    on_progress(b, B)
+  }
+  do.call(rbind, out)
+}
+# Covariates X of the causal forest, from the forest-method table (rf_ae_data(): seed coded 1 local, 2 OPV, 3 hybrid):
+# R (Jan-Mar rain, mm), CV (dekadal CV), seed_OPV, seed_hybrid, OM_used, log_area, year, X, Y (km). Numeric matrix.
+cf_covariates <- function(d) {
+  need <- c("rain_JFM", "dekcv_JFM", "seed", "OM_used", "log_area", "year", "X", "Y")
+  if (!all(need %in% names(d))) stop("cf_covariates: missing ", paste(setdiff(need, names(d)), collapse = ", "), call. = FALSE)
+  if (!all(d$seed %in% 1:3)) stop("cf_covariates: seed must be coded 1 (local), 2 (OPV), 3 (hybrid)", call. = FALSE)
+  x <- cbind(R = d$rain_JFM, CV = d$dekcv_JFM, seed_OPV = as.numeric(d$seed == 2), seed_hybrid = as.numeric(d$seed == 3),
+             OM_used = as.numeric(d$OM_used), log_area = d$log_area, year = as.numeric(d$year), X = d$X, Y = d$Y)
+  if (anyNA(x)) stop("cf_covariates: missing values in ", paste(colnames(x)[colSums(is.na(x)) > 0], collapse = ", "), call. = FALSE)
+  x
+}
+# Causal forest AE-N (grf; owner R3-3, R3-5): average partial effect dY/dN on the fertilised plots (W > 0) of each wave
+# and pooled, grf::average_treatment_effect(cf, target.sample = "all", subset = ...) (AIPW; with a continuous W grf
+# estimates the average partial effect, a marginal effect, not (Y(N) - Y(0)) / N). 95% CI = estimate +/- 1.96 SE.
+# Returns wave, estimate, se, ci_low, ci_high, plots.
+cf_ape_by_wave <- function(cf, wave, W) {
+  if (!requireNamespace("grf", quietly = TRUE)) stop("cf_ape_by_wave: install.packages('grf')", call. = FALSE)
+  if (length(wave) != length(W)) stop("cf_ape_by_wave: wave and W differ in length", call. = FALSE)
+  ws <- c(sort(unique(as.character(wave))), "pooled")
+  do.call(rbind, lapply(ws, function(w) {
+    s <- W > 0 & (w == "pooled" | as.character(wave) == w)
+    a <- grf::average_treatment_effect(cf, target.sample = "all", subset = s)
+    data.frame(wave = w, estimate = unname(a[["estimate"]]), se = unname(a[["std.err"]]),
+               ci_low = unname(a[["estimate"]] - 1.96 * a[["std.err"]]), ci_high = unname(a[["estimate"]] + 1.96 * a[["std.err"]]),
+               plots = sum(s), stringsAsFactors = FALSE)
+  }))
 }
 # ------------------------------- END OF SCRIPT --------------------------------

@@ -293,27 +293,34 @@ fig_optionB <- function(f7, regions = REGIONS_NF) {
                                 panel.grid.major.x = ggplot2::element_line(colour = NF$grid, linewidth = 0.25))
 }
 # ---- Fig 8: agronomic efficiency of N (AE) -----------------------------------------------------------------------------------
-# Survey methods: one colour each (Okabe-Ito, colour-blind-safe, none equal to a source colour). Fig 8 (fig8_main) draws them as points +
+# Survey methods: one colour each (colour-blind-safe, none equal to a source colour). Fig 8 (fig8_main) draws them as points +
 # error bars dodged per wave; F8_LT / F8_SH are the second cue in the personal-report version (fig8_personal).
-# Spatial random forest (round 2 task 5, decision R3): Okabe-Ito sky blue #56B4E9, the Okabe-Ito colour left that clashes with
-# none of the four method colours and no source colour (orange #E69F00 is too close to on-station #f2a600, yellow #F0E442
-# too light on white, black reads as ink).
-F8_LEV <- c("unadjusted regression", "propensity-score matching", "entropy balancing", "production function (Burke-type)", "spatial random forest")
-F8_LAB <- c("Regression", "Propensity-score matching", "Entropy balancing", "Production function", "Spatial random forest")
-F8_COL <- stats::setNames(c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#56B4E9"), F8_LAB)
-F8_LT  <- stats::setNames(c("solid", "22", "dotted", "dotdash", "longdash"), F8_LAB)
-F8_SH  <- stats::setNames(c(16, 17, 15, 18, 4), F8_LAB)
+# Round 3 task 3 (owner R3-5, 2026-12-20): the production function (Burke-type) left Fig 8 (table B1 stays, SI robustness); its
+# Okabe-Ito #CC79A7 is now EiA 2022/23 in Fig 1 and is not reused. Two methods came in, the spatial-model counterfactual (03r, MA1)
+# and the causal forest (03r, CF1). Their colours, #6D2202 (dark brown) and #3D05B4 (deep indigo), were picked by a grid search
+# over HCL colours (L 20-70) maximising the smallest CIELAB distance (CIE76) to the four kept method colours (#0072B2, #D55E00,
+# #009E73, #56B4E9), the three source colours (NF$src) and the trial-line grey #666666, and to each other, in normal vision and
+# under simulated deuteranopia and protanopia (colorspace::deutan / protan): smallest distance 36.7 (brown vs the others, protan),
+# 39.4 / 40.2 (deutan), 42.1 / 76.1 (normal); the two new colours are >= 36.7 apart in all three. (Okabe-Ito has no colour
+# left: orange #E69F00 is close to on-station #f2a600, yellow #F0E442 too light, black reads as ink.)
+# Spatial random forest (round 2 task 5): Okabe-Ito sky blue #56B4E9.
+F8_LEV <- c("unadjusted regression", "propensity-score matching", "entropy balancing", "spatial-model counterfactual", "spatial random forest", "causal forest")
+F8_LAB <- c("Regression", "Propensity-score matching", "Entropy balancing", "Spatial-model counterfactual", "Spatial random forest", "Causal forest")
+F8_COL <- stats::setNames(c("#0072B2", "#D55E00", "#009E73", "#6D2202", "#56B4E9", "#3D05B4"), F8_LAB)
+F8_LT  <- stats::setNames(c("solid", "22", "dotted", "dotdash", "longdash", "twodash"), F8_LAB)
+F8_SH  <- stats::setNames(c(16, 17, 15, 18, 4, 8), F8_LAB)
 
-# survey AE series: ae = H5 table, bk = B1 Burke-type table, rf = RF1_rf_ae table (03p) already restricted to ONE scale (the
-# main one, role == "main"); returns source, series (factor), year, estimate, ci_low, ci_high
-fig8_survey <- function(ae, bk, rf) {
-  bk <- bk |> dplyr::filter(measure == "AE-N (average effect)", grepl("cross-section", design)) |>
-    dplyr::transmute(model = "production function (Burke-type)", wave = as.character(wave), estimate, ci_low, ci_high)
+# survey AE series: ae = H5 table (regression, matching, entropy balancing), rf = RF1_rf_ae table (03p) already restricted to ONE
+# scale (role == "main"), ma = MA1_model_ae table (03r) restricted to the chosen model (role == "main"), cf = CF1_causal_forest_ae
+# table (03r); returns source, series (factor), year, estimate, ci_low, ci_high
+fig8_survey <- function(ae, rf, ma, cf) {
   if (dplyr::n_distinct(rf$scale) != 1) stop("fig8_survey: rf must hold one scale (filter role == 'main'), has ", paste(unique(rf$scale), collapse = ", "), call. = FALSE)
-  rf <- rf |> dplyr::filter(wave != "pooled") |>
-    dplyr::transmute(model = "spatial random forest", wave = as.character(wave), estimate, ci_low, ci_high)
+  if (nrow(ma) > 0 && (any(ma$role != "main") || dplyr::n_distinct(ma$model) != 1))
+    stop("fig8_survey: ma must hold the chosen model only (filter role == 'main'), has models ", paste(unique(ma$model), collapse = ", "), call. = FALSE)
+  one <- function(x, lev) x |> dplyr::filter(wave != "pooled") |>        # lev: F8_LEV name (MA1 / CF1 have their own `model` column)
+    dplyr::transmute(model = lev, wave = as.character(wave), estimate, ci_low, ci_high)
   sv <- ae |> dplyr::filter(!grepl("trials", wave), wave != "pooled") |> dplyr::select(model, wave, estimate, ci_low, ci_high) |>
-    dplyr::bind_rows(bk, rf) |>
+    dplyr::bind_rows(one(ma, "spatial-model counterfactual"), one(rf, "spatial random forest"), one(cf, "causal forest")) |>
     dplyr::mutate(series = factor(F8_LAB[match(model, F8_LEV)], F8_LAB), year = as.numeric(wave), source = "Surveys (IHS)") |>
     dplyr::select(source, series, year, estimate, ci_low, ci_high) |> dplyr::arrange(series, year)
   # every method of F8_LAB has exactly one estimate per survey wave (5 waves): the expected count follows F8_LAB, so a
@@ -328,7 +335,7 @@ fig8_survey <- function(ae, bk, rf) {
 # band: on-farm darker grey, on-station lighter grey (final fix wave 2026-12-19: distinguishable where they overlap), both in the trial legend
 # ref = rows setting, n, median, ci_low, ci_high (pooled over all trials with a zero-N control, bootstrap over trials)
 # survey methods (owner 2026-12-20, back to the pre-revision display): a point and a 95% CI bar per method and wave, dodged inside each
-# wave (position_dodge(width = 0.7), discrete wave axis), filled symbol when the CI excludes 0 and open (white fill) when it includes 0;
+# wave (position_dodge(width = 0.8) for the six methods since round 3 task 3, 0.7 before; discrete wave axis), filled symbol when the CI excludes 0 and open (white fill) when it includes 0;
 # no ribbon, no line joining the waves. xlim is kept in the signature for callers but the wave axis is discrete.
 fig8_main <- function(sv, ref, xlim = c(2009, 2025), tag = NULL) {
   ref <- ref |> dplyr::mutate(setting = factor(setting, c("on-farm", "on-station")),
@@ -339,7 +346,7 @@ fig8_main <- function(sv, ref, xlim = c(2009, 2025), tag = NULL) {
   leg <- "Trials (median, 95% CI)"   # same title and breaks for fill and linetype -> one merged legend
   sv <- sv |> dplyr::mutate(wave = factor(year, sort(unique(year))), series = droplevels(series),
                             ci = factor(ifelse(ci_low > 0 | ci_high < 0, "95% CI excludes 0", "95% CI includes 0"), c("95% CI excludes 0", "95% CI includes 0")))
-  dg <- ggplot2::position_dodge(width = 0.7)
+  dg <- ggplot2::position_dodge(width = 0.8)
   ggplot2::ggplot(sv, ggplot2::aes(wave, estimate)) +
     ggplot2::geom_rect(data = ref, ggplot2::aes(xmin = -Inf, xmax = Inf, ymin = ci_low, ymax = ci_high, fill = lab), inherit.aes = FALSE, alpha = 0.3) +
     ggplot2::geom_hline(data = ref, ggplot2::aes(yintercept = median, linetype = lab), colour = NF$ink2, linewidth = 0.4) +
@@ -360,7 +367,7 @@ fig8_main <- function(sv, ref, xlim = c(2009, 2025), tag = NULL) {
 }
 
 # personal report: every dated trial as a point, one linear trend per setting (bootstrap band), survey methods in blue (shape/line
-# type only); four_panel = one panel per survey method (five since round 2 task 5; the argument and file names are kept) with the trial points and trends repeated in each. tp = R5_trial_ae_points,
+# type only); four_panel = one panel per survey method (six since round 3 task 3; the argument and file names are kept) with the trial points and trends repeated in each. tp = R5_trial_ae_points,
 # tg = R5_trial_ae_trend.
 fig8_personal <- function(sv, tp, tg, ymin = -2, ymax = 80, trend = TRUE, four_panel = FALSE, xlim = c(1993, 2024)) {
   tl <- c("On-farm trials", "On-station trials")
