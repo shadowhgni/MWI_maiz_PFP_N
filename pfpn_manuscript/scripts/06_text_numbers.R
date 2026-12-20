@@ -589,17 +589,36 @@ ntr <- sum(rf1c$value[rf1c$measure == "training plots"]); add("rfae_train_plots"
 nfe <- one(rf1 |> dplyr::filter(scale == "level", wave == "pooled"), "RF1 n")$n; add("rfae_fert_plots", nfe, "RF1 fertilised plots with a per-plot AE", fm(nfe, 0))
 add("rfae_boot", one(rf1 |> dplyr::filter(scale == "level", wave == "pooled"), "RF1 boot")$n_boot, "RF1 refits"); add("rfae_blocks", one(rf1 |> dplyr::filter(scale == "level", wave == "pooled"), "RF1 blocks")$blocks, "RF1 blocks")
 addn("rfae_cv_r2_pct", 100 * one(rf1c |> dplyr::filter(scale == "level", grepl("^spatial-block CV R2", measure)), "RF1c CV")$value, 0, note = "RF1c spatial-block CV R2 of yield (kg/ha), %")
+# final fix wave (I1, 2026-12-20): why the kg/ha forest AE differs from the linear methods. Three differences, read from
+# RF1c (pooled, level scale): estimand (plain mean of per-plot ratios vs ratio of mean gain to mean N, closer to a slope),
+# sample (forest uses N 0-300, incl. plots below the L4 window) and scale (log forest, rfae_log_pooled above).
+rdg <- function(pat, what) one(rf1c |> dplyr::filter(scale == "level", wave == "pooled", grepl(pat, measure)), paste("RF1c", what))$value
+addn("rfae_wmean_pooled", rdg("^ratio of mean gain to mean N", "ratio"), 1, note = "RF1c level forest, pooled: ratio of mean gain to mean N (N-weighted AE, kg/kg)")
+addn("rfae_win_pooled", rdg("^mean AE, N in", "window mean"), 1, note = "RF1c level forest, pooled: mean AE of plots inside the L4 N window (kg/kg)")
+nbw <- rdg("^plots with N below the window", "below window"); add("rfae_below_win", nbw, "RF1c fertilised plots below the L4 N window", fm(nbw, 0))
+nwin <- unlist(cfg$filters$n_window_kg_ha); if (length(nwin) != 2) stop("config filters: n_window_kg_ha must have 2 values", call. = FALSE)
+add("n_window_lo", nwin[1], "config filters: n_window_kg_ha (lower, kg N/ha)"); add("n_window_hi", nwin[2], "config filters: n_window_kg_ha (upper, kg N/ha)")
+nun <- sum(rf1c$value[rf1c$measure == "unfertilised plots"]); add("rfae_unfert_plots", nun, "RF1c unfertilised training plots, all waves", fm(nun, 0))
+if (nun + nfe != ntr) stop("RF1c: fertilised + unfertilised plots (", nun + nfe, ") differ from training plots (", ntr, ")", call. = FALSE)
+lp <- h5 |> dplyr::filter(wave == "pooled", model %in% names(mk)); if (nrow(lp) != 3) stop("H5: expected 3 pooled linear estimates", call. = FALSE)
+addn("ae_lin_pooled_min", min(lp$estimate), 1, note = "H5 pooled AE, min over regression, matching, entropy balancing"); addn("ae_lin_pooled_max", max(lp$estimate), 1, note = "H5 pooled max")
 # 13f. 2050 yield-N curves, exponential vs forest (03q; SR6b): change at N = 100 kg/ha, min-max over the three areas
-rc5 <- tb("RC5_curves_2050_shapes.csv") |> dplyr::filter(N == 100)
+n50 <- 100   # N rate (kg N/ha) at which the 2050 changes are read; printed as {{s50_N}}
+rc5 <- tb("RC5_curves_2050_shapes.csv") |> dplyr::filter(N == n50)
+add("s50_N", n50, "N rate at which the RC5 2050 changes are read (kg N/ha)")
 if (nrow(rc5) != 2 * 3 * 4) stop("RC5: expected 24 rows at N = 100 (2 forms x 3 areas x 4 scenarios), found ", nrow(rc5), call. = FALSE)
 w5 <- rc5 |> dplyr::select(form, area, scenario, yield) |> tidyr::pivot_wider(names_from = scenario, values_from = yield)
 cmp <- list(rain = c("2050, no El Nino", "now, no El Nino"), en = c("2050, El Nino", "now, El Nino"), enx = c("2050, El Nino", "now, no El Nino"))
+rain_abs <- numeric(0)
 for (fo in c("exponential", "random forest")) for (cn in names(cmp)) {
   x <- w5 |> dplyr::filter(form == fo); ch <- 100 * (x[[cmp[[cn]][1]]] / x[[cmp[[cn]][2]]] - 1)
   if (length(ch) != 3 || anyNA(ch)) stop("RC5: expected 3 areas for ", fo, " ", cn, call. = FALSE)
   k <- paste0("s50_", if (fo == "exponential") "exp" else "rf", "_", cn)
   addn(paste0(k, "_min"), min(ch), 0, TRUE, note = paste("RC5 N = 100:", cmp[[cn]][1], "vs", cmp[[cn]][2], "(%), min over areas"))
-  addn(paste0(k, "_max"), max(ch), 0, TRUE, note = "RC5 max over areas") }
+  addn(paste0(k, "_max"), max(ch), 0, TRUE, note = "RC5 max over areas")
+  if (cn == "rain") rain_abs <- c(rain_abs, abs(ch)) }
+# final fix wave (M2): largest |change| from 2050 rainfall alone, both forms and all areas, one decimal (the 0-decimal keys print 0)
+addn("s50_rain_yield_absmax", max(rain_abs), 1, note = "RC5 N = 100: max |2050 no El Nino vs now no El Nino| (%) over both forms and 3 areas")
 rc5b <- tb("RC5b_scenarios_2050_shapes.csv")
 cvr <- function(sc) rc5b$dekcv_JFM[rc5b$scenario == sc]
 addn("s50_cv_now_en_min", min(cvr("now, El Nino")), 2, note = "RC5b dekadal CV Jan-Mar, now El Nino, min over areas"); addn("s50_cv_now_en_max", max(cvr("now, El Nino")), 2, note = "RC5b")
@@ -611,6 +630,16 @@ add("s50_year_held", cfg$response$shapes_year, "config response: shapes_year (bo
 rc5c <- tb("RC5c_shapes_2050_fit.csv"); bt <- one(rc5c |> dplyr::filter(part == "exponential", term == "t"), "RC5c t")$estimate
 addn("s50_exp_offset_pct", 100 * (1 - exp(bt * (cfg$response$shapes_year - 2017) / 10)), 0, note = "RC5c: exponential curves with year at shapes_year lie this % below RV11 (year 2017)")
 add("s50_rf_boot", one(rc5c |> dplyr::filter(term == "refits used"), "RC5c refits")$estimate, "RC5c forest refits")
+# final fix wave (M1, 2026-12-20): numbers that were typed in Methods and SI captions
+add("s50_exp_draws", one(rc5c |> dplyr::filter(part == "exponential", term == "draws"), "RC5c draws")$estimate, "RC5c exponential model draws")
+add("rc_nsim", cfg$response$nsim, "config response: nsim (model draws for the response-curve bands)")
+kx <- one(tb("RV11_shape_choice.csv") |> dplyr::filter(shape == "exponential"), "RV11 exponential k")$k
+k5 <- one(rc5c |> dplyr::filter(part == "exponential", grepl("^k \\(", term)), "RC5c k")$estimate
+if (kx != k5) stop("k of the exponential response differs between RV11 (", kx, ") and RC5c (", k5, ")", call. = FALSE)
+add("shape_k", kx, "RV11_shape_choice: k of the exponential response (kg N/ha), same in RC5c")
+nw <- length(unique(l4$wave)); wd <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+if (nw > length(wd)) stop("more than nine survey waves: extend the word list", call. = FALSE)
+add("n_waves_word", nw, "number of survey waves in L4, as a word", wd[nw])
 # 13g. Fig 5 IHPS with a plot random effect (RV13; personal report)
 rv13 <- tb("RV13_panel_plot_variance.csv")
 pr <- one(rv13 |> dplyr::filter(plot_key == "plot_key", level == "Plot"), "RV13 plot")

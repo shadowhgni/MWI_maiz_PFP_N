@@ -1266,6 +1266,15 @@ rfae_fert_plots,12082,"12,082",RF1 fertilised plots with a per-plot AE
 rfae_boot,200,200,RF1 refits
 rfae_blocks,10,10,RF1 blocks
 rfae_cv_r2_pct,24.51,25,"RF1c spatial-block CV R2 of yield (kg/ha), %"
+rfae_wmean_pooled,8.279,8.3,"RF1c level forest, pooled: ratio of mean gain to mean N (N-weighted AE, kg/kg)"
+rfae_win_pooled,7.595,7.6,"RF1c level forest, pooled: mean AE of plots inside the L4 N window (kg/kg)"
+rfae_below_win,436,436,RF1c fertilised plots below the L4 N window
+n_window_lo,10,10,"config filters: n_window_kg_ha (lower, kg N/ha)"
+n_window_hi,300,300,"config filters: n_window_kg_ha (upper, kg N/ha)"
+rfae_unfert_plots,4996,"4,996","RF1c unfertilised training plots, all waves"
+ae_lin_pooled_min,8.747,8.7,"H5 pooled AE, min over regression, matching, entropy balancing"
+ae_lin_pooled_max,9.323,9.3,H5 pooled max
+s50_N,100,100,N rate at which the RC5 2050 changes are read (kg N/ha)
 s50_exp_rain_min,0.07,0,"RC5 N = 100: 2050, no El Nino vs now, no El Nino (%), min over areas"
 s50_exp_rain_max,0.1,0,RC5 max over areas
 s50_exp_en_min,-2.8,−3,"RC5 N = 100: 2050, El Nino vs now, El Nino (%), min over areas"
@@ -1278,6 +1287,7 @@ s50_rf_en_min,-4.12,−4,"RC5 N = 100: 2050, El Nino vs now, El Nino (%), min ov
 s50_rf_en_max,1.32,+1,RC5 max over areas
 s50_rf_enx_min,-5.79,−6,"RC5 N = 100: 2050, El Nino vs now, no El Nino (%), min over areas"
 s50_rf_enx_max,-0.93,−1,RC5 max over areas
+s50_rain_yield_absmax,0.792,0.8,RC5 N = 100: max |2050 no El Nino vs now no El Nino| (%) over both forms and 3 areas
 s50_cv_now_en_min,0.3978,0.40,"RC5b dekadal CV Jan-Mar, now El Nino, min over areas"
 s50_cv_now_en_max,0.498,0.50,RC5b
 s50_cv_2050_en_min,0.4936,0.49,"RC5b 2050 El Nino CV (90th percentile), min"
@@ -1288,6 +1298,10 @@ s50_cv_pct,90,90,config response: rain2050_cv_pct (percentile)
 s50_year_held,2024,2024,config response: shapes_year (both forms)
 s50_exp_offset_pct,6,6,RC5c: exponential curves with year at shapes_year lie this % below RV11 (year 2017)
 s50_rf_boot,200,200,RC5c forest refits
+s50_exp_draws,300,300,RC5c exponential model draws
+rc_nsim,300,300,config response: nsim (model draws for the response-curve bands)
+shape_k,100,100,"RV11_shape_choice: k of the exponential response (kg N/ha), same in RC5c"
+n_waves_word,5,five,"number of survey waves in L4, as a word"
 rv13_plot_share,0,0.0,"RV13 plot share (%), corrected key"
 rv13_plot_var,7.3e-09,7.3e-09,RV13 plot variance
 rv13_plots,3576,"3,576",RV13
