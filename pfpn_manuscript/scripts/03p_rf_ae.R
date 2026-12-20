@@ -1,10 +1,10 @@
 # ==============================================================================
 # 03p_rf_ae.R - agronomic efficiency of N (AE-N) per survey wave from a spatial
 #               random forest of maize yield (NF round 2, task 5, decision R3;
-#               owner 2026-12-20). Fifth method of Fig 8.
+#               owner 2026-12-20). A method of Fig 8 (fifth of six since round 3 task 3).
 # ------------------------------------------------------------------------------
-# Why: the four survey methods of Fig 8 (regression, propensity-score matching,
-#   entropy balancing, production function) all assume a straight-line (or
+# Why: the four survey methods of Fig 8 in round 2 (regression, propensity-score matching,
+#   entropy balancing, production function; the last left Fig 8 in round 3) all assume a straight-line (or
 #   fixed-form) yield response to N. A random forest ("many decision trees
 #   averaged": it finds bends and interactions by itself) gives AE-N without
 #   choosing a functional form.

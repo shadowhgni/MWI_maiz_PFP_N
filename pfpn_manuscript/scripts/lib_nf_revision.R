@@ -417,7 +417,7 @@ rf_plot_ae <- function(pred, x, nvar = "N") {
   ae
 }
 # Mean AE per wave over the fertilised plots (ae not NA), plus a "pooled" row (all waves). Returns wave (character),
-# estimate, n (fertilised plots). Unweighted, as the other four Fig 8 methods (H5, B1).
+# estimate, n (fertilised plots). Unweighted, as the other Fig 8 methods (H5 regression, matching, entropy balancing).
 wave_mean_ae <- function(ae, wave) {
   stopifnot(length(ae) == length(wave))
   ok <- !is.na(ae)
@@ -877,9 +877,12 @@ cf_covariates <- function(d) {
   if (anyNA(x)) stop("cf_covariates: missing values in ", paste(colnames(x)[colSums(is.na(x)) > 0], collapse = ", "), call. = FALSE)
   x
 }
-# Causal forest AE-N (grf; owner R3-3, R3-5): average partial effect dY/dN on the fertilised plots (W > 0) of each wave
-# and pooled, grf::average_treatment_effect(cf, target.sample = "all", subset = ...) (AIPW; with a continuous W grf
-# estimates the average partial effect, a marginal effect, not (Y(N) - Y(0)) / N). 95% CI = estimate +/- 1.96 SE.
+# Causal forest AE-N (grf; owner R3-3, R3-5): average partial effect on the fertilised plots (W > 0) of each wave and
+# pooled, grf::average_treatment_effect(cf, target.sample = "all", subset = ...) (AIPW). With a continuous W grf fits a
+# partially linear model, Y = m(X) + tau(X) (W - e(X)) + error: tau(x) is the slope of a STRAIGHT LINE of yield on N
+# among plots similar in X, fitted over their whole N range (the local effect is taken as constant in N). The estimate
+# is the average of tau(X) over the subset: not (Y(N) - Y(0)) / N and not a derivative at the plot's own N rate.
+# 95% CI = estimate +/- 1.96 SE.
 # Returns wave, estimate, se, ci_low, ci_high, plots.
 cf_ape_by_wave <- function(cf, wave, W) {
   if (!requireNamespace("grf", quietly = TRUE)) stop("cf_ape_by_wave: install.packages('grf')", call. = FALSE)

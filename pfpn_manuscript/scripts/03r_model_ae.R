@@ -12,7 +12,12 @@
 #      AE_i = [yhat_i(N_i) - yhat_i(0)] / N_i      (kg grain per kg N)
 #    Estimate per wave = mean of AE_i over the wave's fertilised plots; "pooled" = all waves. Unweighted (as the other
 #    Fig 8 methods). Sample = the 03f sample (cross-section sole-maize plots, L4 window for fertilised plots + all
-#    unfertilised plots with yield and area; 16,642 plots in the main analysis, 11,646 fertilised).
+#    unfertilised plots with yield and area; counts in logs/run_log.txt and MA1c_model_ae_fit.csv).
+#    NOTE (review I2, 2026-12-20): with M6 as the pick the counterfactual is nearly FLAT across waves by construction:
+#    M6 has one smooth s(N) and no N x time, N x weather or N x location term, so a plot's AE depends on its N rate
+#    only, and the waves differ only through their N distributions. The pick follows the owner's tie-break rule
+#    (response: tie_break_target); the MA1 sensitivity rows give M2-M5 (M2-M4 have N x rain / N x CV terms, M3/M4 a
+#    spatially varying N slope). MA1 column note states it per model.
 #    The 03f models (R: rc_fit() in lib_nf_revision.R; all with the same predictors):
 #      fixed part  yield ~ N + N2 + R + R2 + CV + NR + NCV + seed_OPV + seed_hybrid + OM_used + log_area + t
 #                  N = N rate (kg/ha, plot), N2 = N^2/100, R = Jan-Mar CHIRPS rain (100 mm, plot's 0.1 deg cell, raster),
@@ -38,13 +43,19 @@
 #    year, X, Y (field location, km; district mean of EA coordinates, config climate: model: field_location).
 #    Clusters = enumeration areas (source + ea_id, as the regression of 03). Per wave and pooled:
 #      grf::average_treatment_effect(cf, target.sample = "all", subset = wave == w & N > 0)
-#    ESTIMAND: with a continuous treatment, grf estimates the AVERAGE PARTIAL EFFECT (dY/dN, a marginal effect of one
-#    more kg N at the plot's own rate), not (Y(N) - Y(0)) / N; column estimand of CF1 says so. 95% CI = +/- 1.96 SE.
+#    ESTIMAND: with a continuous treatment, grf fits a partially linear model, Y = m(X) + tau(X) (N - e(X)) + error, and
+#    estimates the AVERAGE PARTIAL EFFECT: the average, over the fertilised plots, of tau(X), the local linear slope of
+#    yield on N among plots similar in X (the local effect is taken as constant in N, fitted over the neighbours' whole
+#    N range, 0-300). It is NOT (Y(N) - Y(0)) / N and NOT the marginal effect at the plot's own rate; column estimand of
+#    CF1 says so. 95% CI = +/- 1.96 SE. It differs from the counterfactual through (a) the straight-line-in-N assumption
+#    and (b) the sample (forest sample: N 0-300 incl. N < 10; 03f: 0 N or the L4 window).
+#    Sample sizes of both methods: logs/run_log.txt and MA1c (not typed here: they differ in the variant runs).
 # Reads   <interim>/rc_model_choice.rds (03f), <tables>/RC1_model_choice.csv (03f), <interim>/analysis_plots.rds (02),
 #         survey_covariates.rds (01c), rain_jfm_now_plots.rds (01g); config model_ae:, response:, rf:, rf_ae:
 # Writes  <tables>/MA1_model_ae.csv   method, model, model_label, wave (2010 ... 2024, pooled), estimate, ci_low, ci_high
 #                                     (kg/kg), plots (fertilised), ci_method, role (main = chosen model with CI;
-#                                     sensitivity = other candidates, point only), tie_break_target, draws_mean, n_draws
+#                                     sensitivity = other candidates, point only), tie_break_target, draws_mean, n_draws,
+#                                     note (what can make the model's AE-N differ between waves)
 #         <tables>/CF1_causal_forest_ae.csv   same columns (role = main) + se, estimand, trees, clusters
 #         <tables>/MA1c_model_ae_fit.csv  settings, run times, causal-forest calibration test, AE diagnostics
 #         <interim>/MA1_plot_ae.rds   per-plot AE of every candidate (key, wave, N, model, ae; never committed)
@@ -153,7 +164,10 @@ if (o$id == "M5") {
 } else {
   set.seed(cfg$seed)
   say("parameter draws of ", o$id, ": ", ma$nsim, " draws x ", 2 * sum(fert), " predictions ...")
-  A <- rc_ae_draws(o$id, m_pick, d, ma$nsim)
+  A <- tryCatch(rc_ae_draws(o$id, m_pick, d, ma$nsim), error = function(e) {
+    msg <- paste0("parameter draws of ", o$id, " failed: ", conditionMessage(e),
+                  " (sdmTMB: a non-positive-definite joint precision, see sanity() hessian_ok; no CI without draws)")
+    log_err("ci", o$id, msg); stop(msg, call. = FALSE) })
   stopifnot(identical(attr(A, "rows"), which(fert)))
   ci <- wave_draw_ci(A, d$wave[fert])
   ci_method <- paste0(ma$nsim, " parameter draws (", if (o$id == "M6") "GAM coefficients ~ MVN(coef, Vc) x lpmatrix" else if (o$id == "M1") "coefficients ~ MVN(coef, vcov)" else "sdmTMB predict(nsim), joint precision",
@@ -165,14 +179,21 @@ say("CI done (", round(t_ci, 1), " min)")
 
 # ---- 4. MA1 table ----------------------------------------------------------------------------------------------------------
 lab_of <- function(id) RC_LABELS[[id]]
+# what can make a model's AE-N differ between waves (review I2): read with the per-wave rows
+MA_NOTE <- c(M1 = "N x rain and N x CV terms: AE-N varies with the wave's N distribution and rainfall",
+             M2 = "N x rain and N x CV terms: AE-N varies with the wave's N distribution and rainfall",
+             M3 = "N x rain, N x CV and a spatially varying N slope: AE-N varies with N, rainfall and location",
+             M4 = "N x rain, N x CV and a spatially varying N slope (EA locations): AE-N varies with N, rainfall and location",
+             M5 = "random forest: AE-N can vary with every covariate",
+             M6 = "no N x time, N x weather or N x location term: AE-N differs between waves only through each wave's N distribution")
 ma1 <- dplyr::bind_rows(lapply(names(pt), function(id) {
   x <- tibble::as_tibble(pt[[id]]) |> dplyr::rename(plots = n) |>
     dplyr::mutate(method = M_LAB, model = id, model_label = lab_of(id), role = if (id == o$id) "main" else "sensitivity")
   if (id == o$id) dplyr::left_join(x, ci, by = "wave", relationship = "one-to-one") |> dplyr::mutate(ci_method = ci_method)
   else dplyr::mutate(x, ci_low = NA_real_, ci_high = NA_real_, draws_mean = NA_real_, n_draws = NA_integer_, ci_method = "")
 })) |>
-  dplyr::mutate(tie_break_target = tbt) |>
-  dplyr::select(method, model, model_label, wave, estimate, ci_low, ci_high, plots, ci_method, role, tie_break_target, draws_mean, n_draws) |>
+  dplyr::mutate(tie_break_target = tbt, note = unname(MA_NOTE[model])) |>
+  dplyr::select(method, model, model_label, wave, estimate, ci_low, ci_high, plots, ci_method, role, tie_break_target, draws_mean, n_draws, note) |>
   dplyr::arrange(role != "main", model, wave == "pooled", wave)
 mm <- ma1 |> dplyr::filter(role == "main")
 stopifnot(nrow(mm) == length(yrs) + 1, !anyNA(mm$ci_low), !anyNA(mm$ci_high), all(mm$plots > 0))
@@ -203,7 +224,7 @@ t_cf <- as.numeric(difftime(Sys.time(), tf, units = "mins"))
 cf1 <- tibble::as_tibble(cf1) |>
   dplyr::mutate(method = CF_LAB, model = "grf::causal_forest", model_label = "causal forest (grf), W = N rate, clusters = EA",
                 ci_method = "estimate +/- 1.96 SE (grf AIPW, clusters = EA)", role = "main",
-                estimand = "average partial effect", trees = ma$cf_trees, clusters = max(cl)) |>
+                estimand = "average partial effect: mean over fertilised plots of the local linear slope of yield on N given X (not (Y(N) - Y(0))/N, not the slope at the own rate)", trees = ma$cf_trees, clusters = max(cl)) |>
   dplyr::select(method, model, model_label, wave, estimate, ci_low, ci_high, plots, ci_method, role, se, estimand, trees, clusters)
 stopifnot(nrow(cf1) == length(yrs) + 1, !anyNA(cf1$estimate), !anyNA(cf1$ci_low))
 tab(cf1, "CF1_causal_forest_ae")

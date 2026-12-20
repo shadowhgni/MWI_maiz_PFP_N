@@ -669,6 +669,24 @@ test_that("spatial-model counterfactual recovers a known AE-N (linear model and 
   expect_error(rc_plot_ae("M1", NULL, transform(d, N = -1)), "negative")
 })
 
+test_that("sdmTMB draws (M4 on EA locations; same predict(nsim) branch as M2, M3) recover a known AE-N with paired draws", {
+  skip_if_not_installed("sdmTMB")
+  d <- ma_synth(400, seed = 3)
+  d$yield <- d$yield + 400 * sin(d$X / 60) + 300 * cos(d$Y / 80)   # a smooth spatial surface, so the spatial field is identified
+  cfg_s <- ma_cfg; cfg_s$climate$model$mesh_cutoff_km <- 40
+  for (id in "M4") {                # M2 on these synthetic data has a non-positive-definite Hessian (no draws possible)
+    m <- suppressWarnings(rc_fit(id, d, ma_fml, cfg_s))
+    ae <- rc_plot_ae(id, m, d)
+    expect_equal(mean(ae, na.rm = TRUE), 15, tolerance = 2 / 15)
+    set.seed(1)
+    A <- rc_ae_draws(id, m, d, 100)
+    expect_equal(dim(A), c(sum(d$N > 0), 100))
+    pc <- wave_draw_ci(A, d$wave[d$N > 0])
+    pc <- pc[pc$wave == "pooled", ]
+    expect_true(pc$ci_low < mean(ae, na.rm = TRUE) && pc$ci_high > mean(ae, na.rm = TRUE))
+  }
+})
+
 test_that("rc_ae_boot refits on block draws, recovers the AE and reports failed refits", {
   d <- ma_synth(400)
   set.seed(2); block <- spatial_blocks(d$Xe, d$Ye, 8)
@@ -678,6 +696,8 @@ test_that("rc_ae_boot refits on block draws, recovers the AE and reports failed 
   expect_equal(sort(unique(bt$refit)), 1:20)
   pooled <- bt$estimate[bt$wave == "pooled"]
   expect_equal(mean(pooled), 15, tolerance = 2 / 15)
+  expect_length(fails, 0)
+  fails <- c()                                            # count the failures of the second call only
   bad <- rc_ae_boot("M1", d, function(id, dat) if (nrow(dat) %% 2 == 0) stop("odd failure") else rc_fit(id, dat, ma_fml, ma_cfg), block, B = 6, seed = 5,
                     on_error = function(b, msg) fails <<- c(fails, b))
   expect_true(length(fails) > 0)
