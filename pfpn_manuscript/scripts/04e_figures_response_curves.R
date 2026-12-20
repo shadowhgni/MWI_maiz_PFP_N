@@ -17,13 +17,19 @@
 #          (task 9 fix round 1, F2, 2026-12-19: no placeholder-based result in the manuscript).
 #   Figure RC_curves_additive (personal report only): the same curves from the model of
 #     yield itself (additive year trend), against the manuscript's log-yield curves.
-# Reads   pfpn_manuscript/tables/RC3_curves.csv, RC3_curves_additive.csv (03f);
+#   Figure SR6b (SI + personal report; round 2 task 6, decision R4): yield vs N now and in 2050 in two forms,
+#     rows = exponential (Mitscherlich, k from 03i RV11) and spatial random forest (03p level forest), columns =
+#     the three areas; colour = El Nino or not (grey / dark red, none of the four source colours); line type =
+#     now (solid) vs 2050 SSP2-4.5 (dashed; 2050 El Nino with each cell's 90th-percentile dekadal CV). Bands =
+#     95% model draws (exponential) and spatial-block bootstrap refits (forest). Survey year held at 2024 in both.
+# Reads   pfpn_manuscript/tables/RC3_curves.csv, RC3_curves_additive.csv (03f); RC5_curves_2050_shapes.csv (03q);
 #         pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds; config.yml (response:)
 # Writes  pfpn_manuscript/figures/supplement/SR6_response_curves.{png,pdf} (+ _data.csv, _areas.gpkg)
 #         pfpn_manuscript/figures/report/RC_curves_additive.{png,pdf} (+ _data.csv)
+#         pfpn_manuscript/figures/supplement/SR6b_curves_2050_shapes.{png,pdf} (+ _data.csv)
 #         pfpn_manuscript/figures/report/RC_curves_2050_placeholder.{png,pdf} (+ _data.csv), only while use_placeholder is true
 # Run     open R in the project root (PFP_N_MWI/), then
-#           source("pfpn_manuscript/scripts/04e_figures_response_curves.R")   (seconds), after 03f
+#           source("pfpn_manuscript/scripts/04e_figures_response_curves.R")   (seconds), after 03f and 03q
 # Needs   install.packages(c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork", "sf", "terra", "ragg", "tibble"))
 #         base packages: stats, grDevices, grid; font Arial
 # ==============================================================================
@@ -119,4 +125,32 @@ ca <- prep(tb(paste0("RC3_curves_", other, ".csv")))
 readr::write_csv(dplyr::select(ca, -en, -bas), file.path(rep_dir, paste0("RC_curves_", other, "_data.csv")))
 gt <- ggplot2::`%+%`(gc_, ca) + ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3, linetype = "dotted") + ggplot2::labs(tag = NULL)
 save_fig(gt, file.path(rep_dir, paste0("RC_curves_", other)), 183, 75)
+
+# ---- SR6b: 2050 curves in two forms, exponential (Mitscherlich) vs spatial random forest (round 2 task 6, R4) -------
+# RC5_curves_2050_shapes.csv (03q): rows = form, columns = area; colour = El Nino or not, line type = now vs 2050
+# (2050 El Nino with the cell's 90th-percentile dekadal CV); bands: model draws (exponential), spatial-block
+# bootstrap refits (forest). Year held at 2024 in both forms (column year_held). Scenario colours are not any of
+# the four source colours (IHS, crop-cut, on-farm, on-station).
+s6 <- tb("RC5_curves_2050_shapes.csv")
+form_lab <- c(exponential = "Exponential (Mitscherlich)", `random forest` = "Spatial random forest")
+sb_col <- stats::setNames(c("#5b5b5b", "#b2182b"), en_lab)
+wh_lab <- c("Now", "2050, SSP2-4.5")
+s6 <- dplyr::mutate(s6, area = factor(area, area_lev), form_f = factor(form_lab[form], form_lab),
+                    en = factor(ifelse(el_nino, en_lab[2], en_lab[1]), en_lab),
+                    wh = factor(ifelse(when == "now", wh_lab[1], wh_lab[2]), wh_lab))
+stopifnot(!anyNA(s6$area), !anyNA(s6$form_f), !anyNA(s6$wh), nrow(dplyr::distinct(s6, form, area, scenario)) == 2 * length(area_lev) * 4)
+readr::write_csv(dplyr::select(s6, -form_f, -en, -wh), file.path(sup_dir, "SR6b_curves_2050_shapes_data.csv"))
+g6 <- ggplot2::ggplot(s6, ggplot2::aes(N, yield, colour = en, fill = en, linetype = wh, group = scenario)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = low, ymax = high), alpha = 0.10, colour = NA, show.legend = FALSE) +
+  ggplot2::geom_line(linewidth = 0.6) +
+  ggplot2::facet_grid(form_f ~ area) +
+  ggplot2::scale_colour_manual(values = sb_col, name = NULL) + ggplot2::scale_fill_manual(values = sb_col, guide = "none") +
+  ggplot2::scale_linetype_manual(values = stats::setNames(c("solid", "42"), wh_lab), name = NULL) +
+  ggplot2::guides(colour = ggplot2::guide_legend(order = 1), linetype = ggplot2::guide_legend(order = 2, override.aes = list(colour = ink, linewidth = 0.5), keywidth = ggplot2::unit(9, "mm"))) +
+  ggplot2::scale_x_continuous(breaks = seq(0, 150, 50), expand = ggplot2::expansion(c(0, 0.02))) +
+  ggplot2::scale_y_continuous(labels = function(x) format(x, big.mark = ",")) +
+  ggplot2::labs(x = "N rate (kg N ha⁻¹)", y = "Predicted maize yield (kg ha⁻¹)") +
+  theme_pub() + ggplot2::theme(legend.position = "bottom", panel.spacing = ggplot2::unit(4, "mm"),
+                               strip.text.y = ggplot2::element_text(face = "bold", size = 7, angle = -90))
+save_fig(g6, file.path(sup_dir, "SR6b_curves_2050_shapes"), 183, 120)
 # ------------------------------- END OF SCRIPT --------------------------------

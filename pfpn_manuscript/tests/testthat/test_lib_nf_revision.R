@@ -340,3 +340,42 @@ test_that("smear_factor is the mean of exp(residuals) and recovers a lognormal m
   expect_equal(smear_factor(e, rep(0, length(e))), exp(0.5^2 / 2), tolerance = 0.01)
   expect_equal(smear_factor(c(0, NA), c(0, 1)), 1)
 })
+
+# ---- round 2 task 6: 2050 curves, exponential vs forest (03q) and binned SHAP (03p) -----------------------
+test_that("scenarios_2050_cells builds now / 2050 x El Nino, 2050 El Nino CV = the cell's quantile of observed CV", {
+  cells <- data.frame(cell = rep(c(1L, 2L), each = 5), season = rep(c(2010, 2013, 2016, 2019, 2024), 2),
+                      el_nino = rep(c(FALSE, FALSE, TRUE, FALSE, TRUE), 2),
+                      rain_JFM = c(500, 600, 300, 700, 400, 800, 900, 500, 1000, 600),
+                      dekcv_JFM = c(0.5, 0.6, 0.9, 0.4, 0.8, 0.3, 0.2, 0.7, 0.4, 0.5))
+  cells$rain_JFM_2050 <- cells$rain_JFM * 1.1; cells$dekcv_JFM_2050 <- cells$dekcv_JFM * 0.9
+  s <- scenarios_2050_cells(cells, 0.9)
+  expect_equal(nrow(s), 8)
+  expect_setequal(unique(s$scenario), c("now, no El Nino", "now, El Nino", "2050, no El Nino", "2050, El Nino"))
+  g <- function(cl, sc, v) s[[v]][s$cell == cl & s$scenario == sc]
+  expect_equal(g(1, "now, no El Nino", "rain_JFM"), 600)                     # mean of 2010, 2013, 2019
+  expect_equal(g(1, "now, El Nino", "dekcv_JFM"), 0.85)                      # mean of 2016, 2024
+  expect_equal(g(1, "2050, El Nino", "rain_JFM"), 350 * 1.1)                 # 2050 rain of the El Nino group
+  expect_equal(g(1, "2050, no El Nino", "dekcv_JFM"), 0.5 * 0.9)             # 2050 CV of the non-El Nino group
+  expect_equal(g(1, "2050, El Nino", "dekcv_JFM"), unname(stats::quantile(c(0.5, 0.6, 0.9, 0.4, 0.8), 0.9)))   # 0.86, all 5 seasons
+  expect_equal(g(2, "2050, El Nino", "dekcv_JFM"), unname(stats::quantile(c(0.3, 0.2, 0.7, 0.4, 0.5), 0.9)))
+  expect_equal(g(1, "2050, El Nino", "seasons"), 5)
+  expect_equal(g(1, "now, El Nino", "seasons"), 2)
+  expect_equal(scenarios_2050_cells(cells, 1)$dekcv_JFM[s$cell == 1 & s$scenario == "2050, El Nino"], 0.9)   # max
+  expect_error(scenarios_2050_cells(cells, 1.5))
+  expect_error(scenarios_2050_cells(cells[cells$el_nino, ], 0.9), "lack El Nino")
+  expect_error(scenarios_2050_cells(cells[, -1], 0.9), "missing columns")
+})
+
+test_that("shap_bins puts N = 0 in its own bin, then (0, w], (w, 2w] ..., per wave and pooled", {
+  sh <- data.frame(wave = c(2010, 2010, 2010, 2010, 2013, 2013), N = c(0, 0, 5, 10, 10.5, 25), shap_N = c(-10, -20, 1, 3, 5, 7))
+  b <- shap_bins(sh, 10)
+  expect_equal(b$wave, c("2010", "2010", "2013", "2013", "pooled", "pooled", "pooled", "pooled"))
+  expect_equal(b$N_low[b$wave == "2010"], c(0, 0)); expect_equal(b$N_high[b$wave == "2010"], c(0, 10))
+  expect_equal(b$n[b$wave == "2010"], c(2, 2))
+  expect_equal(b$shap_mean[b$wave == "2010"], c(-15, 2))
+  p <- b[b$wave == "pooled", ]
+  expect_equal(p$N_high, c(0, 10, 20, 30)); expect_equal(p$n, c(2, 2, 1, 1))
+  expect_equal(p$shap_q95[1], unname(stats::quantile(c(-10, -20), .95)))
+  expect_false(any(c("hhid", "plot_id", "X", "Y", "lat", "lon") %in% names(b)))
+  expect_error(shap_bins(transform(sh, N = -1), 10))
+})

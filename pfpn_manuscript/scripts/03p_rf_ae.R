@@ -42,14 +42,16 @@
 #   <logs>/03p_test/ (with the variant name in a variant run) instead of tables/; Sys.unsetenv("PFPN_RF_BOOT").
 # SHAP dependence of N (main scale): treeshap on rf$shap_n plots, the same number in each survey year;
 #   SHAP(N) = how much the plot's N moves its predicted yield away from the average prediction. Used by task 6
-#   (2050 forest curve). Saved without any plot ID or coordinate.
+#   (2050 forest curve). Saved without any plot ID or coordinate; per plot in interim/, binned in tables/.
 # Reads   <interim>/analysis_plots.rds (02), survey_covariates.rds (01c), rain_jfm_now_plots.rds (01g)
 # Writes  <tables>/RF1_rf_ae.csv          wave (2010 ... 2024, pooled), estimate, ci_low, ci_high (kg/kg), n
 #                                          (fertilised plots), scale (level / log), role (main / check), n_boot, blocks
 #         <tables>/RF1c_rf_ae_fit.csv     sample per wave, dropped plots, fit (OOB and spatial-block CV), AE
 #                                          diagnostics, settings, run time
 #         <tables>/RF1d_rf_ae_boot_draws.csv  every bootstrap refit: AE per wave and scale
-#         <tables>/RF2_shap_n.csv         wave, N (kg/ha), shap_N (kg/ha, main scale), scale: one row per SHAP plot
+#         <tables>/RF2_shap_n.csv         SHAP of N binned by N (config rf_ae: shap_bin_kg; N = 0 its own bin), per wave and
+#                                          pooled: wave, N_low, N_high, n, shap_mean, shap_q05, shap_q95 (kg/ha, main scale)
+#         <interim>/RF2_shap_n_plots.csv  wave, N, shap_N, scale, unit: one row per SHAP plot (not committed)
 #         <interim>/rf_ae_model.rds       main forests (both scales), feature list, smearing factor, seed coding
 #                                          (for task 6; plot-level, never committed)
 #         logs/errors.csv (dropped plots, failed refits), logs/run_log.txt; test run: the four tables in <logs>/03p_test/
@@ -92,7 +94,7 @@ el <- function() as.numeric(difftime(Sys.time(), t0, units = "mins"))
 rf <- cfg$rf; ra <- cfg$rf_ae
 need <- c("trees", "min_node", "blocks", "boot", "shap_n", "trees_boot", "workers")
 if (!all(need %in% names(rf))) stop("config rf: missing ", paste(setdiff(need, names(rf)), collapse = ", "), call. = FALSE)
-if (is.null(ra$n_max) || is.null(ra$scale)) stop("config rf_ae: needs n_max and scale", call. = FALSE)
+if (is.null(ra$n_max) || is.null(ra$scale) || is.null(ra$shap_bin_kg)) stop("config rf_ae: needs n_max, scale and shap_bin_kg", call. = FALSE)
 if (!ra$scale %in% c("level", "log")) stop("config rf_ae: scale must be 'level' or 'log', not '", ra$scale, "'", call. = FALSE)
 scales <- c(ra$scale, setdiff(c("level", "log"), ra$scale))   # main first, then the check
 key <- c("source", "hhid", "plot_id")
@@ -100,37 +102,18 @@ key <- c("source", "hhid", "plot_id")
 # ---- data: training sample -------------------------------------------------------------------------------------------
 a  <- readRDS(p(cfg$paths$interim, "analysis_plots.rds"))
 sv <- readRDS(p(cfg$paths$interim, "survey_covariates.rds"))
-rn <- readRDS(p(cfg$paths$interim, "rain_jfm_now_plots.rds"))[, c(key, "clim_loc", "rain_JFM", "dekcv_JFM")]
-cs <- a |> dplyr::filter(!panel)
-s0 <- rf_ae_sample(cs, sv, ra$n_max)
-dr0 <- attr(s0, "dropped")
-for (i in seq_len(nrow(dr0))) log_err("rf_ae_sample", dr0$wave[i], paste(dr0$plots[i], "plots out of the forest sample:", dr0$reason[i]))
-# field location (as 03c): district mean of the surveyed EA coordinates, or the EA where known (config climate: model: field_location)
-ea <- a |> dplyr::filter(geo_level %in% "EA (modified coordinates)", !is.na(lat), !is.na(lon))
-dist_xy <- ea |> dplyr::distinct(adm2, lat, lon) |> dplyr::summarise(dlat = mean(lat), dlon = mean(lon), .by = adm2)
-d <- s0 |>
-  dplyr::left_join(rn, by = key, relationship = "one-to-one") |>
-  dplyr::left_join(dist_xy, by = "adm2", relationship = "many-to-one") |>
-  dplyr::mutate(ea_lat = dplyr::if_else(clim_loc %in% "EA", lat, dlat), ea_lon = dplyr::if_else(clim_loc %in% "EA", lon, dlon))
-stopifnot(nrow(d) == nrow(s0))
-to_km <- function(lon, lat) {
-  ok <- !is.na(lon) & !is.na(lat); out <- matrix(NA_real_, length(lon), 2)
-  v <- terra::project(terra::vect(cbind(lon[ok], lat[ok]), crs = "EPSG:4326"), cfg$climate$model$crs)
-  out[ok, ] <- as.matrix(terra::crds(v)) / 1000; out
-}
+rn <- readRDS(p(cfg$paths$interim, "rain_jfm_now_plots.rds"))
+# rf_ae_sample() rows + rain, CV, field location (km; config climate: model: field_location: district = mean of the
+# district's surveyed EA coordinates, every round, as 03c and 03o), year, seed 1/2/3; rows with a missing feature out
+# (rf_ae_data() in lib_nf_revision.R; 03q rebuilds the same table for its bootstrap)
 fl <- cfg$climate$model$field_location
-k <- if (fl == "district") to_km(d$dlon, d$dlat) else to_km(d$ea_lon, d$ea_lat)
-d$X <- k[, 1]; d$Y <- k[, 2]
-d$year <- as.numeric(d$wave)
-d$seed <- as.integer(d$seed)            # local 1 < OPV 2 < hybrid 3 (treeshap needs numbers)
-d$OM_used <- as.integer(d$OM_used)
-feat <- c("N", "rain_JFM", "dekcv_JFM", "seed", "OM_used", "log_area", "year", "X", "Y")
-stopifnot(all(feat %in% names(d)))
-bad <- !stats::complete.cases(d[, c(feat, "yield")])
-nb_cov <- table(d$wave[bad])                 # plots out per wave (empty table when none)
+d <- rf_ae_data(a, sv, rn, ra$n_max, cfg$climate$model$crs, fl)
+dr0 <- attr(d, "dropped")
+for (i in seq_len(nrow(dr0))) log_err("rf_ae_sample", dr0$wave[i], paste(dr0$plots[i], "plots out of the forest sample:", dr0$reason[i]))
+feat <- rf_ae_features
+nb_cov <- attr(d, "dropped_cov")                 # plots out per wave (empty table when none)
 for (w_ in names(nb_cov)) log_err("rf_ae_covariates", w_, paste(nb_cov[[w_]], "plots without rainfall, rainfall CV or location: out of the forest sample (never filled in)"))
-if (any(bad)) say("plots without a covariate (out): ", paste(names(nb_cov), as.integer(nb_cov), sep = ": ", collapse = ", "))
-d <- d[!bad, ]
+if (length(nb_cov) > 0) say("plots without a covariate (out): ", paste(names(nb_cov), as.integer(nb_cov), sep = ": ", collapse = ", "))
 x <- as.data.frame(d[, feat]); yl <- d$yield
 yrs <- sort(unique(d$year))
 if (length(yrs) != 5) stop("forest sample has ", length(yrs), " survey years, expected 5: ", paste(yrs, collapse = ", "), call. = FALSE)
@@ -277,7 +260,10 @@ fit_tab <- dplyr::bind_rows(
   dplyr::select(scale, wave, measure, value)
 tab(fit_tab, "RF1c_rf_ae_fit")
 tab(draws, "RF1d_rf_ae_boot_draws")
-tab(shap_n, "RF2_shap_n")
+# per-plot SHAP (one row per SHAP plot) stays in interim/ (not committed); the public table is binned by N
+# (config rf_ae: shap_bin_kg; N = 0 its own bin), per wave and pooled (controller ruling, round 2 task 6)
+readr::write_csv(shap_n, p(cfg$paths$interim, "RF2_shap_n_plots.csv"))
+tab(dplyr::mutate(shap_bins(shap_n, ra$shap_bin_kg), scale = ra$scale, unit = unique(shap_n$unit)), "RF2_shap_n")
 print(as.data.frame(rf1))
 m1 <- rf1[rf1$role == "main", ]
 say("done in ", round(el(), 1), " min (bootstrap ", round(t_boot, 1), " min, ", round(t_boot / B * nw, 2), " min per refit per worker); AE-N (",

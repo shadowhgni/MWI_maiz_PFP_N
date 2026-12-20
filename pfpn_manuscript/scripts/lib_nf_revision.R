@@ -19,6 +19,10 @@
 #                                  k-means spatial blocks, block bootstrap rows, per-year trend of a log-scale effect.
 #     rf_ae_sample, rf_plot_ae, wave_mean_ae, smear_factor   spatial random-forest AE-N (03p; round 2 task 5): training
 #                                  sample (N 0 to n_max), per-plot AE, mean per wave, log-scale smearing factor.
+#     rf_ae_features, rf_ae_data, shap_bins   the forest's training table (03p, rebuilt by 03q) and binned SHAP of N
+#                                  for the public table RF2_shap_n.csv (round 2 task 6).
+#     scenarios_2050_cells(cells, cv_pct)   rain and dekadal-CV scenarios per cell, now / 2050 x El Nino or not,
+#                                  2050 El Nino CV = the cell's cv_pct quantile of observed CV (03q; round 2 task 6, R4).
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing at source time; load_cfg() reads params/config.yml and params/variants/<variant>.yml
@@ -413,5 +417,74 @@ wave_mean_ae <- function(ae, wave) {
 smear_factor <- function(y_log, pred_log) {
   stopifnot(length(y_log) == length(pred_log))
   mean(exp(y_log - pred_log), na.rm = TRUE)
+}
+# Features of the forest (03p, 03q): the order is the column order of the training table.
+rf_ae_features <- c("N", "rain_JFM", "dekcv_JFM", "seed", "OM_used", "log_area", "year", "X", "Y")
+# Training table of the AE forest (03p; rebuilt by 03q for its bootstrap): rf_ae_sample() rows, Jan-Mar rain and
+# dekadal CV of the plot's own season (rain_jfm_now_plots.rds, 01g), field location X, Y in km (crs) at the district
+# (mean of the district's surveyed EA coordinates) or the EA (field_location = "district" / "EA"), year as a number,
+# seed coded local 1 < OPV 2 < hybrid 3, OM_used 1/0. Rows with a missing feature leave (never filled in).
+# attr "dropped" = rf_ae_sample() drops per wave; attr "dropped_cov" = table of plots without a feature, per wave.
+rf_ae_data <- function(a, sv, rn, n_max, crs, field_location) {
+  key <- c("source", "hhid", "plot_id")
+  stopifnot(field_location %in% c("district", "EA"))
+  s0 <- rf_ae_sample(dplyr::filter(a, !panel), sv, n_max)
+  ea <- a |> dplyr::filter(geo_level %in% "EA (modified coordinates)", !is.na(lat), !is.na(lon))
+  dist_xy <- ea |> dplyr::distinct(adm2, lat, lon) |> dplyr::summarise(dlat = mean(lat), dlon = mean(lon), .by = adm2)
+  d <- s0 |>
+    dplyr::left_join(rn[, c(key, "clim_loc", "rain_JFM", "dekcv_JFM")], by = key, relationship = "one-to-one") |>
+    dplyr::left_join(dist_xy, by = "adm2", relationship = "many-to-one") |>
+    dplyr::mutate(ea_lat = dplyr::if_else(clim_loc %in% "EA", lat, dlat), ea_lon = dplyr::if_else(clim_loc %in% "EA", lon, dlon))
+  stopifnot(nrow(d) == nrow(s0))
+  lon <- if (field_location == "district") d$dlon else d$ea_lon
+  lat <- if (field_location == "district") d$dlat else d$ea_lat
+  ok <- !is.na(lon) & !is.na(lat); k <- matrix(NA_real_, nrow(d), 2)
+  k[ok, ] <- as.matrix(terra::crds(terra::project(terra::vect(cbind(lon[ok], lat[ok]), crs = "EPSG:4326"), crs))) / 1000
+  d$X <- k[, 1]; d$Y <- k[, 2]
+  d$year <- as.numeric(d$wave)
+  d$seed <- as.integer(d$seed)            # factor local < OPV < hybrid -> 1, 2, 3 (treeshap needs numbers)
+  d$OM_used <- as.integer(d$OM_used)
+  bad <- !stats::complete.cases(d[, c(rf_ae_features, "yield")])
+  out <- d[!bad, ]
+  attr(out, "dropped") <- attr(s0, "dropped")
+  attr(out, "dropped_cov") <- table(d$wave[bad])
+  out
+}
+# SHAP of N binned for a public table: N = 0 its own bin, then (0, w], (w, 2w], ...; per wave and "pooled":
+# plots (n), mean and 5% / 95% quantiles of SHAP. shap = data frame with wave, N, shap_N.
+shap_bins <- function(shap, width) {
+  stopifnot(all(c("wave", "N", "shap_N") %in% names(shap)), !anyNA(shap$N), all(shap$N >= 0), width > 0)
+  hi <- ifelse(shap$N == 0, 0, ceiling(shap$N / width) * width)
+  b <- data.frame(wave = as.character(shap$wave), N_low = pmax(hi - width, 0), N_high = hi, shap_N = shap$shap_N)
+  b <- rbind(b, transform(b, wave = "pooled"))
+  q <- function(v, pr) unname(stats::quantile(v, pr))
+  b |> dplyr::summarise(n = dplyr::n(), shap_mean = mean(shap_N), shap_q05 = q(shap_N, .05), shap_q95 = q(shap_N, .95),
+                        .by = c(wave, N_low, N_high)) |>
+    dplyr::arrange(wave == "pooled", wave, N_high) |> as.data.frame()
+}
+# Rainfall scenarios per 0.1 deg cell for the 2050 response curves (03q; round 2 task 6, decision R4).
+# cells = rain2050_cells.rds (01g): one row per cell and survey season, el_nino TRUE for the El Nino seasons,
+# rain_JFM / dekcv_JFM now and *_2050 (SSP2-4.5). Per cell and El Nino group (mean over its seasons):
+#   now, no El Nino / now, El Nino      observed rain and CV
+#   2050, no El Nino                    2050 rain and 2050 CV
+#   2050, El Nino                       2050 rain of the El Nino group; CV = the cv_pct quantile of the cell's
+#                                       observed CV over ALL its seasons (higher unevenness)
+# Returns cell, scenario, when, el_nino, rain_JFM (mm), dekcv_JFM, seasons (seasons averaged).
+scenarios_2050_cells <- function(cells, cv_pct) {
+  need <- c("cell", "season", "el_nino", "rain_JFM", "dekcv_JFM", "rain_JFM_2050", "dekcv_JFM_2050")
+  if (!all(need %in% names(cells))) stop("scenarios_2050_cells: missing columns ", paste(setdiff(need, names(cells)), collapse = ", "), call. = FALSE)
+  stopifnot(is.numeric(cv_pct), length(cv_pct) == 1, cv_pct > 0, cv_pct <= 1, !anyNA(cells[, need]))
+  grp <- cells |> dplyr::summarise(rn = mean(rain_JFM), cn = mean(dekcv_JFM), rf = mean(rain_JFM_2050), cf = mean(dekcv_JFM_2050),
+                                   seasons = dplyr::n(), .by = c(cell, el_nino))
+  both <- grp |> dplyr::count(cell)
+  if (any(both$n != 2)) stop("scenarios_2050_cells: ", sum(both$n != 2), " cells lack El Nino or non-El Nino seasons", call. = FALSE)
+  cvq <- cells |> dplyr::summarise(cq = unname(stats::quantile(dekcv_JFM, cv_pct)), all_seasons = dplyr::n(), .by = cell)
+  g <- dplyr::left_join(grp, cvq, by = "cell", relationship = "many-to-one")
+  lab <- function(w, en) paste0(w, ", ", ifelse(en, "El Nino", "no El Nino"))
+  out <- rbind(
+    data.frame(cell = g$cell, scenario = lab("now", g$el_nino), when = "now", el_nino = g$el_nino, rain_JFM = g$rn, dekcv_JFM = g$cn, seasons = g$seasons),
+    data.frame(cell = g$cell, scenario = lab("2050", g$el_nino), when = "2050", el_nino = g$el_nino, rain_JFM = g$rf,
+               dekcv_JFM = ifelse(g$el_nino, g$cq, g$cf), seasons = ifelse(g$el_nino, g$all_seasons, g$seasons)))
+  out[order(out$cell, out$when != "now", out$el_nino), ]
 }
 # ------------------------------- END OF SCRIPT --------------------------------

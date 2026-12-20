@@ -1,0 +1,32 @@
+part,term,estimate,std.error,note
+exponential,(Intercept),5.201967187668339,0.1425727720045775,log yield scale
+exponential,B1,1.640970629425495,0.19349469452665352,log yield scale
+exponential,R,0.19656626702069446,0.03457225995189922,log yield scale
+exponential,R2,-0.010429590345701147,0.002415894545105227,log yield scale
+exponential,CV,-0.2312270377427508,0.08076868065812526,log yield scale
+exponential,B1R,-0.07219106826461144,0.01939691280153855,log yield scale
+exponential,B1CV,0.17180168680838828,0.1909671902873505,log yield scale
+exponential,seed_OPV,0.09776629524627892,0.07899199694087002,log yield scale
+exponential,seed_hybrid,0.15024766778938814,0.013683304786093253,log yield scale
+exponential,OM_used,0.08161357088893857,0.016580042251438432,log yield scale
+exponential,log_area,-0.24857518673602036,0.008448839142064042,log yield scale
+exponential,t,-0.08837815767325646,0.013263245092628452,log yield scale
+exponential,"k (kg N/ha, RV11)",100,NA,
+exponential,"phi (residual SD, log scale)",0.8444208625163203,NA,
+exponential,sanity all ok,1,NA,
+exponential,plots,16642,NA,
+exponential,draws,300,NA,
+random forest,training plots (03p),17078,NA,
+random forest,trees (main),500,NA,
+random forest,trees per refit,500,NA,
+random forest,blocks,10,NA,
+random forest,refits requested,200,NA,
+random forest,refits used,200,NA,
+random forest,parallel workers,14,NA,
+random forest,share of scenario rows with rain below the training range,0,NA,
+random forest,share with rain above the training range,0,NA,
+random forest,share with CV above the training range,0,NA,
+random forest,bootstrap (min),18.999171562989552,NA,1.33 min per refit per worker
+random forest,whole script (min),19.6,NA,
+settings,year held (both forms),2024,NA,a forest cannot extrapolate time; the exponential uses the same year
+settings,rain2050_cv_pct,0.9,NA,2050 El Nino CV quantile of observed CV
