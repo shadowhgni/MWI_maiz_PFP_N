@@ -31,7 +31,7 @@
 #     03d : 03d_weather_retest.R       weather re-test, RF + SHAP  -> tables W*, interim/w5_shap.rds  (~30 min)
 #     01g : 01g_rain_2050.R            Jan-Mar rain now + 2050 SSP2-4.5 -> interim/rain2050_*.rds (internet on first run)
 #     03g : 03g_burke_type.R           Burke-type production-function AE -> tables B1_*
-#     03f : 03f_response_curves.R      model choice + N response curves  -> tables RC*  (~20 min)
+#     03f : 03f_response_curves.R      model choice (M1-M6, out-of-fold bias) + N response curves -> tables RC*  (~35 min; ~8 min with the CV cache)
 #     03h : 03h_review_checks.R        checks for the owner's comments on draft 2026-12-14_09h -> tables RV1-RV7 (~5 min)
 #     03i : 03i_review_23h.R           checks asked in the owner's review of the 20h draft -> tables RV*
 #     03j : 03j_carob_studies.R        list of the CAROB data sets used for Malawi maize -> table T_carob_studies

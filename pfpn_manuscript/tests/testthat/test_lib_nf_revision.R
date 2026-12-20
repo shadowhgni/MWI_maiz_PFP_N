@@ -458,3 +458,110 @@ test_that("tag_variant_errors warns and leaves rows alone when they do not have 
   expect_warning(n <- tag_variant_errors(f, off, "nooxcart"), "not tagged")
   expect_equal(n, 0L); expect_identical(readLines(f), before)
 })
+# ---- round 3 task 2: yield-model choice with out-of-fold bias (03f) ----------------------------------------------
+rc_toy <- function(n_per = 30, k = 4) {
+  set.seed(7)
+  d <- data.frame(block = rep(seq_len(k), each = n_per), N = rep(c(0, 0, 40, 80, 120), length.out = n_per * k))
+  d$yield <- 1000 + 10 * d$N + 50 * d$block + stats::rnorm(nrow(d), 0, 100)
+  d$wave <- rep(c(2010, 2019), length.out = nrow(d)); d$region <- rep(c("North", "South"), each = nrow(d) / 2)
+  d
+}
+test_that("cv_oof gives one prediction per plot x model, each from a model not trained on the plot's block", {
+  d <- rc_toy()
+  fit_fun <- function(id, dat) list(blocks = unique(dat$block), m = stats::lm(yield ~ N, dat))
+  pred_fun <- function(id, m, nd) {
+    if (any(nd$block %in% m$blocks)) stop("leak: test block in the training data")
+    stats::predict(m$m, nd) + if (id == "B") 1 else 0
+  }
+  r <- cv_oof(d, c("A", "B"), fit_fun, pred_fun, on_error = function(id, b, msg) stop(msg))
+  expect_equal(nrow(r$oof), nrow(d) * 2)
+  expect_false(anyDuplicated(r$oof[, c("row", "model")]) > 0)
+  expect_equal(r$oof$block, d$block[r$oof$row])
+  expect_false(anyNA(r$oof$pred))
+  expect_equal(nrow(r$cv), 4 * 2)
+  # out-of-fold, not in-sample: the prediction of block 1 equals an lm fitted on blocks 2-4 only
+  m_out <- stats::lm(yield ~ N, d[d$block != 1, ])
+  a1 <- r$oof[r$oof$model == "A" & r$oof$block == 1, ]
+  expect_equal(a1$pred, unname(stats::predict(m_out, d[a1$row, ])))
+})
+test_that("cv_oof records a failed fit as NA for that block and reports it, without dropping rows", {
+  d <- rc_toy(); seen <- character(0)
+  fit_fun <- function(id, dat) { if (id == "bad" && !2 %in% dat$block) stop("no convergence"); stats::lm(yield ~ N, dat) }
+  r <- cv_oof(d, c("ok", "bad"), fit_fun, function(id, m, nd) stats::predict(m, nd),
+              on_error = function(id, b, msg) seen <<- c(seen, paste(id, b, msg)))
+  expect_equal(seen, "bad 2 no convergence")
+  expect_equal(nrow(r$oof), nrow(d) * 2)
+  expect_true(all(is.na(r$oof$pred[r$oof$model == "bad" & r$oof$block == 2])))
+  expect_true(is.na(r$cv$rmse[r$cv$model == "bad" & r$cv$block == 2]))
+  expect_equal(sum(is.na(r$cv$rmse)), 1)
+  expect_error(cv_oof(transform(d, block = NA), "ok", fit_fun, function(id, m, nd) 1), "without a block")
+})
+test_that("bias_stats: over-prediction gives a positive bias; weights and missing predictions are handled", {
+  b <- bias_stats(obs = c(1000, 2000), pred = c(1100, 2300))
+  expect_equal(b$bias, 200); expect_equal(b$mean_obs, 1500); expect_equal(b$bias_pct, 100 * 200 / 1500)
+  expect_equal(b$rmse, sqrt((100^2 + 300^2) / 2))
+  expect_lt(bias_stats(c(1000, 2000), c(900, 1900))$bias, 0)
+  w <- bias_stats(c(1000, 2000), c(1100, 2300), w = c(3, 1))
+  expect_equal(w$bias, (3 * 100 + 300) / 4); expect_equal(w$ess, 16 / 10)
+  m <- bias_stats(c(1000, 2000, 3000), c(1100, NA, 3100))
+  expect_equal(m$n, 2); expect_equal(m$n_no_pred, 1); expect_equal(m$bias, 100)
+})
+test_that("oof_bias_table: models x (pooled, waves, regions) x three targets, 0N reweighting uses w0", {
+  d <- rc_toy(n_per = 10, k = 2)
+  oof <- rbind(data.frame(row = seq_len(nrow(d)), block = d$block, model = "A", pred = d$yield + 100),
+               data.frame(row = seq_len(nrow(d)), block = d$block, model = "B", pred = d$yield - 50))
+  w0 <- ifelse(d$N == 0 & d$region == "North", 3, 1)
+  tb <- oof_bias_table(oof, d, w0)
+  expect_equal(nrow(tb), 2 * (1 + 2 + 2) * 3)
+  expect_setequal(unique(tb$target), c("0N plots", "0N plots reweighted to fertilised", "fertilised plots at observed N"))
+  expect_true(all(abs(tb$bias[tb$model == "A"] - 100) < 1e-9))
+  expect_true(all(abs(tb$bias[tb$model == "B"] + 50) < 1e-9))
+  p0 <- tb[tb$model == "A" & tb$group == "pooled", ]
+  expect_equal(p0$n[p0$target == "0N plots"], sum(d$N == 0))
+  expect_equal(p0$n[p0$target == "fertilised plots at observed N"], sum(d$N > 0))
+  expect_lt(p0$ess[p0$target == "0N plots reweighted to fertilised"], sum(d$N == 0))   # unequal weights
+  expect_error(oof_bias_table(rbind(oof, data.frame(row = 999, block = 1, model = "A", pred = 1)), d, w0), "without a plot")
+})
+test_that("pick_model: lowest RMSE wins; ties within tol go to the smallest |bias at 0N|; failed models excluded", {
+  ch <- data.frame(model = c("M1", "M2", "M3", "M5", "M6"), rmse = c(990, 1000, 1005, 1008, 1030), failed_blocks = 0)
+  b0 <- data.frame(model = ch$model, bias0 = c(0, 150, -20, 80, 5), bias0_pct = 0)
+  r <- pick_model(ch, b0, candidates = c("M2", "M3", "M5", "M6"), tol = 0.01)
+  expect_equal(r$pick, "M3")                                 # M2, M3, M5 tied (<= 1010); M3 has the smallest |bias|
+  expect_equal(r$table$tie[match(c("M1", "M2", "M3", "M5", "M6"), r$table$model)], c(FALSE, TRUE, TRUE, TRUE, FALSE))
+  expect_match(r$table$rule[r$table$model == "M1"], "not a candidate")
+  expect_match(r$table$rule[r$table$model == "M6"], "more than 1%")
+  expect_match(r$table$rule[r$table$model == "M3"], "smallest")
+  expect_equal(sum(r$table$chosen), 1)
+  expect_equal(r$table$rmse_vs_best_pct[r$table$model == "M1"], 0)
+  # no tie: the lowest RMSE wins whatever its bias
+  r2 <- pick_model(ch, b0, candidates = c("M2", "M3", "M5", "M6"), tol = 0.001)
+  expect_equal(r2$pick, "M2"); expect_match(r2$table$rule[r2$table$model == "M2"], "no tie")
+  # a model with a failed block cannot win, even with the lowest RMSE
+  ch3 <- ch; ch3$failed_blocks[ch3$model == "M2"] <- 1; ch3$rmse[ch3$model == "M2"] <- 900
+  r3 <- pick_model(ch3, b0, candidates = c("M2", "M3", "M5", "M6"))
+  expect_false(r3$pick == "M2"); expect_match(r3$table$rule[r3$table$model == "M2"], "failed")
+  expect_error(pick_model(transform(ch, failed_blocks = 1), b0, candidates = "M2"), "no candidate")
+})
+test_that("rc_gam_formula writes the k values of the config into M6", {
+  f <- rc_gam_formula(list(k_N = 5, k_R = 5, k_xy = 100))
+  expect_match(paste(deparse(f), collapse = ""), "s(Xe, Ye, k = 100)", fixed = TRUE)
+  expect_match(paste(deparse(rc_gam_formula(list(k_N = 4, k_R = 3, k_xy = 50), "log(yield)")), collapse = ""), "^log\\(yield\\) ~ s\\(N, k = 4\\)")
+  expect_true(all(c("M1", "M6") %in% names(RC_LABELS)))
+  expect_error(rc_fit("M9", data.frame(), yield ~ N, list()), "unknown model id")
+})
+test_that("rc_fit / rc_predict: M1 and M6 fit and predict one value per plot, in a fresh session too", {
+  set.seed(3); n <- 300
+  d <- data.frame(N = sample(c(0, 30, 60, 90), n, TRUE), R = stats::runif(n, 5, 9), CV = stats::runif(n, .3, .8),
+                  seed_OPV = stats::rbinom(n, 1, .3), seed_hybrid = stats::rbinom(n, 1, .4), OM_used = stats::rbinom(n, 1, .2),
+                  log_area = stats::rnorm(n, -1, .5), t = sample(c(-.7, 0, .7), n, TRUE), Xe = stats::runif(n, 0, 300),
+                  Ye = stats::runif(n, 0, 600), region = factor(sample(c("N", "C", "S"), n, TRUE)))
+  d$N2 <- d$N^2 / 100; d$R2 <- d$R^2; d$NR <- d$N * d$R / 100; d$NCV <- d$N * d$CV / 100
+  d$yield <- 800 + 15 * d$N - 0.06 * d$N^2 + 50 * d$R + d$Xe + stats::rnorm(n, 0, 200)
+  cfg <- list(response = list(gam = list(k_N = 4, k_R = 4, k_xy = 20)))
+  f <- yield ~ N + N2 + R + R2 + CV + NR + NCV + seed_OPV + seed_hybrid + OM_used + log_area + t
+  m6 <- rc_fit("M6", d, f, cfg); m1 <- rc_fit("M1", d, f, cfg)
+  p6 <- rc_predict("M6", m6, d[1:7, ]); p1 <- rc_predict("M1", m1, d[1:7, ])
+  expect_length(p6, 7); expect_length(p1, 7); expect_false(anyNA(c(p6, p1)))
+  d0 <- d[1:7, ]; d0$N <- 0
+  expect_true(all(rc_predict("M6", m6, d[1:7, ])[d$N[1:7] > 0] > rc_predict("M6", m6, d0)[d$N[1:7] > 0]))  # N raises yield
+})

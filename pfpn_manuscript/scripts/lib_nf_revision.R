@@ -29,6 +29,9 @@
 #     check_l4_cross_section(n, cfg, where), oxcart_label(cfg, short), tag_variant_errors(f, offset, variant)   main or
 #                                  variant: expected L4 cross-section count, ox-cart wording, variant tag on new error rows
 #                                  (03i, 04g, 03, 04, 05, run_all; round 2 task 8).
+#     RC_LABELS, rc_gam_formula, rc_fit, rc_predict, cv_oof, bias_stats, oof_bias_table, pick_model   yield-model
+#                                  choice of 03f (round 3 task 2, R3-3/R3-4/R3-6): fit and predict M1-M6, spatial-block CV
+#                                  with out-of-fold predictions, out-of-fold bias at 0N (RC6), RMSE choice with bias tie-break.
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing at source time; load_cfg() reads params/config.yml and params/variants/<variant>.yml
@@ -36,7 +39,7 @@
 # Run     not run on its own: source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))
 #         Tests: Rscript -e "testthat::test_file('pfpn_manuscript/tests/testthat/test_lib_nf_revision.R')"
 # Needs   yaml and here for load_cfg(); base R only for the seed and smd helpers (testthat for the tests); near_sites() calls sf, trial_tid() dplyr; the ae_* helpers call dplyr, MatchIt,
-#         WeightIt and fixest with package prefixes. No rm(): scripts source this file.
+#         WeightIt and fixest with package prefixes; rc_fit()/rc_predict() call stats, dplyr, sdmTMB, ranger and mgcv. No rm(): scripts source this file.
 # ==============================================================================
 
 # Seed quantity in kg. Unit spellings differ by wave ("5 KG BAG", "5 kg bag",
@@ -559,5 +562,141 @@ tag_variant_errors <- function(f, offset, variant) {
   con <- file(f, "wb"); writeBin(bytes[seq_len(offset)], con); close(con)
   utils::write.table(x, f, sep = ",", row.names = FALSE, col.names = hdr, append = TRUE, qmethod = "double")
   nrow(x)
+}
+# ---- response-curve model choice (03f_response_curves.R; round 3 task 2, owner R3-3, R3-4, R3-6, 2026-12-20) ------
+# The yield models compared by spatial cross-validation. rhs = the fixed predictors (character), cfg = load_cfg().
+#   M1 linear model with region effects; M2 sdmTMB spatial field (district X, Y); M3 M2 + spatially varying N slope;
+#   M4 as M3 on EA locations (Xe, Ye); M5 random forest (ranger) with coordinates; M6 geo-additive model (mgcv;
+#   Mkondiwa et al. draft 2026-12-17): smooth N and rainfall responses + smooth spatial surface on EA locations,
+#   k from config response: gam.
+RC_LABELS <- c(M1 = "linear model, region effects", M2 = "sdmTMB, spatial field (district locations)",
+               M3 = "sdmTMB, spatial field + spatially varying N slope (district)", M4 = "sdmTMB, spatial field + varying N slope (EA locations)",
+               M5 = "random forest (ranger) with coordinates", M6 = "geo-additive model (mgcv, Mkondiwa et al. draft)")
+# The M6 formula, written out with the k values of the config (kept as a function so 03f and its tests agree).
+rc_gam_formula <- function(k, response = "yield") {
+  stats::as.formula(sprintf("%s ~ s(N, k = %d) + s(R, k = %d) + CV + seed_OPV + seed_hybrid + OM_used + log_area + t + s(Xe, Ye, k = %d)",
+                            response, as.integer(k$k_N), as.integer(k$k_R), as.integer(k$k_xy)))
+}
+rc_fit <- function(id, dat, fml, cfg) {
+  cut <- cfg$climate$model$mesh_cutoff_km
+  switch(id,
+    M1 = stats::lm(stats::update(fml, . ~ . + region), dat),
+    M2 = sdmTMB::sdmTMB(fml, dat, mesh = sdmTMB::make_mesh(dat, c("X", "Y"), cutoff = cut), spatial = "on"),
+    M3 = sdmTMB::sdmTMB(fml, dat, mesh = sdmTMB::make_mesh(dat, c("X", "Y"), cutoff = cut),
+                        spatial = "on", spatial_varying = ~ 0 + N),
+    M4 = { de <- dplyr::mutate(dat, X = Xe, Y = Ye)
+           sdmTMB::sdmTMB(fml, de, mesh = sdmTMB::make_mesh(de, c("X", "Y"), cutoff = cut),
+                          spatial = "on", spatial_varying = ~ 0 + N) },
+    M5 = ranger::ranger(stats::update(fml, . ~ N + R + CV + seed_OPV + seed_hybrid + OM_used + log_area + t + Xe + Ye), dat,
+                        num.trees = cfg$weather_retest$rf_trees, min.node.size = cfg$weather_retest$rf_min_node, seed = cfg$seed),
+    M6 = mgcv::gam(rc_gam_formula(cfg$response$gam, response = deparse(fml[[2]])), data = dat, method = "REML"),
+    stop("rc_fit: unknown model id '", id, "'", call. = FALSE))
+}
+# Predictions (on the scale of the fitted response) for new data nd. The model's package is loaded first so that
+# its predict method is registered (a later step may read interim/rc_model_choice.rds without loading it).
+rc_predict <- function(id, m, nd) {
+  pkg <- switch(id, M1 = "stats", M5 = "ranger", M6 = "mgcv", "sdmTMB")
+  if (!requireNamespace(pkg, quietly = TRUE)) stop("rc_predict: install.packages('", pkg, "')", call. = FALSE)
+  if (id == "M4") nd <- dplyr::mutate(nd, X = Xe, Y = Ye)
+  out <- switch(id, M1 = stats::predict(m, nd), M5 = stats::predict(m, nd)$predictions,
+                M6 = mgcv::predict.gam(m, nd), stats::predict(m, newdata = nd)$est)
+  as.numeric(out)
+}
+# Spatial-block cross-validation with OUT-OF-FOLD predictions. dat has `yield` and `block`; for each block b and model
+# id, fit_fun(id, dat[block != b, ]) is predicted on dat[block == b, ] with pred_fun(id, m, test). A failed fit or
+# prediction gives NA for that block (rmse) and its plots (pred) and calls on_error(id, b, message): the caller logs
+# it; nothing is dropped silently. on_block(i, n) is called after each block (progress lines).
+# Returns list(cv = model x block: n_test, rmse; oof = one row per plot x model: row (row of dat), block, model, pred).
+cv_oof <- function(dat, ids, fit_fun, pred_fun, on_error = function(id, b, msg) NULL, on_block = function(i, n) NULL) {
+  if (!all(c("yield", "block") %in% names(dat))) stop("cv_oof: dat needs columns yield and block", call. = FALSE)
+  if (anyNA(dat$block)) stop("cv_oof: plots without a block", call. = FALSE)
+  bl <- sort(unique(dat$block)); cv <- list(); oof <- list()
+  for (i in seq_along(bl)) {
+    b <- bl[i]; te_i <- which(dat$block == b)
+    tr <- dat[dat$block != b, , drop = FALSE]; te <- dat[te_i, , drop = FALSE]
+    for (id in ids) {
+      pr <- tryCatch({
+        m <- fit_fun(id, tr); v <- pred_fun(id, m, te)
+        if (length(v) != nrow(te)) stop("prediction has ", length(v), " values for ", nrow(te), " plots")
+        if (anyNA(v)) stop(sum(is.na(v)), " predictions are NA")
+        v
+      }, error = function(e) { on_error(id, b, conditionMessage(e)); rep(NA_real_, nrow(te)) })
+      cv[[length(cv) + 1]]   <- data.frame(model = id, block = b, n_test = nrow(te),
+                                           rmse = sqrt(mean((te$yield - pr)^2)), stringsAsFactors = FALSE)
+      oof[[length(oof) + 1]] <- data.frame(row = te_i, block = b, model = id, pred = pr, stringsAsFactors = FALSE)
+    }
+    on_block(i, length(bl))
+  }
+  list(cv = do.call(rbind, cv), oof = do.call(rbind, oof))
+}
+# Prediction error of one set of plots: weighted (w) means of observed and predicted yield, bias = mean(pred - obs)
+# (positive = the model over-predicts), bias in % of the observed mean, RMSE; ess = effective sample size of the
+# weights. Plots without a prediction (failed CV fit) are left out and counted in n_no_pred.
+bias_stats <- function(obs, pred, w = rep(1, length(obs))) {
+  stopifnot(length(obs) == length(pred), length(w) == length(obs))
+  ok <- !is.na(obs) & !is.na(pred) & !is.na(w)
+  o <- obs[ok]; p <- pred[ok]; ww <- w[ok]
+  if (!length(o) || sum(ww) <= 0) return(data.frame(n = length(o), n_no_pred = sum(!ok), ess = NA_real_, mean_obs = NA_real_,
+                                                    mean_pred = NA_real_, bias = NA_real_, bias_pct = NA_real_, rmse = NA_real_))
+  wm <- function(x) sum(ww * x) / sum(ww)
+  mo <- wm(o); b <- wm(p - o)
+  data.frame(n = length(o), n_no_pred = sum(!ok), ess = sum(ww)^2 / sum(ww^2), mean_obs = mo, mean_pred = wm(p),
+             bias = b, bias_pct = 100 * b / mo, rmse = sqrt(wm((p - o)^2)))
+}
+# Out-of-fold bias table (RC6): model x group (pooled, each wave, each region) x target:
+#   "0N plots"                                 unfertilised plots, unweighted
+#   "0N plots reweighted to fertilised"        unfertilised plots with weights w0 (entropy balancing, ATT)
+#   "fertilised plots at observed N"           fertilised plots, unweighted
+# oof = cv_oof()$oof; dat = the CV data (yield, N, wave, region; row = its row number); w0 = weight of every row of
+# dat (fertilised rows are not used with it). Joins assert one dat row per oof row.
+oof_bias_table <- function(oof, dat, w0, groups = c("wave", "region")) {
+  stopifnot(length(w0) == nrow(dat))
+  info <- data.frame(row = seq_len(nrow(dat)), yield = dat$yield, fert = dat$N > 0, w0 = w0)
+  for (g in groups) info[[g]] <- as.character(dat[[g]])
+  x <- merge(oof, info, by = "row", all.x = TRUE, sort = FALSE)
+  if (nrow(x) != nrow(oof) || anyNA(x$yield)) stop("oof_bias_table: oof rows without a plot of dat", call. = FALSE)
+  tg <- list(`0N plots` = list(sel = function(z) !z$fert, w = function(z) rep(1, nrow(z))),
+             `0N plots reweighted to fertilised` = list(sel = function(z) !z$fert, w = function(z) z$w0),
+             `fertilised plots at observed N` = list(sel = function(z) z$fert, w = function(z) rep(1, nrow(z))))
+  out <- list()
+  for (mdl in unique(x$model)) {
+    xm <- x[x$model == mdl, ]
+    grp <- c(list(list(group = "pooled", level = "all", rows = rep(TRUE, nrow(xm)))),
+             unlist(lapply(groups, function(g) lapply(sort(unique(xm[[g]])), function(l)
+               list(group = g, level = l, rows = xm[[g]] %in% l))), recursive = FALSE))
+    for (gg in grp) for (tn in names(tg)) {
+      z <- xm[gg$rows, ]; z <- z[tg[[tn]]$sel(z), ]
+      out[[length(out) + 1]] <- cbind(data.frame(model = mdl, group = gg$group, level = gg$level, target = tn,
+                                                 stringsAsFactors = FALSE),
+                                      bias_stats(z$yield, z$pred, tg[[tn]]$w(z)))
+    }
+  }
+  do.call(rbind, out)
+}
+# Model choice (owner R3-4): among the candidate models with no failed CV block, the lowest mean RMSE wins; models
+# within tol (1% = 0.01) of that RMSE are tied and the tie goes to the smallest |out-of-fold bias at 0N| (pooled,
+# unweighted). choice: model, rmse, failed_blocks; bias0: model, bias0, bias0_pct. Returns list(pick, table): table
+# = choice + bias0, bias0_pct, rmse_vs_best_pct (vs the best of ALL models), tie, rule, chosen.
+pick_model <- function(choice, bias0, candidates, tol = 0.01) {
+  if (anyDuplicated(choice$model) || anyDuplicated(bias0$model)) stop("pick_model: one row per model expected", call. = FALSE)
+  tb <- merge(choice, bias0[, c("model", "bias0", "bias0_pct")], by = "model", all.x = TRUE, sort = FALSE)
+  if (nrow(tb) != nrow(choice)) stop("pick_model: bias0 join changed the number of models", call. = FALSE)
+  ok <- tb$model %in% candidates & tb$failed_blocks == 0 & !is.na(tb$rmse)
+  if (!any(ok)) stop("pick_model: no candidate model has a complete cross-validation", call. = FALSE)
+  best_c <- min(tb$rmse[ok])
+  tb$tie <- ok & tb$rmse <= best_c * (1 + tol)
+  ab <- ifelse(is.na(tb$bias0), Inf, abs(tb$bias0))
+  tied <- which(tb$tie)
+  pick <- tb$model[tied[order(ab[tied], tb$rmse[tied])][1]]
+  pct <- paste0(100 * tol, "%")
+  tb$rule <- ifelse(!tb$model %in% candidates, "not a candidate (baseline)",
+             ifelse(tb$failed_blocks > 0 | is.na(tb$rmse), "excluded: failed CV blocks",
+             ifelse(!tb$tie, paste0("RMSE more than ", pct, " above the best candidate"),
+             ifelse(rep(sum(tb$tie) == 1, nrow(tb)), "lowest CV RMSE (no tie)",
+             ifelse(tb$model == pick, paste0("tied within ", pct, " of the best RMSE; smallest |bias at 0N|"),
+                    paste0("tied within ", pct, "; larger |bias at 0N|"))))))
+  tb$chosen <- tb$model == pick
+  tb$rmse_vs_best_pct <- round(100 * (tb$rmse / min(tb$rmse, na.rm = TRUE) - 1), 2)
+  list(pick = pick, table = tb[order(tb$rmse), ])
 }
 # ------------------------------- END OF SCRIPT --------------------------------

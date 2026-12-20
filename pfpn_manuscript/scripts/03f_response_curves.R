@@ -3,16 +3,25 @@
 #                         2050, with and without El Nino rainfall (owner, 2026-12-14)
 # ------------------------------------------------------------------------------
 # What it does
-#   1. Model choice (decide-by-evidence). Criterion fixed before fitting: lowest
-#      mean RMSE of plot yield (kg/ha) in spatially withheld blocks (k-means on
-#      field locations, config response: cv_blocks); a model within 1% of the best
-#      loses to a simpler one. Candidates, all with the same predictors:
-#        M1 linear model (OLS) with region effects
+#   1. Model choice (decide-by-evidence; owner R3-4, 2026-12-20). Criterion fixed before fitting: lowest
+#      mean RMSE of plot yield (kg/ha) in spatially withheld blocks (k-means on field locations, config
+#      response: cv_blocks) among the candidates (response: curve_candidates) with no failed CV block;
+#      candidates within response: pick_tol (1%) of that RMSE are tied, and the tie goes to the smallest
+#      absolute OUT-OF-FOLD bias at 0N (mean predicted - observed yield on unfertilised plots, each plot
+#      predicted by a model fitted without its block). Candidates, all with the same predictors:
+#        M1 linear model (OLS) with region effects (baseline, not a candidate)
 #        M2 sdmTMB, spatial random field, district locations
 #        M3 sdmTMB, spatial field + spatially varying N slope, district locations
 #        M4 as M3 with EA locations where known (2024: district)
 #        M5 random forest (ranger) with the predictors + coordinates
-#      Choice among the owner's candidates only (config response: curve_candidates; M1, M2 = baselines).
+#        M6 geo-additive model (mgcv, REML; Mkondiwa et al. draft 2026-12-17, owner R3-3):
+#           yield = s(N) + s(R) + CV + OPV + hybrid + OM_used + log(area) + t + s(Xe, Ye) + error
+#           (smooth N and rainfall responses, smooth spatial surface on EA locations; k in response: gam)
+#      Out-of-fold bias table RC6 (owner R3-6): every model x pooled / wave / region x three targets:
+#      0N plots; 0N plots reweighted by entropy balancing (WeightIt, ATT) to resemble fertilised plots in
+#      R, CV, seed, OM, area, t, region and location; fertilised plots at their observed N.
+#      The curves (step 2) need parameter draws: when M5 or M6 wins, they use the sdmTMB model (M2-M4) with
+#      the lowest CV RMSE, or the next one when its draws fail (logged in errors.csv).
 #      Predictors (yield in kg/ha; N in kg/ha, 0 for unfertilised plots):
 #        yield = b0 + b1 N + b2 N^2 + c1 R + c2 R^2 + c3 CV + d1 N x R + d2 N x CV
 #                + e1 OPV + e1h hybrid + e2 OM_used + e3 log(area) + f t + [spatial terms] + error
@@ -40,20 +49,23 @@
 #      yield at zero N (intercept), in AE-N at 60 kg N/ha (slope) and in maximum yield.
 # Reads   interim/analysis_plots.rds, survey_covariates.rds (01c), rain_jfm_now_plots.rds and
 #         rain2050_cells.rds (01g); config.yml (response:, rain2050:, climate: model:)
-# Writes  tables/RC1_model_choice.csv (spatial CV), RC2_coefficients.csv, RC3_curves.csv (mean and 95% band
+# Writes  tables/RC1_model_choice.csv (spatial CV: rmse, failed_blocks, bias0, bias0_pct, tie, rule, chosen),
+#         RC6_oof_bias.csv (out-of-fold bias by model x group x target), RC2_coefficients.csv, RC3_curves.csv (mean and 95% band
 #         by area, scenario, N; column basis = now / rain_only / rain_trend), RC4_mechanisms.csv on the
 #         curve_scale; the same with suffix _additive or _log;
 #         decisions/2026-12-14_03h_revision_decisions.md (choice row appended);
-#         interim/rc_model.rds (chosen model, internal); logs/run_log.txt, logs/errors.csv
+#         interim/rc_cv.rds (CV RMSE + per-plot out-of-fold predictions, internal), interim/rc_model_choice.rds
+#         (the pick refitted on all plots: list(id, label, model, data, rhs, formula, ...), for round 3 task 3),
+#         interim/rc_model.rds (curve model, internal); logs/run_log.txt, logs/errors.csv
 # Run     open R in the project root (PFP_N_MWI/), then
-#           source("pfpn_manuscript/scripts/03f_response_curves.R")   (about 30-60 min: 10-fold spatial CV of 5 models)
-# Needs   install.packages(c("dplyr", "tidyr", "sdmTMB", "fmesher", "ranger", "terra", "yaml", "here", "readr", "tibble"))
+#           source("pfpn_manuscript/scripts/03f_response_curves.R")   (about 45-60 min: 10-fold spatial CV of 6 models)
+# Needs   install.packages(c("dplyr", "tidyr", "sdmTMB", "fmesher", "ranger", "mgcv", "WeightIt", "terra", "yaml", "here", "readr", "tibble"))
 #         base packages: stats, utils
 # ==============================================================================
 
 rm(list = ls())
 
-pkgs <- c("dplyr", "tidyr", "sdmTMB", "fmesher", "ranger", "terra", "yaml", "here", "readr", "tibble")
+pkgs <- c("dplyr", "tidyr", "sdmTMB", "fmesher", "ranger", "mgcv", "WeightIt", "terra", "yaml", "here", "readr", "tibble")
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
@@ -109,69 +121,99 @@ say("sample: ", nrow(d), " plots (", sum(d$N > 0), " fertilised, ", sum(d$N == 0
 rhs <- "N + N2 + R + R2 + CV + NR + NCV + seed_OPV + seed_hybrid + OM_used + log_area + t"
 f_fix <- stats::as.formula(paste("yield ~", rhs))
 
-fit_one <- function(id, dat, fml = f_fix) {
-  switch(id,
-    M1 = stats::lm(stats::update(fml, . ~ . + region), dat),
-    M2 = sdmTMB::sdmTMB(fml, dat, mesh = sdmTMB::make_mesh(dat, c("X", "Y"), cutoff = cfg$climate$model$mesh_cutoff_km), spatial = "on"),
-    M3 = sdmTMB::sdmTMB(fml, dat, mesh = sdmTMB::make_mesh(dat, c("X", "Y"), cutoff = cfg$climate$model$mesh_cutoff_km),
-                        spatial = "on", spatial_varying = ~ 0 + N),
-    M4 = { de <- dplyr::mutate(dat, X = Xe, Y = Ye)
-           sdmTMB::sdmTMB(fml, de, mesh = sdmTMB::make_mesh(de, c("X", "Y"), cutoff = cfg$climate$model$mesh_cutoff_km),
-                          spatial = "on", spatial_varying = ~ 0 + N) },
-    M5 = ranger::ranger(yield ~ N + R + CV + seed_OPV + seed_hybrid + OM_used + log_area + t + Xe + Ye, dat,
-                        num.trees = cfg$weather_retest$rf_trees, min.node.size = cfg$weather_retest$rf_min_node, seed = cfg$seed))
-}
-pred_one <- function(id, m, nd) {
-  if (id == "M4") nd <- dplyr::mutate(nd, X = Xe, Y = Ye)
-  switch(id, M1 = stats::predict(m, nd), M5 = stats::predict(m, nd)$predictions,
-         stats::predict(m, newdata = nd)$est)
-}
-labs <- c(M1 = "linear model, region effects", M2 = "sdmTMB, spatial field (district locations)",
-          M3 = "sdmTMB, spatial field + spatially varying N slope (district)", M4 = "sdmTMB, spatial field + varying N slope (EA locations)",
-          M5 = "random forest (ranger) with coordinates")
-cmplx <- c(M1 = 1, M2 = 2, M3 = 3, M4 = 4, M5 = 5)
+# models M1-M6: rc_fit() / rc_predict() / RC_LABELS in lib_nf_revision.R (also used by later steps on rc_model_choice.rds)
+fit_one  <- function(id, dat, fml = f_fix) rc_fit(id, dat, fml, cfg)
+pred_one <- function(id, m, nd) rc_predict(id, m, nd)
+labs <- RC_LABELS
+if (!all(rp$curve_candidates %in% names(labs))) stop("config response: curve_candidates has unknown ids: ",
+  paste(setdiff(rp$curve_candidates, names(labs)), collapse = ", "), call. = FALSE)
+tol <- if (is.null(rp$pick_tol)) 0.01 else rp$pick_tol
 
-# ---- 2. spatial cross-validation -----------------------------------------------------------------
+# ---- 2. spatial cross-validation with out-of-fold predictions ------------------------------------
+# Each block is withheld in turn; every model is fitted on the OTHER blocks only and predicts the withheld plots.
+# cv = RMSE per model x block; oof = one prediction per plot x model (per-plot: interim only, never committed).
 loc <- unique(d[, c("Xe", "Ye")])
 km <- stats::kmeans(loc, centers = rp$cv_blocks, nstart = 20)
 d$block <- km$cluster[match(paste(d$Xe, d$Ye), paste(loc$Xe, loc$Ye))]
-cv_cache <- p(cfg$paths$interim, "rc_cv.rds")     # the CV is the slow part: reused when sample and formula are unchanged
-sig <- list(n = nrow(d), yield_sum = sum(d$yield), rhs = rhs, blocks = rp$cv_blocks, models = names(labs))
-cv <- list(); cached <- FALSE
-if (file.exists(cv_cache)) { cc_ <- readRDS(cv_cache); if (identical(cc_$sig, sig)) { cv <- cc_$cv; cached <- TRUE; say("spatial CV reused from interim/rc_cv.rds (same sample and formula)") } }
-if (!cached) for (b in sort(unique(d$block))) {
-  tr <- d[d$block != b, ]; te <- d[d$block == b, ]
-  for (id in names(labs)) {
-    r <- tryCatch({ m <- fit_one(id, tr); pr <- pred_one(id, m, te); sqrt(mean((te$yield - pr)^2)) },
-                  error = function(e) { log_err("cv", paste(id, "block", b), conditionMessage(e)); NA_real_ })
-    cv[[length(cv) + 1]] <- tibble::tibble(model = id, block = b, n_test = nrow(te), rmse = r)
-  }
-  say("CV block ", b, " of ", rp$cv_blocks, " done; elapsed ", el(), " min; about ",
-      round(el() / b * (rp$cv_blocks - b), 0), " min left")
+cv_cache <- p(cfg$paths$interim, "rc_cv.rds")     # the CV is the slow part: reused when sample, formula and models are unchanged
+sig <- list(n = nrow(d), yield_sum = sum(d$yield), rhs = rhs, blocks = rp$cv_blocks, models = names(labs),
+            gam = rp$gam, oof = "v1")
+cached <- FALSE
+if (file.exists(cv_cache)) { cc_ <- readRDS(cv_cache); if (identical(cc_$sig, sig) && !is.null(cc_$oof)) {
+  cv <- cc_$cv; oof <- cc_$oof; d$block <- cc_$block; cached <- TRUE
+  say("spatial CV reused from interim/rc_cv.rds (same sample, formula and models)") } }
+if (!cached) {
+  res <- cv_oof(d, names(labs), fit_one, pred_one,
+                on_error = function(id, b, msg) { log_err("cv", paste(id, "block", b), msg); say("WARNING: CV fit failed: ", id, " block ", b, ": ", msg) },
+                on_block = function(i, n) say("CV block ", i, " of ", n, " done (", length(labs), " models); elapsed ", el(),
+                                              " min; about ", round(el() / i * (n - i), 0), " min left"))
+  cv <- res$cv; oof <- res$oof
+  saveRDS(list(sig = sig, cv = cv, oof = oof, block = d$block, key = d[, key]), cv_cache)
 }
-cv <- dplyr::bind_rows(cv); if (!cached) saveRDS(list(sig = sig, cv = cv), cv_cache)
-choice <- cv |> dplyr::summarise(rmse = mean(rmse), failed_blocks = sum(is.na(rmse)), .by = model) |>
-  dplyr::mutate(label = labs[model], complexity = cmplx[model])
-if (any(choice$failed_blocks > 0)) say("WARNING: some CV fits failed (see logs/errors.csv): ", paste(choice$model[choice$failed_blocks > 0], collapse = ", "))
-best <- min(choice$rmse, na.rm = TRUE)
-# choice among the owner's candidates (config response: curve_candidates): lowest RMSE, ties within 1% -> simpler
-cand <- choice |> dplyr::filter(model %in% rp$curve_candidates, !is.na(rmse))
-best_c <- min(cand$rmse)
-pick <- cand |> dplyr::filter(rmse <= best_c * 1.01) |> dplyr::arrange(complexity) |> dplyr::slice(1) |> dplyr::pull(model)
-choice <- dplyr::mutate(choice, rmse_vs_best_pct = round(100 * (rmse / best - 1), 2), chosen = model == pick) |> dplyr::arrange(rmse)
+stopifnot(nrow(oof) == nrow(d) * length(labs), !anyDuplicated(oof[, c("row", "model")]),
+          all(oof$block == d$block[oof$row]))                    # one out-of-fold prediction per plot and model
+
+# ---- 2b. out-of-fold bias (owner R3-6): 0N plots, 0N plots reweighted to fertilised plots, fertilised plots --------
+# Entropy balancing (ATT): the 0N plots get weights so that their covariate means equal those of the fertilised plots.
+d$fert <- as.integer(d$N > 0)
+w0 <- tryCatch({
+  W <- WeightIt::weightit(fert ~ R + CV + seed_OPV + seed_hybrid + OM_used + log_area + t + region + Xe + Ye,
+                          data = d, method = "ebal", estimand = "ATT")
+  W$weights
+}, error = function(e) { log_err("bias", "ebal", conditionMessage(e)); say("WARNING: entropy balancing failed: ", conditionMessage(e)); rep(NA_real_, nrow(d)) })
+if (!anyNA(w0)) {
+  bal <- vapply(c("R", "CV", "seed_OPV", "seed_hybrid", "OM_used", "log_area", "t", "Xe", "Ye"),
+                function(v) smd(d[[v]], d$fert == 1, w0), numeric(1))
+  say("entropy balancing of 0N plots to fertilised plots: max |SMD| after weighting ", signif(max(abs(bal)), 2),
+      "; effective n of the 0N plots ", round(sum(w0[d$fert == 0])^2 / sum(w0[d$fert == 0]^2)), " of ", sum(d$fert == 0))
+  if (max(abs(bal)) > 0.05) log_err("bias", "ebal", paste("max |SMD| after weighting", signif(max(abs(bal)), 2)))
+}
+rc6 <- oof_bias_table(oof, d, w0 = w0, groups = c("wave", "region")) |>
+  dplyr::mutate(label = labs[model], candidate = model %in% rp$curve_candidates, .after = model)
+readr::write_csv(rc6, p(cfg$paths$tables, "RC6_oof_bias.csv"))
+bias0 <- rc6 |> dplyr::filter(group == "pooled", target == "0N plots") |> dplyr::select(model, bias0 = bias, bias0_pct = bias_pct)
+stopifnot(nrow(bias0) == length(labs))
+print(as.data.frame(rc6 |> dplyr::filter(group == "pooled") |> dplyr::select(model, target, n, mean_obs, mean_pred, bias, bias_pct, rmse)), digits = 4)
+
+# ---- 2c. choice (owner R3-4): lowest mean CV RMSE among candidates without failed blocks; ties within pick_tol
+#          -> smallest |out-of-fold bias at 0N| (pooled, unweighted) -----------------------------------------------
+choice <- cv |> dplyr::summarise(rmse = mean(rmse), failed_blocks = sum(is.na(rmse)), .by = model)
+if (any(choice$failed_blocks > 0)) {
+  fb <- choice$model[choice$failed_blocks > 0]
+  say("WARNING: some CV fits failed (see logs/errors.csv); excluded from the choice: ", paste(fb, collapse = ", "))
+  log_err("choice", paste(fb, collapse = ", "), "excluded from the model choice: failed CV blocks (RC1 failed_blocks)")
+}
+pk <- pick_model(choice, bias0, candidates = rp$curve_candidates, tol = tol)
+pick <- pk$pick
+choice <- pk$table |> dplyr::mutate(label = labs[model], candidate = model %in% rp$curve_candidates, .after = model) |>
+  dplyr::mutate(bias0 = round(bias0, 1), bias0_pct = round(bias0_pct, 2))
 readr::write_csv(choice, p(cfg$paths$tables, "RC1_model_choice.csv"))
 print(as.data.frame(choice))
-say("chosen: ", pick, " (", labs[[pick]], ")")
-if (!cached) cat(sprintf("| R2-T1 | Response-curve model | %s | %s | lowest spatial-block CV RMSE (ties within 1%% -> simpler); RC1_model_choice.csv | `response: cv_blocks` |\n",
-            paste(names(labs), collapse = ", "), pick),
+say("chosen: ", pick, " (", labs[[pick]], "); rule: ", choice$rule[choice$chosen])
+if (!cached) cat(sprintf("| R3-T2 | Response-curve model | %s (candidates %s) | %s | lowest spatial-block CV RMSE; ties within %s%% -> smallest absolute out-of-fold bias at 0N (owner R3-4); RC1_model_choice.csv, RC6_oof_bias.csv | `response: cv_blocks, curve_candidates, pick_tol, gam` |\n",
+            paste(names(labs), collapse = ", "), paste(rp$curve_candidates, collapse = ", "), pick, 100 * tol),
     file = p(cfg$paths$decisions_out, "2026-12-14_03h_revision_decisions.md"), append = TRUE)   # a variant appends to its own copy
 
-# curves need parameter draws: if the forest wins, also fit the best sdmTMB model for the curves and say so
-curve_id <- pick
-if (pick %in% c("M5")) {
-  curve_id <- choice |> dplyr::filter(model %in% c("M2", "M3", "M4")) |> dplyr::slice_min(rmse, n = 1) |> dplyr::pull(model)
-  say("random forest chosen for prediction; curves and intervals use the best sdmTMB model ", curve_id, " (forests give no parameter draws)")
-  log_err("curves", "model", paste("forest chosen by CV; curves from", curve_id))
+# the pick refitted on the full sample, self-describing, for later steps (Fig 8 model counterfactual, round 3 task 3)
+m_pick <- tryCatch(fit_one(pick, d), error = function(e) { log_err("fit", pick, conditionMessage(e)); stop("refit of the chosen model ", pick, " failed: ", conditionMessage(e), call. = FALSE) })
+saveRDS(list(id = pick, label = labs[[pick]], model = m_pick, data = d, key = key, rhs = rhs, formula = f_fix,
+             gam_formula = if (pick == "M6") rc_gam_formula(rp$gam) else NULL,
+             predict = "rc_predict(id, model, newdata) from scripts/lib_nf_revision.R (kg/ha)",
+             cv_rmse = choice$rmse[choice$chosen], bias0 = choice$bias0[choice$chosen], rule = choice$rule[choice$chosen],
+             created = Sys.time()),
+        p(cfg$paths$interim, "rc_model_choice.rds"))
+say("interim/rc_model_choice.rds: ", pick, " refitted on all ", nrow(d), " plots")
+
+# curves need parameter draws: if the forest (M5) or the geo-additive model (M6) wins, the curves use the best sdmTMB model; said and logged
+# If a curve model cannot give parameter draws on a scale (e.g. non-positive-definite covariance of the fixed
+# effects), the next sdmTMB model in CV-RMSE order is tried for BOTH scales; every switch is said and logged.
+sdm_order <- choice |> dplyr::filter(model %in% c("M2", "M3", "M4"), failed_blocks == 0) |> dplyr::arrange(rmse) |> dplyr::pull(model)
+curve_try <- unique(c(if (pick %in% c("M1", "M2", "M3", "M4")) pick, sdm_order))
+if (!length(curve_try)) stop("no sdmTMB model with a complete CV for the curves", call. = FALSE)
+curve_id <- curve_try[1]
+if (pick %in% c("M5", "M6")) {
+  say(labs[[pick]], " chosen for prediction; curves and intervals use the best sdmTMB model ", curve_id, " (parameter draws needed)")
+  log_err("curves", "model", paste(pick, "chosen by CV; curves from", curve_id))
 }
 # ---- 3. scenarios ------------------------------------------------------------------------------------
 if (!file.exists(p(cfg$paths$interim, "rain2050_cells.rds"))) {
@@ -290,6 +332,19 @@ run_scale <- function(sc) {
   print(as.data.frame(mech), digits = 3)
 }
 if (!rp$curve_scale %in% c("log", "additive")) stop("config response: curve_scale must be log or additive", call. = FALSE)
-for (sc in c(rp$curve_scale, setdiff(c("log", "additive"), rp$curve_scale))) run_scale(sc)
+curves_ok <- FALSE
+for (cid in curve_try) {
+  if (cid != curve_id) {
+    msg <- paste0("curves from ", curve_id, " failed; next sdmTMB model in CV-RMSE order: ", cid)
+    say("WARNING: ", msg); log_err("curves", "model", msg)
+  }
+  curve_id <- cid
+  curves_ok <- tryCatch({ for (sc in c(rp$curve_scale, setdiff(c("log", "additive"), rp$curve_scale))) run_scale(sc); TRUE },
+                        error = function(e) { log_err("curves", curve_id, conditionMessage(e))
+                                              say("WARNING: curves from ", curve_id, " failed: ", conditionMessage(e)); FALSE })
+  if (curves_ok) break
+}
+if (!curves_ok) stop("curves failed with every sdmTMB model (", paste(curve_try, collapse = ", "), "); see logs/errors.csv", call. = FALSE)
+say("curves (RC2-RC4) from ", curve_id, " (", labs[[curve_id]], ")")
 say("done in ", el(), " min")
 # ------------------------------- END OF SCRIPT --------------------------------
