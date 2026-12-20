@@ -23,11 +23,14 @@
 #         pfpn_manuscript/tables/RV12_oxcart_counts.csv (plots per wave and region)
 #         pfpn_manuscript/tables/RV12_oxcart_implied.csv (implied grain per cart by region)
 #         logs/errors.csv (rows appended if a region cannot be estimated)
+#         In a variant run with the ox-cart plots dropped (harvest$main_sample_oxcart = drop, PFPN_VARIANT=nooxcart),
+#         nothing is recomputed: the three tables of the MAIN analysis are copied to the variant's tables folder with
+#         a column computed_in, and logs/run_log.txt says so (section 0).
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/03k_oxcart_options.R")
 #         run by run_all.R as step 03k; a few minutes (bootstrap).
 # Needs   install.packages(c("dplyr", "readr", "yaml", "here", "fixest"))
-#         base packages: stats, utils.
+#         base packages: stats, utils, tools.
 # ==============================================================================
 
 rm(list = ls())
@@ -52,6 +55,30 @@ log_err <- function(step, unit, err) {            # failures are loud: logs/erro
   warning(step, " ", unit, ": ", err, call. = FALSE)
 }
 
+# ---- 0. Variant without the ox-cart plots (harvest: main_sample_oxcart = drop, e.g. PFPN_VARIANT=nooxcart) ----------
+# The options differ only in how ox-cart plots are converted, and the evidence compares ox-cart plots with their
+# neighbours: with the ox-cart plots dropped every option is the same sample and the evidence cannot be estimated.
+# The comparison is a property of the full survey data, so the three RV12 tables of the MAIN analysis are copied into
+# this run's tables folder, with a column computed_in saying so (05 and 06 read them as in the main run). Logged to
+# logs/run_log.txt; stops if the main tables are missing (run the main analysis, step 03k, first).
+oxcart_dropped <- identical(cfg$harvest$main_sample_oxcart, "drop")
+if (oxcart_dropped) {
+  base_tables <- load_cfg("")$paths$tables
+  if (identical(p(base_tables), p(cfg$paths$tables))) stop("harvest$main_sample_oxcart = drop in the main config: 03k has no main tables to copy", call. = FALSE)
+  note <- "main analysis (all L4 plots): the ox-cart options cannot be compared once the ox-cart plots are dropped"
+  for (f in c("RV12_oxcart_options.csv", "RV12_oxcart_counts.csv", "RV12_oxcart_implied.csv")) {
+    src <- p(base_tables, f)
+    if (!file.exists(src)) stop("ox-cart plots dropped in this run: 03k copies ", src, " from the main analysis, which is missing (run the main analysis step 03k first)", call. = FALSE)
+    x <- readr::read_csv(src, show_col_types = FALSE)
+    x$computed_in <- note
+    readr::write_csv(x, p(cfg$paths$tables, f))
+    msg <- paste0(format(Sys.time(), "%Y-%m-%dT%H:%M:%S"), " [03k_oxcart_options ", attr(cfg, "variant"), "] NOT RECOMPUTED (ox-cart plots dropped): ",
+                  f, " copied from ", base_tables, " (md5 ", unname(tools::md5sum(src)), ")")
+    message(msg); cat(msg, "\n", file = p("logs", "run_log.txt"), append = TRUE)
+  }
+}
+
+if (!oxcart_dropped) {   # the comparison itself (main analysis and any variant that keeps the ox-cart plots)
 # ---- 1. Main-sample cross-section plots ----------------------------------------------------------------
 d <- readRDS(p(cfg$paths$interim, "analysis_plots.rds")) |>
   dplyr::filter(L4 %in% TRUE, !panel) |>
@@ -127,5 +154,6 @@ readr::write_csv(imp, p(cfg$paths$tables, "RV12_oxcart_implied.csv"))
 say("ox-cart options written: ", nrow(out), " trends")
 print(out[out$outcome == "PFP-N", ], digits = 3)
 print(as.data.frame(imp))
+}   # end of if (!oxcart_dropped)
 
 # ------------------------------- END OF SCRIPT --------------------------------

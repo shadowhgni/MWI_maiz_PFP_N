@@ -28,8 +28,19 @@ The processed data are the files in `interim/`. `interim/MANIFEST.csv` (written 
    - `pfpn_compiled/pfpn_unified.rds` and `pfpn_compiled/lsms_maize_plotcrop.rds` (from `pfpn_scripts/02.pfpn_compile.R`);
    - `pfpn_analysis_2/tables/8_aue_estimates.csv` (from `pfpn_scripts/04.pfpn_analysis_2.R`).
    If they are missing, run those two scripts first, in PC R.
-3. **PC R**: `source("pfpn_manuscript/scripts/run_all.R")`. Takes about 1 h 15 min. It prints "step i of N", the step time and the elapsed time, and logs to `logs/run_log.txt`. The two download steps (CHIRPS dekadal, SoilGrids) run only if their files are missing, and they need internet. Step `01g` reads the CHC-CMIP6 2050 rainfall change factors over the internet on its first run (91 small files, saved one by one in `pfpn_compiled/raw/covariates/chc_cmip6/days/`); the Climate Hazards Center server is sometimes unreachable for hours: then `01g` stops with a message, and re-running it later resumes from the files already saved.
+3. **PC R**: `source("pfpn_manuscript/scripts/run_all.R")`. Takes about 4 h 45 min (measured 2026-12-19/20: 03o 68 min, 03d 52 min, 03f 30 min, 03p 29 min, 03b 21 min, 03q 20 min, 01d 19 min; times per step in the header of `scripts/run_all.R`). It prints "step i of N", the step time and the elapsed time, and logs to `logs/run_log.txt`. The two download steps (CHIRPS dekadal, SoilGrids) run only if their files are missing, and they need internet. Step `01g` reads the CHC-CMIP6 2050 rainfall change factors over the internet on its first run (91 small files, saved one by one in `pfpn_compiled/raw/covariates/chc_cmip6/days/`); the Climate Hazards Center server is sometimes unreachable for hours: then `01g` stops with a message, and re-running it later resumes from the files already saved.
 4. If a step fails, the message names the step. Fix it, then resume: `Sys.setenv(PFPN_FROM = "<step id>"); source("pfpn_manuscript/scripts/run_all.R")`. Failures are also listed in `logs/errors.csv`.
+
+## Goal 1b: full rerun, main analysis and the no-ox-cart variant (personal report)
+
+The variant `nooxcart` reruns the whole analysis with the unshelled ox-cart harvests dropped (`params/variants/nooxcart.yml`); everything it writes goes to `variants/nooxcart/` (never into the main folders: `run_all.R` checks this after every step). Its error rows in `logs/errors.csv` carry `[nooxcart]` in the file column. Run in this order, each in **PC R** opened in the project root (`PFP_N_MWI/`), not as Administrator, with OneDrive running:
+
+1. **Main analysis from 01h** (about 4 h 45 min): `Sys.setenv(PFPN_FROM = "01h"); source("pfpn_manuscript/scripts/run_all.R")`. Needs the upstream inputs of Goal 1.
+2. **Variant** (about 4 h 30 min; needs step 1: step 03k copies the main ox-cart tables RV12_*, and 05 reads the main tables of 01/01b): `Sys.unsetenv("PFPN_FROM"); Sys.setenv(PFPN_VARIANT = "nooxcart", PFPN_FROM = "01h"); source("pfpn_manuscript/scripts/run_all.R")`. In the variant, steps 00a, 00b, 01 and 01b are not rerun, and 03k is not recomputed (the comparison of ox-cart options needs the ox-cart plots; its tables are copied from the main run with a column `computed_in`, and `logs/run_log.txt` says so).
+3. **Main 04j again** (about 1 min; needs step 2): `Sys.unsetenv(c("PFPN_VARIANT", "PFPN_FROM")); Sys.setenv(PFPN_ONLY = "04j"); source("pfpn_manuscript/scripts/run_all.R")`. Draws Fig 2 and Fig 4a of the main analysis beside the variant (`reports/figures/Fig2_main_vs_nooxcart`, `Fig4a_main_vs_nooxcart`); before step 2 their variant panels say NOT RUN.
+4. Then Goal 3 (Word files); for the variant, add `--variant nooxcart` to `08_build_docx.py` and `09_report_annex.py`.
+
+Each run checks its sample size: 03i and 04g stop if the number of L4 cross-section plots differs from `config.yml` `harvest: l4_cross_section_plots` (11646 main; 9918 in the variant).
 
 ## Goal 2: only redraw figures, maps and tables (models already run)
 

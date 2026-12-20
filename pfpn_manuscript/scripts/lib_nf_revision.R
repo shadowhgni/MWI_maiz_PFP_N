@@ -3,8 +3,9 @@
 # ------------------------------------------------------------------------------
 # What it does
 #   Small tested functions shared by the revision scripts (01c, 03l, 03m, 04, 04j).
-#   Functions are added here task by task; none writes files, and only load_cfg() reads one (and,
-#   for a variant, creates the variant's output folders).
+#   Functions are added here task by task; only load_cfg() reads a file (and, for a
+#   variant, creates the variant's output folders), and only tag_variant_errors() rewrites one (the rows of
+#   logs/errors.csv a variant step just appended).
 #     load_cfg(variant)            the config: params/config.yml, with params/variants/<variant>.yml laid
 #                                  over it when PFPN_VARIANT is set (round 2, 2026-12-20). Every script uses it.
 #     seed_to_kg(qty, unit_label)  seed quantity in kg from the LSMS quantity and
@@ -25,6 +26,9 @@
 #                                  2050 El Nino CV = the cell's cv_pct quantile of observed CV (03q; round 2 task 6, R4).
 #     panel_plot_key(case_id, hhid, plot_id, wave)   one key per IHPS plot across waves, for the plot random effect of
 #                                  RV13 (03i; round 2 task 7, R8).
+#     check_l4_cross_section(n, cfg, where), oxcart_label(cfg, short), tag_variant_errors(f, offset, variant)   main or
+#                                  variant: expected L4 cross-section count, ox-cart wording, variant tag on new error rows
+#                                  (03i, 04g, 03, 04, 05, run_all; round 2 task 8).
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing at source time; load_cfg() reads params/config.yml and params/variants/<variant>.yml
@@ -506,5 +510,54 @@ panel_plot_key <- function(case_id, hhid, plot_id, wave) {
   hh_per_wave <- stats::ave(as.character(hhid), cp, wave, FUN = function(h) length(unique(h)))
   shared <- cp %in% cp[as.integer(hh_per_wave) > 1]
   ifelse(shared, paste("hh", hhid, plot_id, sep = " | "), paste("case", cp, sep = " | "))
+}
+# ---- variant-aware checks and labels (round 2 task 8, 2026-12-20) --------------------------------------------------
+# Expected number of L4 cross-section plots for the active config: harvest$l4_cross_section_plots (11646 in the main
+# analysis, 9918 in the nooxcart variant). Stops, naming the script and the variant, when n differs: a changed sample
+# must be noticed, and the config updated only if the change is intended. Returns TRUE invisibly.
+check_l4_cross_section <- function(n, cfg, where) {
+  expected <- cfg$harvest$l4_cross_section_plots
+  if (is.null(expected)) stop("config key missing: harvest$l4_cross_section_plots", call. = FALSE)
+  v <- attr(cfg, "variant"); v <- if (is.null(v) || !nzchar(v)) "main analysis" else paste0("variant '", v, "'")
+  if (!isTRUE(as.numeric(n) == as.numeric(expected)))
+    stop(where, ": ", n, " L4 cross-section plots, expected ", expected, " (", v, ", config harvest$l4_cross_section_plots).",
+         " The sample changed: check 02_build_sample.R; update the config only if the change is intended", call. = FALSE)
+  invisible(TRUE)
+}
+# How the main sample treats unshelled ox-cart harvests (config harvest$main_sample_oxcart), for labels and notes:
+# fixed_grain -> "unshelled ox-cart = 200 kg grain per cart" (the kg from the config), drop -> "unshelled ox-cart
+# harvests dropped", wb_factor -> World Bank factor. short = TRUE gives the short form used in figure labels.
+oxcart_label <- function(cfg, short = FALSE) {
+  o <- cfg$harvest$main_sample_oxcart; kg <- cfg$harvest$oxcart_grain_kg_per_cart
+  if (is.null(o) || !o %in% c("fixed_grain", "wb_factor", "drop"))
+    stop("unknown harvest$main_sample_oxcart: '", o, "' (fixed_grain, wb_factor or drop)", call. = FALSE)
+  switch(o,
+         fixed_grain = if (short) paste0(kg, " kg per ox-cart") else paste0("unshelled ox-cart = ", kg, " kg grain per cart"),
+         wb_factor   = if (short) "World Bank ox-cart factor" else "unshelled ox-cart = World Bank factor x shelling ratio",
+         drop        = if (short) "ox-cart harvests dropped" else "unshelled ox-cart harvests dropped")
+}
+# Variant tag on error rows (run_all.R, after each step of a variant run): the rows of logs/errors.csv written after
+# byte `offset` (the file size before the step) get " [<variant>]" added to their file column, unless they already
+# end with it (03p, 03q tag their own rows). Rows before the offset are kept byte for byte. Rows that do not parse as
+# the six columns time,skill,step,unit,file,error are left as they are, with a warning. Returns the number of rows
+# in the step's part of the file (0 if none or untagged).
+tag_variant_errors <- function(f, offset, variant) {
+  if (!nzchar(variant) || !file.exists(f) || file.size(f) <= offset) return(0L)
+  sz <- file.size(f); bytes <- readBin(f, "raw", sz)
+  hdr <- offset == 0                                     # the step created the file: its first line is the header
+  txt <- rawToChar(bytes[(offset + 1):sz])
+  x <- tryCatch(utils::read.csv(text = txt, header = hdr, colClasses = "character", na.strings = character(0),
+                                check.names = FALSE), error = function(e) NULL)
+  if (is.null(x) || ncol(x) != 6 || nrow(x) == 0) {
+    warning("errors.csv rows of variant '", variant, "' not tagged: they do not have the 6 columns time,skill,step,unit,file,error",
+            call. = FALSE)
+    return(0L)
+  }
+  tag <- paste0("[", variant, "]")
+  todo <- !endsWith(x[[5]], tag)
+  x[[5]][todo] <- trimws(paste(x[[5]][todo], tag))
+  con <- file(f, "wb"); writeBin(bytes[seq_len(offset)], con); close(con)
+  utils::write.table(x, f, sep = ",", row.names = FALSE, col.names = hdr, append = TRUE, qmethod = "double")
+  nrow(x)
 }
 # ------------------------------- END OF SCRIPT --------------------------------

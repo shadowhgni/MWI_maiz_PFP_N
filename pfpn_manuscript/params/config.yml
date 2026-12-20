@@ -41,6 +41,7 @@ harvest:
   oxcart_grain_kg_per_cart: 200     # D10 (owner 2026-12-19): grain per unshelled ox-cart, every region; main sample L4
   oxcart_check_kg: [150, 250]       # checks (range of the same-EA neighbour estimates, 03k)
   main_sample_oxcart: fixed_grain   # fixed_grain = D (main); wb_factor = A (World Bank factor x ratio); drop = B (unshelled ox-carts dropped)
+  l4_cross_section_plots: 11646      # expected L4 cross-section plots with this ox-cart option (03i, 04g stop if the sample differs); variants set their own count
   sensitivity_grid: [0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.77, 0.8, 0.85, 0.9, 0.95, 1.0]  # 03b: full rebuild per ratio
 
 # Sample filters (same as pfpn_scripts/04.pfpn_analysis_2.R)

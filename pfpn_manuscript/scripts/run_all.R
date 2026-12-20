@@ -37,10 +37,11 @@
 #     03j : 03j_carob_studies.R        list of the CAROB data sets used for Malawi maize -> table T_carob_studies
 #     03m : 03m_sources_matched.R      every source vs IHS plots within 20 km -> tables T1_*, F1b, F3, F7b, M1 (~2 min)
 #     03k : 03k_oxcart_options.R       unshelled ox-cart options (main D, checks A, B, 150/250 kg) and evidence -> tables RV12*
+#                                      (variant nooxcart: not recomputed, the MAIN tables RV12* are copied with a column computed_in, logged)
 #     03n : 03n_conversion_counts.R    WB factor coverage, fallback records, multi-record plots -> table C0c (seconds)
-#     03o : 03o_rf_trend.R             spatial random-forest PFP-N trend (SHAP slope, prediction ratio), block bootstrap -> tables C7* (~80 min with rf: boot 200: 15 batches of 14 parallel refits, ~4.8 min each; after 03c)
-#     03p : 03p_rf_ae.R                spatial random-forest AE-N per wave (Fig 8 fifth method), block bootstrap -> tables RF1*, RF2_shap_n, interim/rf_ae_model.rds (~30 min with rf: boot 200: main fits + SHAP ~9 min, 15 batches of 14 parallel refits ~1.4 min each; after 01c, 01g)
-#     03q : 03q_curves_2050_shapes.R   2050 yield-N curves, exponential vs spatial random forest, 2050 El Nino with 90th-percentile CV -> tables RC5* (~10-15 min; after 03i, 03p)
+#     03o : 03o_rf_trend.R             spatial random-forest PFP-N trend (SHAP slope, prediction ratio), block bootstrap -> tables C7* (68 min measured 2026-12-20 with rf: boot 200: 15 batches of 14 parallel refits, ~4.5 min each; after 03c)
+#     03p : 03p_rf_ae.R                spatial random-forest AE-N per wave (Fig 8 fifth method), block bootstrap -> tables RF1*, RF2_shap_n, interim/rf_ae_model.rds (29 min measured with rf: boot 200: main fits + SHAP ~9 min, 15 batches of 14 parallel refits ~1.4 min each; after 01c, 01g)
+#     03q : 03q_curves_2050_shapes.R   2050 yield-N curves, exponential vs spatial random forest, 2050 El Nino with 90th-percentile CV -> tables RC5* (20 min measured with rf: boot 200; after 03i, 03p)
 #     04  : 04_figures.R               Figs 1, 3, 5, 6, 7, 8 (Fig 1 map with scale bar, Fig 3, Fig 7b from the 03m tables)
 #     04b : 04b_figures_controlled.R   Fig 4 (local-trend map), Supplementary Fig SR5 (controlled trend)
 #     04c : 04c_figures_revision.R     Supplementary Figs SR1-SR4
@@ -48,7 +49,8 @@
 #     04e : 04e_figures_response_curves.R  Supplementary Figs SR6 (response curves) and SR6b (2050 curves, exponential vs forest), report figure RC_trend2050
 #     04f : 04f_figures_review.R           Supplementary Figs SR7 (local trend by region), SR8 (ladder orders)
 #     04h : 04h_figures_review_23h.R   personal-report figures for the owner's 23h review
-#     04j : 04j_figures_report.R       personal-report figures: option B per region, Fig 7b by region, Table 1 by region, Fig 5 with a plot term, Fig 2 / Fig 4a beside the variant of config report_compare_variant (reports/figures/; after 04b, 04d; main run only for the comparison)
+#     04j : 04j_figures_report.R       personal-report figures: option B per region, Fig 7b by region, Table 1 by region, Fig 5 with a plot term, Fig 2 / Fig 4a beside the variant of config report_compare_variant (reports/figures/; after 03i, 04b, 04d; main run only for the comparison:
+#                                      rerun it in the main analysis AFTER the variant run, see "Full rerun" below)
 #     04g : 04g_figures_cgspace.R      figures and small tables for the CGSpace working paper
 #     04i : 04i_figure_ai_workflow.R   workflow diagram for the CGSpace report on AI use
 #     05  : 05_supplement.R            Supplementary Figs S1-S9 + Supplementary_Tables.xlsx
@@ -78,7 +80,20 @@
 #         01/01b from paths$tables_base (listed with md5 in the log). After every step the run checks
 #         that no file in the main output folders changed, and stops if one did.
 #         Clear the variable afterwards: Sys.unsetenv("PFPN_VARIANT").
-#         Whole run about 3 h 5 min on the owner's PC (03o about 80 min, 03p about 30 min, 03d about 30 min, 03c about 15 min).
+#         In a variant run, the rows that a step appends to logs/errors.csv get " [<variant>]" in their file column
+#         (tag_variant_errors() in lib_nf_revision.R), so main and variant failures are told apart.
+#         Expected sample: each run checks its L4 cross-section count against config harvest$l4_cross_section_plots
+#         (11646 main, 9918 nooxcart; 03i, 04g) and stops if it differs.
+#         Run times measured on the owner's PC (logs/run_log.txt, 2026-12-19/20): 03d 52 min, 03o 68 min, 03f 30 min,
+#         03p 29 min, 03b 21 min, 03q 20 min, 01d 19 min, 03 5-20 min, 03g 11 min, 03k 9 min (main only), 03i 3-6 min,
+#         03c 2-15 min, every other step 2 min or less. Whole main run (from 01h) about 4 h 45 min; whole variant run
+#         (from 01h) about 4 h 30 min.
+#         Full rerun, in this order (each from the project root; the Word files after step 3):
+#           1. main from 01h:     Sys.setenv(PFPN_FROM = "01h"); source("pfpn_manuscript/scripts/run_all.R")      (~4 h 45 min)
+#           2. variant:           Sys.setenv(PFPN_VARIANT = "nooxcart", PFPN_FROM = "01h"); source(...)          (~4 h 30 min; needs 1:
+#                                 03k copies the main RV12 tables, 05 reads the main tables of 01/01b)
+#           3. main 04j again:    Sys.unsetenv(c("PFPN_VARIANT", "PFPN_FROM")); Sys.setenv(PFPN_ONLY = "04j"); source(...)  (~1 min;
+#                                 draws Fig 2 / Fig 4a main beside the variant, which needs 2)
 # Needs   install.packages(c("cobalt", "dplyr", "fields", "fixest", "fmesher", "ggplot2", "haven", "here",
 #           "lme4", "MatchIt", "mgcv", "patchwork", "purrr", "ragg", "ranger", "readr", "scales",
 #           "sdmTMB", "sf", "SPEI", "stringr", "terra", "tibble", "tidyr", "treeshap", "WeightIt",
@@ -95,7 +110,7 @@ miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
 scr <- function(f) here::here("pfpn_manuscript", "scripts", f)
-source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg(), tag_variant_errors()
 cfg <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 variant <- attr(cfg, "variant")   # "" = main analysis
 dir.create(here::here("logs"), showWarnings = FALSE)
@@ -103,9 +118,11 @@ log_line <- function(...) {
   msg <- paste0(format(Sys.time(), "%Y-%m-%dT%H:%M:%S"), if (nzchar(variant)) paste0(" [run_all ", variant, "] ") else " [run_all] ", ...)
   message(msg); cat(msg, "\n", file = here::here("logs", "run_log.txt"), append = TRUE)
 }
+err_file <- here::here("logs", "errors.csv")
 log_error <- function(step, file, err) {
-  f <- here::here("logs", "errors.csv")
+  f <- err_file
   if (!file.exists(f)) cat("time,skill,step,unit,file,error\n", file = f)
+  if (nzchar(variant)) file <- paste0(file, " [", variant, "]")   # variant runs tag their rows
   cat(sprintf("%s,run_all,%s,,%s,\"%s\"\n", format(Sys.time(), "%Y-%m-%dT%H:%M:%S"), step, file,
               gsub("\"", "'", gsub("[\r\n]+", " ", err))), file = f, append = TRUE)
 }
@@ -180,8 +197,13 @@ log_line("starting ", length(todo), " of ", nrow(steps), " steps", if (nzchar(fr
 for (j in seq_along(todo)) {
   i <- todo[j]; t1 <- Sys.time()
   log_line("step ", j, " of ", length(todo), " [", steps$id[i], "] ", steps$file[i], " ...")
+  err_off <- if (file.exists(err_file)) file.size(err_file) else 0   # rows after this byte are written by this step
   ok <- tryCatch({ source(scr(steps$file[i]), local = new.env(parent = globalenv())); TRUE },
                  error = function(e) { log_error(steps$id[i], steps$file[i], conditionMessage(e)); e })
+  if (nzchar(variant)) {            # tag the step's error rows with the variant name
+    n_err <- tag_variant_errors(err_file, err_off, variant)
+    if (n_err > 0) log_line("step ", steps$id[i], ": ", n_err, " row(s) in logs/errors.csv (tagged [", variant, "])")
+  }
   if (nzchar(variant)) {            # did this step (even a failed one) touch a main output file? stop at once if so
     snap1 <- main_snapshot()
     bad <- c(setdiff(names(snap1), names(snap0)), names(snap0)[names(snap0) %in% names(snap1) & snap0 != snap1[names(snap0)]],

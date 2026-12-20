@@ -63,7 +63,7 @@ save_fig <- function(g, file, w_mm, h_mm) {
   message("written ", file, ".png and .pdf")
 }
 d <- readRDS(p(cfg$paths$interim, "analysis_plots.rds")) |> dplyr::filter(L4, !panel)
-stopifnot(nrow(d) == 11646)  # L4 cross-section plots, new main sample (200 kg per ox-cart), 2026-12-19; was 11622
+check_l4_cross_section(nrow(d), cfg, "04g")   # L4 cross-section plots: 11646 main (200 kg per ox-cart), 9918 nooxcart (config harvest)
 
 # ---- C1 district map ----------------------------------------------------------------------------
 adm <- sf::st_as_sf(terra::unwrap(readRDS(p(cfg$paths$gadm, "gadm41_MWI_1_pk.rds"))))

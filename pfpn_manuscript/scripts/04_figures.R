@@ -233,7 +233,7 @@ lad <- tb("ladder_trend_verdicts.csv") |> dplyr::filter(weighted) |>
                 # short labels; full definitions are in the figure caption
                 label = dplyr::case_when(
                   startsWith(model, "L1") ~ "L1 (label units)", startsWith(model, "L2") ~ "L2 (+ conversion factors)",
-                  startsWith(model, "L3") ~ "L3 (+ error corrections)", startsWith(model, "L4") ~ paste0("L4 (+ sole maize; main, ", cfg$harvest$oxcart_grain_kg_per_cart, " kg per ox-cart)"),
+                  startsWith(model, "L3") ~ "L3 (+ error corrections)", startsWith(model, "L4") ~ paste0("L4 (+ sole maize; main, ", oxcart_label(cfg, short = TRUE), ")"),
                   startsWith(model, "L5") ~ "L5 (+ flags and outliers dropped)", startsWith(model, "S1") ~ "S1 (GPS area)",
                   startsWith(model, "S2") ~ "S2 (planted share)", startsWith(model, "S3") ~ "S3 (factors, all units)",
                   startsWith(model, "S4") ~ "S4 (label units)", startsWith(model, "S7") ~ "S7 (GPS households)",

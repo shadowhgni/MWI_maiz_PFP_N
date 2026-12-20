@@ -193,7 +193,7 @@ test_that("load_cfg returns the base config without a variant", {
   expect_identical(cfg, base)
 })
 
-test_that("load_cfg('nooxcart') drops ox-carts and moves every output path, nothing else", {
+test_that("load_cfg('nooxcart') drops ox-carts, sets its sample count and moves every output path, nothing else", {
   base <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
   old <- Sys.getenv("PFPN_VARIANT"); on.exit(Sys.setenv(PFPN_VARIANT = old))
   Sys.setenv(PFPN_VARIANT = "nooxcart")
@@ -212,7 +212,8 @@ test_that("load_cfg('nooxcart') drops ox-carts and moves every output path, noth
   expect_equal(cfg$paths$tables_base, base$paths$tables)
   # every other key equal to the base
   expect_identical(cfg[setdiff(names(base), c("harvest", "paths"))], base[setdiff(names(base), c("harvest", "paths"))])
-  expect_identical(cfg$harvest[names(cfg$harvest) != "main_sample_oxcart"], base$harvest[names(base$harvest) != "main_sample_oxcart"])
+  ovk <- c("main_sample_oxcart", "l4_cross_section_plots")   # the ox-cart option and its expected sample size (task 8)
+  expect_identical(cfg$harvest[!names(cfg$harvest) %in% ovk], base$harvest[!names(base$harvest) %in% ovk])
   expect_identical(cfg$paths[setdiff(names(base$paths), out_keys)], base$paths[setdiff(names(base$paths), out_keys)])
   expect_setequal(names(cfg), names(base))
   # the explicit argument wins over the environment variable
@@ -405,4 +406,55 @@ test_that("panel_plot_key links a plot across waves only when its case-plot pair
   expect_false(any(duplicated(paste(k, d$wave))))   # never two records of one wave on one key
   expect_error(panel_plot_key(d$case, d$hhid, d$plot, d$wave[-1]))
   expect_error(panel_plot_key(c(NA, d$case[-1]), d$hhid, d$plot, d$wave))
+})
+
+# ---- round 2 task 8: variant-aware sample check, ox-cart labels, variant tag on error rows ----------------------------
+test_that("check_l4_cross_section passes the config count and stops loudly on any other, naming the variant", {
+  old <- Sys.getenv("PFPN_VARIANT"); on.exit(Sys.setenv(PFPN_VARIANT = old))
+  main <- load_cfg(""); vari <- load_cfg("nooxcart")
+  expect_equal(main$harvest$l4_cross_section_plots, 11646)
+  expect_equal(vari$harvest$l4_cross_section_plots, 9918)
+  expect_true(check_l4_cross_section(11646, main, "03i"))
+  expect_true(check_l4_cross_section(9918, vari, "03i"))
+  expect_error(check_l4_cross_section(9918, main, "03i"), "03i: 9918 L4 cross-section plots, expected 11646 \\(main")
+  expect_error(check_l4_cross_section(11646, vari, "04g"), "expected 9918 \\(variant 'nooxcart'")
+  bad <- main; bad$harvest$l4_cross_section_plots <- NULL
+  expect_error(check_l4_cross_section(11646, bad, "03i"), "config key missing: harvest\\$l4_cross_section_plots")
+})
+test_that("oxcart_label follows harvest$main_sample_oxcart (no '200 kg' once ox-carts are dropped)", {
+  main <- load_cfg(""); vari <- load_cfg("nooxcart")
+  expect_equal(oxcart_label(main), "unshelled ox-cart = 200 kg grain per cart")
+  expect_equal(oxcart_label(main, short = TRUE), "200 kg per ox-cart")
+  expect_equal(oxcart_label(vari), "unshelled ox-cart harvests dropped")
+  expect_equal(oxcart_label(vari, short = TRUE), "ox-cart harvests dropped")
+  expect_false(grepl("200", oxcart_label(vari)))
+  wb <- main; wb$harvest$main_sample_oxcart <- "wb_factor"
+  expect_match(oxcart_label(wb), "World Bank")
+  wb$harvest$main_sample_oxcart <- "typo"
+  expect_error(oxcart_label(wb), "unknown harvest\\$main_sample_oxcart")
+})
+test_that("tag_variant_errors tags only the rows written after the offset, once, and keeps older rows byte for byte", {
+  f <- tempfile(fileext = ".csv")
+  utils::write.table(data.frame(time = "t0", skill = "s", step = "a", unit = "u", file = "03_analyses.R", error = "old, \"quoted\""),
+                     f, sep = ",", row.names = FALSE)
+  off <- file.size(f); head_bytes <- readBin(f, "raw", off)
+  expect_equal(tag_variant_errors(f, off, "nooxcart"), 0L)            # nothing new: nothing changed
+  expect_identical(readBin(f, "raw", file.size(f)), head_bytes)
+  rows <- data.frame(time = c("t1", "t2", "t3"), skill = "s", step = "b", unit = c("u1", "u2", "u3"),
+                     file = c("03i_review_23h.R", "03p_rf_ae.R [nooxcart]", ""), error = c("multi\nline, msg", "x", "y"))
+  utils::write.table(rows, f, sep = ",", row.names = FALSE, col.names = FALSE, append = TRUE)
+  expect_equal(tag_variant_errors(f, off, "nooxcart"), 3L)
+  expect_identical(readBin(f, "raw", off), head_bytes)                   # older rows untouched
+  x <- utils::read.csv(f, colClasses = "character")
+  expect_equal(x$file, c("03_analyses.R", "03i_review_23h.R [nooxcart]", "03p_rf_ae.R [nooxcart]", "[nooxcart]"))
+  expect_equal(x$error[2], "multi\nline, msg")
+  expect_equal(nrow(x), 4)
+  expect_equal(tag_variant_errors(f, file.size(f), "nooxcart"), 0L)
+  expect_equal(tag_variant_errors(tempfile(), 0, "nooxcart"), 0L)      # no error file yet
+})
+test_that("tag_variant_errors warns and leaves rows alone when they do not have the six columns", {
+  f <- tempfile(fileext = ".csv"); writeLines("time,skill,step,unit,file,error", f); off <- file.size(f)
+  cat("a,b,c\n", file = f, append = TRUE); before <- readLines(f)
+  expect_warning(n <- tag_variant_errors(f, off, "nooxcart"), "not tagged")
+  expect_equal(n, 0L); expect_identical(readLines(f), before)
 })

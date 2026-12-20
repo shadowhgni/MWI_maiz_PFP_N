@@ -2,12 +2,14 @@
 # ox-cart harvests DROPPED from the main sample (harvest: main_sample_oxcart = drop, option B),
 # for the owner's personal report. Laid over params/config.yml by load_cfg() in
 # scripts/lib_nf_revision.R when PFPN_VARIANT=nooxcart. Holds only the keys that change:
-# the ox-cart option and the OUTPUT folders (a variant never writes into the main folders).
+# the ox-cart option, the expected L4 cross-section count, and the OUTPUT folders (a variant never
+# writes into the main folders).
 # Inputs that do not depend on the ox-cart option stay at the base paths (unified, gadm,
 # raw climate, CHC deltas; tables_base/interim_base = outputs of steps 01 and 01b).
 # Run: see the header of scripts/run_all.R (Sys.setenv(PFPN_VARIANT = "nooxcart")).
 harvest:
   main_sample_oxcart: drop
+  l4_cross_section_plots: 9918       # expected L4 cross-section plots without the ox-cart plots (task 1 report: 11646 - 1728)
 paths:
   interim: pfpn_manuscript/variants/nooxcart/interim
   tables: pfpn_manuscript/variants/nooxcart/tables

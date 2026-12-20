@@ -56,7 +56,11 @@ if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, c
 source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
 cfg <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 p   <- function(...) here::here(...)
-tb  <- function(f) readr::read_csv(p(cfg$paths$tables, f), show_col_types = FALSE)
+tb  <- function(f) {   # a missing input table stops the script, naming the file (main and variant runs alike)
+  fp <- p(cfg$paths$tables, f)
+  if (!file.exists(fp)) stop("table missing: ", fp, " (run the step that writes it; RV13_panel_plot_variance.csv: 03i)", call. = FALSE)
+  readr::read_csv(fp, show_col_types = FALSE)
+}
 source(p("pfpn_manuscript", "scripts", "lib_fig_nf.R"))
 out_dir <- p(cfg$paths$report_figures); dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 set.seed(cfg$seed)
