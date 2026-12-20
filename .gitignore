@@ -25,7 +25,10 @@ urea_by_crop/output/
 *.xlsx
 *.pptx
 *.docx
-!pfpn_manuscript/**/*.docx
+# drafts and other Word files stay on the PC (owner decision 2026-12-20); only the report template is tracked
+!pfpn_manuscript/params/templates/*.docx
+# lookup tables in pfpn_config hold project-specific unit and source mappings: kept on the PC only
+pfpn_config/*.csv
 ~$*
 
 # ---- R and Python session files, caches ----
