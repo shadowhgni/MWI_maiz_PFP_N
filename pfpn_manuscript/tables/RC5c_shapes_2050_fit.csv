@@ -26,7 +26,7 @@ random forest,parallel workers,14,NA,
 random forest,share of scenario rows with rain below the training range,0,NA,
 random forest,share with rain above the training range,0,NA,
 random forest,share with CV above the training range,0,NA,
-random forest,bootstrap (min),18.999171562989552,NA,1.33 min per refit per worker
-random forest,whole script (min),19.6,NA,
+random forest,bootstrap (min),19.62207446495692,NA,1.374 min per refit per worker
+random forest,whole script (min),20.3,NA,
 settings,year held (both forms),2024,NA,a forest cannot extrapolate time; the exponential uses the same year
 settings,rain2050_cv_pct,0.9,NA,2050 El Nino CV quantile of observed CV

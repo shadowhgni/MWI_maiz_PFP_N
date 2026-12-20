@@ -14,6 +14,6 @@ blocks,10
 bootstrap refits requested,200
 bootstrap refits used,200
 parallel workers,14
-main fit (min),3.838686482111613
-bootstrap (min),63.36144618193308
-whole script (min),67.76879469950994
+main fit (min),3.195993598302205
+bootstrap (min),65.92004510164261
+whole script (min),69.48607121706009
