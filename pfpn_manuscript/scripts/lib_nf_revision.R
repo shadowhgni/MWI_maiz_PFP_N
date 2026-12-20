@@ -30,7 +30,7 @@
 #                                  variant: expected L4 cross-section count, ox-cart wording, variant tag on new error rows
 #                                  (03i, 04g, 03, 04, 05, run_all; round 2 task 8).
 #     RC_LABELS, rc_gam_formula, rc_fit, rc_predict, cv_oof, bias_stats, oof_bias_table, RC_TIE_TARGETS, tie_bias,
-#     pick_model, gam_draws, gam_coef_table   yield-model
+#     pick_model, RC_COMPLEXITY, pick_curve_model, gam_draws, gam_coef_table   yield-model
 #                                  choice of 03f (round 3 task 2, R3-3/R3-4/R3-6): fit and predict M1-M6, spatial-block CV
 #                                  with out-of-fold predictions, out-of-fold bias at 0N (RC6), RMSE choice with bias tie-break.
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
@@ -714,6 +714,18 @@ pick_model <- function(choice, bias0, candidates, tol = 0.01, what = "bias at 0N
   tb$chosen <- tb$model == pick
   tb$rmse_vs_best_pct <- round(100 * (tb$rmse / min(tb$rmse, na.rm = TRUE) - 1), 2)
   list(pick = pick, table = tb[order(tb$rmse), ])
+}
+# Curve-model choice (round 2 rule, kept for the curves by the fix round 2 ruling of 2026-12-20): among
+# candidates with a complete CV, the lowest mean RMSE; models within tol of it are tied and the tie goes to the
+# lower complexity (M1 < M2 < ... < M6). choice: model, rmse, failed_blocks. Returns the model id.
+RC_COMPLEXITY <- c(M1 = 1, M2 = 2, M3 = 3, M4 = 4, M5 = 5, M6 = 6)
+pick_curve_model <- function(choice, candidates, tol = 0.01) {
+  if (!all(candidates %in% names(RC_COMPLEXITY))) stop("pick_curve_model: unknown candidates ",
+    paste(setdiff(candidates, names(RC_COMPLEXITY)), collapse = ", "), call. = FALSE)
+  cand <- choice[choice$model %in% candidates & choice$failed_blocks == 0 & !is.na(choice$rmse), ]
+  if (!nrow(cand)) stop("pick_curve_model: no curve candidate has a complete cross-validation", call. = FALSE)
+  tied <- cand[cand$rmse <= min(cand$rmse) * (1 + tol), ]
+  tied$model[order(RC_COMPLEXITY[tied$model], tied$rmse)][1]
 }
 # Posterior-style draws of the linear predictor of a GAM (M6 curves, fix round 1): coefficients drawn from a
 # multivariate normal with mean coef(m) and the covariance corrected for smoothing-parameter uncertainty

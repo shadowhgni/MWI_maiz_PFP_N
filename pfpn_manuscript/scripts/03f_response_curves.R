@@ -22,9 +22,15 @@
 #      R, CV, seed, OM, area, t, region and location; fertilised plots at their observed N.
 #      The tie-break target is config response: tie_break_target (0N = owner default; 0N_reweighted; fertilised);
 #      RC1 columns pick_if_* show the pick under each target.
-#      The curves (step 2) come from the chosen model itself (M6: coefficient draws from N(coef, Vc) times the
-#      GAM prediction matrix; RC2 lists parametric terms and one row per smooth with edf). Only when the random
-#      forest (M5) wins do they use the sdmTMB model (M2-M4) with the lowest CV RMSE, or the next one when its
+#      TWO CHOICES from the same CV (fix round 2, 2026-12-20):
+#      (a) prediction pick (above; RC1 chosen, interim/rc_model_choice.rds; Fig 8 model counterfactual, task 3);
+#      (b) curve model (RC1 column curve_model; RC2-RC4): the round 2 rule among response: curve_model_candidates
+#          (lowest CV RMSE, ties within pick_tol -> lower complexity M1 < ... < M6). The curves exist to show how El
+#          Nino and 2050 rainfall change the N response (slope, plateau); M6 has no N x rain or N x CV term, so it
+#          cannot show that, and its additive N curve is convex; hence the separate choice.
+#      Curves draw from their own fit (M6 works too: coefficient draws from N(coef, Vc) times the GAM prediction
+#      matrix; RC2 then lists parametric terms and one row per smooth with edf). Only when the random forest (M5)
+#      wins the curve choice do they use the sdmTMB model (M2-M4) with the lowest CV RMSE, or the next one when its
 #      draws fail (logged in errors.csv).
 #      Predictors (yield in kg/ha; N in kg/ha, 0 for unfertilised plots):
 #        yield = b0 + b1 N + b2 N^2 + c1 R + c2 R^2 + c3 CV + d1 N x R + d2 N x CV
@@ -196,6 +202,12 @@ alt <- vapply(names(RC_TIE_TARGETS), function(tg) pick_model(choice, tie_bias(rc
 choice <- pk$table |> dplyr::mutate(label = labs[model], candidate = model %in% rp$curve_candidates, .after = model) |>
   dplyr::mutate(bias0 = round(bias0, 1), bias0_pct = round(bias0_pct, 2), tie_break_target = tbt,
                 pick_if_0N = alt[["0N"]], pick_if_0N_reweighted = alt[["0N_reweighted"]], pick_if_fertilised = alt[["fertilised"]])
+# curve model (fix round 2, 2026-12-20): its own choice, round 2 rule, among response: curve_model_candidates
+# (lowest CV RMSE; within pick_tol -> lower complexity). M6 has no N x rain or N x CV term, so it cannot show how
+# El Nino or 2050 rainfall changes the N response, which is what the curves are for.
+curve_cands <- if (is.null(rp$curve_model_candidates)) stop("config response: curve_model_candidates is missing", call. = FALSE) else unlist(rp$curve_model_candidates)
+curve_pick <- pick_curve_model(choice, curve_cands, tol = tol)
+choice$curve_model <- curve_pick
 readr::write_csv(choice, p(cfg$paths$tables, "RC1_model_choice.csv"))
 print(as.data.frame(choice))
 say("chosen: ", pick, " (", labs[[pick]], "); rule: ", choice$rule[choice$chosen], "; pick by tie-break target: ",
@@ -215,17 +227,18 @@ saveRDS(list(id = pick, label = labs[[pick]], model = m_pick, data = d, key = ke
         p(cfg$paths$interim, "rc_model_choice.rds"))
 say("interim/rc_model_choice.rds: ", pick, " refitted on all ", nrow(d), " plots")
 
-# curves follow the chosen model (fix round 1, 2026-12-20): M1-M4 and M6 draw from their own fit (M6: coefficient
-# draws x prediction matrix, gam_draws()). Only a random forest (M5) gives no parameter draws: then the sdmTMB model
-# with the lowest CV RMSE is used, or the next one if its draws fail; every switch is said and logged.
+# curves draw from their own fit (M1-M4; M6 also works: coefficient draws x prediction matrix, gam_draws()). Only a
+# random forest (M5) gives no parameter draws: then the sdmTMB model with the lowest CV RMSE is used, or the next one
+# if its draws fail; every switch is said and logged.
 sdm_order <- choice |> dplyr::filter(model %in% c("M2", "M3", "M4"), failed_blocks == 0) |> dplyr::arrange(rmse) |> dplyr::pull(model)
-curve_try <- if (pick == "M5") sdm_order else pick
+curve_try <- if (curve_pick == "M5") sdm_order else curve_pick
 if (!length(curve_try)) stop("no sdmTMB model with a complete CV for the curves", call. = FALSE)
 curve_id <- curve_try[1]
-if (pick == "M5") {
-  say(labs[[pick]], " chosen for prediction; curves and intervals use the best sdmTMB model ", curve_id, " (parameter draws needed)")
-  log_err("curves", "model", paste(pick, "chosen by CV; curves from", curve_id))
+if (curve_pick == "M5") {
+  say(labs[[curve_pick]], " chosen for the curves; curves and intervals use the best sdmTMB model ", curve_id, " (parameter draws needed)")
+  log_err("curves", "model", paste(curve_pick, "chosen by CV for the curves; curves from", curve_id))
 }
+say("curves from ", curve_id, " (curve_model_candidates); prediction pick ", pick)
 # ---- 3. scenarios ------------------------------------------------------------------------------------
 if (!file.exists(p(cfg$paths$interim, "rain2050_cells.rds"))) {
   log_err("curves", "rain2050_cells.rds", "missing: run 01g_rain_2050.R when the CHC server answers")

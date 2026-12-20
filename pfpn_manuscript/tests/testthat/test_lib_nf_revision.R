@@ -608,3 +608,14 @@ test_that("gam_draws: nrow(nd) x nsim draws centred on the GAM prediction; gam_c
   pa <- co[co$type == "parametric", ]
   expect_true(all(pa$conf.low < pa$estimate & pa$estimate < pa$conf.high))
 })
+test_that("pick_curve_model: round 2 rule (lowest RMSE; within tol -> lower complexity), failed models excluded", {
+  ch <- data.frame(model = c("M1", "M2", "M3", "M4", "M5", "M6"),
+                   rmse = c(1008.63, 1011.58, 1013.96, 1011.61, 1008.06, 1010.33), failed_blocks = 0)
+  expect_equal(pick_curve_model(ch, c("M3", "M4", "M5")), "M3")          # the round 2 curve model
+  expect_equal(pick_curve_model(ch, c("M3", "M4", "M5"), tol = 0.001), "M5")
+  expect_equal(pick_curve_model(ch, c("M5", "M6")), "M5")
+  ch$failed_blocks[ch$model == "M3"] <- 1
+  expect_equal(pick_curve_model(ch, c("M3", "M4", "M5")), "M4")
+  expect_error(pick_curve_model(ch, "M9"), "unknown candidates")
+  expect_error(pick_curve_model(transform(ch, failed_blocks = 1), "M3"), "no curve candidate")
+})
