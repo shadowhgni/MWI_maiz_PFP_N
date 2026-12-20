@@ -38,7 +38,7 @@
 #     03m : 03m_sources_matched.R      every source vs IHS plots within 20 km -> tables T1_*, F1b, F3, F7b, M1 (~2 min)
 #     03k : 03k_oxcart_options.R       unshelled ox-cart options (main D, checks A, B, 150/250 kg) and evidence -> tables RV12*
 #     03n : 03n_conversion_counts.R    WB factor coverage, fallback records, multi-record plots -> table C0c (seconds)
-#     03o : 03o_rf_trend.R             spatial random-forest PFP-N trend (SHAP slope, prediction ratio), block bootstrap -> tables C7* (~25 min; after 03c)
+#     03o : 03o_rf_trend.R             spatial random-forest PFP-N trend (SHAP slope, prediction ratio), block bootstrap -> tables C7* (~80 min with rf: boot 200: 15 batches of 14 parallel refits, ~4.8 min each; after 03c)
 #     04  : 04_figures.R               Figs 1, 3, 5, 6, 7, 8 (Fig 1 map with scale bar, Fig 3, Fig 7b from the 03m tables)
 #     04j : 04j_figures_report.R       personal-report figures: option B per region, Fig 7b by region, Table 1 by region (reports/figures/)
 #     04b : 04b_figures_controlled.R   Fig 4 (local-trend map), Supplementary Fig SR5 (controlled trend)
@@ -76,7 +76,7 @@
 #         01/01b from paths$tables_base (listed with md5 in the log). After every step the run checks
 #         that no file in the main output folders changed, and stops if one did.
 #         Clear the variable afterwards: Sys.unsetenv("PFPN_VARIANT").
-#         Whole run about 1 h 40 min on the owner's PC (03d about 30 min, 03o about 25 min, 03c about 15 min).
+#         Whole run about 2 h 35 min on the owner's PC (03o about 80 min, 03d about 30 min, 03c about 15 min).
 # Needs   install.packages(c("cobalt", "dplyr", "fields", "fixest", "fmesher", "ggplot2", "haven", "here",
 #           "lme4", "MatchIt", "mgcv", "patchwork", "purrr", "ragg", "ranger", "readr", "scales",
 #           "sdmTMB", "sf", "SPEI", "stringr", "terra", "tibble", "tidyr", "treeshap", "WeightIt",

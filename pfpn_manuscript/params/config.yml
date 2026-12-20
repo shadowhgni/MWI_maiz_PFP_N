@@ -99,10 +99,10 @@ rf:
   trees: 500                        # ranger trees
   min_node: 20                      # minimum plots in a leaf
   blocks: 10                        # k-means spatial blocks of the field locations (cross-validation and block bootstrap)
-  boot: 28                          # spatial-block bootstrap refits (95% CI = 2.5 / 97.5 percentiles). Plan value 200; set to 28 (2 batches of
-                                    # 14 workers) to keep 03o near 30 min: measured 2026-12-20 on the owner's PC, one refit alone 4.3 min, 14 refits
-                                    # in parallel 12.9 min (treeshap on shap_n plots is most of it). boot: 200 takes about 3 h 15 min (overnight run).
-  shap_n: 1500                      # plots per fit whose SHAP values are computed (treeshap)
+  boot: 200                         # spatial-block bootstrap refits (95% CI = 2.5 / 97.5 percentiles); test runs: set PFPN_RF_BOOT (see 03o header)
+  shap_n: 1500                      # main fit: plots whose SHAP values are computed (treeshap), same number per survey year
+  shap_n_boot: 500                  # each bootstrap refit: SHAP plots, same number per survey year (treeshap time grows with this)
+  trees_boot: 500                   # trees in each bootstrap refit (main fit and CV use trees)
   workers: 14                       # parallel R processes for the bootstrap refits (owner PC: 16 logical cores)
 
 # Covariates of the controlled trend (owner request 2026-12-10, model choice A)

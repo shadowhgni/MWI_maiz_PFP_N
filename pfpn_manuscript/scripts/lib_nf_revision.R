@@ -15,7 +15,7 @@
 #     trial_trend(year, ae, B)  linear trend of trial AE on harvest year with bootstrap band (Fig 8).
 #     near_sites, matched_rows, boot_median_ci, wmedian, trial_tid (trial unit shared by 03e and 03m)   sources in the same places, 20 km matching, cluster bootstrap (03m).
 #     bind_crop_cuts(u, aidi), CROP_CUT_SOURCES, CROP_CUT_LABEL   EiA + AIDI crop cuts as one source (03, 03e, 03h, 03i; round 2 task 2).
-#     spatial_blocks, block_boot_rows, year_trend, pred_ratio_trend   spatial random-forest trend (03o; round 2 task 4):
+#     spatial_blocks, block_boot_rows, year_trend, pred_ratio_trend, strat_year_sample   spatial random-forest trend (03o; round 2 task 4):
 #                                  k-means spatial blocks, block bootstrap rows, per-year trend of a log-scale effect.
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
@@ -345,6 +345,14 @@ year_trend <- function(v, year, w = rep(1, length(v))) {
   yrs <- as.numeric(names(m))
   slope <- sum((yrs - mean(yrs)) * (m - mean(m))) / sum((yrs - mean(yrs))^2)
   list(by_year = data.frame(year = yrs, mean = unname(m)), slope = slope, pct = 100 * (exp(slope) - 1))
+}
+# Rows for SHAP drawn stratified by survey year: the same number of rows in every year (n / number of years,
+# rounded down; all rows of a year that has fewer), without replacement within a year. Returns row numbers.
+strat_year_sample <- function(year, n) {
+  g <- split(seq_along(year), year)
+  k <- floor(n / length(g))
+  if (k < 1) stop("strat_year_sample: n = ", n, " is smaller than the number of years (", length(g), ")", call. = FALSE)
+  unlist(lapply(g, function(i) if (length(i) <= k) i else i[sample.int(length(i), k)]), use.names = FALSE)
 }
 # Prediction-ratio trend: pred = matrix of log-scale predictions, one row per plot and one column per survey
 # year (every plot predicted at that year, other covariates as observed). Per year: log of the weighted mean of

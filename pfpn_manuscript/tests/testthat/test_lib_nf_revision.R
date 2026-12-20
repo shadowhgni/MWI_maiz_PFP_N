@@ -283,3 +283,12 @@ test_that("pred_ratio_trend is the slope of the log mean predicted value", {
   slope <- unname(stats::coef(stats::lm(log(c(15, 16.5, 18)) ~ years))[2])
   expect_equal(tr$slope, slope)
 })
+
+test_that("strat_year_sample draws the same number of rows in every year (fix round 1, m2)", {
+  set.seed(3)
+  yr <- rep(c(2010, 2013, 2016), times = c(100, 40, 5))
+  i <- strat_year_sample(yr, 60)
+  expect_equal(as.integer(table(yr[i])), c(20L, 20L, 5L))   # 2016 has only 5: all taken
+  expect_false(anyDuplicated(i) > 0)
+  expect_error(strat_year_sample(yr, 2), "smaller than")
+})

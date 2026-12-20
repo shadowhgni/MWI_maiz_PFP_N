@@ -31,12 +31,27 @@
 #   from config covariates: tier1. Weights w = IHS cross-section weights / mean.
 #   Fit: out-of-bag R2 (each tree tested on the plots it did not see) and
 #   spatial-block cross-validation (rf$blocks k-means blocks of the locations).
-#   SHAP: treeshap on rf$shap_n plots drawn at random.
+#   SHAP: treeshap on rf$shap_n plots, the same number drawn in each survey year
+#   (so every year's mean SHAP rests on as many plots). treeshap is path-dependent
+#   TreeSHAP: it follows the trees' own splits, so when year is correlated with
+#   other features (mainly X, Y: the mix of districts differs by round) part of
+#   the year effect can be attributed to X, Y and the reverse. Read the SHAP slope
+#   as "the part the forest gives to year", not as a causal year effect.
+#   Caveats: the forest predicts plot PFP-N poorly (spatial-block CV R2 about
+#   0.007, OOB R2 about 0.05, run of 2026-12-20): the trend is read from a model
+#   that barely beats the mean. The bootstrap has only rf$blocks (10) blocks built
+#   from 28 distinct locations (district field locations), of very uneven size
+#   (31 to 2,769 plots), so its CI rests on 10 clusters.
 #   95% CI: spatial-block bootstrap. The rf$blocks blocks are drawn with
-#   replacement (whole blocks, all their plots), the forest is refitted and both
-#   trends recomputed; 2.5 and 97.5 percentiles of rf$boot refits. The refits run
-#   on rf$workers R processes in parallel (seed cfg$seed + refit number in each,
-#   so the result does not depend on the number of workers).
+#   replacement (whole blocks, all their plots), the forest is refitted
+#   (rf$trees_boot trees, SHAP on rf$shap_n_boot plots, same number per year, to
+#   keep each refit affordable) and both trends recomputed; 2.5 and 97.5
+#   percentiles of rf$boot refits. The refits run on rf$workers R processes in
+#   parallel (seed cfg$seed + refit number in each, so the result does not
+#   depend on the number of workers).
+#   Test runs: Sys.setenv(PFPN_RF_BOOT = "14") runs only 14 refits (one batch)
+#   and writes the tables to logs/03o_test/ instead of tables/ (the C7 tables
+#   are left as they are); Sys.unsetenv("PFPN_RF_BOOT") afterwards.
 # Reads   pfpn_manuscript/interim/controlled_models.rds (03c; Model 1 "log_pfp tier 1" and its data),
 #         pfpn_manuscript/tables/C0_sample_controlled.csv (03c; plot count check)
 # Writes  pfpn_manuscript/tables/C7_rf_trend.csv         method (shap_year = A, prediction_ratio = B),
@@ -44,9 +59,9 @@
 #         pfpn_manuscript/tables/C7b_rf_fit.csv          OOB and spatial-block CV fit, settings, run time
 #         pfpn_manuscript/tables/C7c_rf_year_effects.csv per survey year: mean SHAP(year) and log mean prediction, with CI
 #         pfpn_manuscript/tables/C7d_rf_boot_draws.csv   every bootstrap refit (% per year, A and B)
-#         logs/errors.csv (failed refits), logs/run_log.txt
+#         logs/errors.csv (failed refits), logs/run_log.txt; test run (PFPN_RF_BOOT): the four tables in logs/03o_test/
 # Run     open R in the project root (PFP_N_MWI/), then
-#           source("pfpn_manuscript/scripts/03o_rf_trend.R")   (after 03c; about 25 min, see config rf)
+#           source("pfpn_manuscript/scripts/03o_rf_trend.R")   (after 03c; see config rf and run_all.R for the time)
 #         or Sys.setenv(PFPN_ONLY = "03o"); source("pfpn_manuscript/scripts/run_all.R")
 # Needs   install.packages(c("ranger", "treeshap", "sdmTMB", "dplyr", "readr", "here", "yaml", "tibble"))
 #         (sdmTMB only so that readRDS can read the 03c model objects)
@@ -62,7 +77,11 @@ if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, c
 source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg(), spatial_blocks(), block_boot_rows(), year_trend(), pred_ratio_trend()
 cfg <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 p   <- function(...) here::here(...)
-tab <- function(x, f) readr::write_csv(x, p(cfg$paths$tables, paste0(f, ".csv")))
+# test run (PFPN_RF_BOOT set): fewer refits, tables to logs/03o_test/ so that the C7 tables are not replaced
+boot_env <- Sys.getenv("PFPN_RF_BOOT", "")
+out_dir <- if (nzchar(boot_env)) p("logs", "03o_test") else p(cfg$paths$tables)
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+tab <- function(x, f) readr::write_csv(x, file.path(out_dir, paste0(f, ".csv")))
 say <- function(...) {
   msg <- paste0(format(Sys.time(), "%Y-%m-%dT%H:%M:%S"), " [03o_rf_trend] ", ...)
   message(msg); cat(msg, "\n", file = p("logs", "run_log.txt"), append = TRUE)
@@ -76,7 +95,7 @@ set.seed(cfg$seed)
 t0 <- Sys.time()
 el <- function() as.numeric(difftime(Sys.time(), t0, units = "mins"))
 rf <- cfg$rf
-need <- c("trees", "min_node", "blocks", "boot", "shap_n", "workers")
+need <- c("trees", "min_node", "blocks", "boot", "shap_n", "shap_n_boot", "trees_boot", "workers")
 if (!all(need %in% names(rf))) stop("config rf: missing ", paste(setdiff(need, names(rf)), collapse = ", "), call. = FALSE)
 
 # ---- data: the Model 1 sample of 03c -------------------------------------------------------------------------
@@ -103,12 +122,13 @@ say(length(unique(paste(d$X, d$Y))), " distinct locations in ", rf$blocks, " k-m
 
 # ---- one fit: forest, SHAP trend (A), prediction-ratio trend (B) ------------------------------------------------
 # rows = the plots used (with repeats in a bootstrap draw); seed = the refit's own seed
-fit_one <- function(rows, seed, threads = 1) {
+# trees, shap_n: forest size and SHAP plots (same number per survey year, strat_year_sample)
+fit_one <- function(rows, seed, threads = 1, trees = rf$trees, shap_n = rf$shap_n) {
   set.seed(seed)
   xr <- x[rows, , drop = FALSE]; yr <- y[rows]; wr <- w[rows]
-  m <- ranger::ranger(x = xr, y = yr, num.trees = rf$trees, min.node.size = rf$min_node, case.weights = wr,
+  m <- ranger::ranger(x = xr, y = yr, num.trees = trees, min.node.size = rf$min_node, case.weights = wr,
                       seed = seed, num.threads = threads)
-  s <- sample.int(length(rows), min(rf$shap_n, length(rows)))
+  s <- strat_year_sample(xr$year, shap_n)
   uni <- treeshap::ranger.unify(m, xr)
   sh <- treeshap::treeshap(uni, xr[s, , drop = FALSE], verbose = FALSE)$shaps
   a <- year_trend(sh$year, xr$year[s], wr[s])
@@ -139,16 +159,23 @@ fit_tab <- tibble::tibble(
 say("spatial-block CV R2 ", round(r2(y, cvp), 3), " (", round(el(), 1), " min)")
 
 # ---- spatial-block bootstrap ----------------------------------------------------------------------------------------
-B <- rf$boot; nw <- max(1, min(rf$workers, B))
-say("bootstrap: ", B, " refits on ", nw, " parallel workers (whole spatial blocks drawn with replacement)")
+B <- rf$boot
+if (nzchar(boot_env)) {
+  B <- suppressWarnings(as.integer(boot_env))
+  if (is.na(B) || B < 2) stop("PFPN_RF_BOOT = '", boot_env, "' is not a whole number >= 2", call. = FALSE)
+  say("TEST RUN: PFPN_RF_BOOT = ", B, " refits instead of config rf: boot = ", rf$boot, "; tables go to ", out_dir)
+}
+nw <- max(1, min(rf$workers, B))
+say("bootstrap: ", B, " refits on ", nw, " parallel workers (whole spatial blocks drawn with replacement; ",
+    rf$trees_boot, " trees, SHAP on ", rf$shap_n_boot, " plots per refit)")
 draw_rows <- lapply(seq_len(B), function(b) { set.seed(cfg$seed + b); block_boot_rows(block) })
 # the workers get a small environment with only what a refit needs (not the main forest or the models of 03c)
 wenv <- new.env(parent = globalenv())
 for (v in c("x", "y", "w", "yrs", "rf", "cfg", "draw_rows")) assign(v, get(v), envir = wenv)
-for (f in c("fit_one", "year_trend", "pred_ratio_trend")) { fn <- get(f); environment(fn) <- wenv; assign(f, fn, envir = wenv) }
+for (f in c("fit_one", "year_trend", "pred_ratio_trend", "strat_year_sample")) { fn <- get(f); environment(fn) <- wenv; assign(f, fn, envir = wenv) }
 boot_one <- function(b) {
   tryCatch({
-    f <- fit_one(draw_rows[[b]], cfg$seed + b, threads = 1)
+    f <- fit_one(draw_rows[[b]], cfg$seed + b, threads = 1, trees = rf$trees_boot, shap_n = rf$shap_n_boot)
     list(b = b, ok = TRUE, a = f$a$pct, b_pct = f$b$pct, a_year = f$a$by_year$mean, b_year = f$b$by_year$log_mean, n = length(draw_rows[[b]]), err = "")
   }, error = function(e) list(b = b, ok = FALSE, a = NA_real_, b_pct = NA_real_, a_year = rep(NA_real_, length(yrs)),
                               b_year = rep(NA_real_, length(yrs)), n = length(draw_rows[[b]]), err = conditionMessage(e)))
@@ -181,9 +208,11 @@ c7 <- tibble::tibble(method = c("shap_year", "prediction_ratio"),
                      n_plots = nrow(d), n_boot = nrow(dr), blocks = rf$blocks)
 tab(c7, "C7_rf_trend")
 fit_tab <- dplyr::bind_rows(fit_tab, tibble::tibble(
-  measure = c("plots", "distinct locations", "trees", "min node size", "SHAP plots per fit", "blocks", "bootstrap refits requested",
-              "bootstrap refits used", "parallel workers", "main fit (min)", "whole script (min)"),
-  value = c(nrow(d), length(unique(paste(d$X, d$Y))), rf$trees, rf$min_node, min(rf$shap_n, nrow(d)), rf$blocks, B, nrow(dr), nw, t_main, el())))
+  measure = c("plots", "distinct locations", "trees", "min node size", "SHAP plots (main fit)", "trees per bootstrap refit",
+              "SHAP plots per bootstrap refit", "blocks", "bootstrap refits requested", "bootstrap refits used", "parallel workers",
+              "main fit (min)", "bootstrap (min)", "whole script (min)"),
+  value = c(nrow(d), length(unique(paste(d$X, d$Y))), rf$trees, rf$min_node, length(main$s), rf$trees_boot, rf$shap_n_boot,
+            rf$blocks, B, nrow(dr), nw, t_main, as.numeric(difftime(Sys.time(), tb0, units = "mins")), el())))
 tab(fit_tab, "C7b_rf_fit")
 ay <- do.call(rbind, lapply(okb, `[[`, "a_year")); by <- do.call(rbind, lapply(okb, `[[`, "b_year"))
 ye <- tibble::tibble(year = yrs,
