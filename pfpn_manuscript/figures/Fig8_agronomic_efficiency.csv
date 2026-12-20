@@ -19,5 +19,10 @@ survey estimate and 95% CI,Production function,2013,6.050225484617204,3.95321359
 survey estimate and 95% CI,Production function,2016,8.788478457838124,7.4724701703104754,10.2712503889107,NA
 survey estimate and 95% CI,Production function,2019,9.450904736999655,7.831064396166702,10.797019837784642,NA
 survey estimate and 95% CI,Production function,2024,9.717418580348593,8.180868550536239,11.219537446000954,NA
+survey estimate and 95% CI,Spatial random forest,2010,6.648682008534594,5.304077614036838,7.5433947927008385,NA
+survey estimate and 95% CI,Spatial random forest,2013,4.661255537411523,1.61710508320567,6.135193225830785,NA
+survey estimate and 95% CI,Spatial random forest,2016,6.778983135988488,5.291745867664222,7.487375244921625,NA
+survey estimate and 95% CI,Spatial random forest,2019,7.983044430635549,6.723917589898969,9.727420116474658,NA
+survey estimate and 95% CI,Spatial random forest,2024,8.23507115617145,7.1777929311627124,8.852647779249784,NA
 trial reference line (median over all trials with a zero-N control) and 95% CI,on-farm trials,NA,23.11173936,18.90891830375,27.22352536231884,246
 trial reference line (median over all trials with a zero-N control) and 95% CI,on-station trials,NA,25.790760869565215,8.664855072463766,37.41304347826087,15

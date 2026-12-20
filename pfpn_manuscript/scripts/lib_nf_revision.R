@@ -17,6 +17,8 @@
 #     bind_crop_cuts(u, aidi), CROP_CUT_SOURCES, CROP_CUT_LABEL   EiA + AIDI crop cuts as one source (03, 03e, 03h, 03i; round 2 task 2).
 #     spatial_blocks, block_boot_rows, year_trend, pred_ratio_trend, strat_year_sample   spatial random-forest trend (03o; round 2 task 4):
 #                                  k-means spatial blocks, block bootstrap rows, per-year trend of a log-scale effect.
+#     rf_ae_sample, rf_plot_ae, wave_mean_ae, smear_factor   spatial random-forest AE-N (03p; round 2 task 5): training
+#                                  sample (N 0 to n_max), per-plot AE, mean per wave, log-scale smearing factor.
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing at source time; load_cfg() reads params/config.yml and params/variants/<variant>.yml
@@ -362,5 +364,54 @@ pred_ratio_trend <- function(pred, years, w = rep(1, nrow(pred))) {
   lm_ <- apply(pred, 2, function(p) log(sum(w * exp(p)) / sum(w)))
   slope <- sum((years - mean(years)) * (lm_ - mean(lm_))) / sum((years - mean(years))^2)
   list(by_year = data.frame(year = years, log_mean = unname(lm_)), slope = slope, pct = 100 * (exp(slope) - 1))
+}
+# ---- spatial random-forest AE-N helpers (03p_rf_ae.R; round 2 task 5, decision R3, 2026-12-20) -------------------
+# Training sample of the forest: the ae_sample() rules (cross-section sole-maize plots, yield > 0, area known) but
+# every N rate from 0 to n_max kg N/ha, not only the L4 window. N = N rate (kg N/ha), 0 for unfertilised plots.
+# Plots with N use unknown (N_kg NA), fertilised plots (N_kg > 0) without an N rate, and plots above n_max, leave; attr(out, "dropped") counts them per
+# wave (columns wave, reason, plots) so that the caller can log them. seed as in ae_sample() (local / OPV / hybrid;
+# no crop-module match -> the compile's hybrid flag, else local). OM_used: NA counted as not used (as in 03 and 03f).
+rf_ae_sample <- function(cs, covs, n_max, keep = "seed") {
+  stopifnot("seed" %in% keep, is.numeric(n_max), length(n_max) == 1, n_max > 0)
+  base <- cs |> dplyr::filter(sole, !is.na(yield), yield > 0, !is.na(area_ha), area_ha > 0) |>
+    dplyr::mutate(N = dplyr::if_else(N_kg > 0, N_rate, 0))
+  why <- ifelse(is.na(base$N_kg), "N use unknown", ifelse(is.na(base$N), "fertilised, N rate unknown",
+                ifelse(base$N > n_max, paste0("N rate above ", n_max, " kg/ha"), "kept")))
+  dropped <- as.data.frame(table(wave = base$wave[why != "kept"], reason = why[why != "kept"]), stringsAsFactors = FALSE)
+  names(dropped)[3] <- "plots"; dropped <- dropped[dropped$plots > 0, , drop = FALSE]
+  out <- base[why == "kept", , drop = FALSE] |>
+    dplyr::mutate(log_area = log(area_ha), OM_used = dplyr::coalesce(as.logical(OM_used), FALSE)) |>
+    dplyr::left_join(covs[, c("source", "hhid", "plot_id", keep)], by = c("source", "hhid", "plot_id"), relationship = "one-to-one") |>
+    dplyr::mutate(seed = factor(dplyr::coalesce(as.character(seed), dplyr::if_else(hybrid %in% TRUE, "hybrid", "local")),
+                                levels = c("local", "OPV", "hybrid")))
+  stopifnot(nrow(out) == sum(why == "kept"))
+  attr(out, "dropped") <- dropped
+  out
+}
+# Per-plot AE-N of a fitted model: (prediction at the plot's own N - prediction at N = 0) / N, kg grain per kg N.
+# pred = function(newdata) -> predicted yield in kg/ha (already back-transformed); x = feature table with column nvar.
+# Plots with N = 0 get NA (AE is undefined without N); only the fertilised rows are predicted.
+rf_plot_ae <- function(pred, x, nvar = "N") {
+  stopifnot(nvar %in% names(x), !anyNA(x[[nvar]]), all(x[[nvar]] >= 0))
+  ae <- rep(NA_real_, nrow(x)); f <- which(x[[nvar]] > 0)
+  if (length(f) == 0) return(ae)
+  x1 <- x[f, , drop = FALSE]; x0 <- x1; x0[[nvar]] <- 0
+  ae[f] <- (pred(x1) - pred(x0)) / x1[[nvar]]
+  ae
+}
+# Mean AE per wave over the fertilised plots (ae not NA), plus a "pooled" row (all waves). Returns wave (character),
+# estimate, n (fertilised plots). Unweighted, as the other four Fig 8 methods (H5, B1).
+wave_mean_ae <- function(ae, wave) {
+  stopifnot(length(ae) == length(wave))
+  ok <- !is.na(ae)
+  g <- split(ae[ok], wave[ok])
+  data.frame(wave = c(names(g), "pooled"), estimate = c(vapply(g, mean, numeric(1)), mean(ae[ok])),
+             n = c(lengths(g), sum(ok)), row.names = NULL, stringsAsFactors = FALSE)
+}
+# Smearing factor (Duan 1983) of a log-scale model: mean of exp(residual), residual = observed log - predicted log.
+# Use out-of-bag predictions for a forest (in-sample forest residuals are too small). NA residuals are ignored.
+smear_factor <- function(y_log, pred_log) {
+  stopifnot(length(y_log) == length(pred_log))
+  mean(exp(y_log - pred_log), na.rm = TRUE)
 }
 # ------------------------------- END OF SCRIPT --------------------------------

@@ -105,6 +105,12 @@ rf:
   trees_boot: 500                   # trees in each bootstrap refit (main fit and CV use trees)
   workers: 14                       # parallel R processes for the bootstrap refits (owner PC: 16 logical cores)
 
+# Spatial random-forest AE-N, fifth method of Fig 8 (03p_rf_ae.R; round 2 task 5, decision R3, owner 2026-12-20).
+# Forest settings (trees, min_node, blocks, boot, trees_boot, workers) are those of rf: above.
+rf_ae:
+  n_max: 300                        # training plots: N rate from 0 to this (kg N/ha), not only the L4 window; AE-N only for plots with N > 0
+  scale: level                      # level = forest of yield in kg/ha (main, Fig 8); log = forest of log yield, smearing back-transform. 03p fits both: the other one is the check (personal report)
+
 # Covariates of the controlled trend (owner request 2026-12-10, model choice A)
 covariates:
   lsms_dir: pfpn_compiled/raw/lsms                     # extracted LSMS / IHPS Stata files

@@ -14,9 +14,11 @@
 #   Fig8_trials_points_trend  Fig. 8 as drawn on 2026-12-19 before the manuscript went back to reference lines: every dated trial as a point,
 #                      a linear trend (bootstrap band) per trial setting, survey methods in blue. Shows that trials from different
 #                      studies do not represent the same population over time (owner, 2026-12-19). Plus Fig8_trials_points_trend_four_panels
-#                      (one panel per survey method; moved here from the manuscript supplement).
+#                      (one panel per survey method, five since round 2 task 5; moved here from the manuscript supplement).
+#   Fig8_rf_ae_level_vs_log  spatial random-forest AE-N per wave (03p, RF1_rf_ae.csv): kg/ha forest (main, as in Fig 8)
+#                      next to the log-yield forest with smearing back-transform (check; round 2 task 5).
 #   Every figure also has its data csv next to it. No map is drawn here.
-# Reads   pfpn_manuscript/tables/F7b_curves.csv, T1_sources_region.csv (03m), H5_agronomic_efficiency.csv, B1_burke_type_ae.csv,
+# Reads   pfpn_manuscript/tables/F7b_curves.csv, T1_sources_region.csv (03m), H5_agronomic_efficiency.csv, B1_burke_type_ae.csv, RF1_rf_ae.csv (03p),
 #         R5_trial_ae_points.csv, R5_trial_ae_trend.csv (03e); pfpn_manuscript/params/config.yml;
 #         pfpn_manuscript/scripts/lib_fig_nf.R. No plot-level data.
 # Writes  pfpn_manuscript/reports/figures/OptB_*.png/.pdf/.csv, Fig7b_*.png/.pdf/.csv, Table1_by_region.csv
@@ -61,7 +63,8 @@ for (r_ in c(fig_regions, "Malawi")) {
 }
 
 # ---- Fig 8 with every trial as a point and a trend per setting (personal report) --------------------------------------------------
-sv8 <- fig8_survey(tb("H5_agronomic_efficiency.csv"), tb("B1_burke_type_ae.csv"))
+rf8 <- tb("RF1_rf_ae.csv")
+sv8 <- fig8_survey(tb("H5_agronomic_efficiency.csv"), tb("B1_burke_type_ae.csv"), rf8 |> dplyr::filter(role == "main"))
 tp8 <- tb("R5_trial_ae_points.csv"); tg8 <- tb("R5_trial_ae_trend.csv")
 f8_csv <- dplyr::bind_rows(
   sv8 |> dplyr::transmute(element = "survey estimate and 95% CI", series = as.character(series), year, value = estimate, ci_low, ci_high),
@@ -70,6 +73,8 @@ f8_csv <- dplyr::bind_rows(
 f8_args <- list(sv = sv8, tp = tp8, tg = tg8, ymin = cfg$fig8_y_min, ymax = cfg$fig8_y_max, trend = isTRUE(cfg$fig8_trial_trend))
 save_fig_nf(do.call(fig8_personal, f8_args), "Fig8_trials_points_trend", out_dir, w_mm = 183, h_mm = 85, data = f8_csv)
 save_fig_nf(do.call(fig8_personal, c(f8_args, list(four_panel = TRUE))), "Fig8_trials_points_trend_four_panels", out_dir, w_mm = 183, h_mm = 120, data = f8_csv)
+# spatial random-forest AE-N on both scales: kg/ha forest (main, Fig 8) and log-yield forest with smearing back-transform (check)
+save_fig_nf(fig8_rf_scales(rf8), "Fig8_rf_ae_level_vs_log", out_dir, w_mm = 120, h_mm = 80, data = rf8)
 
 # ---- Table 1 by region as text ---------------------------------------------------------------------------------------------------
 fmt <- function(m, lo, hi, d = 0) ifelse(is.na(m), "", ifelse(is.na(lo), sprintf(paste0("%.", d, "f"), m),

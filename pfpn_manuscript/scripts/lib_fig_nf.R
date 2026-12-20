@@ -4,7 +4,7 @@
 # What it does   Defines (no side effects, nothing is run): the source colours / shapes / line types, the Nature-style
 #                theme, save_fig_nf(), a map scale bar with breaks from config fig_scalebar_km placed in the emptiest
 #                corner, and one drawing function per figure: fig_map(), fig_dumbbell(), fig_f3(), fig_f7b(),
-#                fig_optionB(), fig8_survey(), fig8_main(), fig8_personal(). All of them read the Task 6 tables (03m) or the map layers (Fig1a_map_layers.gpkg);
+#                fig_optionB(), fig8_survey(), fig8_main(), fig8_personal(), fig8_rf_scales(). All of them read the Task 6 tables (03m) or the map layers (Fig1a_map_layers.gpkg);
 #                none reads plot-level data.
 # Reads          nothing by itself; used by 04_figures.R, 05_supplement.R and 04j_figures_report.R through
 #                source(here::here("pfpn_manuscript", "scripts", "lib_fig_nf.R"))
@@ -271,23 +271,32 @@ fig_optionB <- function(f7, regions = REGIONS_NF) {
 # ---- Fig 8: agronomic efficiency of N (AE) -----------------------------------------------------------------------------------
 # Survey methods: one colour each (Okabe-Ito, colour-blind-safe, none equal to a source colour). Fig 8 (fig8_main) draws them as points +
 # error bars dodged per wave; F8_LT / F8_SH are the second cue in the personal-report version (fig8_personal).
-F8_LEV <- c("unadjusted regression", "propensity-score matching", "entropy balancing", "production function (Burke-type)")
-F8_LAB <- c("Regression", "Propensity-score matching", "Entropy balancing", "Production function")
-F8_COL <- stats::setNames(c("#0072B2", "#D55E00", "#009E73", "#CC79A7"), F8_LAB)
-F8_LT  <- stats::setNames(c("solid", "22", "dotted", "dotdash"), F8_LAB)
-F8_SH  <- stats::setNames(c(16, 17, 15, 18), F8_LAB)
+# Spatial random forest (round 2 task 5, decision R3): Okabe-Ito sky blue #56B4E9, the Okabe-Ito colour left that clashes with
+# none of the four method colours and no source colour (orange #E69F00 is too close to on-station #f2a600, yellow #F0E442
+# too light on white, black reads as ink).
+F8_LEV <- c("unadjusted regression", "propensity-score matching", "entropy balancing", "production function (Burke-type)", "spatial random forest")
+F8_LAB <- c("Regression", "Propensity-score matching", "Entropy balancing", "Production function", "Spatial random forest")
+F8_COL <- stats::setNames(c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#56B4E9"), F8_LAB)
+F8_LT  <- stats::setNames(c("solid", "22", "dotted", "dotdash", "longdash"), F8_LAB)
+F8_SH  <- stats::setNames(c(16, 17, 15, 18, 4), F8_LAB)
 
-# survey AE series: ae = H5 table, bk = B1 Burke-type table; returns source, series (factor), year, estimate, ci_low, ci_high
-fig8_survey <- function(ae, bk) {
+# survey AE series: ae = H5 table, bk = B1 Burke-type table, rf = RF1_rf_ae table (03p) already restricted to ONE scale (the
+# main one, role == "main"); returns source, series (factor), year, estimate, ci_low, ci_high
+fig8_survey <- function(ae, bk, rf) {
   bk <- bk |> dplyr::filter(measure == "AE-N (average effect)", grepl("cross-section", design)) |>
     dplyr::transmute(model = "production function (Burke-type)", wave = as.character(wave), estimate, ci_low, ci_high)
+  if (dplyr::n_distinct(rf$scale) != 1) stop("fig8_survey: rf must hold one scale (filter role == 'main'), has ", paste(unique(rf$scale), collapse = ", "), call. = FALSE)
+  rf <- rf |> dplyr::filter(wave != "pooled") |>
+    dplyr::transmute(model = "spatial random forest", wave = as.character(wave), estimate, ci_low, ci_high)
   sv <- ae |> dplyr::filter(!grepl("trials", wave), wave != "pooled") |> dplyr::select(model, wave, estimate, ci_low, ci_high) |>
-    dplyr::bind_rows(bk) |>
+    dplyr::bind_rows(bk, rf) |>
     dplyr::mutate(series = factor(F8_LAB[match(model, F8_LEV)], F8_LAB), year = as.numeric(wave), source = "Surveys (IHS)") |>
     dplyr::select(source, series, year, estimate, ci_low, ci_high) |> dplyr::arrange(series, year)
-  # every method present has exactly one estimate per survey wave (5 waves); works for any number of methods (Task 5 adds a fifth)
-  n_m <- dplyr::n_distinct(sv$series)
-  stopifnot(!anyNA(sv$series), n_m >= 1, nrow(sv) == n_m * 5, all(table(droplevels(sv$series)) == 5), dplyr::n_distinct(sv$year) == 5)
+  # every method of F8_LAB has exactly one estimate per survey wave (5 waves): the expected count follows F8_LAB, so a
+  # missing method fails here (deferred finding T3-m1) instead of silently leaving Fig 8
+  miss <- setdiff(F8_LAB, as.character(unique(sv$series)))
+  if (length(miss) > 0) stop("fig8_survey: no estimates for ", paste(miss, collapse = ", "), call. = FALSE)
+  stopifnot(!anyNA(sv$series), nrow(sv) == length(F8_LAB) * 5, all(table(sv$series) == 5), dplyr::n_distinct(sv$year) == 5)
   sv
 }
 
@@ -327,16 +336,16 @@ fig8_main <- function(sv, ref, xlim = c(2009, 2025), tag = NULL) {
 }
 
 # personal report: every dated trial as a point, one linear trend per setting (bootstrap band), survey methods in blue (shape/line
-# type only); four_panel = one panel per survey method with the trial points and trends repeated in each. tp = R5_trial_ae_points,
+# type only); four_panel = one panel per survey method (five since round 2 task 5; the argument and file names are kept) with the trial points and trends repeated in each. tp = R5_trial_ae_points,
 # tg = R5_trial_ae_trend.
 fig8_personal <- function(sv, tp, tg, ymin = -2, ymax = 80, trend = TRUE, four_panel = FALSE, xlim = c(1993, 2024)) {
   tl <- c("On-farm trials", "On-station trials")
   fx <- function(d) dplyr::mutate(d, series = factor(ifelse(setting == "on-farm", tl[1], tl[2]), tl))
   tp <- fx(tp); tg <- fx(tg)
   lev <- c(F8_LAB, tl)
-  colv <- stats::setNames(c(rep(NF$ihs, 4), NF$onfarm, NF$onstation), lev)
-  ltv <- stats::setNames(c("solid", "22", "dotted", "dotdash", "solid", "solid"), lev)
-  shv <- stats::setNames(c(16, 17, 15, 18, 16, 16), lev)
+  colv <- stats::setNames(c(rep(NF$ihs, length(F8_LAB)), NF$onfarm, NF$onstation), lev)
+  ltv <- stats::setNames(c(unname(F8_LT), "solid", "solid"), lev)
+  shv <- stats::setNames(c(unname(F8_SH), 16, 16), lev)
   sv <- sv |> dplyr::mutate(series = factor(as.character(series), lev))
   rep_ <- function(d) d
   if (four_panel) {
@@ -356,7 +365,7 @@ fig8_personal <- function(sv, tp, tg, ymin = -2, ymax = 80, trend = TRUE, four_p
     ggplot2::geom_point(ggplot2::aes(colour = series, shape = series), size = 1.4) +
     ggplot2::scale_colour_manual(values = colv, breaks = lev, limits = lev, name = NULL,
                                  guide = ggplot2::guide_legend(nrow = if (four_panel) 2 else NULL, byrow = TRUE,
-                                                               override.aes = list(shape = c(16, 17, 15, 18, NA, NA), linetype = unname(ltv), linewidth = 0.5, alpha = 1))) +
+                                                               override.aes = list(shape = c(unname(F8_SH), NA, NA), linetype = unname(ltv), linewidth = 0.5, alpha = 1))) +
     ggplot2::scale_fill_manual(values = colv, guide = "none") + ggplot2::scale_linetype_manual(values = ltv, guide = "none") + ggplot2::scale_shape_manual(values = shv, guide = "none") +
     ggplot2::scale_x_continuous(limits = xlim, breaks = seq(1995, 2024, 5), expand = ggplot2::expansion(c(0.01, 0.02))) +
     ggplot2::scale_y_continuous(breaks = seq(0, ymax, 20), expand = ggplot2::expansion(c(0, 0.02))) +
@@ -366,5 +375,28 @@ fig8_personal <- function(sv, tp, tg, ymin = -2, ymax = 80, trend = TRUE, four_p
                                 strip.text = ggplot2::element_text(face = "bold", size = 7, hjust = 0), panel.spacing = grid::unit(4, "mm"))
   if (four_panel) g <- g + ggplot2::facet_wrap(~panel, nrow = 2)
   g
+}
+
+# personal report (round 2 task 5): spatial random-forest AE-N per wave on both scales, the main (kg/ha forest) and the check
+# (log-yield forest, smearing back-transform); points + 95% bootstrap CI bars dodged per wave, filled when the CI excludes 0.
+# rf = RF1_rf_ae table (03p), all rows (both scales, waves and pooled).
+fig8_rf_scales <- function(rf) {
+  lab <- c(level = "Yield (kg/ha) forest", log = "Log-yield forest, back-transformed")
+  d <- rf |> dplyr::mutate(wave = factor(wave, c(sort(setdiff(unique(wave), "pooled")), "pooled")),
+                           what = factor(paste0(lab[scale], ifelse(role == "main", " (main)", " (check)")),
+                                         paste0(lab[c(rf$scale[rf$role == "main"][1], rf$scale[rf$role == "check"][1])], c(" (main)", " (check)"))),
+                           ci = factor(ifelse(ci_low > 0 | ci_high < 0, "95% CI excludes 0", "95% CI includes 0"), c("95% CI excludes 0", "95% CI includes 0")))
+  stopifnot(!anyNA(d$what), !anyNA(d$wave))
+  dg <- ggplot2::position_dodge(width = 0.5)
+  ggplot2::ggplot(d, ggplot2::aes(wave, estimate, colour = what, group = what)) +
+    ggplot2::geom_hline(yintercept = 0, colour = NF$ink2, linewidth = 0.25) +
+    ggplot2::geom_errorbar(ggplot2::aes(ymin = ci_low, ymax = ci_high), width = 0, linewidth = 0.5, position = dg) +
+    ggplot2::geom_point(ggplot2::aes(shape = ci), fill = "white", size = 1.8, stroke = 0.6, position = dg) +
+    ggplot2::scale_colour_manual(values = stats::setNames(c(F8_COL[["Spatial random forest"]], NF$ink2), levels(d$what)), name = NULL,
+                                 guide = ggplot2::guide_legend(order = 1, override.aes = list(shape = 16))) +
+    ggplot2::scale_shape_manual(values = c(`95% CI excludes 0` = 16, `95% CI includes 0` = 21), drop = TRUE, name = NULL,
+                                guide = ggplot2::guide_legend(order = 2, override.aes = list(colour = NF$ink2))) +
+    ggplot2::labs(x = "Harvest year", y = expression("Agronomic efficiency of N (kg kg"^-1*")")) +
+    theme_nf() + ggplot2::theme(legend.position = "bottom")
 }
 # ------------------------------- END OF SCRIPT --------------------------------

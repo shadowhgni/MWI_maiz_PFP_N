@@ -1,0 +1,106 @@
+scale,wave,measure,value
+both,2010,training plots,4594
+both,2013,training plots,1887
+both,2016,training plots,3334
+both,2019,training plots,2423
+both,2024,training plots,4840
+both,2010,fertilised plots (AE),3341
+both,2013,fertilised plots (AE),1433
+both,2016,fertilised plots (AE),2186
+both,2019,fertilised plots (AE),1564
+both,2024,fertilised plots (AE),3558
+both,2010,unfertilised plots,1253
+both,2013,unfertilised plots,454
+both,2016,unfertilised plots,1148
+both,2019,unfertilised plots,859
+both,2024,unfertilised plots,1282
+both,2010,dropped: N rate above 300 kg/ha,36
+both,2013,dropped: N rate above 300 kg/ha,41
+both,2016,dropped: N rate above 300 kg/ha,33
+both,2019,dropped: N rate above 300 kg/ha,39
+both,2024,dropped: N rate above 300 kg/ha,51
+both,2010,dropped: N use unknown,2
+both,2016,dropped: N use unknown,1
+level,all,"OOB R2 (yield, kg/ha)",0.29070193017967205
+level,all,OOB RMSE (kg/ha),986.5199006652813
+level,all,"spatial-block CV R2 (yield, kg/ha)",0.24513434984042315
+level,all,spatial-block CV RMSE (kg/ha),1017.7152756755291
+level,all,smearing factor,1
+level,all,main fit and CV (min),0.29218361775080365
+log,all,"OOB R2 (yield, kg/ha)",0.2815068191415232
+log,all,OOB RMSE (kg/ha),992.8937726271943
+log,all,"spatial-block CV R2 (yield, kg/ha)",0.2378048299030946
+log,all,spatial-block CV RMSE (kg/ha),1022.644195629181
+log,all,smearing factor,1.3369957909677723
+log,all,main fit and CV (min),0.3832429806391398
+level,2010,median AE (kg/kg),6.528748149797935
+level,2010,"mean AE, N in [10, 300] (kg/kg)",6.993313962688676
+level,2010,"plots with N in [10, 300]",3291
+level,2010,ratio of mean gain to mean N (kg/kg),7.17568617549456
+level,2010,plots with N below the window,50
+level,2013,median AE (kg/kg),5.858008742057338
+level,2013,"mean AE, N in [10, 300] (kg/kg)",6.0105403166338585
+level,2013,"plots with N in [10, 300]",1387
+level,2013,ratio of mean gain to mean N (kg/kg),6.899075792384755
+level,2013,plots with N below the window,46
+level,2016,median AE (kg/kg),6.725886293496957
+level,2016,"mean AE, N in [10, 300] (kg/kg)",7.1329094840536715
+level,2016,"plots with N in [10, 300]",2118
+level,2016,ratio of mean gain to mean N (kg/kg),7.93032812796816
+level,2016,plots with N below the window,68
+level,2019,median AE (kg/kg),7.707430825471578
+level,2019,"mean AE, N in [10, 300] (kg/kg)",8.473359696485685
+level,2019,"plots with N in [10, 300]",1509
+level,2019,ratio of mean gain to mean N (kg/kg),9.118441120095582
+level,2019,plots with N below the window,55
+level,2024,median AE (kg/kg),8.36784285066771
+level,2024,"mean AE, N in [10, 300] (kg/kg)",8.742543232700047
+level,2024,"plots with N in [10, 300]",3341
+level,2024,ratio of mean gain to mean N (kg/kg),9.781910436194991
+level,2024,plots with N below the window,217
+level,pooled,median AE (kg/kg),7.109798600152885
+level,pooled,"mean AE, N in [10, 300] (kg/kg)",7.595247697067923
+level,pooled,"plots with N in [10, 300]",11646
+level,pooled,ratio of mean gain to mean N (kg/kg),8.279217176516033
+level,pooled,plots with N below the window,436
+log,2010,median AE (kg/kg),9.14295055143313
+log,2010,"mean AE, N in [10, 300] (kg/kg)",9.627733294566932
+log,2010,"plots with N in [10, 300]",3291
+log,2010,ratio of mean gain to mean N (kg/kg),9.198557986728927
+log,2010,plots with N below the window,50
+log,2013,median AE (kg/kg),7.9988206758690055
+log,2013,"mean AE, N in [10, 300] (kg/kg)",8.25625960927379
+log,2013,"plots with N in [10, 300]",1387
+log,2013,ratio of mean gain to mean N (kg/kg),8.774456336397542
+log,2013,plots with N below the window,46
+log,2016,median AE (kg/kg),9.116094908644998
+log,2016,"mean AE, N in [10, 300] (kg/kg)",9.350917502017706
+log,2016,"plots with N in [10, 300]",2118
+log,2016,ratio of mean gain to mean N (kg/kg),9.685585618992604
+log,2016,plots with N below the window,68
+log,2019,median AE (kg/kg),10.848876897510902
+log,2019,"mean AE, N in [10, 300] (kg/kg)",11.250771217741065
+log,2019,"plots with N in [10, 300]",1509
+log,2019,ratio of mean gain to mean N (kg/kg),11.372223243768028
+log,2019,plots with N below the window,55
+log,2024,median AE (kg/kg),11.032559905503565
+log,2024,"mean AE, N in [10, 300] (kg/kg)",11.62053383903452
+log,2024,"plots with N in [10, 300]",3341
+log,2024,ratio of mean gain to mean N (kg/kg),12.075158365928491
+log,2024,plots with N below the window,217
+log,pooled,median AE (kg/kg),9.691260819371228
+log,pooled,"mean AE, N in [10, 300] (kg/kg)",10.196046964068488
+log,pooled,"plots with N in [10, 300]",11646
+log,pooled,ratio of mean gain to mean N (kg/kg),10.34544807967399
+log,pooled,plots with N below the window,436
+both,all,distinct locations,28
+both,all,trees,500
+both,all,min node size,20
+both,all,trees per bootstrap refit,500
+both,all,blocks,10
+both,all,SHAP plots,1500
+both,all,bootstrap refits requested,200
+both,all,bootstrap refits used,200
+both,all,parallel workers,14
+both,all,bootstrap (min),19.78796928326289
+both,all,whole script (min),29.045297916730245

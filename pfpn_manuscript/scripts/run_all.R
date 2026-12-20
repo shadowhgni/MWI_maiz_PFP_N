@@ -39,6 +39,7 @@
 #     03k : 03k_oxcart_options.R       unshelled ox-cart options (main D, checks A, B, 150/250 kg) and evidence -> tables RV12*
 #     03n : 03n_conversion_counts.R    WB factor coverage, fallback records, multi-record plots -> table C0c (seconds)
 #     03o : 03o_rf_trend.R             spatial random-forest PFP-N trend (SHAP slope, prediction ratio), block bootstrap -> tables C7* (~80 min with rf: boot 200: 15 batches of 14 parallel refits, ~4.8 min each; after 03c)
+#     03p : 03p_rf_ae.R                spatial random-forest AE-N per wave (Fig 8 fifth method), block bootstrap -> tables RF1*, RF2_shap_n, interim/rf_ae_model.rds (~30 min with rf: boot 200: main fits + SHAP ~9 min, 15 batches of 14 parallel refits ~1.4 min each; after 01c, 01g)
 #     04  : 04_figures.R               Figs 1, 3, 5, 6, 7, 8 (Fig 1 map with scale bar, Fig 3, Fig 7b from the 03m tables)
 #     04j : 04j_figures_report.R       personal-report figures: option B per region, Fig 7b by region, Table 1 by region (reports/figures/)
 #     04b : 04b_figures_controlled.R   Fig 4 (local-trend map), Supplementary Fig SR5 (controlled trend)
@@ -76,7 +77,7 @@
 #         01/01b from paths$tables_base (listed with md5 in the log). After every step the run checks
 #         that no file in the main output folders changed, and stops if one did.
 #         Clear the variable afterwards: Sys.unsetenv("PFPN_VARIANT").
-#         Whole run about 2 h 35 min on the owner's PC (03o about 80 min, 03d about 30 min, 03c about 15 min).
+#         Whole run about 3 h 5 min on the owner's PC (03o about 80 min, 03p about 30 min, 03d about 30 min, 03c about 15 min).
 # Needs   install.packages(c("cobalt", "dplyr", "fields", "fixest", "fmesher", "ggplot2", "haven", "here",
 #           "lme4", "MatchIt", "mgcv", "patchwork", "purrr", "ragg", "ranger", "readr", "scales",
 #           "sdmTMB", "sf", "SPEI", "stringr", "terra", "tibble", "tidyr", "treeshap", "WeightIt",
@@ -109,11 +110,11 @@ log_error <- function(step, file, err) {
 }
 
 steps <- data.frame(
-  id = c("01", "01b", "01h", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03m", "03k", "03n", "03o", "04", "04j", "04b", "04c", "04d", "04e", "04f", "04h", "04g", "04i", "05", "06"),
+  id = c("01", "01b", "01h", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03m", "03k", "03n", "03o", "03p", "04", "04j", "04b", "04c", "04d", "04e", "04f", "04h", "04g", "04i", "05", "06"),
   file = c("01_area_rules.R", "01b_harvest_units.R", "01h_aidi_crop_cuts.R", "02_build_sample.R", "01c_survey_covariates.R", "03_analyses.R", "03l_comparability.R", "03b_shelling_sensitivity.R",
            "01d_climate_covariates.R", "01e_select_climate_index.R", "03c_controlled_trend.R",
            "00_get_chirps_dekadal.R", "00_get_soilgrids_mwi.R", "01f_weather_extra.R", "03e_revision_checks.R",
-           "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R", "03i_review_23h.R", "03j_carob_studies.R", "03m_sources_matched.R", "03k_oxcart_options.R", "03n_conversion_counts.R", "03o_rf_trend.R",
+           "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R", "03i_review_23h.R", "03j_carob_studies.R", "03m_sources_matched.R", "03k_oxcart_options.R", "03n_conversion_counts.R", "03o_rf_trend.R", "03p_rf_ae.R",
            "04_figures.R", "04j_figures_report.R", "04b_figures_controlled.R", "04c_figures_revision.R", "04d_figures_descriptive_maps.R", "04e_figures_response_curves.R", "04f_figures_review.R", "04h_figures_review_23h.R", "04g_figures_cgspace.R", "04i_figure_ai_workflow.R",
            "05_supplement.R", "06_text_numbers.R"),
   stringsAsFactors = FALSE)

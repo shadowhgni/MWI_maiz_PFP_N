@@ -292,3 +292,51 @@ test_that("strat_year_sample draws the same number of rows in every year (fix ro
   expect_false(anyDuplicated(i) > 0)
   expect_error(strat_year_sample(yr, 2), "smaller than")
 })
+
+# ---- round 2 task 5: spatial random-forest AE-N (03p) ------------------------------------------------------
+test_that("rf_ae_sample keeps N from 0 to n_max (not only L4), drops and counts the rest per wave", {
+  cs <- data.frame(source = "s", hhid = as.character(1:7), plot_id = "1", wave = c(2010, 2010, 2010, 2010, 2013, 2013, 2013),
+                   sole = c(TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE), yield = c(1000, 1500, 900, 2000, 800, 1200, 1100),
+                   area_ha = c(0.5, 0.4, 0.3, 0.2, 0.6, 0.5, 0.4), N_kg = c(0, 2, 40, 100, 5, 10, 30),
+                   N_rate = c(NA, 5, 133, 500, NA, 20, 75), L4 = c(FALSE, FALSE, TRUE, FALSE, FALSE, FALSE, TRUE),
+                   OM_used = c(NA, TRUE, FALSE, FALSE, TRUE, FALSE, NA), hybrid = c(TRUE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE))
+  covs <- data.frame(source = "s", hhid = as.character(1:7), plot_id = "1", seed = c(NA, "OPV", "hybrid", "local", NA, "local", NA))
+  s <- rf_ae_sample(cs, covs, n_max = 300)
+  expect_equal(s$hhid, c("1", "2", "3", "7"))          # 4: N rate 500 > 300; 5: fertilised, N rate unknown; 6: not sole
+  expect_equal(s$N, c(0, 5, 133, 75))                  # plot 2 (5 kg N/ha, below the L4 window) is kept
+  expect_equal(as.character(s$seed), c("hybrid", "OPV", "hybrid", "local"))   # unmatched seed: hybrid flag, else local
+  expect_equal(s$OM_used, c(FALSE, TRUE, FALSE, FALSE))
+  expect_equal(s$log_area, log(c(0.5, 0.4, 0.3, 0.4)))
+  dr <- attr(s, "dropped")
+  expect_equal(sum(dr$plots), 2)
+  expect_equal(dr$reason[dr$wave == "2010"], "N rate above 300 kg/ha")
+  expect_equal(dr$reason[dr$wave == "2013"], "fertilised, N rate unknown")
+  cs$N_kg[1] <- NA                                     # N use unknown: out and counted, never taken as 0
+  s2 <- rf_ae_sample(cs, covs, n_max = 300)
+  expect_equal(s2$hhid, c("2", "3", "7"))
+  expect_true("N use unknown" %in% attr(s2, "dropped")$reason)
+})
+
+test_that("rf_plot_ae is (prediction at own N - prediction at N = 0) / N, NA at N = 0", {
+  x <- data.frame(N = c(0, 50, 100), z = c(1, 2, 3))
+  pred <- function(d) 1000 + 10 * d$N + 100 * d$z - 0.02 * d$N^2
+  ae <- rf_plot_ae(pred, x)
+  expect_true(is.na(ae[1]))
+  expect_equal(ae[2:3], c((10 * 50 - 0.02 * 2500) / 50, (10 * 100 - 0.02 * 1e4) / 100))   # z cancels
+  expect_equal(rf_plot_ae(pred, x[1, ]), NA_real_)
+  expect_error(rf_plot_ae(pred, data.frame(N = c(NA, 1))))
+})
+
+test_that("wave_mean_ae averages fertilised plots per wave and pooled", {
+  m <- wave_mean_ae(c(NA, 10, 20, NA, 5), c(2010, 2010, 2010, 2013, 2013))
+  expect_equal(m$wave, c("2010", "2013", "pooled"))
+  expect_equal(m$estimate, c(15, 5, 35 / 3))
+  expect_equal(m$n, c(2, 1, 3))
+})
+
+test_that("smear_factor is the mean of exp(residuals) and recovers a lognormal mean", {
+  expect_equal(smear_factor(log(c(2, 4)), log(c(1, 2))), 2)
+  set.seed(1); e <- stats::rnorm(1e5, 0, 0.5)
+  expect_equal(smear_factor(e, rep(0, length(e))), exp(0.5^2 / 2), tolerance = 0.01)
+  expect_equal(smear_factor(c(0, NA), c(0, 1)), 1)
+})
