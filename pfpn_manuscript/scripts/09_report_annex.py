@@ -44,6 +44,8 @@ def fmt(v):
         return (v or "").replace("|", "/")
     if math.isnan(f):
         return "NA"
+    if math.isinf(f):                  # e.g. a ratio with a zero denominator in a table (round 2, 2026-12-20)
+        return "Inf" if f > 0 else "-Inf"
     if f == int(f) and abs(f) < 1e7:
         return f"{int(f)}"
     return f"{f:.3g}"
