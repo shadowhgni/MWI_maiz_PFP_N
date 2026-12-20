@@ -149,15 +149,21 @@ fig_dumbbell <- function(f1b, tag = "b") {
     dplyr::mutate(source = factor(source, FIG_SOURCES), variable = factor(variable, names(vl), vl), type = factor(type, c("Source", NEAR)),
                   fill = ifelse(type == "Source", NF$src[as.character(source)], "white"))
   wide <- f1b |> dplyr::mutate(source = factor(source, FIG_SOURCES), variable = factor(variable, names(vl), vl))
+  # owner 2026-12-20: the source row and the IHS-within-km row are dodged vertically (source above, IHS below; offset +/- DODGE_1B / 4,
+  # the same as position_dodge(width = DODGE_1B) with two groups) so their 95% CIs never overlap. Each facet row holds one source, drawn
+  # at y = 1; the connector joins the two medians.
+  DODGE_1B <- 0.5
+  dd <- dd |> dplyr::mutate(y = 1 + ifelse(type == "Source", 1, -1) * DODGE_1B / 4)
   ggplot2::ggplot() +
-    ggplot2::geom_segment(data = wide, ggplot2::aes(x = ihs_near_median, xend = source_median, y = source, yend = source, colour = source), linewidth = 0.5, alpha = 0.5) +
-    ggplot2::geom_linerange(data = dd, ggplot2::aes(xmin = lo, xmax = hi, y = source, colour = source), linewidth = 0.4, position = ggplot2::position_dodge(width = 0)) +
-    ggplot2::geom_point(data = dd, ggplot2::aes(m, source, colour = source, shape = type, fill = fill), size = 2, stroke = 0.6) +
+    ggplot2::geom_segment(data = wide, ggplot2::aes(x = ihs_near_median, xend = source_median, y = 1 - DODGE_1B / 4, yend = 1 + DODGE_1B / 4, colour = source), linewidth = 0.5, alpha = 0.5) +
+    ggplot2::geom_linerange(data = dd, ggplot2::aes(xmin = lo, xmax = hi, y = y, colour = source), linewidth = 0.4) +
+    ggplot2::geom_point(data = dd, ggplot2::aes(m, y, colour = source, shape = type, fill = fill), size = 2, stroke = 0.6) +
     ggplot2::facet_grid(source ~ variable, scales = "free", switch = "y", labeller = ggplot2::labeller(source = src_short)) +
     ggplot2::scale_colour_manual(values = NF$src, guide = "none") + ggplot2::scale_fill_identity() +
     ggplot2::scale_shape_manual(values = stats::setNames(c(21, 21), c("Source", NEAR)), name = "Median and 95% CI",
-                                guide = ggplot2::guide_legend(order = 4, override.aes = list(fill = c("grey35", "white"), colour = "grey35", size = 2))) +
-    ggplot2::scale_y_discrete(expand = ggplot2::expansion(add = 0.7)) + ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0.1, 0.1)), breaks = scales::breaks_pretty(3), labels = scales::label_comma()) +
+                                guide = ggplot2::guide_legend(order = 4, override.aes = list(fill = c("grey35", "white"), colour = "grey35", size = 2),
+                                                              theme = ggplot2::theme(legend.margin = ggplot2::margin(l = 4, unit = "mm")))) +   # gap from panel a's legends
+    ggplot2::scale_y_continuous(limits = c(0.3, 1.7), expand = ggplot2::expansion(0)) + ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0.1, 0.1)), breaks = scales::breaks_pretty(3), labels = scales::label_comma()) +
     ggplot2::labs(x = NULL, y = NULL, tag = tag) +
     theme_nf() + ggplot2::theme(axis.text.y = ggplot2::element_blank(), axis.ticks.y = ggplot2::element_blank(), axis.line.y = ggplot2::element_blank(),
                                 strip.placement = "outside", strip.text.y.left = ggplot2::element_text(angle = 0, hjust = 1, size = 6.5),
@@ -174,8 +180,7 @@ f3_style <- function() {
   src_of <- function(s) sub("^IHS near ", "", s)
   col <- c(`IHS all` = NF$ihs, IHPS = NF$ihs, stats::setNames(NF$src[src_of(F3_SERIES[3:5])], F3_SERIES[3:5]), NF$src)
   shp <- c(`IHS all` = 16, IHPS = 3, stats::setNames(NF$shape_near[src_of(F3_SERIES[3:5])], F3_SERIES[3:5]), NF$shape_src)
-  lt  <- c(`IHS all` = "blank", IHPS = "blank", stats::setNames(rep("blank", 3), F3_SERIES[3:5]), NF$lt_src)
-  list(col = col[F3_SERIES], shp = shp[F3_SERIES], lt = lt[F3_SERIES])
+  list(col = col[F3_SERIES], shp = shp[F3_SERIES])
 }
 fig_f3 <- function(f3) {
   vl <- c(N_rate = "N rate (kg N ha\u207b\u00b9)", yield = "Yield (kg ha\u207b\u00b9)", pfp = "PFP-N (kg kg\u207b\u00b9)")
@@ -183,15 +188,12 @@ fig_f3 <- function(f3) {
   off <- c(`IHS all` = -0.55, IHPS = 0.55, `IHS near Crop-cut surveys` = -0.2, `IHS near On-farm trials` = 0.0, `IHS near On-station trials` = 0.2,
            `Crop-cut surveys` = 0, `On-farm trials` = 0, `On-station trials` = 0)
   dd <- f3 |> dplyr::mutate(series = factor(series, F3_SERIES), x = mid_year + off[as.character(series)],
-                            region = factor(region, c("Malawi", REGIONS_NF)), variable = factor(variable, names(vl), vl),
-                            kind = ifelse(series %in% FIG_SOURCES & series != "Crop-cut surveys", "trial", "point"))
+                            region = factor(region, c("Malawi", REGIONS_NF)), variable = factor(variable, names(vl), vl))
   pres <- intersect(F3_SERIES, as.character(unique(dd$series)))   # series with no drawn point (e.g. on-station trials) get no legend entry
-  tl <- dd |> dplyr::filter(kind == "trial"); pl <- dd |> dplyr::filter(kind == "point")
   tag <- data.frame(region = factor("Malawi", levels(dd$region)), variable = factor(vl, vl), l = letters[1:3], x = -Inf, y = Inf)
   xr <- range(dd$mid_year) + c(-1.2, 1.2)
+  # every series, trials included (owner 2026-12-20), as a point with its 95% CI bar: no ribbon, no line joining the years
   ggplot2::ggplot(mapping = ggplot2::aes(x, gmean, colour = series, shape = series, fill = series)) +
-    ggplot2::geom_ribbon(data = tl, ggplot2::aes(ymin = low, ymax = high, group = series), alpha = 0.15, colour = NA, show.legend = FALSE) +
-    ggplot2::geom_line(data = tl, ggplot2::aes(linetype = series), linewidth = 0.5) +
     ggplot2::geom_linerange(data = dd, ggplot2::aes(ymin = low, ymax = high), linewidth = 0.4, show.legend = FALSE) +
     ggplot2::geom_point(data = dd, size = 1.6, stroke = 0.5) +
     ggplot2::geom_text(data = tag, ggplot2::aes(x = x, y = y, label = l), inherit.aes = FALSE, hjust = -0.4, vjust = 1.4, fontface = "bold", size = 8 / ggplot2::.pt, family = NF$fam) +
@@ -199,12 +201,11 @@ fig_f3 <- function(f3) {
     ggplot2::scale_colour_manual(values = stl$col, labels = F3_LAB[pres], breaks = pres, name = NULL, drop = TRUE) +
     ggplot2::scale_fill_manual(values = stats::setNames(ifelse(F3_SERIES %in% FIG_SOURCES | F3_SERIES %in% c("IHS all", "IHPS"), stl$col, "white"), F3_SERIES), breaks = pres, guide = "none") +
     ggplot2::scale_shape_manual(values = stl$shp, labels = F3_LAB[pres], breaks = pres, name = NULL, drop = FALSE) +
-    ggplot2::scale_linetype_manual(values = stl$lt, labels = F3_LAB[pres], breaks = pres, name = NULL, drop = FALSE) +
     ggplot2::scale_x_continuous(breaks = seq(2010, 2024, 5), limits = xr) +
     ggplot2::scale_y_continuous(limits = c(0, NA), expand = ggplot2::expansion(mult = c(0, 0.06))) +
     ggplot2::labs(x = "Harvest year", y = NULL) +
-    ggplot2::guides(colour = ggplot2::guide_legend(ncol = 3, byrow = TRUE, override.aes = list(linewidth = 0.5)), shape = ggplot2::guide_legend(ncol = 3, byrow = TRUE), linetype = ggplot2::guide_legend(ncol = 3, byrow = TRUE)) +
-    theme_nf() + ggplot2::theme(legend.position = "bottom", legend.key.width = grid::unit(6, "mm"), strip.placement = "outside",
+    ggplot2::guides(colour = ggplot2::guide_legend(ncol = 3, byrow = TRUE), shape = ggplot2::guide_legend(ncol = 3, byrow = TRUE)) +
+    theme_nf() + ggplot2::theme(legend.position = "bottom", legend.key.width = grid::unit(4, "mm"), strip.placement = "outside",
                                 strip.text.y.left = ggplot2::element_text(angle = 90, size = 7), strip.text.x = ggplot2::element_text(face = "bold", size = 7),
                                 panel.spacing.x = grid::unit(2.5, "mm"), panel.spacing.y = grid::unit(2, "mm"),
                                 panel.grid.major.x = ggplot2::element_line(colour = NF$grid, linewidth = 0.25))
@@ -219,12 +220,13 @@ fig_f7b <- function(f7, panels = c("North", "Central", "South", "Malawi"), nrow 
   src_of <- function(s) sub("^IHS near ", "", s)
   col <- c(`IHS all` = NF$ihs, stats::setNames(NF$src[src_of(ser[2:4])], ser[2:4]), NF$src)[ser]
   shp <- c(`IHS all` = NA, stats::setNames(rep(NA, 3), ser[2:4]), NF$shape_src)[ser]
-  lt  <- c(`IHS all` = "solid", stats::setNames(rep("22", 3), ser[2:4]), stats::setNames(rep("blank", 3), FIG_SOURCES))[ser]
+  # owner 2026-12-20: one dash pattern per "IHS near" line: crop-cut "22", on-farm "13", on-station "42"
+  lt  <- c(`IHS all` = "solid", stats::setNames(c("22", "13", "42"), ser[2:4]), stats::setNames(rep("blank", 3), FIG_SOURCES))[ser]
   f7$series <- factor(f7$series, ser)
   pres <- intersect(ser, as.character(unique(f7$series)))   # legend lists only the series drawn in these panels
   ln <- f7 |> dplyr::filter(kind == "line"); pt <- f7 |> dplyr::filter(grepl("^point", kind))
   ggplot2::ggplot(mapping = ggplot2::aes(N_mid, median, colour = series, fill = series, shape = series)) +
-    ggplot2::geom_ribbon(data = ln, ggplot2::aes(ymin = q25, ymax = q75, group = series), alpha = 0.12, colour = NA, show.legend = FALSE) +
+    ggplot2::geom_ribbon(data = ln, ggplot2::aes(ymin = q25, ymax = q75, group = series), alpha = 0.06, colour = NA, show.legend = FALSE) +   # owner 2026-12-20: lighter
     ggplot2::geom_line(data = ln, ggplot2::aes(linetype = series), linewidth = 0.5) +
     ggplot2::geom_linerange(data = pt, ggplot2::aes(ymin = q25, ymax = q75), linewidth = 0.4, show.legend = FALSE) +
     ggplot2::geom_point(data = pt, size = 1.7) +
@@ -271,7 +273,8 @@ fig_optionB <- function(f7, regions = REGIONS_NF) {
                                 panel.grid.major.x = ggplot2::element_line(colour = NF$grid, linewidth = 0.25))
 }
 # ---- Fig 8: agronomic efficiency of N (AE) -----------------------------------------------------------------------------------
-# Survey methods: one colour each (Okabe-Ito, colour-blind-safe, none equal to a source colour), line type + symbol as second cue.
+# Survey methods: one colour each (Okabe-Ito, colour-blind-safe, none equal to a source colour). Fig 8 (fig8_main) draws them as points +
+# error bars dodged per wave; F8_LT / F8_SH are the second cue in the personal-report version (fig8_personal).
 F8_LEV <- c("unadjusted regression", "propensity-score matching", "entropy balancing", "production function (Burke-type)")
 F8_LAB <- c("Regression", "Propensity-score matching", "Entropy balancing", "Production function")
 F8_COL <- stats::setNames(c("#0072B2", "#D55E00", "#009E73", "#CC79A7"), F8_LAB)
@@ -286,13 +289,18 @@ fig8_survey <- function(ae, bk) {
     dplyr::bind_rows(bk) |>
     dplyr::mutate(series = factor(F8_LAB[match(model, F8_LEV)], F8_LAB), year = as.numeric(wave), source = "Surveys (IHS)") |>
     dplyr::select(source, series, year, estimate, ci_low, ci_high) |> dplyr::arrange(series, year)
-  stopifnot(!anyNA(sv$series), nrow(sv) == 20)
+  # every method present has exactly one estimate per survey wave (5 waves); works for any number of methods (Task 5 adds a fifth)
+  n_m <- dplyr::n_distinct(sv$series)
+  stopifnot(!anyNA(sv$series), n_m >= 1, nrow(sv) == n_m * 5, all(table(droplevels(sv$series)) == 5), dplyr::n_distinct(sv$year) == 5)
   sv
 }
 
 # manuscript Fig 8: survey methods in colour; trials as horizontal reference lines (on-farm dotted, on-station dashed), each with its 95% CI
 # band: on-farm darker grey, on-station lighter grey (final fix wave 2026-12-19: distinguishable where they overlap), both in the trial legend
 # ref = rows setting, n, median, ci_low, ci_high (pooled over all trials with a zero-N control, bootstrap over trials)
+# survey methods (owner 2026-12-20, back to the pre-revision display): a point and a 95% CI bar per method and wave, dodged inside each
+# wave (position_dodge(width = 0.7), discrete wave axis), filled symbol when the CI excludes 0 and open (white fill) when it includes 0;
+# no ribbon, no line joining the waves. xlim is kept in the signature for callers but the wave axis is discrete.
 fig8_main <- function(sv, ref, xlim = c(2009, 2025), tag = NULL) {
   ref <- ref |> dplyr::mutate(setting = factor(setting, c("on-farm", "on-station")),
                               lab = factor(sprintf("%s (n = %s)", ifelse(setting == "on-farm", "On-farm trials", "On-station trials"), format(n, big.mark = ",", trim = TRUE))))
@@ -300,18 +308,23 @@ fig8_main <- function(sv, ref, xlim = c(2009, 2025), tag = NULL) {
   lt <- c(F8_LT, stats::setNames(c("13", "42")[seq_len(nrow(ref))], levels(ref$lab)))   # one linetype scale; its legend lists the trial lines only
   band <- stats::setNames(c("grey15", "grey85")[seq_len(nrow(ref))], levels(ref$lab))       # on-farm darker, on-station lighter
   leg <- "Trials (median, 95% CI)"   # same title and breaks for fill and linetype -> one merged legend
-  ggplot2::ggplot(sv, ggplot2::aes(year, estimate)) +
+  sv <- sv |> dplyr::mutate(wave = factor(year, sort(unique(year))), series = droplevels(series),
+                            ci = factor(ifelse(ci_low > 0 | ci_high < 0, "95% CI excludes 0", "95% CI includes 0"), c("95% CI excludes 0", "95% CI includes 0")))
+  dg <- ggplot2::position_dodge(width = 0.7)
+  ggplot2::ggplot(sv, ggplot2::aes(wave, estimate)) +
     ggplot2::geom_rect(data = ref, ggplot2::aes(xmin = -Inf, xmax = Inf, ymin = ci_low, ymax = ci_high, fill = lab), inherit.aes = FALSE, alpha = 0.3) +
     ggplot2::geom_hline(data = ref, ggplot2::aes(yintercept = median, linetype = lab), colour = NF$ink2, linewidth = 0.4) +
     ggplot2::scale_linetype_manual(values = lt, breaks = levels(ref$lab), name = leg, guide = ggplot2::guide_legend(order = 2, override.aes = list(colour = NF$ink2, linewidth = 0.4))) +
     ggplot2::geom_hline(yintercept = 0, colour = NF$ink2, linewidth = 0.25) +
-    ggplot2::geom_ribbon(ggplot2::aes(ymin = ci_low, ymax = ci_high, fill = series, group = series), alpha = 0.12, colour = NA, show.legend = FALSE) +
-    ggplot2::geom_line(ggplot2::aes(colour = series, linetype = series), linewidth = 0.5) +
-    ggplot2::geom_point(ggplot2::aes(colour = series, shape = series), size = 1.5) +
-    ggplot2::scale_colour_manual(values = F8_COL, name = "Farmers' fields (IHS)", guide = ggplot2::guide_legend(order = 1, override.aes = list(linetype = unname(F8_LT), shape = unname(F8_SH), linewidth = 0.5))) +
-    ggplot2::scale_fill_manual(values = c(F8_COL, band), breaks = levels(ref$lab), name = leg, guide = ggplot2::guide_legend(order = 2)) +
-    ggplot2::scale_shape_manual(values = F8_SH, guide = "none") +
-    ggplot2::scale_x_continuous(limits = xlim, breaks = c(2010, 2013, 2016, 2019, 2024), expand = ggplot2::expansion(0)) +
+    ggplot2::geom_errorbar(ggplot2::aes(ymin = ci_low, ymax = ci_high, colour = series, group = series), width = 0, linewidth = 0.5, position = dg) +
+    ggplot2::geom_point(ggplot2::aes(colour = series, group = series, shape = ci), fill = "white", size = 1.8, stroke = 0.6, position = dg) +
+    ggplot2::scale_colour_manual(values = F8_COL[levels(sv$series)], name = "Farmers' fields (IHS)",
+                                 guide = ggplot2::guide_legend(order = 1, override.aes = list(shape = 16, linetype = "blank"))) +
+    # legend lists only the symbol kinds drawn (ggplot2 4 draws an unused level's key empty)
+    ggplot2::scale_shape_manual(values = c(`95% CI excludes 0` = 16, `95% CI includes 0` = 21), drop = TRUE, name = NULL,
+                                guide = ggplot2::guide_legend(order = 3, override.aes = list(colour = NF$ink2, fill = "white", size = 1.8, stroke = 0.6))) +
+    ggplot2::scale_fill_manual(values = band, breaks = levels(ref$lab), name = leg, guide = ggplot2::guide_legend(order = 2)) +
+    ggplot2::scale_x_discrete() +
     ggplot2::scale_y_continuous(expand = ggplot2::expansion(c(0.02, 0.05))) +
     ggplot2::labs(x = "Harvest year", y = expression("Agronomic efficiency of N (kg kg"^-1*")"), tag = tag) +
     theme_nf() + ggplot2::theme(legend.position = "right", legend.key.width = grid::unit(8, "mm"), legend.title = ggplot2::element_text(size = 6.5))

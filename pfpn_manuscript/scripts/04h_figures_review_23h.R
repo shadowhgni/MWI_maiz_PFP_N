@@ -63,7 +63,8 @@ src_lv <- c("National surveys (IHS)", "Crop-cut surveys", "On-farm trials", "On-
 # This personal-review variant draws the Malawi panel only: IHS all (line), crop cuts, on-farm and on-station trials (points).
 r7 <- r7 |> dplyr::filter(region == "Malawi", series %in% c("IHS all", "Crop-cut surveys", "On-farm trials", "On-station trials")) |>
   dplyr::mutate(src = factor(dplyr::recode(series, `IHS all` = "National surveys (IHS)", `Crop-cut surveys` = "Crop-cut surveys"), src_lv))
-src_col <- c(`National surveys (IHS)` = col[["blue"]], `Crop-cut surveys` = col[["aqua"]], `On-farm trials` = col[["orange"]], `On-station trials` = ink)
+# one colour per source, as in every NF figure (2026-12-20): IHS #257de0, crop-cut surveys #f47230, on-farm #00b894, on-station #f2a600
+src_col <- c(`National surveys (IHS)` = "#257de0", `Crop-cut surveys` = "#f47230", `On-farm trials` = "#00b894", `On-station trials` = "#f2a600")
 src_shp <- c(`National surveys (IHS)` = 16, `Crop-cut surveys` = 15, `On-farm trials` = 21, `On-station trials` = 24)
 panel7 <- function(xlog, ylog, tag) {
   ln <- r7[r7$kind == "line", ]; pt <- r7[r7$src == "Crop-cut surveys", ]; tr <- r7[r7$src %in% c("On-farm trials", "On-station trials"), ]
@@ -86,7 +87,7 @@ save_fig(g1, "R23_1_fig7b_axes", r7, h_mm = 75)
 # ---- R23_2 plot-level cloud with fitted curves ------------------------------------------------------
 pts <- readRDS(p(cfg$paths$interim, "rv10_points.rds"))
 lines <- tb("RV10_pfp_curve_lines.csv"); fits <- tb("RV10_pfp_curve_fits.csv")
-g_col <- c(`National surveys (IHS)` = col[["blue"]], `Crop-cut surveys` = col[["aqua"]])
+g_col <- src_col[c("National surveys (IHS)", "Crop-cut surveys")]
 ycap <- stats::quantile(pts$pfp, 0.99)
 cloud <- function(ylog, tag) {
   ggplot2::ggplot(pts, ggplot2::aes(N_rate, pfp, colour = group)) +

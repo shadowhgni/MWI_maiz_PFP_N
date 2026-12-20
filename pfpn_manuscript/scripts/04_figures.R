@@ -6,9 +6,12 @@
 #          counts, 2024 district locations (open circles), EiA / on-farm / on-station sites
 #          (shape = source, colour = harvest year), region borders, scale bar with breaks at
 #          0, 20, 50, 100 km in the emptiest corner; (b) dumbbells of N rate, yield and PFP-N:
-#          each source against IHS within 20 km. Layers: figures/Fig1a_map_layers.gpkg (03m).
+#          each source against IHS within 20 km, the two rows dodged vertically so their 95% CIs do not
+#          overlap; panel a's legends left in the guide area, panel b's legend after a gap (owner 2026-12-20).
+#          Layers: figures/Fig1a_map_layers.gpkg (03m).
 #   Fig 3  N rate, yield, PFP-N (rows) x Malawi, North, Central, South (columns) against harvest
-#          year, all sources (F3_by_year.csv from 03m). The earlier Fig 3 (PFP-N by wave with
+#          year, all sources (F3_by_year.csv from 03m), every series (trials included) as points with
+#          95% CI bars, no ribbons or lines (owner 2026-12-20). The earlier Fig 3 (PFP-N by wave with
 #          trend text) is kept as supplement/Fig3_pfpn_by_wave_trend_lines.
 #   Fig 2  No robust decline. PFP-N by survey wave (geometric mean, 95% CI),
 #          Malawi and its three regions; cross-sections (blue) and IHPS panel
@@ -21,16 +24,18 @@
 #          95% CI) along the cumulative robustness ladder L1-L5 and the
 #          sensitivity rungs S1-S7; solid = CI excludes 0. (b) Trend against the
 #          shelling ratio used for unshelled maize (full rebuild per ratio),
-#          cross-sections and panel; shaded = range measured in the owner's
-#          trials and crop cuts; dotted = ratio implied by the survey itself.
+#          cross-sections and panel; solid vertical line = ratio used (config);
+#          dotted = ratio implied by the survey itself (no shaded range since 2026-12-20).
 #   Fig 7  Mixing sources. (a) The published Malawi series redrawn from Burke et
 #          al. 2022 (STOTEN, Fig. 2 points; vertical bars = ranges reported)
 #          with the IHS wave means of this study; (b) PFP-N against N rate:
 #          national surveys and crop cuts as lines with interquartile bands
 #          (plots within +/-15% of each rate), points at the rates tested in
-#          trials, trials as points with interquartile bars (linear N axis).
+#          trials, trials as points with interquartile bars (linear N axis); bands alpha 0.06;
+#          the three "IHS within 20 km" lines dashed "22" (crop cuts), "13" (on-farm), "42" (on-station).
 #   Fig 8  Agronomic efficiency of N (AE, extra kg grain per kg N) in farmers' fields by wave,
-#          one colour per survey balancing method (4 methods), with the trial values as reference
+#          one colour per survey method, points + 95% CI bars dodged inside each wave (solid = CI
+#          excludes 0, open = includes 0; no line joining waves), with the trial values as reference
 #          lines: on-farm trials dotted, on-station trials dashed, each the median with its 95% CI
 #          band. The points + trend version (trial points by year) is in 04j (personal report).
 # Reads   pfpn_manuscript/params/config.yml, params/stoten2022_points.csv, scripts/lib_fig_nf.R
@@ -124,7 +129,8 @@ g1a <- fig_map(lay, tag = "a", hex_km = cfg$fig1_hex_km, hex_min = cfg$fig1_hex_
 f1b <- tb("F1b_dumbbells.csv")
 g1b <- fig_dumbbell(f1b, tag = "b")
 g1 <- patchwork::wrap_plots(A = g1a, B = g1b, C = patchwork::guide_area(), design = "AB\nAC", widths = c(0.38, 0.62), heights = c(0.66, 0.34), guides = "collect") &
-  ggplot2::theme(legend.position = "right", legend.box = "horizontal", legend.box.just = "top", legend.spacing.x = grid::unit(3, "mm"))
+  ggplot2::theme(legend.position = "right", legend.box = "horizontal", legend.box.just = "top", legend.spacing.x = grid::unit(2, "mm"),
+                 legend.justification = c(0, 1))   # owner 2026-12-20: legends pushed left in the guide area (the gap before b's legend is set in fig_dumbbell)
 save_fig_nf(g1, "Fig1_data_map", fig_dir, w_mm = 183, h_mm = 165, data = f1b)
 sb <- attr(g1a, "scale_bar"); say("Fig 1a scale bar placed in corner ", sb$corner, " (breaks ", sb$breaks_km, " km)")
 # the Fig 1b numbers are saved above (Fig1_data_map.csv); the map layers stay in Fig1a_map_layers.gpkg next to the PNG
@@ -259,14 +265,9 @@ ss  <- tb("S_shelling_sensitivity.csv") |> dplyr::filter(weighted, sample != "al
                 # 03b estimates are per decade: convert to per year (b / 10)
                 pct_per_year = 100 * (exp(estimate / 10) - 1), pct_low = 100 * (exp(ci_low / 10) - 1), pct_high = 100 * (exp(ci_high / 10) - 1))
 imp <- tb("S_unshelled_implied_ratio.csv") |> dplyr::filter(unshelled_unit == "all units")
-# grey band = interquartile range of the grain-to-cob ratio in the Malawi EiA 2022 crop cuts (03h RV5); owner 2026-12-15
-# (comments C4, C84): Malawi data only, the Zambian trial range (0.68-0.86) is no longer shown
-rv5 <- tb("RV5_shelling_eia_malawi.csv")
-stopifnot(nrow(rv5) == 1)
-trial_rng <- c(rv5$q25, rv5$q75)
+# owner 2026-12-20: the grey interquartile band of the crop-cut grain-to-cob ratio (RV5) is no longer drawn; the ratio used (solid)
+# and the ratio implied by the survey (dotted) stay
 g4b <- ggplot2::ggplot(ss, ggplot2::aes(shelling_ratio, pct_per_year, colour = design, fill = design, linetype = sample)) +
-  ggplot2::annotate("rect", xmin = trial_rng[1], xmax = trial_rng[2], ymin = -Inf, ymax = Inf, fill = "#efefef") +
-
   ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3) +
   ggplot2::geom_vline(xintercept = cfg$harvest$shelling_ratio, colour = ink, linewidth = 0.3) +
   ggplot2::geom_vline(xintercept = imp$implied_grain_per_wb_cob, colour = ink2, linewidth = 0.3, linetype = "13") +

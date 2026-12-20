@@ -14,7 +14,8 @@
 #        inside Malawi's land border, inside the maize mask (03e, R7) and within
 #        60 km of a surveyed location
 #   One colour scale per variable for all rounds (so rounds can be compared), one
-#   legend per column, a scale bar once.
+#   legend per column, a scale bar once. The round labels (years) sit in their own narrow column on the left,
+#   left-aligned exactly under the panel tag "a" (owner 2026-12-20).
 # Reads   pfpn_manuscript/interim/analysis_plots.rds, interim/maize_mask.tif (03e);
 #         pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds; config.yml
 # Writes  pfpn_manuscript/figures/Fig2_descriptive_maps.{png,pdf}
@@ -105,23 +106,37 @@ col_plot <- function(v, tag) {
   gg <- ggplot2::ggplot() +
     ggplot2::geom_raster(data = s, ggplot2::aes(x, y, fill = value)) +
     ggplot2::geom_sf(data = adm1, fill = NA, colour = ink2, linewidth = 0.12) +
-    ggplot2::facet_wrap(~wave_f, ncol = 1, strip.position = "left") +
+    ggplot2::facet_wrap(~wave_f, ncol = 1) +
     ggplot2::scale_fill_gradientn(colours = pal[[v]], limits = lim, oob = scales::squish, name = vars[[v]], breaks = brk, labels = scales::label_comma(),
                                   guide = ggplot2::guide_colourbar(title.position = "top")) +
     ggplot2::coord_sf(xlim = c(bb[["xmin"]], bb[["xmax"]]), ylim = c(bb[["ymin"]], bb[["ymax"]]), expand = FALSE) +
     ggplot2::labs(tag = tag) + theme_map() +
-    ggplot2::theme(strip.text.y.left = ggplot2::element_text(angle = 0, face = "bold", size = 7))
-  if (v != "N_rate") gg <- gg + ggplot2::theme(strip.text.y.left = ggplot2::element_blank())
+    ggplot2::theme(strip.text = ggplot2::element_blank(),   # the round labels are drawn in their own column (yr_col below)
+                   plot.tag.position = c(0, 1), plot.tag = ggplot2::element_text(face = "bold", size = 8, hjust = 0, vjust = 1))   # same tag placement as yr_col
   gg
+}
+# round labels (owner 2026-12-20): a narrow text column left of the maps; its tag "a" and the years share the same left edge
+# (tag at the plot's top-left corner, hjust = 0; years at x = 0 of a panel that starts at the plot's left edge). One facet per round,
+# same panel spacing as the maps, so each year sits at the height of its map row.
+yr_col <- function(waves, tag) {
+  w <- data.frame(wave_f = factor(waves))
+  ggplot2::ggplot(w) +
+    ggplot2::geom_text(ggplot2::aes(x = 0, y = 0, label = wave_f), hjust = 0, fontface = "bold", size = 7 / ggplot2::.pt, family = fam, colour = ink) +
+    ggplot2::facet_wrap(~wave_f, ncol = 1) +
+    ggplot2::scale_x_continuous(limits = c(0, 1), expand = ggplot2::expansion(0)) + ggplot2::scale_y_continuous(limits = c(-1, 1)) +
+    ggplot2::coord_cartesian(clip = "off") +
+    ggplot2::labs(tag = tag) + theme_map() +
+    ggplot2::theme(strip.text = ggplot2::element_blank(), plot.margin = ggplot2::margin(5.5, 0, 5.5, 0),
+                   plot.tag.position = c(0, 1), plot.tag = ggplot2::element_text(face = "bold", size = 8, hjust = 0, vjust = 1))
 }
 # scale bar (100 km) in the empty south-west corner of the last N-rate panel
 sb_lat <- bb[["ymin"]] + 0.35; sb_lon <- bb[["xmin"]] + 0.1; km100 <- 100 / (111 * cos(sb_lat * pi / 180))
-p1 <- col_plot("N_rate", "a") +
+p1 <- col_plot("N_rate", NULL) +
   ggplot2::geom_segment(data = data.frame(wave_f = factor(2024)), ggplot2::aes(x = sb_lon, xend = sb_lon + km100, y = sb_lat, yend = sb_lat),
                         linewidth = 0.6, colour = ink, inherit.aes = FALSE) +
   ggplot2::geom_text(data = data.frame(wave_f = factor(2024)), ggplot2::aes(x = sb_lon + km100 / 2, y = sb_lat + 0.25, label = "100 km"),
                      size = 2, family = fam, colour = ink, inherit.aes = FALSE)
-g2 <- p1 | col_plot("yield", "b") | col_plot("pfp", "c")
+g2 <- (yr_col(sort(unique(surf$wave)), "a") | p1 | col_plot("yield", "b") | col_plot("pfp", "c")) + patchwork::plot_layout(widths = c(0.2, 1, 1, 1))
 ggplot2::ggsave(file.path(fig_dir, "Fig2_descriptive_maps.png"), g2, width = 120, height = 230, units = "mm", dpi = 600, device = ragg::agg_png, bg = "white")
 ggplot2::ggsave(file.path(fig_dir, "Fig2_descriptive_maps.pdf"), g2, width = 120, height = 230, units = "mm", device = grDevices::cairo_pdf, bg = "white")
 message("written ", file.path(fig_dir, "Fig2_descriptive_maps.png"), " and .pdf")
