@@ -24,6 +24,8 @@ What it does
       each change. Paragraphs are aligned on their text; inside a changed paragraph the words are compared.
       Figures whose picture changed appear as the old picture deleted and the new one inserted. Formatting
       changes are not tracked. BASE is read only (if it is open in Word, copy it first and pass the copy).
+      BASE must hold no tracked changes itself (w:ins/w:del): such a base is refused (2026-12-21), because
+      accepting all changes in the output would not give the source text. --selftest checks this rule.
     References come from params/references_crossref.csv (07_check_references.py). A key that
     is missing, or whose DOI Crossref did not find and that has no fallback citation, stops
     the build.
@@ -55,6 +57,7 @@ import pathlib
 import re
 import sys
 import tempfile
+import zipfile
 
 import docx
 from docx.enum.text import WD_BREAK
@@ -845,7 +848,53 @@ class Tracker:
         return stats
 
 
+TRACK_TAGS = ("ins", "del", "moveFrom", "moveTo")
+
+
+def tracked_change_count(path):
+    """Number of tracked-change marks (w:ins, w:del, w:moveFrom, w:moveTo) in word/document.xml of a .docx."""
+    with zipfile.ZipFile(str(path)) as z:
+        xml = z.read("word/document.xml").decode("utf-8", errors="replace")
+    return {t: len(re.findall(r"<w:%s[\s>/]" % t, xml)) for t in TRACK_TAGS}
+
+
+def check_untracked_base(base_path):
+    """Stop if the --track base already holds tracked changes (added 2026-12-21, round 3 final fix I1).
+    The diff is computed on the base's visible text and its old insertions stay live, so accepting all
+    changes in the output would not give the source text. Track against a clean (untracked) base, e.g. the
+    owner's 2026-12-15_21h version, or accept all changes in the base in Word first and save it as a copy."""
+    n = tracked_change_count(base_path)
+    if sum(n.values()):
+        raise SystemExit(
+            f"--track base {base_path} already contains tracked changes "
+            f"({', '.join(f'{v} w:{k}' for k, v in n.items() if v)}): accepting all changes in the output "
+            f"would not give the source text. Use an untracked base (e.g. drafts/2026-12-15_21h.*.docx), "
+            f"or accept all changes in the base in Word and pass that copy.")
+
+
+def selftest():
+    """--selftest: a base with a w:ins is refused, a clean base passes (no draft is built)."""
+    with tempfile.TemporaryDirectory() as td:
+        clean_p, dirty_p = pathlib.Path(td) / "clean.docx", pathlib.Path(td) / "dirty.docx"
+        d = docx.Document(); d.add_paragraph("plain text"); d.save(str(clean_p))
+        d = docx.Document(); par = d.add_paragraph()
+        ins = OxmlElement("w:ins"); ins.set(qn("w:id"), "1"); ins.set(qn("w:author"), "x")
+        r = OxmlElement("w:r"); t = OxmlElement("w:t"); t.text = "new"; r.append(t); ins.append(r)
+        par._p.append(ins); d.save(str(dirty_p))
+        assert sum(tracked_change_count(clean_p).values()) == 0, "clean base counted as tracked"
+        check_untracked_base(clean_p)
+        assert tracked_change_count(dirty_p)["ins"] == 1, "w:ins not counted"
+        try:
+            check_untracked_base(dirty_p)
+        except SystemExit as e:
+            assert "already contains tracked changes" in str(e)
+        else:
+            raise AssertionError("tracked base was not refused")
+    print("selftest OK: tracked base refused, clean base accepted")
+
+
 def track(base_path, new_path, out_path, author):
+    check_untracked_base(base_path)
     base, new = docx.Document(str(base_path)), docx.Document(str(new_path))
     date = datetime.datetime.now().replace(microsecond=0).isoformat() + "Z"
     tr = Tracker(base, new, author, date)
@@ -862,8 +911,11 @@ if __name__ == "__main__":
     # an argument "src:out" reads drafts/src/<src>.md and writes drafts/<out>.docx (e.g. a dated copy);
     # "--track BASE.docx" (one src:out only) writes the new file as tracked changes against BASE.docx
     args, base_docx, author = list(sys.argv[1:]), None, "Claude (AI assistant)"
+    if "--selftest" in args:
+        selftest(); sys.exit(0)
     if "--track" in args:
         k = args.index("--track"); base_docx = pathlib.Path(args[k + 1]); del args[k:k + 2]
+        check_untracked_base(base_docx)  # stop before building anything
     if "--author" in args:
         k = args.index("--author"); author = args[k + 1]; del args[k:k + 2]
     if "--variant" in args:

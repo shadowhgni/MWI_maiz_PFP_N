@@ -760,3 +760,21 @@ test_that("cv_cache_check: the CV cache is reused only for the same signature an
   expect_false(cv_cache_check(NULL, sig, rows)$ok)
   expect_match(cv_cache_check(list(sig = sig, oof = data.frame()), sig, rows)$reason, "older format")
 })
+
+# ---- final fix (2026-12-21): cross-validated R^2 from out-of-fold predictions; sanity flags -------------------
+test_that("oof_r2 gives 1 - SSE/SST pooled and on 0N plots, ignoring failed predictions", {
+  dat <- data.frame(yield = c(1, 2, 3, 4, 10, 20), N = c(0, 0, 0, 50, 50, 50))
+  oof <- data.frame(row = rep(1:6, 2), block = 1, model = rep(c("A", "B"), each = 6),
+                    pred = c(dat$yield, c(2, 2, 2, NA, 10, 20)))
+  r <- oof_r2(oof, dat)
+  expect_equal(r$cv_r2[r$model == "A"], 1); expect_equal(r$cv_r2_0N[r$model == "A"], 1)
+  # model B on the 0N plots predicts their mean: R2 = 0; pooled leaves out the NA row
+  expect_equal(r$cv_r2_0N[r$model == "B"], 0)
+  y <- dat$yield[-4]; pr <- c(2, 2, 2, 10, 20)
+  expect_equal(r$cv_r2[r$model == "B"], 1 - sum((y - pr)^2) / sum((y - mean(y))^2))
+  expect_error(oof_r2(data.frame(row = 9, block = 1, model = "A", pred = 1), dat), "without a plot")
+})
+
+test_that("rc_sanity is not applicable for lm, forest and GAM", {
+  for (id in c("M1", "M5", "M6")) { s <- rc_sanity(id, NULL); expect_true(is.na(s$sanity_ok)); expect_match(s$sanity_flags, "not applicable") }
+})

@@ -1490,6 +1490,27 @@ mc_bias_fert_sdm_min,-50.34,−50,"RC6 fertilised-plot bias, min over M2-M4"
 mc_bias_fert_sdm_max,-2.89,−3,RC6 max over M2-M4
 ma_sdm_min,8.803,8.8,"MA1 pooled AE-N, min over M2-M4"
 ma_sdm_max,8.958,9.0,"MA1 pooled AE-N, max over M2-M4"
+mc_cv_r2_M1,0.2263,0.23,"RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), all plots"
+mc_cv_r2_0n_M1,0.1013,0.10,"RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), 0N plots"
+mc_cv_r2_M2,0.2208,0.22,"RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), all plots"
+mc_cv_r2_0n_M2,0.0898,0.09,"RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), 0N plots"
+mc_cv_r2_M3,0.2263,0.23,"RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), all plots"
+mc_cv_r2_0n_M3,0.1155,0.12,"RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), 0N plots"
+mc_cv_r2_M4,0.2185,0.22,"RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), all plots"
+mc_cv_r2_0n_M4,0.108,0.11,"RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), 0N plots"
+mc_cv_r2_M5,0.2402,0.24,"RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), all plots"
+mc_cv_r2_0n_M5,0.1129,0.11,"RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), 0N plots"
+mc_cv_r2_M6,0.2249,0.22,"RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), all plots"
+mc_cv_r2_0n_M6,0.0949,0.09,"RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), 0N plots"
+mc_cv_r2_cand_min,0.2185,0.22,"RC1 cv_r2, min over candidates"
+mc_cv_r2_cand_max,0.2402,0.24,"RC1 cv_r2, max over candidates"
+mc_cv_r2_0n_cand_min,0.0898,0.09,"RC1 cv_r2_0N, min over candidates"
+mc_cv_r2_0n_cand_max,0.1155,0.12,"RC1 cv_r2_0N, max over candidates"
+mc_cv_r2_pick,0.2249,0.22,RC1 cv_r2 of the pick
+mc_cv_r2_0n_pick,0.0949,0.09,RC1 cv_r2_0N of the pick
+mc_pick_rank,2,second,RC1 rank of the pick among the candidates by CV RMSE (1 = lowest)
+mc_n_cand,5,5,RC1 number of candidate models
+mc_sdm_sanity_failed,3,3,RC1: sdmTMB full-sample fits (M2-M4) that failed sdmTMB::sanity()
 pf_fixed_lo,10,10,"config burke_type: soc_fixed, lower (g/kg)"
 pf_fixed_hi,20,20,"config burke_type: soc_fixed, upper (g/kg)"
 f1b_eia_N_src,89.08,89,F1b source median N rate (kg N/ha)

@@ -59,7 +59,9 @@
 #      yield at zero N (intercept), in AE-N at 60 kg N/ha (slope) and in maximum yield.
 # Reads   interim/analysis_plots.rds, survey_covariates.rds (01c), rain_jfm_now_plots.rds and
 #         rain2050_cells.rds (01g); config.yml (response:, rain2050:, climate: model:)
-# Writes  tables/RC1_model_choice.csv (spatial CV: rmse, failed_blocks, bias0, bias0_pct, tie, rule, chosen),
+# Writes  tables/RC1_model_choice.csv (spatial CV: rmse, failed_blocks, bias0, bias0_pct, tie, rule, chosen; cv_r2, cv_r2_0N =
+#         1 - SSE/SST of the out-of-fold predictions, pooled and 0N plots; sanity_ok, sanity_flags = sdmTMB::sanity() of the
+#         full-sample fit of M2-M4, NA / "not applicable" for the other models; final fix 2026-12-21),
 #         RC6_oof_bias.csv (out-of-fold bias by model x group x target), RC2_coefficients.csv, RC3_curves.csv (mean and 95% band
 #         by area, scenario, N; column basis = now / rain_only / rain_trend), RC4_mechanisms.csv on the
 #         curve_scale; the same with suffix _additive or _log;
@@ -221,6 +223,27 @@ choice <- pk$table |> dplyr::mutate(label = labs[model], candidate = model %in% 
 curve_cands <- if (is.null(rp$curve_model_candidates)) stop("config response: curve_model_candidates is missing", call. = FALSE) else unlist(rp$curve_model_candidates)
 curve_pick <- pick_curve_model(choice, curve_cands, tol = tol)
 choice$curve_model <- curve_pick
+# absolute predictive skill (final fix I5, 2026-12-21): cross-validated R^2 = 1 - SSE/SST from the stored out-of-fold
+# predictions (no refit), pooled and on the 0N plots (oof_r2() in the lib)
+r2 <- oof_r2(oof, d)
+choice <- dplyr::left_join(choice, r2, by = "model", relationship = "one-to-one")
+stopifnot(!anyNA(choice$cv_r2))
+# convergence (final fix I4): every sdmTMB candidate refitted on the full sample, sdmTMB::sanity(); other models NA,
+# "not applicable". The fits are kept so the pick is not refitted twice below.
+full_fit <- list(); san_rows <- list()
+for (id in choice$model) {
+  if (!id %in% c("M2", "M3", "M4")) { san_rows[[id]] <- data.frame(model = id, rc_sanity(id, NULL), stringsAsFactors = FALSE); next }
+  m <- tryCatch(fit_one(id, d), error = function(e) { log_err("fit", paste(id, "full sample"), conditionMessage(e)); NULL })
+  if (is.null(m)) { san_rows[[id]] <- data.frame(model = id, sanity_ok = FALSE, sanity_flags = "full-sample fit failed", stringsAsFactors = FALSE); next }
+  full_fit[[id]] <- m
+  s_ <- rc_sanity(id, m)
+  if (!isTRUE(s_$sanity_ok)) { log_err("fit", paste(id, "full sample"), paste("sdmTMB sanity check not all ok:", s_$sanity_flags))
+                               say("WARNING: sanity() not all ok for ", id, " (full sample): ", s_$sanity_flags) }
+  san_rows[[id]] <- data.frame(model = id, s_, stringsAsFactors = FALSE)
+}
+choice <- dplyr::left_join(choice, do.call(rbind, san_rows), by = "model", relationship = "one-to-one")
+say("cross-validated R2 (pooled / 0N plots): ", paste(sprintf("%s %.3f / %.3f", choice$model, choice$cv_r2, choice$cv_r2_0N), collapse = "; "),
+    "; elapsed ", el(), " min")
 readr::write_csv(choice, p(cfg$paths$tables, "RC1_model_choice.csv"))
 print(as.data.frame(choice))
 say("chosen: ", pick, " (", labs[[pick]], "); rule: ", choice$rule[choice$chosen], "; pick by tie-break target: ",
@@ -233,7 +256,7 @@ if (!cached) cat(sprintf("| R3-T2 | Prediction model (Fig 8 counterfactual, inte
     file = p(cfg$paths$decisions_out, "2026-12-14_03h_revision_decisions.md"), append = TRUE)   # a variant appends to its own copy
 
 # the pick refitted on the full sample, self-describing, for later steps (Fig 8 model counterfactual, round 3 task 3)
-m_pick <- tryCatch(fit_one(pick, d), error = function(e) { log_err("fit", pick, conditionMessage(e)); stop("refit of the chosen model ", pick, " failed: ", conditionMessage(e), call. = FALSE) })
+m_pick <- if (!is.null(full_fit[[pick]])) full_fit[[pick]] else tryCatch(fit_one(pick, d), error = function(e) { log_err("fit", pick, conditionMessage(e)); stop("refit of the chosen model ", pick, " failed: ", conditionMessage(e), call. = FALSE) })
 saveRDS(list(id = pick, label = labs[[pick]], model = m_pick, data = d, key = key, rhs = rhs, formula = f_fix,
              gam_formula = if (pick == "M6") rc_gam_formula(rp$gam) else NULL,
              predict = "rc_predict(id, model, newdata) from scripts/lib_nf_revision.R (kg/ha)",

@@ -775,6 +775,23 @@ addn("mc_bias_fert_sdm_min", min(bfe$bias), 0, TRUE, note = "RC6 fertilised-plot
 ae_mod <- c(stats::setNames(one(mm |> dplyr::filter(wave == "pooled"), "MA1")$estimate, pick$model), stats::setNames(ms$estimate, ms$model))
 if (!all(sdm %in% names(ae_mod))) stop("MA1: pooled AE-N missing for an sdmTMB model", call. = FALSE)
 addn("ma_sdm_min", min(ae_mod[sdm]), 1, note = "MA1 pooled AE-N, min over M2-M4"); addn("ma_sdm_max", max(ae_mod[sdm]), 1, note = "MA1 pooled AE-N, max over M2-M4")
+# final fix (2026-12-21, review I4/I5): cross-validated R^2 of the out-of-fold predictions (RC1 cv_r2, cv_r2_0N) and the
+# sdmTMB convergence checks of the full-sample fits (RC1 / MA1 sanity_ok, sanity_flags)
+if (!all(c("cv_r2", "cv_r2_0N", "sanity_ok", "sanity_flags") %in% names(rc1))) stop("RC1 lacks cv_r2 / sanity columns: rerun 03f", call. = FALSE)
+if (!all(c("sanity_ok", "sanity_flags") %in% names(ma1))) stop("MA1 lacks sanity columns: rerun 03r", call. = FALSE)
+for (m in mods) { x <- one(rc1 |> dplyr::filter(model == m), paste("RC1", m))
+  addn(paste0("mc_cv_r2_", m), x$cv_r2, 2, note = "RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), all plots")
+  addn(paste0("mc_cv_r2_0n_", m), x$cv_r2_0N, 2, note = "RC1 cross-validated R2 (1 - SSE/SST, out-of-fold), 0N plots") }
+addn("mc_cv_r2_cand_min", min(cand$cv_r2), 2, note = "RC1 cv_r2, min over candidates"); addn("mc_cv_r2_cand_max", max(cand$cv_r2), 2, note = "RC1 cv_r2, max over candidates")
+addn("mc_cv_r2_0n_cand_min", min(cand$cv_r2_0N), 2, note = "RC1 cv_r2_0N, min over candidates"); addn("mc_cv_r2_0n_cand_max", max(cand$cv_r2_0N), 2, note = "RC1 cv_r2_0N, max over candidates")
+addn("mc_cv_r2_pick", pick$cv_r2, 2, note = "RC1 cv_r2 of the pick"); addn("mc_cv_r2_0n_pick", pick$cv_r2_0N, 2, note = "RC1 cv_r2_0N of the pick")
+rk <- rank(cand$rmse, ties.method = "min")[cand$model == pick$model]
+RANK_WORD <- c("first", "second", "third", "fourth", "fifth", "sixth")
+add("mc_pick_rank", rk, "RC1 rank of the pick among the candidates by CV RMSE (1 = lowest)", RANK_WORD[rk])
+add("mc_n_cand", nrow(cand), "RC1 number of candidate models", fm(nrow(cand), 0))
+san_sdm <- rc1 |> dplyr::filter(model %in% sdm)
+add("mc_sdm_sanity_failed", sum(!san_sdm$sanity_ok), "RC1: sdmTMB full-sample fits (M2-M4) that failed sdmTMB::sanity()")
+ma_san <- ma1 |> dplyr::filter(model %in% sdm) |> dplyr::distinct(model, sanity_ok)
 # m7: production-function threshold checks (config burke_type: soc_fixed); the lower one has no estimate in B1 (03g: < 50 plots in a regime)
 sf <- sort(as.numeric(unlist(cfg$burke_type$soc_fixed))); if (length(sf) != 2) stop("config burke_type: soc_fixed needs two thresholds", call. = FALSE)
 add("pf_fixed_lo", sf[1], "config burke_type: soc_fixed, lower (g/kg)"); add("pf_fixed_hi", sf[2], "config burke_type: soc_fixed, upper (g/kg)")
@@ -796,7 +813,10 @@ claims <- c(
     cfp$estimate > one(rf1 |> dplyr::filter(scale == "level", wave == "pooled"), "RF1")$estimate,
   "the random forest and the causal forest use the same fertilised plots" = nfe == cfp$plots,
   "the lower fixed SOC threshold has no estimate and the upper one has five waves" = !any(bts$soc_threshold == sf[1]) && sum(bts$soc_threshold == sf[2]) == 5,
-  "every measured source applied more N than the IHS plots near it (median)" = all(fN$source_median > fN$ihs_near_median))
+  "every measured source applied more N than the IHS plots near it (median)" = all(fN$source_median > fN$ihs_near_median),
+  "the sdmTMB fits (M2-M4) did not all pass sdmTMB::sanity() (RC1 and MA1), so their AE-N is called indicative" =
+    any(!san_sdm$sanity_ok) && any(!ma_san$sanity_ok),
+  "the counterfactual CI comes from parameter draws (not an EA-clustered bootstrap): pick is not the random forest" = pick$model != "M5")
 text_claims_check(claims, log_fun = function(msg) {
   f <- p("logs", "errors.csv")
   row <- data.frame(time = format(Sys.time()), skill = "pfpn_manuscript", step = "text_claims", unit = Sys.getenv("PFPN_VARIANT", ""), file = "06_text_numbers.R", error = msg)

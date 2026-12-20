@@ -18,6 +18,11 @@
 #    only, and the waves differ only through their N distributions. The pick follows the owner's tie-break rule
 #    (response: tie_break_target); the MA1 sensitivity rows give M2-M5 (M2-M4 have N x rain / N x CV terms, M3/M4 a
 #    spatially varying N slope). MA1 column note states it per model.
+#    Final fix (2026-12-21, review I2-I4): survey year enters M1-M4 and M6 only additively (no N x year term), so none
+#    of them can show a change of the N response over time (M5, the forest, has year as a covariate); the draw CI of
+#    the chosen model treats plots as independent (no clustering by EA), so it is likely too narrow next to the
+#    EA-clustered CIs of the other methods; MA1 note says both. MA1 sanity_ok / sanity_flags = sdmTMB::sanity() of each
+#    refit (M2-M4; NA, "not applicable" for lm, GAM, forest).
 #    The 03f models (R: rc_fit() in lib_nf_revision.R; all with the same predictors):
 #      fixed part  yield ~ N + N2 + R + R2 + CV + NR + NCV + seed_OPV + seed_hybrid + OM_used + log_area + t
 #                  N = N rate (kg/ha, plot), N2 = N^2/100, R = Jan-Mar CHIRPS rain (100 mm, plot's 0.1 deg cell, raster),
@@ -47,15 +52,18 @@
 #    estimates the AVERAGE PARTIAL EFFECT: the average, over the fertilised plots, of tau(X), the local linear slope of
 #    yield on N among plots similar in X (the local effect is taken as constant in N, fitted over the neighbours' whole
 #    N range, 0-300). It is NOT (Y(N) - Y(0)) / N and NOT the marginal effect at the plot's own rate; column estimand of
-#    CF1 says so. 95% CI = +/- 1.96 SE. It differs from the counterfactual through (a) the straight-line-in-N assumption
-#    and (b) the sample (forest sample: N 0-300 incl. N < 10; 03f: 0 N or the L4 window).
+#    CF1 says so. 95% CI = +/- 1.96 SE. It may differ from the counterfactual through (a) the straight-line-in-N assumption,
+#    (b) its identification of the effect of N (from differences in N among plots with similar covariates, rather than
+#    from one response fitted to all plots) and (c) the sample (forest sample: N 0-300 incl. N < 10; 03f: 0 N or the
+#    L4 window). These three reasons are not tested (as in the text and CF1).
 #    Sample sizes of both methods: logs/run_log.txt and MA1c (not typed here: they differ in the variant runs).
 # Reads   <interim>/rc_model_choice.rds (03f), <tables>/RC1_model_choice.csv (03f), <interim>/analysis_plots.rds (02),
 #         survey_covariates.rds (01c), rain_jfm_now_plots.rds (01g); config model_ae:, response:, rf:, rf_ae:
 # Writes  <tables>/MA1_model_ae.csv   method, model, model_label, wave (2010 ... 2024, pooled), estimate, ci_low, ci_high
 #                                     (kg/kg), plots (fertilised), ci_method, role (main = chosen model with CI;
 #                                     sensitivity = other candidates, point only), tie_break_target, draws_mean, n_draws,
-#                                     note (what can make the model's AE-N differ between waves)
+#                                     sanity_ok, sanity_flags (sdmTMB::sanity() of the refit; NA for other models),
+#                                     note (what can make the model's AE-N differ between waves; CI caveat on the main row)
 #         <tables>/CF1_causal_forest_ae.csv   same columns (role = main) + se, estimand, trees, clusters
 #         <tables>/MA1c_model_ae_fit.csv  settings, run times, causal-forest calibration test, AE diagnostics
 #         <interim>/MA1_plot_ae.rds   per-plot AE of every candidate (key, wave, N, model, ae; never committed)
@@ -119,18 +127,15 @@ say("chosen model ", o$id, " (", o$label, "; tie_break_target ", tbt, "); 03f sa
 
 # ---- 2. point AE of every candidate (the chosen model as fitted by 03f; the others refitted on the same sample) -------
 fit_one <- function(id, dat) rc_fit(id, dat, o$formula, cfg)
-pt <- list(); plot_ae <- list(); fit_time <- c()
+pt <- list(); plot_ae <- list(); fit_time <- c(); san_of <- list()
 for (id in cands) {
   tm <- Sys.time()
   m <- if (id == o$id) o$model else tryCatch(fit_one(id, d), error = function(e) { log_err("refit", id, conditionMessage(e)); NULL })
   if (is.null(m)) { say("WARNING: refit of ", id, " failed (logs/errors.csv); no sensitivity row"); next }
-  if (id %in% c("M2", "M3", "M4")) {
-    san <- sdmTMB::sanity(m, silent = TRUE)
-    if (!isTRUE(san$all_ok)) {                   # as in 03f: logged, the point estimate is kept (sensitivity row only)
-      bad_s <- setdiff(names(san)[vapply(san, function(v) isFALSE(v), logical(1))], "all_ok")
-      log_err("refit", id, paste("sdmTMB sanity check not all ok:", paste(bad_s, collapse = ", ")))
-      say("WARNING: sanity() not all ok for ", id, ": ", paste(bad_s, collapse = ", "))
-    }
+  san_of[[id]] <- rc_sanity(id, m)               # sdmTMB::sanity() for M2-M4; NA / "not applicable" for lm, GAM, forest
+  if (identical(san_of[[id]]$sanity_ok, FALSE)) { # as in 03f: logged and shown in MA1 (sanity_ok, sanity_flags); the point estimate is kept
+    log_err("refit", id, paste("sdmTMB sanity check not all ok:", san_of[[id]]$sanity_flags))
+    say("WARNING: sanity() not all ok for ", id, ": ", san_of[[id]]$sanity_flags)
   }
   ae <- tryCatch(rc_plot_ae(id, m, d), error = function(e) { log_err("ae", id, conditionMessage(e)); NULL })
   if (is.null(ae) || anyNA(ae[fert])) { say("WARNING: AE of ", id, " failed or has NA (logs/errors.csv)"); if (!is.null(ae)) log_err("ae", id, "NA AE"); next }
@@ -180,20 +185,28 @@ say("CI done (", round(t_ci, 1), " min)")
 # ---- 4. MA1 table ----------------------------------------------------------------------------------------------------------
 lab_of <- function(id) RC_LABELS[[id]]
 # what can make a model's AE-N differ between waves (review I2): read with the per-wave rows
-MA_NOTE <- c(M1 = "N x rain and N x CV terms: AE-N varies with the wave's N distribution and rainfall",
-             M2 = "N x rain and N x CV terms: AE-N varies with the wave's N distribution and rainfall",
-             M3 = "N x rain, N x CV and a spatially varying N slope: AE-N varies with N, rainfall and location",
-             M4 = "N x rain, N x CV and a spatially varying N slope (EA locations): AE-N varies with N, rainfall and location",
-             M5 = "random forest: AE-N can vary with every covariate",
-             M6 = "no N x time, N x weather or N x location term: AE-N differs between waves only through each wave's N distribution")
+# final fix (2026-12-21, review I2): survey year enters M1-M4 and M6 only additively (t; no N x year term), so their
+# AE-N compares LEVELS and cannot show a change of the N response over time; the random forest (M5) has year among
+# its covariates and could. Review I3: the draw CI of the chosen model treats plots as independent (no EA clustering).
+NO_NT <- "survey year enters only additively (no N x year term), so AE-N cannot show a change of the N response over time"
+MA_NOTE <- c(M1 = paste0("N x rain and N x CV terms: AE-N varies with the wave's N distribution and rainfall; ", NO_NT),
+             M2 = paste0("N x rain and N x CV terms: AE-N varies with the wave's N distribution and rainfall; ", NO_NT),
+             M3 = paste0("N x rain, N x CV and a spatially varying N slope: AE-N varies with N, rainfall and location; ", NO_NT),
+             M4 = paste0("N x rain, N x CV and a spatially varying N slope (EA locations): AE-N varies with N, rainfall and location; ", NO_NT),
+             M5 = "random forest: AE-N can vary with every covariate, survey year included",
+             M6 = paste0("no N x time, N x weather or N x location term: AE-N differs between waves only through each wave's N distribution; ", NO_NT))
+CI_NOTE <- "; CI from coefficient draws that treat plots as independent (no clustering by EA): likely too narrow next to the EA-clustered intervals of the other Fig 8 methods"
 ma1 <- dplyr::bind_rows(lapply(names(pt), function(id) {
   x <- tibble::as_tibble(pt[[id]]) |> dplyr::rename(plots = n) |>
     dplyr::mutate(method = M_LAB, model = id, model_label = lab_of(id), role = if (id == o$id) "main" else "sensitivity")
   if (id == o$id) dplyr::left_join(x, ci, by = "wave", relationship = "one-to-one") |> dplyr::mutate(ci_method = ci_method)
   else dplyr::mutate(x, ci_low = NA_real_, ci_high = NA_real_, draws_mean = NA_real_, n_draws = NA_integer_, ci_method = "")
 })) |>
-  dplyr::mutate(tie_break_target = tbt, note = unname(MA_NOTE[model])) |>
-  dplyr::select(method, model, model_label, wave, estimate, ci_low, ci_high, plots, ci_method, role, tie_break_target, draws_mean, n_draws, note) |>
+  dplyr::mutate(tie_break_target = tbt, note = paste0(unname(MA_NOTE[model]), dplyr::if_else(role == "main" & model != "M5", CI_NOTE, "")),
+                sanity_ok = vapply(model, function(id) san_of[[id]]$sanity_ok, logical(1)),
+                sanity_flags = vapply(model, function(id) san_of[[id]]$sanity_flags, "")) |>
+  dplyr::select(method, model, model_label, wave, estimate, ci_low, ci_high, plots, ci_method, role, tie_break_target, draws_mean, n_draws,
+                sanity_ok, sanity_flags, note) |>
   dplyr::arrange(role != "main", model, wave == "pooled", wave)
 mm <- ma1 |> dplyr::filter(role == "main")
 stopifnot(nrow(mm) == length(yrs) + 1, !anyNA(mm$ci_low), !anyNA(mm$ci_high), all(mm$plots > 0))

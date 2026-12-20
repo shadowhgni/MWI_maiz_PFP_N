@@ -30,6 +30,7 @@
 #                                  variant: expected L4 cross-section count, ox-cart wording, variant tag on new error rows
 #                                  (03i, 04g, 03, 04, 05, run_all; round 2 task 8).
 #     RC_LABELS, rc_gam_formula, rc_fit, rc_predict, cv_oof, bias_stats, oof_bias_table, RC_TIE_TARGETS, tie_bias,
+#     oof_r2, rc_sanity (cross-validated R^2 from the out-of-fold predictions; sdmTMB sanity() flags; final fix I4/I5),
 #     text_claims_check(claims, variant, log_fun)   06: stops (main run) or logs a NOTE (variant run) when a claim of
 #                                  the manuscript text no longer holds in the tables (round 3 task 4 fix round 1).
 #     pick_model, cv_cache_check, RC_COMPLEXITY, pick_curve_model, gam_draws, gam_coef_table   yield-model
@@ -692,6 +693,32 @@ tie_bias <- function(rc6, target) {
   x <- rc6[rc6$group == "pooled" & rc6$target == RC_TIE_TARGETS[[target]], c("model", "bias", "bias_pct")]
   if (anyDuplicated(x$model)) stop("tie_bias: more than one pooled row per model", call. = FALSE)
   data.frame(model = x$model, bias0 = x$bias, bias0_pct = x$bias_pct, stringsAsFactors = FALSE)
+}
+# Cross-validated R^2 of every model from the out-of-fold predictions (round 3 final fix I5, 2026-12-21):
+#   R^2 = 1 - SSE / SST, SSE = sum (y - oof prediction)^2, SST = sum (y - mean y)^2 over the same plots,
+# pooled (all plots) and on the 0N plots (SST around the 0N mean). Plots without a prediction (failed CV fit) are
+# left out. oof = cv_oof()$oof; dat = the CV data (yield, N). Returns model, cv_r2, cv_r2_0N.
+oof_r2 <- function(oof, dat) {
+  info <- data.frame(row = seq_len(nrow(dat)), yield = dat$yield, zeroN = dat$N == 0)
+  x <- merge(oof, info, by = "row", all.x = TRUE, sort = FALSE)
+  if (nrow(x) != nrow(oof) || anyNA(x$yield)) stop("oof_r2: oof rows without a plot of dat", call. = FALSE)
+  r2 <- function(y, p) { ok <- !is.na(p); y <- y[ok]; p <- p[ok]
+                         if (length(y) < 2) NA_real_ else 1 - sum((y - p)^2) / sum((y - mean(y))^2) }
+  do.call(rbind, lapply(unique(x$model), function(mdl) { z <- x[x$model == mdl, ]
+    data.frame(model = mdl, cv_r2 = r2(z$yield, z$pred), cv_r2_0N = r2(z$yield[z$zeroN], z$pred[z$zeroN]),
+               stringsAsFactors = FALSE) }))
+}
+# Convergence checks of a fitted yield model (round 3 final fix I4, 2026-12-21): sdmTMB models (M2-M4) ->
+# sdmTMB::sanity(); sanity_ok = all checks passed, sanity_flags = the checks that failed ("" when all passed).
+# Other models (lm, GAM, random forest): sanity_ok = NA, sanity_flags = "not applicable (<kind>)".
+rc_sanity <- function(id, m) {
+  if (!id %in% c("M2", "M3", "M4")) {
+    kind <- switch(id, M1 = "linear model", M5 = "random forest", M6 = "mgcv GAM", "not an sdmTMB model")
+    return(list(sanity_ok = NA, sanity_flags = paste0("not applicable (", kind, ")")))
+  }
+  san <- sdmTMB::sanity(m, silent = TRUE)
+  bad <- setdiff(names(san)[vapply(san, function(v) isFALSE(v), logical(1))], "all_ok")
+  list(sanity_ok = isTRUE(san$all_ok), sanity_flags = paste(bad, collapse = ", "))
 }
 # Model choice (owner R3-4): among the candidate models with no failed CV block, the lowest mean RMSE wins; models
 # within tol (1% = 0.01) of that RMSE are tied and the tie goes to the smallest |out-of-fold bias| of the tie-break
