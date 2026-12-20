@@ -851,6 +851,16 @@ near_onstation_pfp_lo,17.391,17.4,"F1b_dumbbells, IHS within 20 km (median, 95% 
 near_onstation_pfp_hi,21.739,21.7,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
 near_onstation_plots,812,812,F1b IHS plots within 20 km
 ratio_onstation_pfp,3.023,3.0,F1b source / nearby IHS median PFP-N
+near_cc_eia_yield_src,2925.45,"2,925",F1b Crop-cut survey EiA 2022/23 median yield
+near_cc_eia_yield_ihs,1300.55,"1,301","F1b IHS within 20 km of Crop-cut survey EiA 2022/23 sites, median yield"
+near_cc_eia_pfp_src,49.115,49.1,F1b Crop-cut survey EiA 2022/23 median pfp
+near_cc_eia_pfp_ihs,21.739,21.7,"F1b IHS within 20 km of Crop-cut survey EiA 2022/23 sites, median pfp"
+near_cc_eia_plots,606,606,F1b IHS plots within 20 km of this survey's sites
+near_cc_aidi_yield_src,2498.54,"2,499",F1b Crop-cut survey AIDI 2023/24 (El Niño) median yield
+near_cc_aidi_yield_ihs,1156.45,"1,156","F1b IHS within 20 km of Crop-cut survey AIDI 2023/24 (El Niño) sites, median yield"
+near_cc_aidi_pfp_src,28.208,28.2,F1b Crop-cut survey AIDI 2023/24 (El Niño) median pfp
+near_cc_aidi_pfp_ihs,21.739,21.7,"F1b IHS within 20 km of Crop-cut survey AIDI 2023/24 (El Niño) sites, median pfp"
+near_cc_aidi_plots,2005,"2,005",F1b IHS plots within 20 km of this survey's sites
 near10_onfarm_pfp_src,57.174,57.2,F1b_dumbbells_2010on source
 near10_onfarm_pfp_ihs,21.739,21.7,F1b_2010on IHS near
 near10_onfarm_plots,2785,"2,785",F1b_2010on source plots
@@ -1312,3 +1322,176 @@ rv13_rv9_plot_share,5.174,5.2,"RV13 plot share (%), RV9 key (check)"
 rv13_rv9_plot_keys,3066,"3,066",RV13 RV9 key
 rv13_rv9_repeated,256,256,RV13 RV9-key plots in 2+ waves
 rv13_rv9_lrt_p,0.0653,0.07,"RV13 LRT P, RV9 key"
+mc_pick,M6,M6,"RC1 chosen model (prediction pick, Fig 8 counterfactual)"
+mc_tie_target,0N,0N,RC1 tie_break_target (config response)
+mc_pick_if_0N,M6,M6,RC1 pick if the tie-break target were 0N
+mc_pick_if_0N_reweighted,M3,M3,RC1 pick if the tie-break target were 0N_reweighted
+mc_pick_if_fertilised,M2,M2,RC1 pick if the tie-break target were fertilised
+mc_curve_model,M3,M3,RC1 curve model (RC2-RC4; config response: curve_model_candidates)
+mc_candidates,M2;M3;M4;M5;M6,"M2, M3, M4, M5, M6",RC1 candidates
+mc_blocks,10,10,config response: cv_blocks (k-means spatial blocks)
+mc_tol_pct,1,1,"config response: pick_tol, in % of the lowest RMSE"
+mc_n_tied,5,5,RC1 candidates tied within pick_tol
+mc_rmse_M1,1008.63,"1,009",RC1 spatial-block CV RMSE (kg/ha)
+mc_rmse_vs_best_M1,0.06,0.06,RC1 RMSE above the best candidate (%)
+mc_rmse_M2,1011.58,"1,012",RC1 spatial-block CV RMSE (kg/ha)
+mc_rmse_vs_best_M2,0.35,0.35,RC1 RMSE above the best candidate (%)
+mc_rmse_M3,1013.96,"1,014",RC1 spatial-block CV RMSE (kg/ha)
+mc_rmse_vs_best_M3,0.59,0.59,RC1 RMSE above the best candidate (%)
+mc_rmse_M4,1011.61,"1,012",RC1 spatial-block CV RMSE (kg/ha)
+mc_rmse_vs_best_M4,0.35,0.35,RC1 RMSE above the best candidate (%)
+mc_rmse_M5,1008.06,"1,008",RC1 spatial-block CV RMSE (kg/ha)
+mc_rmse_vs_best_M5,0,0.00,RC1 RMSE above the best candidate (%)
+mc_rmse_M6,1010.33,"1,010",RC1 spatial-block CV RMSE (kg/ha)
+mc_rmse_vs_best_M6,0.22,0.22,RC1 RMSE above the best candidate (%)
+mc_rmse_cand_min,1008.06,"1,008",RC1 lowest candidate RMSE
+mc_rmse_cand_max,1013.96,"1,014",RC1 highest candidate RMSE
+mc_rmse_spread_pct,0.59,0.59,RC1 largest RMSE gap to the best candidate (%)
+mc_bias_0n_M1,-68.13,−68,"RC6 pooled out-of-fold bias (kg/ha), 0N plots"
+mc_biaspct_0n_M1,-7.715,−7.7,"RC6 pooled out-of-fold bias (% of observed mean), 0N plots"
+mc_bias_0n_M2,-87.33,−87,"RC6 pooled out-of-fold bias (kg/ha), 0N plots"
+mc_biaspct_0n_M2,-9.888,−9.9,"RC6 pooled out-of-fold bias (% of observed mean), 0N plots"
+mc_bias_0n_M3,-68.33,−68,"RC6 pooled out-of-fold bias (kg/ha), 0N plots"
+mc_biaspct_0n_M3,-7.737,−7.7,"RC6 pooled out-of-fold bias (% of observed mean), 0N plots"
+mc_bias_0n_M4,-57.13,−57,"RC6 pooled out-of-fold bias (kg/ha), 0N plots"
+mc_biaspct_0n_M4,-6.468,−6.5,"RC6 pooled out-of-fold bias (% of observed mean), 0N plots"
+mc_bias_0n_M5,81.02,+81,"RC6 pooled out-of-fold bias (kg/ha), 0N plots"
+mc_biaspct_0n_M5,9.174,+9.2,"RC6 pooled out-of-fold bias (% of observed mean), 0N plots"
+mc_bias_0n_M6,19.78,+20,"RC6 pooled out-of-fold bias (kg/ha), 0N plots"
+mc_biaspct_0n_M6,2.239,+2.2,"RC6 pooled out-of-fold bias (% of observed mean), 0N plots"
+mc_n_0n,4996,"4,996","RC6 plots, 0N plots"
+mc_obs_0n,883.18,883,"RC6 observed mean yield (kg/ha), 0N plots"
+mc_bias_0n_other_absmin,57.13,57,"RC6 smallest |bias| of the other candidates, 0N plots"
+mc_bias_0n_other_absmax,87.33,87,"RC6 largest |bias| of the other candidates, 0N plots"
+mc_bias_0n_absmax_model,M2,M2,"RC6 candidate with the largest |bias|, 0N plots"
+mc_bias_0nw_M1,-4.55,−5,"RC6 pooled out-of-fold bias (kg/ha), 0N plots reweighted to fertilised"
+mc_biaspct_0nw_M1,-0.548,−0.5,"RC6 pooled out-of-fold bias (% of observed mean), 0N plots reweighted to fertilised"
+mc_bias_0nw_M2,-32.59,−33,"RC6 pooled out-of-fold bias (kg/ha), 0N plots reweighted to fertilised"
+mc_biaspct_0nw_M2,-3.924,−3.9,"RC6 pooled out-of-fold bias (% of observed mean), 0N plots reweighted to fertilised"
+mc_bias_0nw_M3,-24.46,−24,"RC6 pooled out-of-fold bias (kg/ha), 0N plots reweighted to fertilised"
+mc_biaspct_0nw_M3,-2.946,−2.9,"RC6 pooled out-of-fold bias (% of observed mean), 0N plots reweighted to fertilised"
+mc_bias_0nw_M4,-27.26,−27,"RC6 pooled out-of-fold bias (kg/ha), 0N plots reweighted to fertilised"
+mc_biaspct_0nw_M4,-3.282,−3.3,"RC6 pooled out-of-fold bias (% of observed mean), 0N plots reweighted to fertilised"
+mc_bias_0nw_M5,101.45,+101,"RC6 pooled out-of-fold bias (kg/ha), 0N plots reweighted to fertilised"
+mc_biaspct_0nw_M5,12.216,+12.2,"RC6 pooled out-of-fold bias (% of observed mean), 0N plots reweighted to fertilised"
+mc_bias_0nw_M6,111.38,+111,"RC6 pooled out-of-fold bias (kg/ha), 0N plots reweighted to fertilised"
+mc_biaspct_0nw_M6,13.411,+13.4,"RC6 pooled out-of-fold bias (% of observed mean), 0N plots reweighted to fertilised"
+mc_n_0nw,4996,"4,996","RC6 plots, 0N plots reweighted to fertilised"
+mc_obs_0nw,830.5,831,"RC6 observed mean yield (kg/ha), 0N plots reweighted to fertilised"
+mc_ess_0nw,3315.07,"3,315",RC6 effective sample size of the entropy-balancing weights
+mc_bias_0nw_other_absmin,24.46,24,"RC6 smallest |bias| of the other candidates, 0N plots reweighted to fertilised"
+mc_bias_0nw_other_absmax,101.45,101,"RC6 largest |bias| of the other candidates, 0N plots reweighted to fertilised"
+mc_bias_0nw_absmax_model,M6,M6,"RC6 candidate with the largest |bias|, 0N plots reweighted to fertilised"
+mc_bias_fert_M1,16.97,+17,"RC6 pooled out-of-fold bias (kg/ha), fertilised plots at observed N"
+mc_biaspct_fert_M1,1.171,+1.2,"RC6 pooled out-of-fold bias (% of observed mean), fertilised plots at observed N"
+mc_bias_fert_M2,-2.89,−3,"RC6 pooled out-of-fold bias (kg/ha), fertilised plots at observed N"
+mc_biaspct_fert_M2,-0.199,−0.2,"RC6 pooled out-of-fold bias (% of observed mean), fertilised plots at observed N"
+mc_bias_fert_M3,-8.05,−8,"RC6 pooled out-of-fold bias (kg/ha), fertilised plots at observed N"
+mc_biaspct_fert_M3,-0.555,−0.6,"RC6 pooled out-of-fold bias (% of observed mean), fertilised plots at observed N"
+mc_bias_fert_M4,-50.34,−50,"RC6 pooled out-of-fold bias (kg/ha), fertilised plots at observed N"
+mc_biaspct_fert_M4,-3.473,−3.5,"RC6 pooled out-of-fold bias (% of observed mean), fertilised plots at observed N"
+mc_bias_fert_M5,40.34,+40,"RC6 pooled out-of-fold bias (kg/ha), fertilised plots at observed N"
+mc_biaspct_fert_M5,2.784,+2.8,"RC6 pooled out-of-fold bias (% of observed mean), fertilised plots at observed N"
+mc_bias_fert_M6,56.84,+57,"RC6 pooled out-of-fold bias (kg/ha), fertilised plots at observed N"
+mc_biaspct_fert_M6,3.922,+3.9,"RC6 pooled out-of-fold bias (% of observed mean), fertilised plots at observed N"
+mc_n_fert,11646,"11,646","RC6 plots, fertilised plots at observed N"
+mc_obs_fert,1449.3,"1,449","RC6 observed mean yield (kg/ha), fertilised plots at observed N"
+mc_bias_fert_other_absmin,2.89,3,"RC6 smallest |bias| of the other candidates, fertilised plots at observed N"
+mc_bias_fert_other_absmax,50.34,50,"RC6 largest |bias| of the other candidates, fertilised plots at observed N"
+mc_bias_fert_absmax_model,M6,M6,"RC6 candidate with the largest |bias|, fertilised plots at observed N"
+mc_n_all,16642,"16,642",RC6 plots in the 03f sample (0N + fertilised)
+mc_bias_0n_pick_wave_min,-158.07,−158,"RC6 chosen model, 0N plots, min over wave"
+mc_bias_0n_pick_wave_max,96.94,+97,"RC6 chosen model, 0N plots, max over wave"
+mc_bias_0n_pick_region_min,-98.55,−99,"RC6 chosen model, 0N plots, min over region"
+mc_bias_0n_pick_region_max,116.87,+117,"RC6 chosen model, 0N plots, max over region"
+mc_gam_kN,5,5,config response: gam: k_N
+mc_gam_kR,5,5,config response: gam: k_R
+mc_gam_kxy,100,100,config response: gam: k_xy
+mc_mesh_cutoff_km,10,10,"config climate: model: mesh_cutoff_km (sdmTMB mesh, M2-M4)"
+mc_rf_trees,500,500,config weather_retest: rf_trees (M5)
+mc_rf_min_node,20,20,config weather_retest: rf_min_node (M5)
+ma_2010,7.327,7.3,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2010_lo,6.647,6.6,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2010_hi,7.959,8.0,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2013,7.437,7.4,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2013_lo,6.785,6.8,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2013_hi,8.033,8.0,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2016,7.294,7.3,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2016_lo,6.605,6.6,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2016_hi,7.936,7.9,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2019,7.41,7.4,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2019_lo,6.745,6.7,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2019_hi,8.019,8.0,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2024,7.369,7.4,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2024_lo,6.698,6.7,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_2024_hi,7.99,8.0,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_pooled,7.357,7.4,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_pooled_lo,6.685,6.7,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_pooled_hi,7.98,8.0,"MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws"
+ma_min,7.294,7.3,"MA1 main, min over waves"
+ma_max,7.437,7.4,"MA1 main, max over waves"
+ma_fert_plots,11646,"11,646",MA1 fertilised plots with a per-plot AE
+ma_nsim,500,500,MA1 parameter draws for the CI
+ma_sens_M2,8.885,8.9,"MA1 sensitivity, pooled AE-N of M2 (point estimate)"
+ma_sens_M3,8.958,9.0,"MA1 sensitivity, pooled AE-N of M3 (point estimate)"
+ma_sens_M4,8.803,8.8,"MA1 sensitivity, pooled AE-N of M4 (point estimate)"
+ma_sens_M5,7.284,7.3,"MA1 sensitivity, pooled AE-N of M5 (point estimate)"
+ma_sens_min,7.284,7.3,"MA1 sensitivity pooled, min over the other candidates"
+ma_sens_max,8.958,9.0,"MA1 sensitivity pooled, max"
+ma_all_min,7.284,7.3,"MA1 pooled AE-N, min over all candidate models (main + sensitivity)"
+ma_all_max,8.958,9.0,"MA1 pooled AE-N, max over all candidates"
+ma_pooled_if_0N_reweighted,8.958,9.0,MA1 pooled AE-N of the model picked under tie-break target 0N_reweighted
+ma_pooled_if_fertilised,8.885,8.9,MA1 pooled AE-N of the model picked under tie-break target fertilised
+cf_2010,9.622,9.6,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2010_lo,8.427,8.4,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2010_hi,10.817,10.8,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2013,9.55,9.6,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2013_lo,7.706,7.7,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2013_hi,11.394,11.4,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2016,9.607,9.6,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2016_lo,8.328,8.3,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2016_hi,10.885,10.9,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2019,11.776,11.8,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2019_lo,10.081,10.1,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2019_hi,13.472,13.5,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2024,11.359,11.4,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2024_lo,9.587,9.6,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_2024_hi,13.13,13.1,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_pooled,10.401,10.4,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_pooled_lo,9.672,9.7,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_pooled_hi,11.131,11.1,"CF1 causal-forest average partial effect of N (kg/kg), 95% CI"
+cf_min,9.55,9.6,CF1 min over waves
+cf_max,11.776,11.8,CF1 max over waves
+cf_fert_plots,12082,"12,082",CF1 fertilised plots (pooled)
+cf_trees,2000,"2,000",CF1 trees
+cf_clusters,2639,"2,639",CF1 EA clusters
+cf_plots,17078,"17,078",MA1c causal-forest plots (fertilised and unfertilised)
+cf_cal_mean,0.999,1.00,MA1c grf::test_calibration mean.forest.prediction
+cf_cal_mean_se,0.026,0.03,MA1c SE
+cf_cal_diff,1.061,1.06,MA1c grf::test_calibration differential.forest.prediction
+cf_cal_diff_se,0.08,0.08,MA1c SE
+cf_minus_ma_pooled,3.044,3.0,CF1 pooled minus MA1 main pooled (kg/kg)
+mc_pick_name,M6,geo-additive model,plain-words name of the RC1 pick (RC_TEXT_NAME in 06)
+mc_pick_label,M6,"geo-additive model (mgcv, Mkondiwa et al. draft)",RC1 label of the pick
+mc_bias_0n_pick,19.78,+20,"RC6 pooled out-of-fold bias of the pick (kg/ha), 0N plots"
+mc_biaspct_0n_pick,2.239,+2.2,"RC6 pooled out-of-fold bias of the pick (%), 0N plots"
+mc_bias_0nw_pick,111.38,+111,"RC6 pooled out-of-fold bias of the pick (kg/ha), 0N plots reweighted to fertilised"
+mc_biaspct_0nw_pick,13.411,+13.4,"RC6 pooled out-of-fold bias of the pick (%), 0N plots reweighted to fertilised"
+mc_bias_fert_pick,56.84,+57,"RC6 pooled out-of-fold bias of the pick (kg/ha), fertilised plots at observed N"
+mc_biaspct_fert_pick,3.922,+3.9,"RC6 pooled out-of-fold bias of the pick (%), fertilised plots at observed N"
+mc_bias_0n_pick_2010,-34.56,−35,"RC6 out-of-fold bias of the pick on 0N plots, 2010 (kg/ha)"
+mc_bias_0n_pick_2013,-158.07,−158,"RC6 out-of-fold bias of the pick on 0N plots, 2013 (kg/ha)"
+mc_bias_0n_pick_2016,79.86,+80,"RC6 out-of-fold bias of the pick on 0N plots, 2016 (kg/ha)"
+mc_bias_0n_pick_2019,-2.43,−2,"RC6 out-of-fold bias of the pick on 0N plots, 2019 (kg/ha)"
+mc_bias_0n_pick_2024,96.94,+97,"RC6 out-of-fold bias of the pick on 0N plots, 2024 (kg/ha)"
+mc_bias_0nw_sdm_min,-32.59,−33,"RC6 reweighted 0N bias, min over M2-M4"
+mc_bias_0nw_sdm_max,-24.46,−24,RC6 max over M2-M4
+mc_bias_fert_sdm_min,-50.34,−50,"RC6 fertilised-plot bias, min over M2-M4"
+mc_bias_fert_sdm_max,-2.89,−3,RC6 max over M2-M4
+ma_sdm_min,8.803,8.8,"MA1 pooled AE-N, min over M2-M4"
+ma_sdm_max,8.958,9.0,"MA1 pooled AE-N, max over M2-M4"
+pf_fixed_lo,10,10,"config burke_type: soc_fixed, lower (g/kg)"
+pf_fixed_hi,20,20,"config burke_type: soc_fixed, upper (g/kg)"
+f1b_eia_N_src,89.08,89,F1b source median N rate (kg N/ha)
+f1b_onfarm_N_src,69,69,F1b source median N rate (kg N/ha)
+f1b_onstation_N_src,69,69,F1b source median N rate (kg N/ha)
