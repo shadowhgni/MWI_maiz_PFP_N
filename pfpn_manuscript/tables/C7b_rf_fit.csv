@@ -7,10 +7,13 @@ plots,11140
 distinct locations,28
 trees,500
 min node size,20
-SHAP plots per fit,1500
+SHAP plots (main fit),1500
+trees per bootstrap refit,500
+SHAP plots per bootstrap refit,500
 blocks,10
-bootstrap refits requested,28
-bootstrap refits used,28
+bootstrap refits requested,200
+bootstrap refits used,200
 parallel workers,14
-main fit (min),3.2464354991912843
-whole script (min),27.721805417537688
+main fit (min),3.838686482111613
+bootstrap (min),63.36144618193308
+whole script (min),67.76879469950994
