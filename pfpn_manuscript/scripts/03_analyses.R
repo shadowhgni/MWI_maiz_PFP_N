@@ -22,7 +22,7 @@
 #       compared with trial AE (pfpn_analysis_2/tables/8_aue_estimates.csv)
 #   S   heaping of reported quantities; spatial GAM of log PFP-N (supplement)
 # Reads   pfpn_manuscript/interim/analysis_plots.rds (02_build_sample.R)
-#         pfpn_compiled/pfpn_unified.rds (non-survey sources)
+#         pfpn_compiled/pfpn_unified.rds (non-survey sources); interim/aidi_crop_cuts.rds (01h, H4 crop cuts)
 #         pfpn_manuscript/params/stoten2022_points.csv, config.yml
 #         pfpn_analysis_2/tables/8_aue_estimates.csv (trial AE, 04.pfpn_analysis_2.R)
 # Writes  pfpn_manuscript/tables/*.csv (aggregates only), interim/models.rds
@@ -197,19 +197,30 @@ tab(lad_n, "ladder_plots_per_rung")
 say("ladder done: ", paste(unique(ladder$verdict), collapse = ", "))
 
 # ---- H4: sources and the STOTEN series --------------------------------------------
-u <- readRDS(p(cfg$paths$unified)) |>
+# crop-cut surveys (round 2 task 2, owner R5): EiA 2022/23 + AIDI 2023/24 (01h, interim/aidi_crop_cuts.rds) as one group;
+# the same filters as every other source (pfp_n > 0); column survey: "pooled" row, then one row per survey
+f_aidi <- p(cfg$paths$interim, "aidi_crop_cuts.rds")
+if (!file.exists(f_aidi)) { log_err("H4", "AIDI", paste("not found:", f_aidi)); stop("run 01h_aidi_crop_cuts.R first: ", f_aidi, call. = FALSE) }
+u <- readRDS(p(cfg$paths$unified)) |> bind_crop_cuts(readRDS(f_aidi)) |>
   dplyr::filter(crop == cfg$focus_crop, !program %in% c("LSMS_MWI", "LSMS_MWI_IHPS"), !is.na(pfp_n), pfp_n > 0)
 src <- dplyr::bind_rows(
   d |> dplyr::filter(L4, !panel) |> dplyr::transmute(group = "National surveys (IHS, farmer-reported)", pfp),
   u |> dplyr::filter(source == "RHoMIS") |> dplyr::transmute(group = "RHoMIS (farmer-reported)", pfp = pfp_n),
   u |> dplyr::filter(source == "carob_survey") |> dplyr::transmute(group = "Other surveys (carob)", pfp = pfp_n),
-  u |> dplyr::filter(source == "EiA_2022_survey") |> dplyr::transmute(group = "Crop cuts (EiA 2022)", pfp = pfp_n),
+  u |> dplyr::filter(source %in% CROP_CUT_SOURCES) |> dplyr::transmute(group = CROP_CUT_LABEL, survey, pfp = pfp_n),
   u |> dplyr::filter(source == "carob_agronomy", on_farm %in% TRUE) |> dplyr::transmute(group = "On-farm trials (carob)", pfp = pfp_n),
   u |> dplyr::filter(source == "carob_agronomy", on_farm %in% FALSE) |> dplyr::transmute(group = "On-station trials (carob)", pfp = pfp_n))
 boot_med <- function(x, B = 1000) stats::quantile(replicate(B, stats::median(sample(x, replace = TRUE))), c(.025, .975))
-src_tab <- src |> dplyr::filter(is.finite(pfp)) |>
+# the random-number stream after H4 must not depend on the number of crop-cut rows: state saved here, restored below
+rng_state <- .Random.seed
+h4_summ <- function(x, by) x |> dplyr::filter(is.finite(pfp)) |>
   dplyr::summarise(n = dplyr::n(), median = stats::median(pfp), q25 = stats::quantile(pfp, .25), q75 = stats::quantile(pfp, .75),
-                   ci_low = boot_med(pfp)[1], ci_high = boot_med(pfp)[2], .by = group)
+                   ci_low = boot_med(pfp)[1], ci_high = boot_med(pfp)[2], .by = dplyr::all_of(by))
+src_tab <- dplyr::bind_rows(
+  h4_summ(src, "group") |> dplyr::mutate(survey = ifelse(group == CROP_CUT_LABEL, "pooled", NA_character_), .after = group),
+  h4_summ(src |> dplyr::filter(group == CROP_CUT_LABEL), c("group", "survey"))) |>
+  dplyr::mutate(o = match(group, unique(src$group))) |> dplyr::arrange(o, !is.na(survey) & survey != "pooled") |> dplyr::select(-o)
+assign(".Random.seed", rng_state, envir = globalenv())
 tab(src_tab, "H4_pfp_by_source")
 
 st <- readr::read_csv(p(cfg$paths$stoten_points), show_col_types = FALSE) |>

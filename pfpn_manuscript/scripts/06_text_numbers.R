@@ -362,7 +362,7 @@ for (s in names(dk)) for (rg in c("North", "Central", "South")) { x <- one(m1 |>
   add(paste0("m1_", dk[[s]], "_", rg), x$near, "M1_matched_counts: IHS plots within 20 km, 2010-2019, same region", fm(x$near, 0)) }
 pw <- tb("RV7_pfp_windows.csv") |> dplyr::filter(kind == "grid (line)")
 for (nc in c(60, 100)) { addn(paste0("win_ihs_", nc), one(pw |> dplyr::filter(N_centre == nc, grepl("^National", group)), "ihs")$median, 1, note = "RV7 median PFP-N +/-15%")
-  addn(paste0("win_eia_", nc), one(pw |> dplyr::filter(N_centre == nc, grepl("^Crop cuts", group)), "eia")$median, 1, note = "RV7") }
+  addn(paste0("win_eia_", nc), one(pw |> dplyr::filter(N_centre == nc, group == "Crop-cut surveys", survey == "pooled"), "eia")$median, 1, note = "RV7") }
 f3d <- tb("F3_trial_bins_dropped.csv")
 add("f3_onstation_bins_drawn", sum(f3d$drawn[f3d$series == "On-station trials"]), "F3: on-station year bins with >= 10 trials (none)")
 add("f3_undated_onfarm", one(f3d |> dplyr::filter(region == "Malawi", series == "On-farm trials", bin == "undated"), "undated")$trials, "F3 undated on-farm trials (Malawi)")

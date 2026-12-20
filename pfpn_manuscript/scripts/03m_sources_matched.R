@@ -160,6 +160,9 @@ stopifnot(all(aidi$source == "AIDI_2024_survey"), all(aidi$survey == SV_AIDI))
 n_u <- nrow(u); u <- dplyr::bind_rows(u, aidi); stopifnot(nrow(u) == n_u + nrow(aidi))
 yr <- function(d) suppressWarnings(as.integer(substr(as.character(d), 1, 4)))
 oth <- u |> dplyr::filter(is.finite(N_fertilizer), N_fertilizer >= nwin[1], N_fertilizer <= nwin[2])
+# rows outside the main-sample N window (N missing, 0, < 10 or > 300 kg N/ha): one logged row per source (fix round 1, m3)
+out_w <- u |> dplyr::filter(!(is.finite(N_fertilizer) & N_fertilizer >= nwin[1] & N_fertilizer <= nwin[2])) |> dplyr::count(source)
+for (i in seq_len(nrow(out_w))) log_err("n_window", out_w$source[i], paste(out_w$n[i], "plots with N rate missing or outside", nwin[1], "-", nwin[2], "kg N/ha left out (main-sample N window)"))
 bad_y <- oth |> dplyr::filter(!(is.finite(yield) & yield > 0))
 for (s_ in unique(bad_y$source)) log_err("yield_not_positive", s_, paste(sum(bad_y$source == s_), "plots in the N window with yield 0 or missing left out (PFP-N geometric mean needs > 0)"))
 oth <- oth |> dplyr::filter(is.finite(yield), yield > 0) |>
@@ -186,6 +189,9 @@ cr$season <- ifelse(!is.na(pmo) & pmo >= cfg$covariates$season_start_month, pyr 
 cr$tid <- trial_tid(cr$dataset_id, cr$trial_id, cr$location, cr$latitude, cr$longitude, cr$season, setting = cr$on_farm)   # data set x place x season x setting (as 03e)
 ctrl_tid <- unique(cr$tid[cr$N_fertilizer == 0])                    # trials with a zero-N control (as 03e ctrl)
 trw <- cr |> dplyr::filter(N_fertilizer >= nwin[1], N_fertilizer <= nwin[2])
+out_t <- cr |> dplyr::filter(!(N_fertilizer >= nwin[1] & N_fertilizer <= nwin[2])) |>
+  dplyr::count(setting = ifelse(on_farm %in% TRUE, S_OF, ifelse(on_farm %in% FALSE, S_OS, "trials without setting")))
+for (i in seq_len(nrow(out_t))) log_err("n_window", out_t$setting[i], paste(out_t$n[i], "trial plots with N rate outside", nwin[1], "-", nwin[2], "kg N/ha left out (main-sample N window; zero-N controls included)"))
 unk <- trw |> dplyr::filter(!(on_farm %in% c(TRUE, FALSE)))
 if (nrow(unk) > 0) log_err("trial_setting", "carob", paste(nrow(unk), "trial plots in the N window (", dplyr::n_distinct(unk$tid), "trials) have no on-farm / on-station setting: not in Table 1 or the figures"))
 trw <- trw |> dplyr::filter(on_farm %in% c(TRUE, FALSE)) |>

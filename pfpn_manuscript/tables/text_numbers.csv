@@ -867,9 +867,9 @@ m1_onstation_North,0,0,"M1_matched_counts: IHS plots within 20 km, 2010-2019, sa
 m1_onstation_Central,605,605,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
 m1_onstation_South,207,207,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
 win_ihs_60,17.391,17.4,RV7 median PFP-N +/-15%
-win_eia_60,52.139,52.1,RV7
+win_eia_60,43.11,43.1,RV7
 win_ihs_100,15.217,15.2,RV7 median PFP-N +/-15%
-win_eia_100,29.112,29.1,RV7
+win_eia_100,27.991,28.0,RV7
 f3_onstation_bins_drawn,0,0,F3: on-station year bins with >= 10 trials (none)
 f3_undated_onfarm,120,120,F3 undated on-farm trials (Malawi)
 f3_onfarm_2023_trials,14,14,F3 2023 on-farm trials (Malawi)

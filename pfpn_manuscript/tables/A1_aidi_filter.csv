@@ -3,7 +3,7 @@ file,rows in the AIDI file (Malawi and Zambia),read,2134,0,2134,NA
 country,country = malawi (other countries left out),left out,2134,1085,1049,NA
 yield_missing,grain yield missing,left out,1049,14,1035,NA
 n_missing,mineral N rate missing,left out,1035,9,1026,NA
-yield_cap,grain yield > 12000 kg/ha (aidi: yield_cap),left out,1026,3,1023,NA
+yield_cap,grain yield > 12000 kg/ha at 12 % moisture (aidi: yield_cap; 0 of them have dry grain <= 12000),left out,1026,3,1023,NA
 n_cap,N rate > 1000 kg N/ha (aidi: n_cap),left out,1023,0,1023,NA
 n_zero,N rate = 0 (outside the main-sample N window),"counted (kept here; 03m applies this rule to every source, EiA included)",1023,NA,NA,143
 n_window,"N rate outside 10-300 kg N/ha (filters: n_window_kg_ha), zeros included","counted (kept here; 03m applies this rule to every source, EiA included)",1023,NA,NA,191

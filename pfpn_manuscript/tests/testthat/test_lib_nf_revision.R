@@ -227,3 +227,14 @@ test_that("load_cfg stops on a missing variant file or an overlay key not in the
   writeLines(c("paths:", "  tables: pfpn_manuscript/tables"), file.path(td, "same.yml"))
   expect_error(load_cfg("same", variant_dir = td), "same as the base")
 })
+
+test_that("bind_crop_cuts appends AIDI rows and labels the two surveys (round 2 task 2)", {
+  u <- data.frame(source = c("EiA_2022_survey", "RHoMIS", "EiA_2022_survey"), yield = c(1, 2, 3))
+  aidi <- data.frame(source = rep("AIDI_2024_survey", 2), yield = c(4, 5), yield_estimated = c(TRUE, FALSE))
+  out <- bind_crop_cuts(u, aidi)
+  expect_equal(nrow(out), 5)
+  expect_equal(out$survey, c("EiA 2022/23", NA, "EiA 2022/23", "AIDI 2023/24", "AIDI 2023/24"))
+  expect_true(all(out$source[!is.na(out$survey)] %in% CROP_CUT_SOURCES))
+  expect_error(bind_crop_cuts(out, aidi))                      # AIDI already bound: refused
+  expect_error(bind_crop_cuts(u, aidi[0, ]))                   # empty AIDI file: refused
+})

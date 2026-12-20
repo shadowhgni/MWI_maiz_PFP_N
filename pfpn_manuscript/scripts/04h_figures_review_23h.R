@@ -8,7 +8,7 @@
 #          log PFP-N. Lines = median of plots within +/-15% of each N rate, bands = IQR;
 #          trials = medians with IQR bars.
 #   R23_2  PFP-N of every plot against its N rate (low-alpha cloud) for the national
-#          surveys (blue) and EiA crop cuts (green), with the two curves fitted in 03i
+#          surveys (blue) and crop-cut surveys, EiA + AIDI (green), with the two curves fitted in 03i
 #          (RV10): hyperbola PFP = a/N + b (solid) and power PFP = a N^c (dashed).
 #   R23_3  Predicted yield response to N in the three areas for three response shapes
 #          (quadratic as in the manuscript, linear-plateau, exponential), today's rainfall,
@@ -86,12 +86,12 @@ save_fig(g1, "R23_1_fig7b_axes", r7, h_mm = 75)
 # ---- R23_2 plot-level cloud with fitted curves ------------------------------------------------------
 pts <- readRDS(p(cfg$paths$interim, "rv10_points.rds"))
 lines <- tb("RV10_pfp_curve_lines.csv"); fits <- tb("RV10_pfp_curve_fits.csv")
-g_col <- c(`National surveys (IHS)` = col[["blue"]], `Crop cuts (EiA 2022)` = col[["aqua"]])
+g_col <- c(`National surveys (IHS)` = col[["blue"]], `Crop-cut surveys` = col[["aqua"]])
 ycap <- stats::quantile(pts$pfp, 0.99)
 cloud <- function(ylog, tag) {
   ggplot2::ggplot(pts, ggplot2::aes(N_rate, pfp, colour = group)) +
     ggplot2::geom_point(data = pts[pts$group == "National surveys (IHS)", ], size = 0.35, alpha = 0.08, stroke = 0) +
-    ggplot2::geom_point(data = pts[pts$group != "National surveys (IHS)", ], size = 0.9, alpha = 0.6, stroke = 0) +   # 145 crop cuts: more opaque
+    ggplot2::geom_point(data = pts[pts$group != "National surveys (IHS)", ], size = 0.9, alpha = 0.6, stroke = 0) +   # crop cuts (EiA + AIDI): more opaque
     ggplot2::geom_line(data = lines, ggplot2::aes(linetype = curve), linewidth = 0.7) +
     ggplot2::scale_colour_manual(values = g_col, name = NULL, guide = ggplot2::guide_legend(override.aes = list(alpha = 1, size = 1.5))) +
     ggplot2::scale_linetype_manual(values = c(hyperbola = "solid", power = "22"),

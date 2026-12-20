@@ -13,13 +13,14 @@
 #        harvest year, as EiA 2022/23 has year 2023), N_fertilizer = mineral_n_rate_kg_ha, yield = all_gr_yield_kg_ha
 #        (dry grain, kg/ha; measured or estimated with a fixed grain-to-cob ratio), yield_estimated =
 #        is_gr_yield_corrected == "corrected_value" (FALSE = measured, "original_value"), adm2 = district_gadm.
-#   3. Leaves out, in this order, with counts per rule: yield missing, N rate missing, yield > aidi$yield_cap
-#      (12,000 kg/ha, grain as delivered), N rate > aidi$n_cap (1,000 kg N/ha).
+#   3. Converts the dry grain to aidi$yield_moisture % moisture (12 %), as pfpn_scripts/02.pfpn_compile.R does for EiA
+#      (eia_yield_moisture = 12): yield = dry grain / (1 - 0.12). Set yield_moisture: null to keep dry grain.
+#   4. Leaves out, in this order, with counts per rule: yield missing, N rate missing, yield > aidi$yield_cap
+#      (12,000 kg/ha, on the yield analysed, i.e. AFTER the moisture conversion: dry grain > 10,560 kg/ha at 12 %;
+#      fix round 1, 2026-12-20), N rate > aidi$n_cap (1,000 kg N/ha).
 #      Not dropped here, the same rules as for EiA are applied in 03m for every source: N rate outside the main-sample
 #      window (filters: n_window_kg_ha, 10-300 kg N/ha; this removes the N = 0 fields) and yield 0 (PFP-N geometric
 #      mean needs yield > 0; EiA 2022/23 has no zero yield). Their counts are written here as information rows.
-#   4. Converts the dry grain to aidi$yield_moisture % moisture (12 %), as pfpn_scripts/02.pfpn_compile.R does for EiA
-#      (eia_yield_moisture = 12): yield = dry grain / (1 - 0.12). Set yield_moisture: null to keep dry grain.
 # Reads   params/config.yml (aidi:, filters:), the AIDI rds named in aidi: maize_rds (read only)
 # Writes  pfpn_manuscript/interim/aidi_crop_cuts.rds (field level, with coordinates; interim only, never committed)
 #         pfpn_manuscript/tables/A1_aidi_filter.csv (counts only: rows in, out, left per rule)
@@ -96,8 +97,11 @@ y <- tibble::tibble(
   date = as.character(x$date_harvesting),
   N_fertilizer = suppressWarnings(as.numeric(x$mineral_n_rate_kg_ha)),
   yield_dm = suppressWarnings(as.numeric(x$all_gr_yield_kg_ha)),       # dry grain as delivered, kg/ha
+  yield_moisture = if (is.null(moist)) 0 else moist,
   yield_estimated = ifelse(is.na(corr), NA, corr == "corrected_value"),
   yield_source = "crop_cut", crop_cut = TRUE)
+# moisture basis of the yield analysed (as EiA); the yield cap below is applied to this value
+y$yield <- if (is.null(moist)) y$yield_dm else y$yield_dm / (1 - moist / 100)
 yrs <- unique(substr(y$date, 1, 4))
 if (!identical(sort(yrs[!is.na(yrs)]), "2024")) log_err("harvest_year", "AIDI", paste("harvest years other than 2024:", paste(yrs, collapse = ", ")))
 
@@ -115,7 +119,9 @@ rule <- function(dat, drop, step, label) {
 }
 y <- rule(y, is.na(y$yield_dm), "yield_missing", "grain yield missing")
 y <- rule(y, is.na(y$N_fertilizer), "n_missing", "mineral N rate missing")
-y <- rule(y, y$yield_dm > ai$yield_cap, "yield_cap", paste0("grain yield > ", ai$yield_cap, " kg/ha (aidi: yield_cap)"))
+n_cap_dm_only <- sum(y$yield_dm <= ai$yield_cap & y$yield > ai$yield_cap, na.rm = TRUE)   # out only because the cap is on the converted yield
+y <- rule(y, y$yield > ai$yield_cap, "yield_cap", paste0("grain yield > ", ai$yield_cap, " kg/ha at ", if (is.null(moist)) "dry matter" else paste0(moist, " % moisture"),
+                                                         " (aidi: yield_cap; ", n_cap_dm_only, " of them have dry grain <= ", ai$yield_cap, ")"))
 y <- rule(y, y$N_fertilizer > ai$n_cap, "n_cap", paste0("N rate > ", ai$n_cap, " kg N/ha (aidi: n_cap)"))
 n_kept <- nrow(y)
 info <- function(step, label, n, action = "counted (kept here; 03m applies this rule to every source, EiA included)")
@@ -134,11 +140,9 @@ cnt <- c(cnt, list(
 a1 <- dplyr::bind_rows(cnt) |> dplyr::select(step, rule, action, rows_in, rows_out, rows_left, rows_counted)
 readr::write_csv(a1, p(cfg$paths$tables, "A1_aidi_filter.csv"))
 
-# ---- 4. moisture basis, PFP-N, write ---------------------------------------------------------------------------------------
-y$yield_moisture <- if (is.null(moist)) 0 else moist
-y$yield <- if (is.null(moist)) y$yield_dm else y$yield_dm / (1 - moist / 100)
+# ---- 4. PFP-N, write ---------------------------------------------------------------------------------------------------------
 y$pfp_n <- ifelse(y$N_fertilizer > 0, y$yield / y$N_fertilizer, NA_real_)
-stopifnot(nrow(y) == n_kept, !anyNA(y$yield), !anyNA(y$N_fertilizer), all(y$yield_dm <= ai$yield_cap), all(y$N_fertilizer <= ai$n_cap))
+stopifnot(nrow(y) == n_kept, !anyNA(y$yield), !anyNA(y$N_fertilizer), all(y$yield <= ai$yield_cap), all(y$N_fertilizer <= ai$n_cap))
 dir.create(p(cfg$paths$interim), showWarnings = FALSE, recursive = TRUE)
 saveRDS(y, p(cfg$paths$interim, "aidi_crop_cuts.rds"))
 say("Malawi ", n_mwi, " fields -> ", n_kept, " kept after the caps (", paste(a1$step[a1$action == "left out"], a1$rows_out[a1$action == "left out"], sep = " ", collapse = "; "),

@@ -23,7 +23,7 @@
 #   R7 Maize cropland mask from MapSPAM harvested area (mean of 2010, 2017,
 #      2020; owner asked for 2014-2017-2020, no 2014 release on disk): cells with
 #      >= maize_mask_min_share of their area in maize (comment 122), for Fig 8a.
-# Reads   pfpn_manuscript/interim/analysis_plots.rds (02); pfpn_compiled/pfpn_unified.rds;
+# Reads   pfpn_manuscript/interim/analysis_plots.rds (02); pfpn_compiled/pfpn_unified.rds; interim/aidi_crop_cuts.rds (01h, R4 crop cuts);
 #         pfpn_compiled/raw/carob_agronomy/carob_agronomy_latest-cc.csv;
 #         SoilGrids 30 s rasters (config revision: soil_*); MapSPAM rasters (config revision: spam)
 # Writes  pfpn_manuscript/tables/R1_medians_bootstrap.csv ... R6_ae_spatial_soil.csv,
@@ -122,23 +122,30 @@ saveRDS(base0 |> dplyr::select(wave, group, yield, N_rate), p(cfg$paths$interim,
 say("R3 done")
 
 # ---- R4 PFP-N against N rate --------------------------------------------------------------------------
-u <- readRDS(p(cfg$paths$unified)) |> dplyr::filter(crop == cfg$focus_crop)
+# crop-cut surveys (round 2 task 2, owner R5): EiA 2022/23 + AIDI 2023/24 (01h) as one group, same filters (N > 0, PFP-N finite);
+# column survey: "pooled" rows, then one row per survey and bin
+f_aidi <- p(cfg$paths$interim, "aidi_crop_cuts.rds")
+if (!file.exists(f_aidi)) { log_err("R4", "AIDI", paste("not found:", f_aidi)); stop("run 01h_aidi_crop_cuts.R first: ", f_aidi, call. = FALSE) }
+u <- readRDS(p(cfg$paths$unified)) |> bind_crop_cuts(readRDS(f_aidi)) |> dplyr::filter(crop == cfg$focus_crop)
 brk <- unlist(rv$n_rate_bins)
 surv <- dplyr::bind_rows(
   m4 |> dplyr::filter(!panel) |> dplyr::transmute(group = "National surveys (IHS)", N_rate, pfp),
   u |> dplyr::filter(source == "RHoMIS", N_fertilizer > 0) |> dplyr::transmute(group = "RHoMIS", N_rate = N_fertilizer, pfp = pfp_n),
   u |> dplyr::filter(source == "carob_survey", N_fertilizer > 0) |> dplyr::transmute(group = "Other surveys (CAROB)", N_rate = N_fertilizer, pfp = pfp_n),
-  u |> dplyr::filter(source == "EiA_2022_survey", N_fertilizer > 0) |> dplyr::transmute(group = "Crop cuts (EiA 2022)", N_rate = N_fertilizer, pfp = pfp_n)) |>
+  u |> dplyr::filter(source %in% CROP_CUT_SOURCES, N_fertilizer > 0) |> dplyr::transmute(group = CROP_CUT_LABEL, survey, N_rate = N_fertilizer, pfp = pfp_n)) |>
   dplyr::filter(is.finite(pfp), N_rate > 0) |>
   dplyr::mutate(bin = cut(N_rate, brk, include.lowest = TRUE, right = FALSE))
-r4s <- surv |> dplyr::filter(!is.na(bin)) |>
-  dplyr::summarise(n = dplyr::n(), N_mid = stats::median(N_rate), median = stats::median(pfp), q25 = stats::quantile(pfp, .25), q75 = stats::quantile(pfp, .75), .by = c(group, bin)) |>
+r4_summ <- function(x, by) x |> dplyr::filter(!is.na(bin)) |>
+  dplyr::summarise(n = dplyr::n(), N_mid = stats::median(N_rate), median = stats::median(pfp), q25 = stats::quantile(pfp, .25), q75 = stats::quantile(pfp, .75), .by = dplyr::all_of(by))
+r4s <- dplyr::bind_rows(
+  r4_summ(surv, c("group", "bin")) |> dplyr::mutate(survey = ifelse(group == CROP_CUT_LABEL, "pooled", NA_character_)),
+  r4_summ(surv |> dplyr::filter(group == CROP_CUT_LABEL), c("group", "survey", "bin"))) |>
   dplyr::mutate(kind = "survey, binned N rate")
 r4t <- u |> dplyr::filter(source == "carob_agronomy", N_fertilizer > 0, is.finite(pfp_n)) |>
   dplyr::mutate(group = ifelse(on_farm %in% TRUE, "On-farm trials", "On-station trials"), N_rate = round(N_fertilizer)) |>
   dplyr::summarise(n = dplyr::n(), median = stats::median(pfp_n), q25 = stats::quantile(pfp_n, .25), q75 = stats::quantile(pfp_n, .75), .by = c(group, N_rate)) |>
-  dplyr::filter(n >= rv$min_trial_obs_per_rate) |> dplyr::mutate(N_mid = N_rate, bin = NA, kind = "trial, tested rate")
-tab(dplyr::bind_rows(r4s |> dplyr::mutate(bin = as.character(bin)), r4t |> dplyr::mutate(bin = as.character(bin))) |> dplyr::select(kind, group, bin, N_mid, n, median, q25, q75), "R4_pfp_by_n_rate")
+  dplyr::filter(n >= rv$min_trial_obs_per_rate) |> dplyr::mutate(N_mid = N_rate, bin = NA, survey = NA_character_, kind = "trial, tested rate")
+tab(dplyr::bind_rows(r4s |> dplyr::mutate(bin = as.character(bin)), r4t |> dplyr::mutate(bin = as.character(bin))) |> dplyr::select(kind, group, survey, bin, N_mid, n, median, q25, q75), "R4_pfp_by_n_rate")
 say("R4 done")
 
 # ---- R5 trial AE by season (raw CAROB) ------------------------------------------------------------------

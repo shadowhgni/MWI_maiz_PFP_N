@@ -9,7 +9,7 @@
 #        observed in more than one wave: a plot level separate from residual error needs
 #        repeated observations of the same plot.
 #   RV10 (comment C73) PFP-N against N rate, plot by plot, for the national surveys (IHS
-#        cross-sections, main sample) and the EiA 2022 crop cuts, with two curves fitted to
+#        cross-sections, main sample) and the crop-cut surveys (EiA 2022/23 + AIDI 2023/24, pooled), with two curves fitted to
 #        each source on the log scale (multiplicative error):
 #          hyperbola  PFP = a / N + b   (equivalent to yield = a + b N: a = yield without N,
 #                                        b = grain per extra kg N)          stats::nls on log(PFP)
@@ -25,7 +25,7 @@
 #        for the three areas of 03f. The manuscript model is NOT changed (the model formula is
 #        the owner's decision).
 # Reads   interim/analysis_plots.rds, survey_covariates.rds, rain_jfm_now_plots.rds, rain2050_cells.rds
-#         pfpn_compiled/pfpn_unified.rds (EiA crop cuts); params/config.yml
+#         pfpn_compiled/pfpn_unified.rds (EiA crop cuts); interim/aidi_crop_cuts.rds (01h, AIDI crop cuts); params/config.yml
 # Writes  tables/RV9_variance_nested.csv, RV9_plots_repeated.csv, RV10_pfp_curve_fits.csv,
 #         RV10_pfp_curve_lines.csv, RV11_shape_profile.csv, RV11_shape_choice.csv, RV11_shape_curves.csv,
 #         RV11_shape_mechanisms.csv; interim/rv10_points.rds (plot-level N rate and PFP-N, not in git)
@@ -87,15 +87,20 @@ tab(rep_pl, "RV9_plots_repeated"); print(as.data.frame(rep_pl))
 say("RV9 done; elapsed ", el(), " min")
 
 # ---- RV10 PFP-N against N rate: plot-level points and fitted curves (C73) --------------------------------
-u <- readRDS(p(cfg$paths$unified)) |> dplyr::filter(crop == cfg$focus_crop)
+# crop-cut surveys (round 2 task 2, owner R5): EiA 2022/23 + AIDI 2023/24 (01h) pooled as one group, same filters;
+# the curves are fitted to the pooled group; rv10_points.rds keeps the survey column
+f_aidi <- p(cfg$paths$interim, "aidi_crop_cuts.rds")
+if (!file.exists(f_aidi)) { log_err("RV10", "AIDI", paste("not found:", f_aidi)); stop("run 01h_aidi_crop_cuts.R first: ", f_aidi, call. = FALSE) }
+u <- readRDS(p(cfg$paths$unified)) |> bind_crop_cuts(readRDS(f_aidi)) |> dplyr::filter(crop == cfg$focus_crop)
 n_win <- cfg$filters$n_window_kg_ha   # 10-300 kg N/ha, as the main sample
 pts <- dplyr::bind_rows(
   cs |> dplyr::transmute(group = "National surveys (IHS)", N_rate, pfp),
-  u |> dplyr::filter(source == "EiA_2022_survey", N_fertilizer > 0) |> dplyr::transmute(group = "Crop cuts (EiA 2022)", N_rate = N_fertilizer, pfp = pfp_n)) |>
+  u |> dplyr::filter(source %in% CROP_CUT_SOURCES, N_fertilizer > 0) |> dplyr::transmute(group = CROP_CUT_LABEL, survey, N_rate = N_fertilizer, pfp = pfp_n)) |>
   dplyr::filter(is.finite(pfp), is.finite(N_rate), pfp > 0,
                 # same N window for both sources (the survey sample is already restricted to it);
                 # crop cuts with a few kg N have PFP-N in the thousands and would dominate the fit
                 N_rate >= n_win[1], N_rate <= n_win[2])
+say("RV10 points: ", paste(names(table(pts$survey)), as.integer(table(pts$survey)), sep = " ", collapse = "; "), " crop-cut plots in the N window")
 saveRDS(pts, p(cfg$paths$interim, "rv10_points.rds"))   # plot-level values: interim only (survey terms of use)
 fit_src <- function(g) {
   x <- pts[pts$group == g, ]

@@ -28,14 +28,14 @@
 #       their grain after shelling, both fresh at harvest).
 #   RV6 (comment 118) approximate AE in El Nino rounds (2016, 2024) against
 #       the other rounds, and an inverse-variance trend across rounds.
-#   RV7 (comments 100, 124) PFP-N of the national surveys and of the EiA crop
-#       cuts within +/-15% of N rates: on a 5 kg grid (lines) and at the rates
+#   RV7 (comments 100, 124) PFP-N of the national surveys and of the crop-cut surveys (EiA + AIDI;
+#       survey column) within +/-15% of N rates: on a 5 kg grid (lines) and at the rates
 #       tested in trials (points aligned with the trials) for Fig. 7b.
 #   RV8 (owner, 16h)  year at which the straight line through the published
 #       series reaches zero response, with and without the earliest studies.
 # Reads:  interim/analysis_plots.rds, interim/survey_covariates.rds,
 #         interim/climate_covariates.rds, interim/controlled_models.rds,
-#         interim/svc_grid.rds, pfpn_compiled/pfpn_unified.rds,
+#         interim/svc_grid.rds, pfpn_compiled/pfpn_unified.rds, interim/aidi_crop_cuts.rds (01h),
 #         pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds,
 #         tables/H5_agronomic_efficiency.csv, tables/R4_pfp_by_n_rate.csv,
 #         the EiA workbook (config review: eia_survey_xlsx, outside the project)
@@ -292,19 +292,27 @@ rv6 <- h5 |> dplyr::group_by(model) |> dplyr::group_modify(function(x, k) {
 tab(rv6, "RV6_ae_drought"); print(as.data.frame(rv6))
 
 # ---- RV7 PFP-N at comparable N rates (comments 100, 124) ------------------------------------------------------
-u <- readRDS(p(cfg$paths$unified)) |> dplyr::filter(crop == cfg$focus_crop)
+# crop-cut surveys (round 2 task 2, owner R5): EiA 2022/23 + AIDI 2023/24 (01h) as one group, same filters; column survey:
+# "pooled" rows (used by the text and figures), then the same windows for each survey
+f_aidi <- p(cfg$paths$interim, "aidi_crop_cuts.rds")
+if (!file.exists(f_aidi)) { log_err("RV7", "AIDI", paste("not found:", f_aidi)); stop("run 01h_aidi_crop_cuts.R first: ", f_aidi, call. = FALSE) }
+u <- readRDS(p(cfg$paths$unified)) |> bind_crop_cuts(readRDS(f_aidi)) |> dplyr::filter(crop == cfg$focus_crop)
 pts <- dplyr::bind_rows(
   a |> dplyr::filter(L4, !panel) |> dplyr::transmute(group = "National surveys (IHS)", N_rate, pfp),
-  u |> dplyr::filter(source == "EiA_2022_survey", N_fertilizer > 0) |> dplyr::transmute(group = "Crop cuts (EiA 2022)", N_rate = N_fertilizer, pfp = pfp_n)) |>
+  u |> dplyr::filter(source %in% CROP_CUT_SOURCES, N_fertilizer > 0) |> dplyr::transmute(group = CROP_CUT_LABEL, survey, N_rate = N_fertilizer, pfp = pfp_n)) |>
   dplyr::filter(is.finite(pfp), is.finite(N_rate), N_rate > 0)
 trial_rates <- readr::read_csv(p(cfg$paths$tables, "R4_pfp_by_n_rate.csv"), show_col_types = FALSE) |>
   dplyr::filter(kind == "trial, tested rate") |> dplyr::pull(N_mid) |> unique() |> sort()
-win <- function(centres, kind) purrr::map(centres, function(c0) pts |> dplyr::filter(abs(N_rate / c0 - 1) <= rv$n_window_rel) |>
-  dplyr::summarise(n = dplyr::n(), median = stats::median(pfp), q25 = stats::quantile(pfp, .25), q75 = stats::quantile(pfp, .75), .by = group) |>
+win <- function(centres, kind, x = pts, by = "group") purrr::map(centres, function(c0) x |> dplyr::filter(abs(N_rate / c0 - 1) <= rv$n_window_rel) |>
+  dplyr::summarise(n = dplyr::n(), median = stats::median(pfp), q25 = stats::quantile(pfp, .25), q75 = stats::quantile(pfp, .75), .by = dplyr::all_of(by)) |>
   dplyr::mutate(N_centre = c0, kind = kind)) |> dplyr::bind_rows()
 gr <- seq(rv$n_line_grid[1], rv$n_line_grid[2], by = rv$n_line_grid[3])
-rv7 <- dplyr::bind_rows(win(gr, "grid (line)"), win(trial_rates, "trial rate (point)")) |>
-  dplyr::mutate(drawn = n >= rv$min_plots_window) |> dplyr::arrange(group, kind, N_centre)
+cc_pts <- pts |> dplyr::filter(group == CROP_CUT_LABEL)
+rv7 <- dplyr::bind_rows(
+  dplyr::bind_rows(win(gr, "grid (line)"), win(trial_rates, "trial rate (point)")) |>
+    dplyr::mutate(survey = ifelse(group == CROP_CUT_LABEL, "pooled", NA_character_)),
+  win(gr, "grid (line)", cc_pts, c("group", "survey")), win(trial_rates, "trial rate (point)", cc_pts, c("group", "survey"))) |>
+  dplyr::mutate(drawn = n >= rv$min_plots_window) |> dplyr::relocate(survey, .after = group) |> dplyr::arrange(group, survey, kind, N_centre)
 tab(rv7, "RV7_pfp_windows")
 say("RV7 done: trial rates ", paste(trial_rates, collapse = ", "))
 say("done in ", el(), " min")

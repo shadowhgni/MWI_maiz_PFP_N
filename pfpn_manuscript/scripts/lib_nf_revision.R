@@ -14,6 +14,7 @@
 #     trial_year_bins(year, trial_id, min_n, width)  year labels for the trial AE series (Fig 8).
 #     trial_trend(year, ae, B)  linear trend of trial AE on harvest year with bootstrap band (Fig 8).
 #     near_sites, matched_rows, boot_median_ci, wmedian, trial_tid (trial unit shared by 03e and 03m)   sources in the same places, 20 km matching, cluster bootstrap (03m).
+#     bind_crop_cuts(u, aidi), CROP_CUT_SOURCES, CROP_CUT_LABEL   EiA + AIDI crop cuts as one source (03, 03e, 03h, 03i; round 2 task 2).
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing at source time; load_cfg() reads params/config.yml and params/variants/<variant>.yml
@@ -264,6 +265,22 @@ drop_orphan_near <- function(f) {
   near <- startsWith(f$series, "IHS near ")
   src <- sub("^IHS near ", "", f$series)
   f[!(near & !(paste(f$region, src) %in% has)), , drop = FALSE]
+}
+
+# ---- crop-cut surveys (round 2, task 2, owner R5, 2026-12-20) ------------------------------------------
+# EiA 2022/23 (rows of pfpn_unified.rds, source EiA_2022_survey) and AIDI 2023/24 (01h, interim/aidi_crop_cuts.rds,
+# source AIDI_2024_survey) are one source, "Crop-cut surveys". bind_crop_cuts() appends the AIDI rows to the unified
+# rows `u` and sets `survey` ("EiA 2022/23", "AIDI 2023/24"; NA for every other source); the calling script then applies
+# its own filters to all rows alike. Row count asserted.
+CROP_CUT_SOURCES <- c("EiA_2022_survey", "AIDI_2024_survey")
+CROP_CUT_LABEL <- "Crop-cut surveys"
+bind_crop_cuts <- function(u, aidi) {
+  stopifnot(nrow(aidi) > 0, all(aidi$source == "AIDI_2024_survey"), !any(u$source == "AIDI_2024_survey"))
+  out <- dplyr::bind_rows(u, aidi)
+  out$survey <- c(EiA_2022_survey = "EiA 2022/23", AIDI_2024_survey = "AIDI 2023/24")[out$source]
+  names(out$survey) <- NULL
+  stopifnot(nrow(out) == nrow(u) + nrow(aidi))
+  out
 }
 
 # ---- configuration (round 2, task 1, 2026-12-20) ------------------------------------------------
