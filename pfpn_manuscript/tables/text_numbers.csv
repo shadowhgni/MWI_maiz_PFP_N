@@ -1056,17 +1056,22 @@ stoten_2024_nowiyo,-4.057,−4.1,RV8 line value in 2024 without Wiyo & Feyen
 stoten_zero_no3,2019.25461254613,2019,RV8
 unfert_ratio_min,48.43,48,"R3 median yield unfertilised / fertilised (%), min over waves"
 unfert_ratio_max,65.17,65,R3 max
-rc_trend_decade,-8.54,−9,"RC2 survey-year coefficient (t per decade), % per decade"
+rc_trend_decade,-8.542,−8.5,"RC2 survey-year coefficient (t per decade), conditional yield trend, % per decade"
+rc_trend_decade_lo,-10.889,−10.9,RC2: 95% CI low (% per decade)
+rc_trend_decade_hi,-6.134,−6.1,RC2: 95% CI high (% per decade)
 rain2050_pct_min,1.9,1.9,"S_rain2050_by_round: change in Jan-Mar rainfall, 2050 SSP2-4.5 vs now, min over waves (%)"
 rain2050_pct_max,2.5,2.5,S_rain2050_by_round: max over waves (%)
 rc_2050_trend_share,74.48,74,"RC2: exp(b_t * (2050 - 2017)/10), % of today's level from the extrapolated survey-year trend alone"
-rc_2050_share_min,74.439,74.4,"RC3: 2050 yield / today's, min over areas, El Nino status and N rates (%)"
-rc_2050_share_max,75.678,75.7,RC3: max (%)
-rc_2050_rain_min,-0.053,−0.1,"RC3/RC2: change in predicted yield due to 2050 rainfall alone, min (%)"
-rc_2050_rain_max,1.611,+1.6,RC3/RC2: max (%)
-rc_2050_ae_min,2.172,2.2,"RC4: fall in AE-N at 60 kg N/ha, 2050 vs now, min (kg/kg)"
-rc_2050_ae_max,3.265,3.3,RC4: max (kg/kg)
-rc_2050_ae_all_exclude0,TRUE,TRUE,RC4: every 2050 AE difference CI excludes 0
+rc_2050_rain_min,-0.227,−0.2,"RC3 rain_only: change in predicted yield, 2050 SSP2-4.5 rain (year at 2017) vs now, min over areas, El Nino status, N (%)"
+rc_2050_rain_max,1.454,+1.5,RC3 rain_only: max (%)
+rc_2050r_ae_min,-0.0194,−0.02,"RC4 rain_only: change in AE-N at 60 kg N/ha, 2050 vs now, min (kg/kg)"
+rc_2050r_ae_max,0.0395,+0.04,RC4 rain_only: max (kg/kg)
+rc_2050r_ae_n_exclude0,2,2,RC4 rain_only: AE contrasts (of 6) whose CI excludes 0
+rc_2050_share_min,74.439,74.4,"RC3 rain_trend: 2050 yield / today's, min over areas, El Nino status and N rates (%)"
+rc_2050_share_max,75.678,75.7,RC3 rain_trend: max (%)
+rc_2050_ae_min,2.172,2.2,"RC4 rain_trend: fall in AE-N at 60 kg N/ha, 2050 vs now, min (kg/kg)"
+rc_2050_ae_max,3.265,3.3,RC4 rain_trend: max (kg/kg)
+rc_2050_ae_all_exclude0,TRUE,TRUE,RC4 rain_trend: every 2050 AE difference CI excludes 0
 rc_elnino_y0_min,42.93,43,"RC4 loss of yield at zero N (kg/ha), min"
 rc_elnino_y0_max,64.99,65,RC4 max
 rc_elnino_ae_min,-0.201,−0.2,"RC4 AE difference El Nino - other, min"

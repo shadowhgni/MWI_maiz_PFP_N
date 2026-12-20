@@ -439,9 +439,15 @@ addn("unfert_ratio_max", 100 * max(rat$r), 0, note = "R3 max")
 
 # ---- 12. response curves (RC2, RC4, RV11) ---------------------------------------------------------------
 rc2 <- one(tb("RC2_coefficients.csv") |> dplyr::filter(term == "t"), "RC2 t")
-addn("rc_trend_decade", 100 * (exp(rc2$estimate) - 1), 0, note = "RC2 survey-year coefficient (t per decade), % per decade")
+# survey-year coefficient of the response-curve model (M3, log yield): a yield trend CONDITIONAL on N rate, Jan-Mar rain,
+# rainfall unevenness, seed type, organic fertilizer and plot area in the response-curve sample; not the national trend (H1)
+addn("rc_trend_decade", 100 * (exp(rc2$estimate) - 1), 1, note = "RC2 survey-year coefficient (t per decade), conditional yield trend, % per decade")
+addn("rc_trend_decade_lo", 100 * (exp(rc2$conf.low) - 1), 1, note = "RC2: 95% CI low (% per decade)")
+addn("rc_trend_decade_hi", 100 * (exp(rc2$conf.high) - 1), 1, note = "RC2: 95% CI high (% per decade)")
 # 2050 scenarios (task 10, 2026-12-20: CHC-CMIP6 SSP2-4.5 rainfall read by 01g). While config rain2050: use_placeholder is true
 # (2050 rainfall = today's) no 2050 number is written, so none can reach the text.
+# Two bases (owner 2026-12-20, option C; config response: rain2050_bases): rain_only (2050 rain, year at 2017) -> rc_2050r_*;
+# rain_trend (2050 rain + survey-year trend to 2050) -> rc_2050_share_*, rc_2050_ae_*.
 if (isTRUE(cfg$rain2050$use_placeholder)) {
   message("rain2050 use_placeholder is true: no 2050 numbers written")
 } else {
@@ -451,24 +457,33 @@ if (isTRUE(cfg$rain2050$use_placeholder)) {
   addn("rain2050_pct_max", max(r50$pct_change_rain), 1, note = "S_rain2050_by_round: max over waves (%)")
   cu <- tb("RC3_curves.csv")
   if (any(grepl("PLACEHOLDER", cu$future_basis))) stop("RC3_curves.csv still from the placeholder: rerun 03f", call. = FALSE)
-  # yield in 2050 as a share of today, same area, same El Nino status, same N rate (0-150 kg N/ha grid)
-  sh <- cu |> dplyr::mutate(when = sub(",.*", "", scenario), en = sub("^[^,]*, ", "", scenario)) |>
-    dplyr::select(area, en, N, when, yield) |> tidyr::pivot_wider(names_from = when, values_from = yield)
-  if (anyNA(sh$now) || anyNA(sh$`2050`)) stop("RC3: a now / 2050 pair is missing", call. = FALSE)
-  sh$share <- sh$`2050` / sh$now
-  # survey-year trend factor to 2050: exp(b_t * (trend_year_2050 - 2017) / 10); it multiplies every plot alike in the log
-  # model, so share / trend factor is the part due to the 2050 rainfall alone (exact for the mean of back-transformed plots)
-  tf <- if (isTRUE(cfg$response$future_time_trend)) exp(rc2$estimate * (cfg$response$trend_year_2050 - 2017) / 10) else 1
+  if (!all(c("now", "rain_only", "rain_trend") %in% cu$basis)) stop("RC3_curves.csv lacks a basis (now, rain_only, rain_trend): check config response: rain2050_bases and rerun 03f", call. = FALSE)
+  # yield in 2050 as a share of today, same area, same El Nino status, same N rate (0-150 kg N/ha grid), per basis
+  sh <- cu |> dplyr::mutate(en = sub("^[^,]*, ", "", scenario)) |>
+    dplyr::select(area, en, N, basis, yield) |> tidyr::pivot_wider(names_from = basis, values_from = yield)
+  if (anyNA(sh$now) || anyNA(sh$rain_only) || anyNA(sh$rain_trend)) stop("RC3: a now / 2050 pair is missing", call. = FALSE)
+  sh <- dplyr::mutate(sh, share_r = rain_only / now, share_rt = rain_trend / now)
+  # survey-year trend factor to 2050: exp(b_t * (trend_year_2050 - 2017) / 10); it multiplies every plot alike in the log model
+  tf <- exp(rc2$estimate * (cfg$response$trend_year_2050 - 2017) / 10)
+  chk <- max(abs(sh$share_rt / tf - sh$share_r))
+  if (chk > 0.01) stop("RC3: rain + trend / trend factor differs from rain only by ", signif(chk, 2), call. = FALSE)
   addn("rc_2050_trend_share", 100 * tf, 0, note = "RC2: exp(b_t * (2050 - 2017)/10), % of today's level from the extrapolated survey-year trend alone")
-  addn("rc_2050_share_min", 100 * min(sh$share), 1, note = "RC3: 2050 yield / today's, min over areas, El Nino status and N rates (%)")
-  addn("rc_2050_share_max", 100 * max(sh$share), 1, note = "RC3: max (%)")
-  addn("rc_2050_rain_min", 100 * (min(sh$share) / tf - 1), 1, sign = TRUE, note = "RC3/RC2: change in predicted yield due to 2050 rainfall alone, min (%)")
-  addn("rc_2050_rain_max", 100 * (max(sh$share) / tf - 1), 1, sign = TRUE, note = "RC3/RC2: max (%)")
-  m50 <- tb("RC4_mechanisms.csv") |> dplyr::filter(grepl("^2050", contrast), grepl("^AE-N", metric))
-  if (nrow(m50) != 6) stop("RC4: expected 6 rows of 2050 AE contrasts, found ", nrow(m50), call. = FALSE)
-  addn("rc_2050_ae_min", min(-m50$difference), 1, note = "RC4: fall in AE-N at 60 kg N/ha, 2050 vs now, min (kg/kg)")
-  addn("rc_2050_ae_max", max(-m50$difference), 1, note = "RC4: max (kg/kg)")
-  add("rc_2050_ae_all_exclude0", all(m50$ci_excludes_0), "RC4: every 2050 AE difference CI excludes 0")
+  # rain only
+  addn("rc_2050_rain_min", 100 * (min(sh$share_r) - 1), 1, sign = TRUE, note = "RC3 rain_only: change in predicted yield, 2050 SSP2-4.5 rain (year at 2017) vs now, min over areas, El Nino status, N (%)")
+  addn("rc_2050_rain_max", 100 * (max(sh$share_r) - 1), 1, sign = TRUE, note = "RC3 rain_only: max (%)")
+  m50r <- tb("RC4_mechanisms.csv") |> dplyr::filter(basis == "rain_only", grepl("^AE-N", metric))
+  if (nrow(m50r) != 6) stop("RC4: expected 6 rows of rain-only 2050 AE contrasts, found ", nrow(m50r), call. = FALSE)
+  addn("rc_2050r_ae_min", min(m50r$difference), 2, sign = TRUE, note = "RC4 rain_only: change in AE-N at 60 kg N/ha, 2050 vs now, min (kg/kg)")
+  addn("rc_2050r_ae_max", max(m50r$difference), 2, sign = TRUE, note = "RC4 rain_only: max (kg/kg)")
+  addn("rc_2050r_ae_n_exclude0", sum(m50r$ci_excludes_0), 0, note = "RC4 rain_only: AE contrasts (of 6) whose CI excludes 0")
+  # rain + trend
+  addn("rc_2050_share_min", 100 * min(sh$share_rt), 1, note = "RC3 rain_trend: 2050 yield / today's, min over areas, El Nino status and N rates (%)")
+  addn("rc_2050_share_max", 100 * max(sh$share_rt), 1, note = "RC3 rain_trend: max (%)")
+  m50 <- tb("RC4_mechanisms.csv") |> dplyr::filter(basis == "rain_trend", grepl("^AE-N", metric))
+  if (nrow(m50) != 6) stop("RC4: expected 6 rows of rain + trend 2050 AE contrasts, found ", nrow(m50), call. = FALSE)
+  addn("rc_2050_ae_min", min(-m50$difference), 1, note = "RC4 rain_trend: fall in AE-N at 60 kg N/ha, 2050 vs now, min (kg/kg)")
+  addn("rc_2050_ae_max", max(-m50$difference), 1, note = "RC4 rain_trend: max (kg/kg)")
+  add("rc_2050_ae_all_exclude0", all(m50$ci_excludes_0), "RC4 rain_trend: every 2050 AE difference CI excludes 0")
 }
 rc4 <- tb("RC4_mechanisms.csv") |> dplyr::filter(contrast == "now, El Nino vs now, no El Nino")
 y0 <- rc4 |> dplyr::filter(grepl("^yield at zero N", metric)); ae <- rc4 |> dplyr::filter(grepl("^AE-N", metric))

@@ -1,15 +1,17 @@
 # ==============================================================================
 # 04e_figures_response_curves.R - maize yield response to N in three areas under
-#                                 four rainfall scenarios (owner test of Fig. 3a, 2026-12-14)
+#                                 rainfall scenarios: now and two 2050 bases (owner test of Fig. 3a, 2026-12-14;
+#                                 both 2050 bases, owner 2026-12-20)
 # ------------------------------------------------------------------------------
 # What it does
 #   Figure SR6 (candidate for main Fig. 3a; the owner decides):
 #     a  locator map: the three areas (circles of config response: radius_km)
 #     b-d  predicted yield (kg/ha) against N rate (0-150 kg N/ha) in North, Central
-#          and South: now without El Nino (2010, 2013, 2019 rainfall), now with El
-#          Nino (2016, 2024), 2050 without and with El Nino (today's rainfall until
-#          CHC-CMIP6 is read, survey-year trend to 2050; log-yield model). Lines = mean over the area's plots,
-#          bands = 95% interval of model draws (03f).
+#          and South (log-yield model). Colour = El Nino or not (2016, 2024 vs 2010, 2013, 2019
+#          rainfall); line type = basis: now (solid), 2050 SSP2-4.5 rain with the year at 2017
+#          (rain_only, dotted) and 2050 SSP2-4.5 rain + the survey-year trend to 2050 (rain_trend,
+#          dashed), the bases listed in config response: rain2050_bases (owner 2026-12-20, option C).
+#          Lines = mean over the area's plots, bands = 95% interval of model draws (03f).
 #          While config rain2050: use_placeholder is true (2050 rainfall not yet read), the 2050 curves are
 #          LEFT OUT of SR6 (manuscript) and drawn only in the personal-report copy RC_curves_2050_placeholder
 #          (task 9 fix round 1, F2, 2026-12-19: no placeholder-based result in the manuscript).
@@ -55,10 +57,19 @@ save_fig <- function(g, file, w_mm, h_mm) {
   message("written ", file, ".png and .pdf")
 }
 area_lev <- names(rp$areas)
-sc_lev <- c("now, no El Nino", "now, El Nino", "2050, no El Nino", "2050, El Nino")
-sc_lab <- c("Now, no El Niño", "Now, El Niño", "2050, no El Niño", "2050, El Niño")
-sc_col <- stats::setNames(col[c("blue", "orange", "blue", "orange")], sc_lab)
-sc_lty <- stats::setNames(c("solid", "solid", "22", "22"), sc_lab)
+# colour = El Nino or not; line type = basis (short legend keys naming the 2050 basis, owner 2026-12-20)
+en_lab <- c("No El Niño", "El Niño")
+en_col <- stats::setNames(col[c("blue", "orange")], en_lab)
+bs_lev <- c("now", "rain_only", "rain_trend")
+bs_lab <- c("Now", "2050, SSP2-4.5 rain", "2050, SSP2-4.5 rain + year trend")
+bs_lty <- stats::setNames(c("solid", "11", "42"), bs_lab)
+prep <- function(x) {   # factor columns for colour (El Nino), line type (basis) and group (scenario)
+  x <- dplyr::mutate(x, area = factor(area, area_lev),
+                     en = factor(ifelse(grepl("no El Nino$", scenario), en_lab[1], en_lab[2]), en_lab),
+                     bas = factor(bs_lab[match(basis, bs_lev)], bs_lab))
+  stopifnot(!anyNA(x$area), !anyNA(x$bas), grepl("El Nino$", x$scenario))
+  x
+}
 
 # ---- a. locator map -------------------------------------------------------------------------------
 adm1 <- sf::st_as_sf(terra::unwrap(readRDS(p(cfg$paths$gadm, "gadm41_MWI_1_pk.rds"))))
@@ -75,26 +86,25 @@ ga <- ggplot2::ggplot() +
                                panel.grid.major.y = ggplot2::element_blank())
 
 # ---- b-d. curves -----------------------------------------------------------------------------------
-cu <- tb("RC3_curves.csv") |>
-  dplyr::mutate(area = factor(area, area_lev), scen = factor(sc_lab[match(scenario, sc_lev)], sc_lab))
-stopifnot(!anyNA(cu$scen), !anyNA(cu$area))
+cu <- prep(tb("RC3_curves.csv"))
 cu_all <- cu
 placeholder_2050 <- isTRUE(cfg$rain2050$use_placeholder)
 if (placeholder_2050) cu <- dplyr::filter(cu, !grepl("^2050", scenario))   # 2050 rests on today's rainfall: report only
 # the future_basis note ("PLACEHOLDER ...") describes the 2050 rows only: dropped when none is drawn
 if (!any(grepl("^2050", cu$scenario))) cu <- dplyr::select(cu, -dplyr::any_of("future_basis"))
-readr::write_csv(cu, file.path(sup_dir, "SR6_response_curves_data.csv"))
-gc_ <- ggplot2::ggplot(cu, ggplot2::aes(N, yield, colour = scen, fill = scen, linetype = scen)) +
-  ggplot2::geom_ribbon(ggplot2::aes(ymin = low, ymax = high), alpha = 0.10, colour = NA) +
+readr::write_csv(dplyr::select(cu, -en, -bas), file.path(sup_dir, "SR6_response_curves_data.csv"))
+gc_ <- ggplot2::ggplot(cu, ggplot2::aes(N, yield, colour = en, fill = en, linetype = bas, group = scenario)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = low, ymax = high), alpha = 0.08, colour = NA, show.legend = FALSE) +
   ggplot2::geom_line(linewidth = 0.6) +
   ggplot2::facet_wrap(~area, nrow = 1) +
-  ggplot2::scale_colour_manual(values = sc_col, name = NULL) + ggplot2::scale_fill_manual(values = sc_col, name = NULL) +
-  ggplot2::scale_linetype_manual(values = sc_lty, name = NULL) +
+  ggplot2::scale_colour_manual(values = en_col, name = NULL) + ggplot2::scale_fill_manual(values = en_col, name = NULL, guide = "none") +
+  ggplot2::scale_linetype_manual(values = bs_lty, name = NULL) +
+  ggplot2::guides(colour = ggplot2::guide_legend(order = 1), linetype = ggplot2::guide_legend(order = 2, override.aes = list(colour = ink, linewidth = 0.5), keywidth = ggplot2::unit(9, "mm"))) +
   ggplot2::scale_x_continuous(breaks = seq(0, 150, 50), expand = ggplot2::expansion(c(0, 0.02))) +
   ggplot2::scale_y_continuous(labels = function(x) format(x, big.mark = ",")) +
   ggplot2::labs(x = "N rate (kg N ha⁻¹)", y = "Predicted maize yield (kg ha⁻¹)", tag = "b") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", panel.spacing.x = ggplot2::unit(4, "mm"))
-save_fig(ga + gc_ + patchwork::plot_layout(widths = c(0.28, 1)), file.path(sup_dir, "SR6_response_curves"), 183, 80)
+save_fig(ga + gc_ + patchwork::plot_layout(widths = c(0.28, 1)), file.path(sup_dir, "SR6_response_curves"), 183, 85)
 if (placeholder_2050) {   # personal report: the four scenarios, 2050 on the placeholder (today's rainfall + year trend)
   readr::write_csv(cu_all, file.path(rep_dir, "RC_curves_2050_placeholder_data.csv"))
   save_fig(ggplot2::`%+%`(gc_, cu_all) + ggplot2::labs(tag = NULL), file.path(rep_dir, "RC_curves_2050_placeholder"), 183, 75)
@@ -104,10 +114,8 @@ if (placeholder_2050) {   # personal report: the four scenarios, 2050 on the pla
 # RC3_curves_additive.csv (03f): yield modelled directly, so the year slope to 2050 is a constant shift in kg/ha
 # and curves can go below zero (dotted zero line); the manuscript figure above uses the log scale.
 other <- setdiff(c("log", "additive"), rp$curve_scale)
-ca <- tb(paste0("RC3_curves_", other, ".csv")) |>
-  dplyr::mutate(area = factor(area, area_lev), scen = factor(sc_lab[match(scenario, sc_lev)], sc_lab))
-stopifnot(!anyNA(ca$scen), !anyNA(ca$area))
-readr::write_csv(ca, file.path(rep_dir, paste0("RC_curves_", other, "_data.csv")))
+ca <- prep(tb(paste0("RC3_curves_", other, ".csv")))
+readr::write_csv(dplyr::select(ca, -en, -bas), file.path(rep_dir, paste0("RC_curves_", other, "_data.csv")))
 gt <- ggplot2::`%+%`(gc_, ca) + ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3, linetype = "dotted") + ggplot2::labs(tag = NULL)
 save_fig(gt, file.path(rep_dir, paste0("RC_curves_", other)), 183, 75)
 # ------------------------------- END OF SCRIPT --------------------------------

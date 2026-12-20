@@ -164,6 +164,7 @@ response:                           # 03f_response_curves.R: yield ~ N rate curv
     South (Zomba-Machinga): [35.40, -15.20]
   trend_year_2050: 2050             # personal-report alternative (owner D2, option C): year trend extrapolated
   future_time_trend: true           # owner 2026-12-14 15h: 2050 scenarios = present coefficients and weather + survey-year slope to trend_year_2050 (additive; may give yields < 0 at low N, logged). false = year held at 2017
+  rain2050_bases: [rain_only, rain_trend]  # owner 2026-12-20 option C: SR6 draws both 2050 bases - rain_only (SSP2-4.5 rain, year at 2017) and rain_trend (rain + survey-year trend to trend_year_2050). Overrides future_time_trend when present
   curve_scale: log                  # owner 2026-12-14 16h: manuscript curves from log(yield) (proportional year trend); the additive version goes to the personal report
   curve_candidates: [M3, M4, M5]    # owner 2026-12-14: "spatial RF or sdmTMB with spatially varying coefs"; M1/M2 stay in the CV as baselines. Set [M1, M2, M3, M4, M5] to let the generic rule choose
 burke_type:                         # 03g_burke_type.R: Burke et al. (2022, World Dev.) style production function

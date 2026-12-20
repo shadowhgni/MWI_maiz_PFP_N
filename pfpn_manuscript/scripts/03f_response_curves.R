@@ -22,23 +22,27 @@
 #      the plateau. This separates mechanism (1) "intercept" from (2) "slope/plateau"
 #      of van Ittersum et al. (2025, Global Food Security 45:100857, Fig. 2b).
 #   2. With the chosen model, predicted yield ~ N (0-150 kg/ha) for plots within
-#      radius_km of three centres (config response: areas), under four scenarios
-#      that differ ONLY in rainfall at each plot's own 0.1 deg cell:
-#        now, no El Nino      mean of 2010, 2013, 2019 seasons
-#        now, El Nino         mean of 2016, 2024 seasons
-#        2050, no El Nino     same seasons x CHC-CMIP6 2050 SSP2-4.5 change factors (01g)
-#        2050, El Nino        same
-#      t = 0 now; t = (trend_year_2050 - 2017)/10 for 2050 when response: future_time_trend is true (owner,
-#      2026-12-14 15h); other covariates as observed on the plots. Uncertainty: draws from the
-#      fitted model (config response: nsim), averaged over plots per draw.
+#      radius_km of three centres (config response: areas), under scenarios that differ ONLY in
+#      rainfall at each plot's own 0.1 deg cell and in the year term t:
+#        now, no El Nino                 mean of 2010, 2013, 2019 seasons; t = 0 (2017)
+#        now, El Nino                    mean of 2016, 2024 seasons; t = 0
+#        2050 rain, (no) El Nino         same seasons x CHC-CMIP6 2050 SSP2-4.5 change factors (01g); t = 0
+#                                        (basis rain_only: the 2050 rainfall alone)
+#        2050 rain + trend, (no) El Nino same 2050 rainfall and t = (trend_year_2050 - 2017)/10
+#                                        (basis rain_trend: the model's survey-year trend extrapolated)
+#      config response: rain2050_bases lists the 2050 bases drawn (owner 2026-12-20, option C: both).
+#      Without that key, the older switch response: future_time_trend keeps its meaning (true =
+#      rain_trend only, false = rain_only only). Other covariates as observed on the plots.
+#      Uncertainty: draws from the fitted model (config response: nsim), averaged over plots per draw.
 #      Two scales (owner 2026-12-14 16h): yield (additive; personal report) and log(yield)
 #      (proportional year trend; manuscript), config response: curve_scale.
-#   3. Mechanism read-out per area: change El Nino vs no El Nino (and 2050 vs now) in
+#   3. Mechanism read-out per area: change El Nino vs no El Nino (and each 2050 basis vs now) in
 #      yield at zero N (intercept), in AE-N at 60 kg N/ha (slope) and in maximum yield.
 # Reads   interim/analysis_plots.rds, survey_covariates.rds (01c), rain_jfm_now_plots.rds and
 #         rain2050_cells.rds (01g); config.yml (response:, rain2050:, climate: model:)
 # Writes  tables/RC1_model_choice.csv (spatial CV), RC2_coefficients.csv, RC3_curves.csv (mean and 95% band
-#         by area, scenario, N), RC4_mechanisms.csv on the curve_scale; the same with suffix _additive or _log;
+#         by area, scenario, N; column basis = now / rain_only / rain_trend), RC4_mechanisms.csv on the
+#         curve_scale; the same with suffix _additive or _log;
 #         decisions/2026-12-14_03h_revision_decisions.md (choice row appended);
 #         interim/rc_model.rds (chosen model, internal); logs/run_log.txt, logs/errors.csv
 # Run     open R in the project root (PFP_N_MWI/), then
@@ -177,22 +181,29 @@ cells <- readRDS(p(cfg$paths$interim, "rain2050_cells.rds"))
 # placeholder (owner 2026-12-14): while CHC-CMIP6 cannot be read, 2050 rainfall = today's.
 # owner 2026-12-14 15h: the 2050 scenarios keep the present coefficients and add the survey-year slope up to
 # config response: trend_year_2050 (response: future_time_trend).
+# owner 2026-12-20 (option C): both 2050 bases, listed in config response: rain2050_bases.
 ph <- "source_2050" %in% names(cells) && any(grepl("placeholder", cells$source_2050))
-use_t <- isTRUE(rp$future_time_trend)
-t2050 <- if (use_t) (rp$trend_year_2050 - 2017) / 10 else 0
-yr_txt <- if (use_t) paste0("year trend extrapolated to ", rp$trend_year_2050) else "year at 2017 level"
-basis <- if (ph) paste0("PLACEHOLDER: 2050 = current rainfall (CHC-CMIP6 not yet read); ", yr_txt) else paste0("CHC-CMIP6 2050 SSP2-4.5 rainfall, ", yr_txt)
-if (ph) { log_err("curves", "2050", basis); say(basis) }
+bases <- if (is.null(rp$rain2050_bases)) { if (isTRUE(rp$future_time_trend)) "rain_trend" else "rain_only" } else unlist(rp$rain2050_bases)
+if (!length(bases) || !all(bases %in% c("rain_only", "rain_trend"))) stop("config response: rain2050_bases must list rain_only and/or rain_trend", call. = FALSE)
+src <- if (ph) "PLACEHOLDER: 2050 = current rainfall (CHC-CMIP6 not yet read)" else "CHC-CMIP6 2050 SSP2-4.5 rainfall"
+if (ph) { log_err("curves", "2050", src); say(src) }
+basis_def <- tibble::tibble(basis = c("now", "rain_only", "rain_trend"), label = c("now", "2050 rain", "2050 rain + trend"),
+                            when = c("now", "2050", "2050"), t = c(0, 0, (rp$trend_year_2050 - 2017) / 10),
+                            future_basis = c("observed rainfall, year at 2017", paste0(src, ", year at 2017"),
+                                             paste0(src, ", year trend extrapolated to ", rp$trend_year_2050)))
+sc_def <- tidyr::expand_grid(basis_def |> dplyr::filter(basis %in% c("now", bases)), el_nino = c(FALSE, TRUE)) |>
+  dplyr::mutate(scenario = paste0(label, ", ", ifelse(el_nino, "El Nino", "no El Nino")))
 scen_cell <- dplyr::bind_rows(
   cells |> dplyr::summarise(R = mean(rain_JFM) / 100, CV = mean(dekcv_JFM), .by = c(cell, el_nino)) |> dplyr::mutate(when = "now"),
   cells |> dplyr::summarise(R = mean(rain_JFM_2050) / 100, CV = mean(dekcv_JFM_2050), .by = c(cell, el_nino)) |> dplyr::mutate(when = "2050")) |>
-  dplyr::mutate(scenario = paste0(when, ", ", ifelse(el_nino, "El Nino", "no El Nino")))
+  dplyr::inner_join(sc_def[, c("when", "el_nino", "scenario", "t")], by = c("when", "el_nino"), relationship = "many-to-many")
+stopifnot(!anyDuplicated(scen_cell[, c("cell", "scenario")]))
 centres <- tibble::tibble(area = names(rp$areas), lon = vapply(rp$areas, `[`, 0, 1), lat = vapply(rp$areas, `[`, 0, 2))
 ck <- to_km(centres$lon, centres$lat)
 ngrid <- seq(rp$n_grid[1], rp$n_grid[2], by = rp$n_grid[3])
 plots_cell <- d |> dplyr::filter(!is.na(cell))
 MASS_free_mvn <- function(mu, V, n) { L <- chol(V); matrix(stats::rnorm(n * length(mu)), n) %*% L + matrix(mu, n, length(mu), byrow = TRUE) }
-sc_list <- c("now, no El Nino", "now, El Nino", "2050, no El Nino", "2050, El Nino")
+sc_list <- sc_def$scenario
 
 # ---- 4. curves on two scales (owner 2026-12-14 16h) ----------------------------------------------------------
 # additive: yield (kg/ha) is modelled directly; the year slope is a constant shift in kg/ha, so a long
@@ -236,8 +247,8 @@ run_scale <- function(sc) {
     if (nrow(pa) > 400) pa <- pa[sample(nrow(pa), 400), ]
     base <- pa |> dplyr::select(cell, seed_OPV, seed_hybrid, OM_used, log_area, region, X, Y, Xe, Ye)
     nd <- tidyr::expand_grid(base |> dplyr::mutate(pid = dplyr::row_number()), scenario = sc_list, N = ngrid) |>
-      dplyr::left_join(scen_cell[, c("cell", "scenario", "R", "CV")], by = c("cell", "scenario"), relationship = "many-to-one") |>
-      dplyr::mutate(t = ifelse(startsWith(scenario, "2050"), t2050, 0), N2 = N^2 / 100, R2 = R^2, NR = N * R / 100, NCV = N * CV / 100)
+      dplyr::left_join(scen_cell[, c("cell", "scenario", "R", "CV", "t")], by = c("cell", "scenario"), relationship = "many-to-one") |>
+      dplyr::mutate(N2 = N^2 / 100, R2 = R^2, NR = N * R / 100, NCV = N * CV / 100)
     if (anyNA(nd$R)) { log_err("scenario", centres$area[i], "cells without scenario rainfall"); nd <- nd[!is.na(nd$R), ] }
     S <- draws_curve(nd, paste(nd$scenario, nd$N, sep = "|"), rp$nsim)
     rid <- do.call(rbind, strsplit(rownames(S), "|", fixed = TRUE))
@@ -247,12 +258,14 @@ run_scale <- function(sc) {
     get <- function(s, n) S[paste(s, n, sep = "|"), ]
     met <- function(s) list(y0 = get(s, 0), ae60 = (get(s, 60) - get(s, 0)) / 60,
                             ymax = apply(S[startsWith(rownames(S), paste0(s, "|")), ], 2, max))
-    comp <- list(c("now, El Nino", "now, no El Nino"), c("2050, no El Nino", "now, no El Nino"), c("2050, El Nino", "now, El Nino"))
+    comp <- c(list(c("now, El Nino", "now, no El Nino")),
+              lapply(sc_def$scenario[sc_def$basis != "now"], function(s) c(s, sub("^2050 rain( \\+ trend)?", "now", s))))
     for (cp in comp) {
       A <- met(cp[1]); Bm <- met(cp[2])
       for (mm in c("y0", "ae60", "ymax")) {
         dlt <- A[[mm]] - Bm[[mm]]
         mech[[length(mech) + 1]] <- tibble::tibble(area = centres$area[i], contrast = paste(cp[1], "vs", cp[2]),
+                                                   basis = sc_def$basis[match(cp[1], sc_def$scenario)],
                                                    metric = c(y0 = "yield at zero N (intercept, kg/ha)", ae60 = "AE-N at 60 kg N/ha (slope, kg/kg)",
                                                               ymax = "maximum yield 0-150 kg N (plateau, kg/ha)")[[mm]],
                                                    difference = mean(dlt), low = stats::quantile(dlt, .025), high = stats::quantile(dlt, .975))
@@ -268,8 +281,11 @@ run_scale <- function(sc) {
                   paste0(nz$area, " / ", nz$scenario, " up to N = ", nz$n_max, collapse = "; "))
     log_err("curves", "2050", msg); say("WARNING: ", msg)
   }
-  readr::write_csv(dplyr::mutate(curves, future_basis = basis), p(cfg$paths$tables, paste0("RC3_curves", suf, ".csv")))
-  readr::write_csv(dplyr::mutate(mech, future_basis = basis), p(cfg$paths$tables, paste0("RC4_mechanisms", suf, ".csv")))
+  curves <- dplyr::left_join(curves, sc_def[, c("scenario", "basis", "future_basis")], by = "scenario", relationship = "many-to-one")
+  mech <- dplyr::left_join(mech, sc_def[, c("basis", "future_basis")] |> dplyr::distinct(), by = "basis", relationship = "many-to-one")
+  stopifnot(!anyNA(curves$basis), !anyNA(mech$future_basis))
+  readr::write_csv(curves, p(cfg$paths$tables, paste0("RC3_curves", suf, ".csv")))
+  readr::write_csv(mech, p(cfg$paths$tables, paste0("RC4_mechanisms", suf, ".csv")))
   print(as.data.frame(mech), digits = 3)
 }
 if (!rp$curve_scale %in% c("log", "additive")) stop("config response: curve_scale must be log or additive", call. = FALSE)
