@@ -549,7 +549,7 @@ test_that("rc_gam_formula writes the k values of the config into M6", {
   expect_true(all(c("M1", "M6") %in% names(RC_LABELS)))
   expect_error(rc_fit("M9", data.frame(), yield ~ N, list()), "unknown model id")
 })
-test_that("rc_fit / rc_predict: M1 and M6 fit and predict one value per plot, in a fresh session too", {
+test_that("rc_fit / rc_predict: M1 and M6 fit and predict one value per plot", {
   set.seed(3); n <- 300
   d <- data.frame(N = sample(c(0, 30, 60, 90), n, TRUE), R = stats::runif(n, 5, 9), CV = stats::runif(n, .3, .8),
                   seed_OPV = stats::rbinom(n, 1, .3), seed_hybrid = stats::rbinom(n, 1, .4), OM_used = stats::rbinom(n, 1, .2),
@@ -701,4 +701,42 @@ test_that("causal forest recovers a known average partial effect on fertilised p
   expect_true(all(tb$ci_low < tb$estimate & tb$ci_high > tb$estimate))
   expect_error(cf_covariates(transform(dc, seed = 0L)), "seed must be coded")
   expect_error(cf_covariates(dc[, -1]), "rain_JFM")
+})
+
+test_that("oof_bias_table: the reweighted 0N bias is the WEIGHTED mean of pred - obs (non-constant shift)", {
+  d <- rc_toy(n_per = 10, k = 2)
+  north0 <- d$N == 0 & d$region == "North"; south0 <- d$N == 0 & d$region == "South"
+  oof <- data.frame(row = seq_len(nrow(d)), block = d$block, model = "A", pred = d$yield + ifelse(north0, 100, 0))
+  w0 <- ifelse(north0, 3, 1)
+  tb <- oof_bias_table(oof, d, w0)
+  p0 <- tb[tb$group == "pooled", ]
+  expect_equal(p0$bias[p0$target == "0N plots"], 100 * sum(north0) / (sum(north0) + sum(south0)))
+  expect_equal(p0$bias[p0$target == "0N plots reweighted to fertilised"], 300 * sum(north0) / (3 * sum(north0) + sum(south0)))
+  expect_gt(p0$bias[p0$target == "0N plots reweighted to fertilised"], p0$bias[p0$target == "0N plots"])
+  expect_equal(p0$bias[p0$target == "fertilised plots at observed N"], 0)
+})
+test_that("pick_model: when the tie-break bias is missing for every tied model, the rule says so and tie_bias_ok is FALSE", {
+  ch <- data.frame(model = c("M2", "M3", "M6"), rmse = c(1000, 1005, 1050), failed_blocks = 0)
+  b0 <- data.frame(model = ch$model, bias0 = NA_real_, bias0_pct = NA_real_)
+  r <- pick_model(ch, b0, candidates = ch$model, what = "bias at 0N reweighted to fertilised")
+  expect_false(r$tie_bias_ok); expect_equal(r$pick, "M2")
+  expect_match(r$table$rule[r$table$model == "M2"], "unavailable -> lowest RMSE")
+  expect_false(grepl("smallest", paste(r$table$rule, collapse = " ")))
+  expect_true(pick_model(ch, transform(b0, bias0 = c(5, -1, 0)), candidates = ch$model)$tie_bias_ok)
+})
+test_that("cv_cache_check: the CV cache is reused only for the same signature and the same plots in the same order", {
+  rows <- data.frame(source = "s", hhid = c("h1", "h2", "h3", "h4"), plot_id = 1:4, yield = c(900, 1500, 2100, 800), N = c(0, 40, 80, 0))
+  sig <- list(n = 4, yield_sum = sum(rows$yield), models = c("M1", "M6"), mesh_cutoff_km = 10, rf_trees = 500, seed = 1)
+  cc <- list(sig = sig, cv = data.frame(), oof = data.frame(row = 1:4), rows = rows)
+  expect_true(cv_cache_check(cc, sig, rows)$ok)
+  expect_true(cv_cache_check(cc, sig, tibble::as_tibble(rows))$ok)          # same content as a tibble: reused
+  set.seed(2); sh <- rows[c(3, 1, 4, 2), ]                                   # shuffled rows: same sum, same n, same sig
+  r <- cv_cache_check(cc, sig, sh)
+  expect_false(r$ok); expect_match(r$reason, "different row order")
+  ch <- rows; ch$N[2] <- 60                                                  # same key and order, another N
+  expect_false(cv_cache_check(cc, sig, ch)$ok)
+  s2 <- sig; s2$rf_trees <- 1000
+  r2 <- cv_cache_check(cc, s2, rows); expect_false(r2$ok); expect_match(r2$reason, "rf_trees")
+  expect_false(cv_cache_check(NULL, sig, rows)$ok)
+  expect_match(cv_cache_check(list(sig = sig, oof = data.frame()), sig, rows)$reason, "older format")
 })

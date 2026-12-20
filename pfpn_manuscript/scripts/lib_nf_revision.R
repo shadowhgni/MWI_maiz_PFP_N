@@ -30,7 +30,7 @@
 #                                  variant: expected L4 cross-section count, ox-cart wording, variant tag on new error rows
 #                                  (03i, 04g, 03, 04, 05, run_all; round 2 task 8).
 #     RC_LABELS, rc_gam_formula, rc_fit, rc_predict, cv_oof, bias_stats, oof_bias_table, RC_TIE_TARGETS, tie_bias,
-#     pick_model, RC_COMPLEXITY, pick_curve_model, gam_draws, gam_coef_table   yield-model
+#     pick_model, cv_cache_check, RC_COMPLEXITY, pick_curve_model, gam_draws, gam_coef_table   yield-model
 #                                  choice of 03f (round 3 task 2, R3-3/R3-4/R3-6): fit and predict M1-M6, spatial-block CV
 #                                  with out-of-fold predictions, out-of-fold bias at 0N (RC6), RMSE choice with bias tie-break.
 #     rc_set_n, rc_plot_ae, mvn_draws, rc_ae_draws, wave_draw_ci, rc_ae_boot, cf_covariates, cf_ape_by_wave   model-based
@@ -708,15 +708,42 @@ pick_model <- function(choice, bias0, candidates, tol = 0.01, what = "bias at 0N
   tied <- which(tb$tie)
   pick <- tb$model[tied[order(ab[tied], tb$rmse[tied])][1]]
   pct <- paste0(100 * tol, "%")
+  # tie-break bias missing for every tied model (e.g. entropy balancing failed): the tie falls to the lowest RMSE,
+  # and the rule says so; tie_bias_ok = FALSE lets the caller stop or blank the pick
+  no_bias <- length(tied) > 1 && all(is.na(tb$bias0[tied]))
   tb$rule <- ifelse(!tb$model %in% candidates, "not a candidate (baseline)",
              ifelse(tb$failed_blocks > 0 | is.na(tb$rmse), "excluded: failed CV blocks",
              ifelse(!tb$tie, paste0("RMSE more than ", pct, " above the best candidate"),
              ifelse(rep(sum(tb$tie) == 1, nrow(tb)), "lowest CV RMSE (no tie)",
+             ifelse(rep(no_bias, nrow(tb)),
+                    ifelse(tb$model == pick, paste0("tied within ", pct, "; ", what, " unavailable -> lowest RMSE"),
+                           paste0("tied within ", pct, "; ", what, " unavailable; higher RMSE")),
              ifelse(tb$model == pick, paste0("tied within ", pct, " of the best RMSE; smallest |", what, "|"),
-                    paste0("tied within ", pct, "; larger |", what, "|"))))))
+                    paste0("tied within ", pct, "; larger |", what, "|")))))))
   tb$chosen <- tb$model == pick
   tb$rmse_vs_best_pct <- round(100 * (tb$rmse / min(tb$rmse, na.rm = TRUE) - 1), 2)
-  list(pick = pick, table = tb[order(tb$rmse), ])
+  list(pick = pick, table = tb[order(tb$rmse), ], tie_bias_ok = !no_bias)
+}
+# Can the cached spatial CV (interim/rc_cv.rds) be reused? Only when the signature (sample size, yield sum, formula,
+# blocks, models, model settings) is identical AND the plots are the same, in the same order, with the same yield
+# and N, row for row: the cached out-of-fold predictions are attached by row position. cc = the cache (or NULL),
+# sig = the current signature, rows = data frame of the plot key + yield + N in the current row order.
+# Returns list(ok, reason).
+cv_cache_check <- function(cc, sig, rows) {
+  norm <- function(x) { x <- as.data.frame(x, stringsAsFactors = FALSE); rownames(x) <- NULL; x }
+  if (is.null(cc)) return(list(ok = FALSE, reason = "no cache file"))
+  if (is.null(cc$oof) || is.null(cc$rows)) return(list(ok = FALSE, reason = "cache without out-of-fold predictions or plot rows (older format)"))
+  if (!identical(cc$sig, sig)) {
+    nm <- union(names(sig), names(cc$sig))
+    dif <- nm[!vapply(nm, function(k) identical(cc$sig[[k]], sig[[k]]), logical(1))]
+    return(list(ok = FALSE, reason = paste0("signature differs in: ", paste(dif, collapse = ", "))))
+  }
+  if (!identical(norm(cc$rows), norm(rows))) {
+    same_set <- nrow(cc$rows) == nrow(rows) && identical(norm(cc$rows)[do.call(order, unname(as.list(norm(cc$rows)))), , drop = FALSE] |> norm(),
+                                                         norm(rows)[do.call(order, unname(as.list(norm(rows)))), , drop = FALSE] |> norm())
+    return(list(ok = FALSE, reason = if (same_set) "same plots in a different row order" else "plot key, yield or N differ row for row"))
+  }
+  list(ok = TRUE, reason = "same signature and the same plots in the same order")
 }
 # Curve-model choice (round 2 rule, kept for the curves by the fix round 2 ruling of 2026-12-20): among
 # candidates with a complete CV, the lowest mean RMSE; models within tol of it are tied and the tie goes to the
