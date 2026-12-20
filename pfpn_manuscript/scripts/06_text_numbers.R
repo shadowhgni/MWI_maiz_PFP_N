@@ -200,7 +200,19 @@ addn("wb_cart_shelled", wb$kg_median_shelled, 0, note = "S_wb, shelled grain, ev
 addn("wb_cart_grain_central", wb$kg_max_unshelled * cfg$harvest$shelling_ratio, 0, note = "S_wb Central unshelled cart x shelling ratio (option A)")
 addn("wb_cart_grain_ns", wb$kg_min_unshelled * cfg$harvest$shelling_ratio, 0, note = "S_wb North/South unshelled cart x shelling ratio (option A)")
 ir <- tb("S_unshelled_implied_ratio.csv")
-for (u in c("all units", "ox-cart", "50 kg bag")) { x <- one(ir |> dplyr::filter(unshelled_unit == u), u)
+ir_units <- c("all units", "ox-cart", "50 kg bag")
+if (identical(cfg$harvest$main_sample_oxcart, "drop") && !"ox-cart" %in% ir$unshelled_unit) {
+  # variant without the ox-cart plots (e.g. nooxcart): 03b has no ox-cart row, so implied_oxcart* / extra_oxcart* are not
+  # written (the text of a variant must not cite them); logged, not silent (round 2 task 8)
+  ir_units <- setdiff(ir_units, "ox-cart")
+  msg <- "S_unshelled_implied_ratio has no ox-cart row (ox-cart plots dropped in this run): keys implied_oxcart*, extra_oxcart* not written"
+  message("NOTE: ", msg)
+  ef <- p("logs", "errors.csv")
+  utils::write.table(data.frame(time = format(Sys.time()), skill = "pfpn_manuscript", step = "implied_ratio", unit = "ox-cart",
+                                file = "06_text_numbers.R", error = msg),
+                     ef, sep = ",", row.names = FALSE, col.names = !file.exists(ef), append = file.exists(ef))
+}
+for (u in ir_units) { x <- one(ir |> dplyr::filter(unshelled_unit == u), u)
   addci(paste0("implied_", gsub("[^a-z0-9]", "", u)), x$implied_grain_per_wb_cob, x$implied_low, x$implied_high, 2, FALSE, "S_unshelled_implied_ratio (main sample)")
   addci(paste0("extra_", gsub("[^a-z0-9]", "", u)), x$extra_factor, x$extra_low, x$extra_high, 2, FALSE, "S_unshelled_implied_ratio: yield of unshelled plots / same-EA neighbours") }
 ss <- tb("S_shelling_sensitivity.csv") |> dplyr::filter(weighted, design == "cross-sections")
