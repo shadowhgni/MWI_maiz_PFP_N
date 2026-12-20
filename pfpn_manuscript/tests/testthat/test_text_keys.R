@@ -71,3 +71,30 @@ test_that("every citation key of the main text is in params/references.csv", {
   k <- unique(gsub("^[@!]+", "", trimws(unlist(strsplit(gsub("^\\[|\\]$", "", cites), ";")))))
   expect_equal(setdiff(k, refs$key), character(0))
 })
+
+# ---- fix round 1 (review I5): the text names the pick generically, and 06 guards every claim it makes -------------
+test_that("text_claims_check stops in the main run, logs a NOTE in a variant run, and passes when all claims hold", {
+  source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"), local = TRUE)
+  ok <- c("pick is M6" = TRUE, "all tied" = TRUE)
+  expect_true(text_claims_check(ok, variant = ""))
+  bad <- c("pick is M6" = FALSE, "all tied" = TRUE)
+  expect_error(text_claims_check(bad, variant = ""), "pick is M6")
+  logged <- character(0)
+  expect_message(res <- text_claims_check(bad, variant = "nooxcart", log_fun = function(m) logged <<- c(logged, m)), "NOTE \\(variant nooxcart\\)")
+  expect_false(res)
+  expect_length(logged, 1); expect_match(logged, "pick is M6")
+  expect_error(text_claims_check(c(a = NA)), "without NA")
+  expect_error(text_claims_check(TRUE), "named logical")
+})
+
+test_that("the main text cites the pick through generic keys, and 06 writes them with the guard", {
+  expect_false(grepl("\\{\\{mc_bias(pct)?_(0n|0nw|fert)_M[1-6]\\}\\}", md_main))
+  expect_true(all(c("{{mc_pick_name}}", "{{mc_bias_0n_pick}}", "{{mc_bias_0nw_pick}}", "{{mc_bias_fert_pick}}", "{{cf_minus_ma_pooled}}", "{{rfae_pooled}}")
+                  %in% regmatches(md_main, gregexpr("\\{\\{[A-Za-z0-9_]+\\}\\}", md_main))[[1]]))
+  src <- paste(readLines(ms_file("scripts", "06_text_numbers.R"), encoding = "UTF-8", warn = FALSE), collapse = "\n")
+  expect_match(src, "text_claims_check(claims", fixed = TRUE)
+  expect_match(src, "pick$model == \"M6\"", fixed = TRUE)
+  skip_if_not(file.exists(ms_file("tables", "text_numbers.csv")))
+  tn <- readr::read_csv(ms_file("tables", "text_numbers.csv"), show_col_types = FALSE)
+  expect_true(all(c("mc_pick_name", "mc_bias_0n_pick_2010", "mc_bias_0nw_sdm_min", "ma_sdm_max", "pf_fixed_lo", "f1b_eia_N_src") %in% tn$name))
+})

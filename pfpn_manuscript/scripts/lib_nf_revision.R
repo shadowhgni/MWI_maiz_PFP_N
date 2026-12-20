@@ -30,6 +30,8 @@
 #                                  variant: expected L4 cross-section count, ox-cart wording, variant tag on new error rows
 #                                  (03i, 04g, 03, 04, 05, run_all; round 2 task 8).
 #     RC_LABELS, rc_gam_formula, rc_fit, rc_predict, cv_oof, bias_stats, oof_bias_table, RC_TIE_TARGETS, tie_bias,
+#     text_claims_check(claims, variant, log_fun)   06: stops (main run) or logs a NOTE (variant run) when a claim of
+#                                  the manuscript text no longer holds in the tables (round 3 task 4 fix round 1).
 #     pick_model, cv_cache_check, RC_COMPLEXITY, pick_curve_model, gam_draws, gam_coef_table   yield-model
 #                                  choice of 03f (round 3 task 2, R3-3/R3-4/R3-6): fit and predict M1-M6, spatial-block CV
 #                                  with out-of-fold predictions, out-of-fold bias at 0N (RC6), RMSE choice with bias tie-break.
@@ -756,6 +758,21 @@ pick_curve_model <- function(choice, candidates, tol = 0.01) {
   if (!nrow(cand)) stop("pick_curve_model: no curve candidate has a complete cross-validation", call. = FALSE)
   tied <- cand[cand$rmse <= min(cand$rmse) * (1 + tol), ]
   tied$model[order(RC_COMPLEXITY[tied$model], tied$rmse)][1]
+}
+# Claims the manuscript text makes about the results (round 3 task 4 fix round 1, review I5): a named logical
+# vector, TRUE = the claim holds in these tables. In the MAIN run (variant "") any FALSE stops the script loudly,
+# because the text would be wrong; in a VARIANT run it prints a NOTE and calls log_fun(msg) (06 writes an
+# errors.csv row), so that the variant run finishes. Returns TRUE when every claim holds, FALSE otherwise.
+text_claims_check <- function(claims, variant = Sys.getenv("PFPN_VARIANT", ""), log_fun = function(msg) NULL) {
+  if (!is.logical(claims) || is.null(names(claims)) || anyNA(claims)) stop("text_claims_check: claims must be a named logical vector without NA", call. = FALSE)
+  bad <- names(claims)[!claims]
+  if (!length(bad)) return(TRUE)
+  msg <- paste0("the manuscript text no longer matches the tables: ", paste(bad, collapse = "; "),
+                " - update Results, Methods and captions (drafts/src/NF_analysis_PFPN_Malawi.md)")
+  if (!nzchar(variant)) stop(msg, call. = FALSE)
+  message("NOTE (variant ", variant, "): ", msg)
+  log_fun(msg)
+  FALSE
 }
 # Posterior-style draws of the linear predictor of a GAM (M6 curves, fix round 1): coefficients drawn from a
 # multivariate normal with mean coef(m) and the covariance corrected for smoothing-parameter uncertainty

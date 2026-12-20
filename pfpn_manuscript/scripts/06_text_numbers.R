@@ -755,6 +755,52 @@ if (cfm("fertilised plots") != cfp$plots) stop("MA1c causal-forest fertilised pl
 addn("cf_cal_mean", cfm("mean.forest.prediction (estimate)"), 2, note = "MA1c grf::test_calibration mean.forest.prediction"); addn("cf_cal_mean_se", cfm("mean.forest.prediction (SE)"), 2, note = "MA1c SE")
 addn("cf_cal_diff", cfm("differential.forest.prediction (estimate)"), 2, note = "MA1c grf::test_calibration differential.forest.prediction"); addn("cf_cal_diff_se", cfm("differential.forest.prediction (SE)"), 2, note = "MA1c SE")
 addn("cf_minus_ma_pooled", cfp$estimate - one(mm |> dplyr::filter(wave == "pooled"), "MA1")$estimate, 1, note = "CF1 pooled minus MA1 main pooled (kg/kg)")
+# 14d. fix round 1 (review I1-I5, m7, m8): the pick named generically, its biases, the sdmTMB comparison, and a guard on
+# every claim the text makes about these tables (text_claims_check in lib: stop in the main run, NOTE + errors.csv in a variant)
+RC_TEXT_NAME <- c(M1 = "linear model", M2 = "spatial mixed model without a varying N slope",
+                  M3 = "spatial mixed model with a varying N slope (district locations)",
+                  M4 = "spatial mixed model with a varying N slope (EA locations)", M5 = "random forest", M6 = "geo-additive model")
+add("mc_pick_name", pick$model, "plain-words name of the RC1 pick (RC_TEXT_NAME in 06)", RC_TEXT_NAME[[pick$model]])
+add("mc_pick_label", pick$model, "RC1 label of the pick", pick$label)
+for (tg in names(tkey)) { x <- one(r6p |> dplyr::filter(target == tg, model == pick$model), paste("RC6 pick", tg))
+  addn(paste0("mc_bias_", tkey[[tg]], "_pick"), x$bias, 0, TRUE, note = paste("RC6 pooled out-of-fold bias of the pick (kg/ha),", tg))
+  addn(paste0("mc_biaspct_", tkey[[tg]], "_pick"), x$bias_pct, 1, TRUE, note = paste("RC6 pooled out-of-fold bias of the pick (%),", tg)) }
+w6 <- rc6 |> dplyr::filter(group == "wave", model == pick$model, target == "0N plots")
+for (w in c("2010", "2013", "2016", "2019", "2024")) addn(paste0("mc_bias_0n_pick_", w), one(w6 |> dplyr::filter(as.character(level) == w), paste("RC6 pick wave", w))$bias, 0, TRUE,
+                                                          note = paste("RC6 out-of-fold bias of the pick on 0N plots,", w, "(kg/ha)"))
+sdm <- c("M2", "M3", "M4")
+b0w <- r6p |> dplyr::filter(target == "0N plots reweighted to fertilised", model %in% sdm); bfe <- r6p |> dplyr::filter(target == "fertilised plots at observed N", model %in% sdm)
+addn("mc_bias_0nw_sdm_min", min(b0w$bias), 0, TRUE, note = "RC6 reweighted 0N bias, min over M2-M4"); addn("mc_bias_0nw_sdm_max", max(b0w$bias), 0, TRUE, note = "RC6 max over M2-M4")
+addn("mc_bias_fert_sdm_min", min(bfe$bias), 0, TRUE, note = "RC6 fertilised-plot bias, min over M2-M4"); addn("mc_bias_fert_sdm_max", max(bfe$bias), 0, TRUE, note = "RC6 max over M2-M4")
+ae_mod <- c(stats::setNames(one(mm |> dplyr::filter(wave == "pooled"), "MA1")$estimate, pick$model), stats::setNames(ms$estimate, ms$model))
+if (!all(sdm %in% names(ae_mod))) stop("MA1: pooled AE-N missing for an sdmTMB model", call. = FALSE)
+addn("ma_sdm_min", min(ae_mod[sdm]), 1, note = "MA1 pooled AE-N, min over M2-M4"); addn("ma_sdm_max", max(ae_mod[sdm]), 1, note = "MA1 pooled AE-N, max over M2-M4")
+# m7: production-function threshold checks (config burke_type: soc_fixed); the lower one has no estimate in B1 (03g: < 50 plots in a regime)
+sf <- sort(as.numeric(unlist(cfg$burke_type$soc_fixed))); if (length(sf) != 2) stop("config burke_type: soc_fixed needs two thresholds", call. = FALSE)
+add("pf_fixed_lo", sf[1], "config burke_type: soc_fixed, lower (g/kg)"); add("pf_fixed_hi", sf[2], "config burke_type: soc_fixed, upper (g/kg)")
+bts <- tb("B1_burke_type_threshold_sens.csv")
+# m8: N rates of the measured sources against nearby IHS plots (F1b; the text says the sources applied more N)
+for (s in names(dk)) { x <- one(f1 |> dplyr::filter(source == f1_lab(s), variable == "N_rate"), paste("F1b N", s))
+  addn(paste0("f1b_", dk[[s]], "_N_src"), x$source_median, 0, note = "F1b source median N rate (kg N/ha)") }
+fN <- f1 |> dplyr::filter(source %in% unname(f1_src), variable == "N_rate")
+mfe <- r6p |> dplyr::filter(target == "fertilised plots at observed N"); m0w <- r6p |> dplyr::filter(target == "0N plots reweighted to fertilised")
+claims <- c(
+  "the prediction pick is M6, the geo-additive model the text describes (flat AE across waves by construction)" = pick$model == "M6",
+  "all candidates tied within pick_tol" = all(cand$tie),
+  "the pick's out-of-fold 0N bias has both signs across waves" = any(w6$bias < 0) && any(w6$bias > 0),
+  "the baseline M1 is also within pick_tol of the best candidate" = rc1$rmse_vs_best_pct[rc1$model == "M1"] <= 100 * cfg$response$pick_tol,
+  "the pick has the largest |reweighted 0N bias| of the candidates" = m0w$model[m0w$model %in% cand$model][which.max(abs(m0w$bias[m0w$model %in% cand$model]))] == pick$model,
+  "the pick has the largest |fertilised-plot bias| of the candidates" = mfe$model[mfe$model %in% cand$model][which.max(abs(mfe$bias[mfe$model %in% cand$model]))] == pick$model,
+  "the pick over-predicts yield without N (reweighted) more than yield at observed N" = m0w$bias[m0w$model == pick$model] > mfe$bias[mfe$model == pick$model],
+  "the causal forest lies above the counterfactual and the random forest" = cfp$estimate > one(mm |> dplyr::filter(wave == "pooled"), "MA1")$estimate &&
+    cfp$estimate > one(rf1 |> dplyr::filter(scale == "level", wave == "pooled"), "RF1")$estimate,
+  "the random forest and the causal forest use the same fertilised plots" = nfe == cfp$plots,
+  "the lower fixed SOC threshold has no estimate and the upper one has five waves" = !any(bts$soc_threshold == sf[1]) && sum(bts$soc_threshold == sf[2]) == 5,
+  "every measured source applied more N than the IHS plots near it (median)" = all(fN$source_median > fN$ihs_near_median))
+text_claims_check(claims, log_fun = function(msg) {
+  f <- p("logs", "errors.csv")
+  row <- data.frame(time = format(Sys.time()), skill = "pfpn_manuscript", step = "text_claims", unit = Sys.getenv("PFPN_VARIANT", ""), file = "06_text_numbers.R", error = msg)
+  utils::write.table(row, f, sep = ",", row.names = FALSE, col.names = !file.exists(f), append = file.exists(f)) })
 
 # ---- write ------------------------------------------------------------------------------------------
 res <- dplyr::bind_rows(out)
