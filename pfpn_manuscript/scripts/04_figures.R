@@ -218,12 +218,14 @@ g3 <- ggplot2::ggplot(vd, ggplot2::aes(share_pct, sample, fill = level)) +
   ggplot2::geom_text(ggplot2::aes(label = ifelse(share_pct >= 5, sprintf("%.0f%%", share_pct), "")),
                      position = ggplot2::position_stack(vjust = 0.5), size = 2, family = fam,
                      colour = ifelse(as.integer(vd$level) <= 2, "white", ink)) +
-  ggplot2::scale_fill_manual(values = blue_ramp[c(7, 5, 3, 2, 1)], name = "Level") +
+  # legend in two rows: on one row "Survey wave" was clipped at the right edge (round 2 task 9)
+  ggplot2::scale_fill_manual(values = blue_ramp[c(7, 5, 3, 2, 1)], name = "Level",
+                             guide = ggplot2::guide_legend(nrow = 2, byrow = TRUE)) +
   ggplot2::scale_x_continuous(expand = ggplot2::expansion(c(0, 0.01)), labels = function(x) paste0(x, "%")) +
   ggplot2::labs(x = "Share of the variance of log PFP-N", y = NULL) +
   theme_pub() + ggplot2::theme(legend.position = "bottom", panel.grid.major.y = ggplot2::element_blank(),
                                plot.margin = ggplot2::margin(4, 8, 4, 4, "mm"))
-save_fig(g3, "Fig5_variance_decomposition", w_mm = 120, h_mm = 55)
+save_fig(g3, "Fig5_variance_decomposition", w_mm = 120, h_mm = 60)
 
 # ==============================================================================
 # Fig 6 - ladder and shelling sensitivity

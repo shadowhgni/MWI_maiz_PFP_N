@@ -1118,3 +1118,183 @@ shape_dAIC_lp_vs_quad,54.77,55,RV11 AIC linear-plateau - quadratic
 shape_y0_min,42.85,43,"RV11 El Nino loss of yield at zero N, min over shapes and areas"
 shape_y0_max,70.8,71,RV11 max
 shape_ae_absmax,0.232,0.2,RV11 largest |AE difference| El Nino - other
+t1_cc_eia_period,2023,2023,T1 period of one crop-cut survey
+t1_cc_aidi_period,2024,2024,T1 period of one crop-cut survey
+aidi_fields_malawi,1049,"1,049",A1: AIDI fields in Malawi
+aidi_drop_yield_missing,14,14,A1: yield missing
+aidi_drop_n_missing,9,9,A1: N rate missing
+aidi_drop_yield_cap,3,3,A1: yield above the cap
+aidi_drop_n_cap,0,0,A1: N above the cap
+aidi_fields_kept,1023,"1,023",A1: fields kept after the caps
+aidi_in_sample,824,824,A1: N 10-300 and yield > 0 (enter the source comparison)
+aidi_measured,577,577,A1: yield measured
+aidi_estimated,247,247,A1: yield estimated with the grain-to-cob ratio
+aidi_yield_cap,12000,"12,000",config aidi: yield_cap (kg/ha)
+aidi_n_cap,1000,"1,000",config aidi: n_cap (kg N/ha)
+aidi_moisture,12,12,config aidi: yield_moisture (%)
+a2_aidi_est_pfp,27.784,27.8,A2 median PFP-N (95% CI)
+a2_aidi_est_pfp_lo,23.768,23.8,A2 median PFP-N (95% CI)
+a2_aidi_est_pfp_hi,31.5,31.5,A2 median PFP-N (95% CI)
+a2_aidi_est_yield,2293.67,"2,294",A2 median yield (95% CI)
+a2_aidi_est_yield_lo,2007.69,"2,008",A2 median yield (95% CI)
+a2_aidi_est_yield_hi,2660.8,"2,661",A2 median yield (95% CI)
+a2_pool_est_pfp,27.784,27.8,A2 median PFP-N (95% CI)
+a2_pool_est_pfp_lo,23.768,23.8,A2 median PFP-N (95% CI)
+a2_pool_est_pfp_hi,31.5,31.5,A2 median PFP-N (95% CI)
+a2_pool_est_yield,2293.67,"2,294",A2 median yield (95% CI)
+a2_pool_est_yield_lo,2007.69,"2,008",A2 median yield (95% CI)
+a2_pool_est_yield_hi,2660.8,"2,661",A2 median yield (95% CI)
+a2_aidi_meas_pfp,28.53,28.5,A2 median PFP-N (95% CI)
+a2_aidi_meas_pfp_lo,25.821,25.8,A2 median PFP-N (95% CI)
+a2_aidi_meas_pfp_hi,31.135,31.1,A2 median PFP-N (95% CI)
+a2_aidi_meas_yield,2563.97,"2,564",A2 median yield (95% CI)
+a2_aidi_meas_yield_lo,2408.5,"2,409",A2 median yield (95% CI)
+a2_aidi_meas_yield_hi,2756.17,"2,756",A2 median yield (95% CI)
+a2_pool_meas_pfp,31.739,31.7,A2 median PFP-N (95% CI)
+a2_pool_meas_pfp_lo,28.593,28.6,A2 median PFP-N (95% CI)
+a2_pool_meas_pfp_hi,34.45,34.5,A2 median PFP-N (95% CI)
+a2_pool_meas_yield,2701.14,"2,701",A2 median yield (95% CI)
+a2_pool_meas_yield_lo,2530.82,"2,531",A2 median yield (95% CI)
+a2_pool_meas_yield_hi,2824.85,"2,825",A2 median yield (95% CI)
+a2_aidi_allci_pfp,28.208,28.2,A2 median PFP-N (95% CI)
+a2_aidi_allci_pfp_lo,26.294,26.3,A2 median PFP-N (95% CI)
+a2_aidi_allci_pfp_hi,30.635,30.6,A2 median PFP-N (95% CI)
+a2_aidi_allci_yield,2498.54,"2,499",A2 median yield (95% CI)
+a2_aidi_allci_yield_lo,2357.21,"2,357",A2 median yield (95% CI)
+a2_aidi_allci_yield_hi,2673.81,"2,674",A2 median yield (95% CI)
+a2_pool_allci_pfp,30.736,30.7,A2 median PFP-N (95% CI)
+a2_pool_allci_pfp_lo,28.151,28.2,A2 median PFP-N (95% CI)
+a2_pool_allci_pfp_hi,32.775,32.8,A2 median PFP-N (95% CI)
+a2_pool_allci_yield,2616.2,"2,616",A2 median yield (95% CI)
+a2_pool_allci_yield_lo,2460.91,"2,461",A2 median yield (95% CI)
+a2_pool_allci_yield_hi,2757.44,"2,757",A2 median yield (95% CI)
+f3_onfarm_N_min,59.5,59,"F3_by_year Malawi on-farm trials, geometric mean N rate, min over windows drawn"
+f3_onfarm_N_max,131.95,132,F3 max
+f3_ihs_N_min,54.26,54,"F3_by_year Malawi IHS all plots, geometric mean N rate, min over waves"
+f3_ihs_N_max,59.35,59,F3 max
+f3_onfarm_N_windows,9,9,F3 on-farm windows drawn (Malawi)
+f3_onfarm_N_above_ihs,7,7,F3 on-farm windows whose 95% CI lies above every IHS wave's CI
+f3_cc_N_2023,57.16,57,"F3 crop-cut surveys, geometric mean N rate"
+f3_cc_N_2024,86.88,87,"F3 crop-cut surveys, geometric mean N rate"
+unfert_yield_2010,687.03,687,R3 median yield (kg/ha)
+unfert_area_2010,0.3359,0.34,R3 median plot area (ha)
+unfert_om_2010,13.65,14,R3 % of plots with organic fertilizer
+fert_yield_2010,1103.15,"1,103",R3 median yield (kg/ha)
+fert_area_2010,0.4047,0.40,R3 median plot area (ha)
+fert_om_2010,11.12,11,R3 % of plots with organic fertilizer
+unfert_yield_2013,710.49,710,R3 median yield (kg/ha)
+unfert_area_2013,0.2833,0.28,R3 median plot area (ha)
+unfert_om_2013,16.96,17,R3 % of plots with organic fertilizer
+fert_yield_2013,1090.17,"1,090",R3 median yield (kg/ha)
+fert_area_2013,0.348,0.35,R3 median plot area (ha)
+fert_om_2013,13.12,13,R3 % of plots with organic fertilizer
+unfert_yield_2016,568.06,568,R3 median yield (kg/ha)
+unfert_area_2016,0.3076,0.31,R3 median plot area (ha)
+unfert_om_2016,26.39,26,R3 % of plots with organic fertilizer
+fert_yield_2016,988.42,988,R3 median yield (kg/ha)
+fert_area_2016,0.3642,0.36,R3 median plot area (ha)
+fert_om_2016,18.27,18,R3 % of plots with organic fertilizer
+unfert_yield_2019,650.28,650,R3 median yield (kg/ha)
+unfert_area_2019,0.2023,0.20,R3 median plot area (ha)
+unfert_om_2019,23.98,24,R3 % of plots with organic fertilizer
+fert_yield_2019,1300.55,"1,301",R3 median yield (kg/ha)
+fert_area_2019,0.3237,0.32,R3 median plot area (ha)
+fert_om_2019,20.48,20,R3 % of plots with organic fertilizer
+unfert_yield_2024,559.53,560,R3 median yield (kg/ha)
+unfert_area_2024,0.2469,0.25,R3 median plot area (ha)
+unfert_om_2024,44.77,45,R3 % of plots with organic fertilizer
+fert_yield_2024,1155.22,"1,155",R3 median yield (kg/ha)
+fert_area_2024,0.4047,0.40,R3 median plot area (ha)
+fert_om_2024,30.53,31,R3 % of plots with organic fertilizer
+rf_tr_shap,0.1101,+0.11,"C7 forest SHAP-year trend, % per year, spatial-block bootstrap"
+rf_tr_shap_lo,-0.3416,−0.34,"C7 forest SHAP-year trend, % per year, spatial-block bootstrap"
+rf_tr_shap_hi,0.6872,+0.69,"C7 forest SHAP-year trend, % per year, spatial-block bootstrap"
+rf_tr_pred,0.2573,+0.26,C7 forest prediction-ratio trend (check B)
+rf_tr_pred_lo,-0.4373,−0.44,C7 forest prediction-ratio trend (check B)
+rf_tr_pred_hi,0.6552,+0.66,C7 forest prediction-ratio trend (check B)
+rf_tr_plots,11140,"11,140",C7b plots
+rf_tr_locations,28,28,C7b distinct locations (district / EA)
+rf_tr_blocks,10,10,C7b spatial blocks
+rf_tr_boot,200,200,C7b refits used
+rf_tr_shap_main,1500,"1,500",C7b
+rf_tr_shap_refit,500,500,C7b
+rf_tr_cv_r2,0.00673,0.007,C7b spatial-block CV R2 (log PFP-N)
+rf_tr_oob_r2,0.0492,0.05,C7b OOB R2
+rfae_2010,6.649,6.6,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2010_lo,5.304,5.3,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2010_hi,7.543,7.5,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2013,4.661,4.7,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2013_lo,1.617,1.6,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2013_hi,6.135,6.1,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2016,6.779,6.8,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2016_lo,5.292,5.3,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2016_hi,7.487,7.5,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2019,7.983,8.0,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2019_lo,6.724,6.7,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2019_hi,9.727,9.7,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2024,8.235,8.2,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2024_lo,7.178,7.2,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_2024_hi,8.853,8.9,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_pooled,7.076,7.1,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_pooled_lo,5.935,5.9,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_pooled_hi,7.767,7.8,"RF1 forest AE-N, level scale; CI from the spatial-block bootstrap"
+rfae_min,4.661,4.7,RF1 min over waves
+rfae_max,8.235,8.2,RF1 max
+rfae_log_2010,9.364,9.4,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2010_lo,7.435,7.4,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2010_hi,10.111,10.1,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2013,7.903,7.9,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2013_lo,6.393,6.4,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2013_hi,8.86,8.9,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2016,8.983,9.0,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2016_lo,7.215,7.2,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2016_hi,10.372,10.4,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2019,10.805,10.8,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2019_lo,9.257,9.3,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2019_hi,12.996,13.0,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2024,11.15,11.1,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2024_lo,9.262,9.3,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_2024_hi,12.125,12.1,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_pooled,9.834,9.8,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_pooled_lo,8.376,8.4,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_pooled_hi,10.699,10.7,"RF1 forest AE-N, log scale; CI from the spatial-block bootstrap"
+rfae_log_min,7.903,7.9,RF1 min over waves
+rfae_log_max,11.15,11.1,RF1 max
+rfae_n_max,300,300,config rf_ae: n_max (kg N/ha)
+rfae_train_plots,17078,"17,078","RF1c training plots, all waves"
+rfae_fert_plots,12082,"12,082",RF1 fertilised plots with a per-plot AE
+rfae_boot,200,200,RF1 refits
+rfae_blocks,10,10,RF1 blocks
+rfae_cv_r2_pct,24.51,25,"RF1c spatial-block CV R2 of yield (kg/ha), %"
+s50_exp_rain_min,0.07,0,"RC5 N = 100: 2050, no El Nino vs now, no El Nino (%), min over areas"
+s50_exp_rain_max,0.1,0,RC5 max over areas
+s50_exp_en_min,-2.8,−3,"RC5 N = 100: 2050, El Nino vs now, El Nino (%), min over areas"
+s50_exp_en_max,-0.6,−1,RC5 max over areas
+s50_exp_enx_min,-5.97,−6,"RC5 N = 100: 2050, El Nino vs now, no El Nino (%), min over areas"
+s50_exp_enx_max,-2.52,−3,RC5 max over areas
+s50_rf_rain_min,-0.44,0,"RC5 N = 100: 2050, no El Nino vs now, no El Nino (%), min over areas"
+s50_rf_rain_max,0.79,+1,RC5 max over areas
+s50_rf_en_min,-4.12,−4,"RC5 N = 100: 2050, El Nino vs now, El Nino (%), min over areas"
+s50_rf_en_max,1.32,+1,RC5 max over areas
+s50_rf_enx_min,-5.79,−6,"RC5 N = 100: 2050, El Nino vs now, no El Nino (%), min over areas"
+s50_rf_enx_max,-0.93,−1,RC5 max over areas
+s50_cv_now_en_min,0.3978,0.40,"RC5b dekadal CV Jan-Mar, now El Nino, min over areas"
+s50_cv_now_en_max,0.498,0.50,RC5b
+s50_cv_2050_en_min,0.4936,0.49,"RC5b 2050 El Nino CV (90th percentile), min"
+s50_cv_2050_en_max,0.7339,0.73,RC5b
+s50_rain_min,1.01,1,"RC5b 2050 vs now Jan-Mar rain (%), min over areas"
+s50_rain_max,3.98,4,RC5b max
+s50_cv_pct,90,90,config response: rain2050_cv_pct (percentile)
+s50_year_held,2024,2024,config response: shapes_year (both forms)
+s50_exp_offset_pct,6,6,RC5c: exponential curves with year at shapes_year lie this % below RV11 (year 2017)
+s50_rf_boot,200,200,RC5c forest refits
+rv13_plot_share,0,0.0,"RV13 plot share (%), corrected key"
+rv13_plot_var,7.3e-09,7.3e-09,RV13 plot variance
+rv13_plots,3576,"3,576",RV13
+rv13_plot_keys,3364,"3,364",RV13 distinct plots (corrected key)
+rv13_repeated,192,192,RV13 plots in 2+ waves (corrected key)
+rv13_singular,FALSE,FALSE,RV13 lme4 singular flag
+rv13_rv9_plot_share,5.174,5.2,"RV13 plot share (%), RV9 key (check)"
+rv13_rv9_plot_keys,3066,"3,066",RV13 RV9 key
+rv13_rv9_repeated,256,256,RV13 RV9-key plots in 2+ waves
+rv13_rv9_lrt_p,0.0653,0.07,"RV13 LRT P, RV9 key"

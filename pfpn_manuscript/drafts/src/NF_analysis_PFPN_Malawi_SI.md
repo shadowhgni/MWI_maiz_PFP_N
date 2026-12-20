@@ -29,9 +29,9 @@ Spatial model. Projection WGS 84 / UTM zone 36S in km; mesh cutoff 10 km; spatia
 
 Agronomic efficiency. Propensity-score caliper 0.2 s.d. of the logit, matching with replacement; entropy-balancing weights not trimmed; comparability bands |SMD| < {{smd_band_similar}} similar, ≥ {{smd_band_different}} different; extended balancing set used in a wave only if at least 50 unfertilized plots have every added variable; spatial designs restricted to the same region, district or 0.1° cell, or to 50 or 100 km. Production function: soil-carbon threshold by grid search between the 15th and 85th percentiles in steps of two percentiles; fixed thresholds of 10 and 20 g kg^^−1^^ as checks; 200 bootstrap resamples of EAs.
 
-Sources. Same sample rule for every source (maize, N rate 10–300 kg N ha^^−1^^, yield above zero, one value per plot); IHS plots near a source: EA within {{match_radius_km}} km of a site of that source in the same region, 2010–2019 waves; trial = data set × place × season × setting (on farm or on station); trial years with fewer than {{trial_year_min_n}} trials pooled into {{trial_year_bin_width}}-year windows. Fig. 1a: hexagons of {{fig1_hex_km}} km, hexagons with fewer than {{fig1_hex_min_eas}} EAs not shown.
+Sources. Same sample rule for every source (maize, N rate 10–300 kg N ha^^−1^^, yield above zero, one value per plot); IHS plots near a source: EA within {{match_radius_km}} km of a site of that source in the same region, 2010–2019 waves; trial = data set × place × season × setting (on farm or on station); trial years with fewer than {{trial_year_min_n}} trials pooled into {{trial_year_bin_width}}-year windows. Crop-cut surveys: EiA 2022/23 and AIDI 2023/24 pooled; AIDI dry-grain yields converted to {{aidi_moisture}}% moisture; AIDI fields with a yield above {{aidi_yield_cap}} kg ha^^−1^^ or an N rate above {{aidi_n_cap}} kg N ha^^−1^^ left out; measured and ratio-estimated AIDI yields both kept (measured-only check in [[ST:aidi_measured]]). Fig. 1a: hexagons of {{fig1_hex_km}} km, hexagons with fewer than {{fig1_hex_min_eas}} EAs not shown.
 
-Weather re-test and random forest. Random forest with 500 trees, minimum node size 20, default number of candidate predictors per split, no depth limit and no tuning; 10 k-means spatial blocks; SHAP values on 1,500 randomly sampled plots. Bootstrap of medians and geometric means: 1,000 resamples of EAs. Random seed 20261208.
+Weather re-test and random forest. Random forest with 500 trees, minimum node size 20, default number of candidate predictors per split, no depth limit and no tuning; 10 k-means spatial blocks; SHAP values on 1,500 randomly sampled plots. Random-forest trend (Fig. 4b): SHAP values on {{rf_tr_shap_main}} plots (equal numbers per wave) in the main fit and {{rf_tr_shap_refit}} per bootstrap refit; {{rf_tr_boot}} refits on resamples of {{rf_tr_blocks}} k-means spatial blocks of {{rf_tr_locations}} locations. Random-forest AE (Fig. 8): yield in kg ha^^−1^^, N rates 0–{{rfae_n_max}} kg N ha^^−1^^, {{rfae_boot}} block-bootstrap refits; log yield with Duan's smearing factor as a check. 2050 curves: survey year held at {{s50_year_held}} in both forms; 2050 El Niño dekadal CV at the {{s50_cv_pct}}th percentile of each cell's observed seasons. Bootstrap of medians and geometric means: 1,000 resamples of EAs. Random seed 20261208.
 
 \newpage
 
@@ -83,7 +83,7 @@ Weather re-test and random forest. Random forest with 500 trees, minimum node si
 
 [[FIG:figures/report/R23_1_fig7b_axes.png|165]]
 
-**[[SF#fig7b_log]] | PFP-N against N rate on linear and log axes.** Same data as Fig. 7b. **a**, both axes linear (as in Fig. 7b); **b**, linear N rate and log PFP-N; **c**, log N rate and log PFP-N. Lines, median of plots within ±15% of each N rate; bands, interquartile range; trials, medians with interquartile-range bars.
+**[[SF#fig7b_log]] | PFP-N against N rate on linear and log axes.** Same data as Fig. 7b. **a**, both axes linear (as in Fig. 7b); **b**, linear N rate and log PFP-N; **c**, log N rate and log PFP-N. Lines, median of IHS plots within ±15% of each N rate; bands, interquartile range; crop-cut surveys and trials, medians with interquartile-range bars.
 
 [[FIG:figures/supplement/SR1_yield_unfertilised.png|165]]
 
@@ -108,6 +108,10 @@ Weather re-test and random forest. Random forest with 500 trees, minimum node si
 [[FIG:figures/report/R23_3_response_shapes.png|165]]
 
 **[[SF#resp_shapes]] | Predicted yield response to N for three response shapes.** Same areas, data and terms as [[SF:resp_curves]], for the quadratic response (as in [[SF:resp_curves]]), an exponential rise to a plateau, 1 − exp(−N/k) with k = 100 kg N ha^^−1^^, and a linear response with a plateau; today's rainfall without El Niño (blue) and with El Niño (orange); 95% bands. The exponential shape fitted best (AIC {{shape_dAIC_quad}} lower than the quadratic) and the linear-plateau worst (AIC {{shape_dAIC_lp_vs_quad}} higher than the quadratic). In all three shapes and areas, El Niño rainfall lowered the predicted yield without N by {{shape_y0_min}}–{{shape_y0_max}} kg ha^^−1^^ and left AE at 60 kg N ha^^−1^^ within {{shape_ae_absmax}} kg kg^^−1^^ of its value without El Niño.
+
+[[FIG:figures/supplement/SR6b_curves_2050_shapes.png|165]]
+
+**[[SF#curves_2050_shapes]] | Predicted yield response to N today and in 2050, exponential form and spatial random forest.** Same three areas and plots as [[SF:resp_curves]]. Top row, exponential response (rise to a plateau, 1 − exp(−N/k), k = 100 kg N ha^^−1^^; spatial model of log yield as in [[SF:resp_shapes]]); 95% bands from 300 draws of the model. Bottom row, spatial random forest of yield (kg ha^^−1^^) of Fig. 8; bands, 2.5th to 97.5th percentiles of predictions from {{s50_rf_boot}} refits on bootstrap resamples of spatial blocks. A refit band shows the spread of the refits, not a confidence interval centred on the curve, and can sit off-centre. Grey, seasons without El Niño; dark red, El Niño seasons. Solid lines, today (mean of 2010, 2013 and 2019 without El Niño; of 2016 and 2024 with El Niño); dashed lines, 2050 SSP2-4.5 rainfall (January–March rainfall {{s50_rain_min}}–{{s50_rain_max}}% above today's). 2050 El Niño: 2050 rainfall of the El Niño seasons, with each cell's coefficient of variation of dekadal January–March rainfall set to the {{s50_cv_pct}}th percentile of its observed seasons ({{s50_cv_2050_en_min}}–{{s50_cv_2050_en_max}}, against {{s50_cv_now_en_min}}–{{s50_cv_now_en_max}} today with El Niño). Survey year held at {{s50_year_held}} in both forms and in both periods (a forest cannot extrapolate time), so the exponential curves lie about {{s50_exp_offset_pct}}% below those of [[SF:resp_shapes]] (year at 2017). At 100 kg N ha^^−1^^, 2050 El Niño differs from today without El Niño by {{s50_exp_enx_min}}% to {{s50_exp_enx_max}}% (exponential) and {{s50_rf_enx_min}}% to {{s50_rf_enx_max}}% (forest). The forest curves are stepped because a forest predicts piecewise-constant values.
 
 [[FIG:figures/supplement/SR10_dumbbells_trials_2010on.png|165]]
 
@@ -254,3 +258,15 @@ Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 [[ST#ae_extended]]. Approximate AE with seed rate, weedings, soil quality and erosion added to the balancing set, and with the original set on the same plots, by wave and pooled.
 
 [[ST#trial_ae]]. Agronomic efficiency in trials: median over all trials with a zero-N control and bootstrap 95% CI, numbers of dated and undated trials, years covered, by setting.
+
+[[ST#rf_trend]]. Trend of PFP-N from the spatial random forest: SHAP-year slope (main) and prediction ratio (check), with 95% CI from the spatial-block bootstrap; forest fit and settings; SHAP of survey year by wave.
+
+[[ST#rf_ae]]. Approximate AE of N from the spatial random forest of yield, by wave and pooled, in kg ha^^−1^^ (main) and from log yield (check), with 95% CI from the spatial-block bootstrap; plots used and dropped, forest fit.
+
+[[ST#rf_shap_n]]. SHAP value of the N rate in the forest of yield (kg ha^^−1^^), by N-rate bin and wave: plots, mean and 5th and 95th percentiles (blank where a bin has fewer than five plots).
+
+[[ST#curves_2050_shapes]]. Predicted yield against N rate today and in 2050, exponential form and spatial random forest, by area and scenario (numbers behind [[SF:curves_2050_shapes]]); rainfall and dekadal CV of each scenario; model coefficients and settings.
+
+[[ST#aidi_filter]]. AIDI 2023/24 crop cuts: fields read, left out and counted at each filtering step.
+
+[[ST#aidi_measured]]. Crop-cut surveys: plots, sites and median N rate, yield and PFP-N by survey (EiA 2022/23, AIDI 2023/24, pooled), for all yields, measured yields only and ratio-estimated yields only.

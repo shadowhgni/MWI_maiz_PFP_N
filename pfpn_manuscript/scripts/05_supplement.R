@@ -342,7 +342,19 @@ tabs <- list(
   stoten_zero       = list(tb("RV8_stoten_line_zero.csv"), "Straight line through the published series: year of zero response and value predicted for 2024 (03h)"),
   ae_drought        = list(tb("RV6_ae_drought.csv"), "Approximate AE in El Nino and other waves, and linear trend in AE (03h)"),
   pfp_windows       = list(dplyr::bind_rows(tb("RV7_pfp_windows.csv"), tb("R4_pfp_by_n_rate.csv") |> dplyr::filter(grepl("trial", kind))),
-                           "PFP-N within +/-15% of each N rate (surveys, crop cuts) and trials at their tested rates (03h, 03e; Fig. 7b)"))
+                           "PFP-N within +/-15% of each N rate (surveys, crop cuts) and trials at their tested rates (03h, 03e; Fig. 7b)"),
+  # NF round 2 (2026-12-20, task 9): spatial random forest trend and AE, 2050 curves, AIDI crop cuts
+  rf_trend          = list(dplyr::bind_rows(tb("C7_rf_trend.csv"), tb("C7b_rf_fit.csv") |> dplyr::mutate(value = as.character(value)),
+                                            tb("C7c_rf_year_effects.csv")),
+                           "Spatial random forest trend of PFP-N: SHAP-year slope (main, Fig. 4b) and prediction ratio (check), % per year, spatial-block bootstrap 95% CI; fit and settings; SHAP of survey year by wave (03o)"),
+  rf_ae             = list(dplyr::bind_rows(tb("RF1_rf_ae.csv"), tb("RF1c_rf_ae_fit.csv") |> dplyr::mutate(wave = as.character(wave))),
+                           "Spatial random forest AE-N by wave and pooled, kg/ha (main, Fig. 8) and log yield (check), spatial-block bootstrap 95% CI; plots used and dropped, fit (03p)"),
+  rf_shap_n         = list(tb("RF2_shap_n.csv"), "SHAP value of the N rate in the forest of yield, by N-rate bin and wave: n, mean, 5th and 95th percentiles (blank when n < 5) (03p)"),
+  curves_2050_shapes = list(dplyr::bind_rows(tb("RC5_curves_2050_shapes.csv"), tb("RC5b_scenarios_2050_shapes.csv"),
+                                             tb("RC5c_shapes_2050_fit.csv") |> dplyr::rename(rc5c_part = part)),
+                            "Yield against N rate today and in 2050, exponential form and spatial random forest, by area and scenario; scenario rain and dekadal CV; coefficients and settings (03q; Supplementary figure of the 2050 curves)"),
+  aidi_filter       = list(tb("A1_aidi_filter.csv"), "AIDI 2023/24 crop cuts: rows read, left out and counted at each filtering step (01h)"),
+  aidi_measured     = list(tb("A2_aidi_measured_check.csv"), "Crop-cut surveys by survey (EiA 2022/23, AIDI 2023/24, pooled): all yields, measured only, ratio-estimated only (03m)"))
 id_cols <- c("hhid", "plot_id", "case_id", "panel_case_id", "lat", "lon", "latitude", "longitude", "ea_id", "X", "Y")
 for (nm in names(tabs)) if (any(names(tabs[[nm]][[1]]) %in% id_cols)) stop("table ", nm, " contains ID or GPS columns")
 num <- rd(p("pfpn_manuscript", "params", "supplement_numbering.csv")) |> dplyr::filter(kind == "ST") |> dplyr::arrange(number)

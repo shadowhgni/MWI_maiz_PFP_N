@@ -530,6 +530,97 @@ y0s <- dw |> dplyr::filter(grepl("zero N", metric)); aes <- dw |> dplyr::filter(
 addn("shape_y0_min", min(-y0s$diff), 0, note = "RV11 El Nino loss of yield at zero N, min over shapes and areas"); addn("shape_y0_max", max(-y0s$diff), 0, note = "RV11 max")
 addn("shape_ae_absmax", max(abs(aes$diff)), 1, note = "RV11 largest |AE difference| El Nino - other")
 
+# ---- 13. NF round 2 (2026-12-20, task 9): AIDI crop cuts, Fig 3 N rates, Fig 7a, forest trend and AE, 2050 shapes, RV13 ---
+# 13a. crop-cut surveys: period of each survey (T1), AIDI filter counts (A1, 01h) and the measured-only check (A2, 03m)
+for (sv in names(svkey)) { x <- one(t1_all |> dplyr::filter(source == "Crop-cut surveys", survey == sv), sv)
+  add(paste0("t1_", svkey[[sv]], "_period"), x$period, "T1 period of one crop-cut survey", gsub("(\\d)-(\\d)", "\\1\u2013\\2", x$period)) }
+a1 <- tb("A1_aidi_filter.csv")
+a1n <- function(st, col) { v <- one(a1 |> dplyr::filter(step == st), paste("A1", st))[[col]]; if (is.na(v)) stop("A1 ", st, ": ", col, " is NA", call. = FALSE); v }
+add("aidi_fields_malawi", a1n("country", "rows_left"), "A1: AIDI fields in Malawi", fm(a1n("country", "rows_left"), 0))
+add("aidi_drop_yield_missing", a1n("yield_missing", "rows_out"), "A1: yield missing"); add("aidi_drop_n_missing", a1n("n_missing", "rows_out"), "A1: N rate missing")
+add("aidi_drop_yield_cap", a1n("yield_cap", "rows_out"), "A1: yield above the cap"); add("aidi_drop_n_cap", a1n("n_cap", "rows_out"), "A1: N above the cap")
+add("aidi_fields_kept", a1n("n_cap", "rows_left"), "A1: fields kept after the caps", fm(a1n("n_cap", "rows_left"), 0))
+add("aidi_in_sample", a1n("in_03m_sample", "rows_counted"), "A1: N 10-300 and yield > 0 (enter the source comparison)", fm(a1n("in_03m_sample", "rows_counted"), 0))
+add("aidi_measured", a1n("in_03m_measured", "rows_counted"), "A1: yield measured", fm(a1n("in_03m_measured", "rows_counted"), 0))
+add("aidi_estimated", a1n("in_03m_estimated", "rows_counted"), "A1: yield estimated with the grain-to-cob ratio", fm(a1n("in_03m_estimated", "rows_counted"), 0))
+if (is.null(cfg$aidi$yield_cap) || is.null(cfg$aidi$n_cap)) stop("config aidi: yield_cap and n_cap needed", call. = FALSE)
+add("aidi_yield_cap", cfg$aidi$yield_cap, "config aidi: yield_cap (kg/ha)", fm(cfg$aidi$yield_cap, 0))
+add("aidi_n_cap", cfg$aidi$n_cap, "config aidi: n_cap (kg N/ha)", fm(cfg$aidi$n_cap, 0))
+add("aidi_moisture", if (is.null(cfg$aidi$yield_moisture)) "dry" else cfg$aidi$yield_moisture, "config aidi: yield_moisture (%)")
+for (k in c("estimated only (grain-to-cob ratio)", "measured only", "all yields")) for (sv in c("AIDI 2023/24", "pooled")) {
+  x <- one(tb("A2_aidi_measured_check.csv") |> dplyr::filter(survey == sv, subset == k), paste("A2", sv, k))
+  kk <- paste0("a2_", if (sv == "pooled") "pool" else "aidi", "_", c(`estimated only (grain-to-cob ratio)` = "est", `measured only` = "meas", `all yields` = "allci")[[k]])
+  addci(paste0(kk, "_pfp"), x$pfp_median, x$pfp_low, x$pfp_high, 1, FALSE, "A2 median PFP-N (95% CI)")
+  addci(paste0(kk, "_yield"), x$yield_median, x$yield_low, x$yield_high, 0, FALSE, "A2 median yield (95% CI)") }
+# 13b. Fig 3a: N rates of on-farm trials vs the national surveys (Malawi column; geometric means of the windows drawn)
+f3y <- tb("F3_by_year.csv") |> dplyr::filter(region == "Malawi", variable == "N_rate")
+of <- f3y |> dplyr::filter(series == "On-farm trials"); ih <- f3y |> dplyr::filter(series == "IHS all"); cc3 <- f3y |> dplyr::filter(series == "Crop-cut surveys")
+if (nrow(of) == 0 || nrow(ih) == 0) stop("F3_by_year: no on-farm or IHS N-rate rows for Malawi", call. = FALSE)
+addn("f3_onfarm_N_min", min(of$gmean), 0, note = "F3_by_year Malawi on-farm trials, geometric mean N rate, min over windows drawn")
+addn("f3_onfarm_N_max", max(of$gmean), 0, note = "F3 max")
+addn("f3_ihs_N_min", min(ih$gmean), 0, note = "F3_by_year Malawi IHS all plots, geometric mean N rate, min over waves")
+addn("f3_ihs_N_max", max(ih$gmean), 0, note = "F3 max")
+add("f3_onfarm_N_windows", nrow(of), "F3 on-farm windows drawn (Malawi)")
+add("f3_onfarm_N_above_ihs", sum(of$low > max(ih$high)), "F3 on-farm windows whose 95% CI lies above every IHS wave's CI")
+for (y in cc3$year) addn(paste0("f3_cc_N_", y), cc3$gmean[cc3$year == y], 0, note = "F3 crop-cut surveys, geometric mean N rate")
+# 13c. Fig 7a: why the approximate AE rises - yields, area and manure of unfertilised (control) and fertilised plots (R3)
+for (w in c(2010, 2013, 2016, 2019, 2024)) for (gp in c("unfert", "fert")) {
+  x <- one(r3 |> dplyr::filter(wave == w, grepl(paste0("^", gp), group)), paste("R3", w, gp))
+  addn(paste0(gp, "_yield_", w), x$yield_median, 0, note = "R3 median yield (kg/ha)")
+  addn(paste0(gp, "_area_", w), x$median_area_ha, 2, note = "R3 median plot area (ha)")
+  addn(paste0(gp, "_om_", w), x$pct_OM, 0, note = "R3 % of plots with organic fertilizer") }
+# 13d. spatial random forest trend of PFP-N (03o; Fig 4b row): A = SHAP slope of survey year (main), B = prediction ratio (check)
+c7 <- tb("C7_rf_trend.csv"); c7b <- tb("C7b_rf_fit.csv")
+gb <- function(m) one(c7b |> dplyr::filter(measure == m), paste("C7b", m))$value
+x <- one(c7 |> dplyr::filter(method == "shap_year"), "C7 shap"); addci("rf_tr_shap", x$estimate, x$ci_low, x$ci_high, 2, TRUE, "C7 forest SHAP-year trend, % per year, spatial-block bootstrap")
+x <- one(c7 |> dplyr::filter(method == "prediction_ratio"), "C7 ratio"); addci("rf_tr_pred", x$estimate, x$ci_low, x$ci_high, 2, TRUE, "C7 forest prediction-ratio trend (check B)")
+add("rf_tr_plots", gb("plots"), "C7b plots", fm(gb("plots"), 0)); add("rf_tr_locations", gb("distinct locations"), "C7b distinct locations (district / EA)")
+add("rf_tr_blocks", gb("blocks"), "C7b spatial blocks"); add("rf_tr_boot", gb("bootstrap refits used"), "C7b refits used")
+add("rf_tr_shap_main", gb("SHAP plots (main fit)"), "C7b", fm(gb("SHAP plots (main fit)"), 0)); add("rf_tr_shap_refit", gb("SHAP plots per bootstrap refit"), "C7b")
+addn("rf_tr_cv_r2", gb("spatial-block CV R2"), 3, note = "C7b spatial-block CV R2 (log PFP-N)"); addn("rf_tr_oob_r2", gb("OOB R2"), 2, note = "C7b OOB R2")
+# 13e. spatial random forest AE-N (03p; Fig 8 fifth method): kg/ha main, log yield check
+rf1 <- tb("RF1_rf_ae.csv"); rf1c <- tb("RF1c_rf_ae_fit.csv")
+for (sc in c("level", "log")) { k <- if (sc == "level") "rfae" else "rfae_log"; r <- rf1 |> dplyr::filter(scale == sc)
+  for (w in c("2010", "2013", "2016", "2019", "2024", "pooled")) { x <- one(r |> dplyr::filter(wave == w), paste("RF1", sc, w))
+    addci(paste0(k, "_", w), x$estimate, x$ci_low, x$ci_high, 1, FALSE, paste("RF1 forest AE-N,", sc, "scale; CI from the spatial-block bootstrap")) }
+  rw <- r |> dplyr::filter(wave != "pooled"); addn(paste0(k, "_min"), min(rw$estimate), 1, note = "RF1 min over waves"); addn(paste0(k, "_max"), max(rw$estimate), 1, note = "RF1 max") }
+add("rfae_n_max", cfg$rf_ae$n_max, "config rf_ae: n_max (kg N/ha)")
+ntr <- sum(rf1c$value[rf1c$measure == "training plots"]); add("rfae_train_plots", ntr, "RF1c training plots, all waves", fm(ntr, 0))
+nfe <- one(rf1 |> dplyr::filter(scale == "level", wave == "pooled"), "RF1 n")$n; add("rfae_fert_plots", nfe, "RF1 fertilised plots with a per-plot AE", fm(nfe, 0))
+add("rfae_boot", one(rf1 |> dplyr::filter(scale == "level", wave == "pooled"), "RF1 boot")$n_boot, "RF1 refits"); add("rfae_blocks", one(rf1 |> dplyr::filter(scale == "level", wave == "pooled"), "RF1 blocks")$blocks, "RF1 blocks")
+addn("rfae_cv_r2_pct", 100 * one(rf1c |> dplyr::filter(scale == "level", grepl("^spatial-block CV R2", measure)), "RF1c CV")$value, 0, note = "RF1c spatial-block CV R2 of yield (kg/ha), %")
+# 13f. 2050 yield-N curves, exponential vs forest (03q; SR6b): change at N = 100 kg/ha, min-max over the three areas
+rc5 <- tb("RC5_curves_2050_shapes.csv") |> dplyr::filter(N == 100)
+if (nrow(rc5) != 2 * 3 * 4) stop("RC5: expected 24 rows at N = 100 (2 forms x 3 areas x 4 scenarios), found ", nrow(rc5), call. = FALSE)
+w5 <- rc5 |> dplyr::select(form, area, scenario, yield) |> tidyr::pivot_wider(names_from = scenario, values_from = yield)
+cmp <- list(rain = c("2050, no El Nino", "now, no El Nino"), en = c("2050, El Nino", "now, El Nino"), enx = c("2050, El Nino", "now, no El Nino"))
+for (fo in c("exponential", "random forest")) for (cn in names(cmp)) {
+  x <- w5 |> dplyr::filter(form == fo); ch <- 100 * (x[[cmp[[cn]][1]]] / x[[cmp[[cn]][2]]] - 1)
+  if (length(ch) != 3 || anyNA(ch)) stop("RC5: expected 3 areas for ", fo, " ", cn, call. = FALSE)
+  k <- paste0("s50_", if (fo == "exponential") "exp" else "rf", "_", cn)
+  addn(paste0(k, "_min"), min(ch), 0, TRUE, note = paste("RC5 N = 100:", cmp[[cn]][1], "vs", cmp[[cn]][2], "(%), min over areas"))
+  addn(paste0(k, "_max"), max(ch), 0, TRUE, note = "RC5 max over areas") }
+rc5b <- tb("RC5b_scenarios_2050_shapes.csv")
+cvr <- function(sc) rc5b$dekcv_JFM[rc5b$scenario == sc]
+addn("s50_cv_now_en_min", min(cvr("now, El Nino")), 2, note = "RC5b dekadal CV Jan-Mar, now El Nino, min over areas"); addn("s50_cv_now_en_max", max(cvr("now, El Nino")), 2, note = "RC5b")
+addn("s50_cv_2050_en_min", min(cvr("2050, El Nino")), 2, note = "RC5b 2050 El Nino CV (90th percentile), min"); addn("s50_cv_2050_en_max", max(cvr("2050, El Nino")), 2, note = "RC5b")
+rr <- 100 * (rc5b$rain_JFM_mm[rc5b$scenario == "2050, no El Nino"] / rc5b$rain_JFM_mm[rc5b$scenario == "now, no El Nino"] - 1)
+addn("s50_rain_min", min(rr), 0, note = "RC5b 2050 vs now Jan-Mar rain (%), min over areas"); addn("s50_rain_max", max(rr), 0, note = "RC5b max")
+add("s50_cv_pct", 100 * cfg$response$rain2050_cv_pct, "config response: rain2050_cv_pct (percentile)")
+add("s50_year_held", cfg$response$shapes_year, "config response: shapes_year (both forms)")
+rc5c <- tb("RC5c_shapes_2050_fit.csv"); bt <- one(rc5c |> dplyr::filter(part == "exponential", term == "t"), "RC5c t")$estimate
+addn("s50_exp_offset_pct", 100 * (1 - exp(bt * (cfg$response$shapes_year - 2017) / 10)), 0, note = "RC5c: exponential curves with year at shapes_year lie this % below RV11 (year 2017)")
+add("s50_rf_boot", one(rc5c |> dplyr::filter(term == "refits used"), "RC5c refits")$estimate, "RC5c forest refits")
+# 13g. Fig 5 IHPS with a plot random effect (RV13; personal report)
+rv13 <- tb("RV13_panel_plot_variance.csv")
+pr <- one(rv13 |> dplyr::filter(plot_key == "plot_key", level == "Plot"), "RV13 plot")
+addn("rv13_plot_share", pr$share_pct, 1, note = "RV13 plot share (%), corrected key"); add("rv13_plot_var", signif(pr$variance, 2), "RV13 plot variance", format(signif(pr$variance, 2)))
+add("rv13_plots", pr$plots, "RV13", fm(pr$plots, 0)); add("rv13_plot_keys", pr$plot_keys, "RV13 distinct plots (corrected key)", fm(pr$plot_keys, 0))
+add("rv13_repeated", pr$plots_in_2plus_waves, "RV13 plots in 2+ waves (corrected key)"); add("rv13_singular", pr$singular, "RV13 lme4 singular flag")
+p9 <- one(rv13 |> dplyr::filter(plot_key == "plot_key_rv9", level == "Plot"), "RV13 rv9 plot")
+addn("rv13_rv9_plot_share", p9$share_pct, 1, note = "RV13 plot share (%), RV9 key (check)"); add("rv13_rv9_plot_keys", p9$plot_keys, "RV13 RV9 key", fm(p9$plot_keys, 0))
+add("rv13_rv9_repeated", p9$plots_in_2plus_waves, "RV13 RV9-key plots in 2+ waves"); addn("rv13_rv9_lrt_p", p9$lrt_p, 2, note = "RV13 LRT P, RV9 key")
+
 # ---- write ------------------------------------------------------------------------------------------
 res <- dplyr::bind_rows(out)
 readr::write_csv(res, p(cfg$paths$tables, "text_numbers.csv"))
