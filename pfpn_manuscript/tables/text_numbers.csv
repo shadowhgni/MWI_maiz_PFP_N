@@ -699,6 +699,34 @@ rf_weather_2016,-11.06,−11,W5 SHAP weather (%)
 rf_year_2016,-1.415,−1.4,W5 SHAP year (%)
 rf_weather_2024,-0.9,−1,W5 SHAP weather (%)
 rf_year_2024,1.065,+1.1,W5 SHAP year (%)
+t1_cc_eia_plots,127,127,"T1_sources_national, one crop-cut survey"
+t1_cc_eia_sites,35,35,T1
+t1_cc_eia_N,68.821,68.8,"T1 median N rate (95% CI), one crop-cut survey"
+t1_cc_eia_N_lo,54.552,54.6,"T1 median N rate (95% CI), one crop-cut survey"
+t1_cc_eia_N_hi,74.871,74.9,"T1 median N rate (95% CI), one crop-cut survey"
+t1_cc_eia_yield,2925.45,"2,925","T1 median yield, one crop-cut survey"
+t1_cc_eia_yield_lo,2702.54,"2,703","T1 median yield, one crop-cut survey"
+t1_cc_eia_yield_hi,3051.74,"3,052","T1 median yield, one crop-cut survey"
+t1_cc_eia_pfp,49.115,49.1,"T1 median PFP-N, one crop-cut survey"
+t1_cc_eia_pfp_lo,41.332,41.3,"T1 median PFP-N, one crop-cut survey"
+t1_cc_eia_pfp_hi,55.3,55.3,"T1 median PFP-N, one crop-cut survey"
+t1_cc_aidi_plots,824,824,"T1_sources_national, one crop-cut survey"
+t1_cc_aidi_sites,760,760,T1
+t1_cc_aidi_N,92.272,92.3,"T1 median N rate (95% CI), one crop-cut survey"
+t1_cc_aidi_N_lo,89.076,89.1,"T1 median N rate (95% CI), one crop-cut survey"
+t1_cc_aidi_N_hi,97.251,97.3,"T1 median N rate (95% CI), one crop-cut survey"
+t1_cc_aidi_yield,2498.54,"2,499","T1 median yield, one crop-cut survey"
+t1_cc_aidi_yield_lo,2357.21,"2,357","T1 median yield, one crop-cut survey"
+t1_cc_aidi_yield_hi,2673.81,"2,674","T1 median yield, one crop-cut survey"
+t1_cc_aidi_pfp,28.208,28.2,"T1 median PFP-N, one crop-cut survey"
+t1_cc_aidi_pfp_lo,26.294,26.3,"T1 median PFP-N, one crop-cut survey"
+t1_cc_aidi_pfp_hi,30.635,30.6,"T1 median PFP-N, one crop-cut survey"
+a2_aidi_all_plots,824,824,A2_aidi_measured_check (03m)
+a2_aidi_all_yield,2498.54,"2,499","A2 median yield, AIDI"
+a2_aidi_all_pfp,28.208,28.2,"A2 median PFP-N, AIDI"
+a2_aidi_measured_plots,577,577,A2_aidi_measured_check (03m)
+a2_aidi_measured_yield,2563.97,"2,564","A2 median yield, AIDI"
+a2_aidi_measured_pfp,28.53,28.5,"A2 median PFP-N, AIDI"
 t1_ihs_plots,11646,"11,646",T1_sources_national
 t1_ihs_sites,2288,"2,288",T1
 t1_ihs_period,2010-2024,2010–2024,T1 (en dash between years in the printed form)
@@ -747,18 +775,18 @@ t1_ifpri_yield_hi,1335.66,"1,336",T1 median yield
 t1_ifpri_pfp,15.565,15.6,T1 median PFP-N
 t1_ifpri_pfp_lo,10.145,10.1,T1 median PFP-N
 t1_ifpri_pfp_hi,26.087,26.1,T1 median PFP-N
-t1_eia_plots,127,127,T1_sources_national
-t1_eia_sites,35,35,T1
-t1_eia_period,2023,2023,T1 (en dash between years in the printed form)
-t1_eia_N,68.821,68.8,T1 median N rate (95% CI)
-t1_eia_N_lo,54.552,54.6,T1 median N rate (95% CI)
-t1_eia_N_hi,74.871,74.9,T1 median N rate (95% CI)
-t1_eia_yield,2925.45,"2,925",T1 median yield
-t1_eia_yield_lo,2702.54,"2,703",T1 median yield
-t1_eia_yield_hi,3051.74,"3,052",T1 median yield
-t1_eia_pfp,49.115,49.1,T1 median PFP-N
-t1_eia_pfp_lo,41.332,41.3,T1 median PFP-N
-t1_eia_pfp_hi,55.3,55.3,T1 median PFP-N
+t1_eia_plots,951,951,T1_sources_national
+t1_eia_sites,795,795,T1
+t1_eia_period,2023-2024,2023–2024,T1 (en dash between years in the printed form)
+t1_eia_N,89.076,89.1,T1 median N rate (95% CI)
+t1_eia_N_lo,84.326,84.3,T1 median N rate (95% CI)
+t1_eia_N_hi,92.934,92.9,T1 median N rate (95% CI)
+t1_eia_yield,2616.2,"2,616",T1 median yield
+t1_eia_yield_lo,2460.91,"2,461",T1 median yield
+t1_eia_yield_hi,2757.44,"2,757",T1 median yield
+t1_eia_pfp,30.736,30.7,T1 median PFP-N
+t1_eia_pfp_lo,28.151,28.2,T1 median PFP-N
+t1_eia_pfp_hi,32.775,32.8,T1 median PFP-N
 t1_onfarm_plots,3920,"3,920",T1_sources_national
 t1_onfarm_sites,202,202,T1
 t1_onfarm_trials,365,365,T1
@@ -787,18 +815,18 @@ t1_onstation_yield_hi,4769.74,"4,770",T1 median yield
 t1_onstation_pfp,61.344,61.3,T1 median PFP-N
 t1_onstation_pfp_lo,42.913,42.9,T1 median PFP-N
 t1_onstation_pfp_hi,73.609,73.6,T1 median PFP-N
-near_eia_N_rate,63.859,63.9,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
-near_eia_N_rate_lo,56.834,56.8,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
-near_eia_N_rate_hi,73.62,73.6,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
-near_eia_yield,1300.55,"1,301","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
-near_eia_yield_lo,1153.16,"1,153","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
-near_eia_yield_hi,1453.56,"1,454","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
-ratio_eia_yield,2.249,2.2,F1b source / nearby IHS median yield
+near_eia_N_rate,56.834,56.8,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_N_rate_lo,55.72,55.7,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_N_rate_hi,60.036,60.0,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_yield,1176.69,"1,177","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_yield_lo,1094.77,"1,095","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_yield_hi,1235.53,"1,236","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+ratio_eia_yield,2.223,2.2,F1b source / nearby IHS median yield
 near_eia_pfp,21.739,21.7,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
-near_eia_pfp_lo,18.841,18.8,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
-near_eia_pfp_hi,23.188,23.2,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
-near_eia_plots,606,606,F1b IHS plots within 20 km
-ratio_eia_pfp,2.259,2.3,F1b source / nearby IHS median PFP-N
+near_eia_pfp_lo,20.29,20.3,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_pfp_hi,21.739,21.7,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
+near_eia_plots,2374,"2,374",F1b IHS plots within 20 km
+ratio_eia_pfp,1.414,1.4,F1b source / nearby IHS median PFP-N
 near_onfarm_N_rate,56.834,56.8,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
 near_onfarm_N_rate_lo,56.834,56.8,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
 near_onfarm_N_rate_hi,60.894,60.9,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
@@ -830,8 +858,8 @@ near10_onstation_pfp_src,58.203,58.2,F1b_dumbbells_2010on source
 near10_onstation_pfp_ihs,20.29,20.3,F1b_2010on IHS near
 near10_onstation_plots,81,81,F1b_2010on source plots
 m1_eia_North,0,0,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
-m1_eia_Central,606,606,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
-m1_eia_South,0,0,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
+m1_eia_Central,2144,"2,144","M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
+m1_eia_South,230,230,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
 m1_onfarm_North,242,242,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
 m1_onfarm_Central,2448,"2,448","M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
 m1_onfarm_South,1309,"1,309","M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
@@ -846,14 +874,22 @@ f3_onstation_bins_drawn,0,0,F3: on-station year bins with >= 10 trials (none)
 f3_undated_onfarm,120,120,F3 undated on-farm trials (Malawi)
 f3_onfarm_2023_trials,14,14,F3 2023 on-farm trials (Malawi)
 f3_first_window,2005-2007,2005–2007,F3_trial_bins_dropped: earliest drawn trial window (any panel)
-f1a_eia_points_001deg,35,35,F1a_eia_cells (03m)
-f1a_eia_plots,127,127,F1a_eia_cells (03m)
-f1a_eia_cells,11,11,F1a_eia_cells (03m)
-f1a_eia_cells_kept,5,5,F1a_eia_cells (03m)
-f1a_eia_cells_dropped,6,6,F1a_eia_cells (03m)
-f1a_eia_plots_dropped,7,7,F1a_eia_cells (03m)
+f1a_eia_points_001deg,283,283,F1a_eia_cells (03m)
+f1a_eia_plots,951,951,F1a_eia_cells (03m)
+f1a_eia_cells,69,69,F1a_eia_cells (03m)
+f1a_eia_cells_kept,50,50,F1a_eia_cells (03m)
+f1a_eia_cells_dropped,19,19,F1a_eia_cells (03m)
+f1a_eia_plots_dropped,26,26,F1a_eia_cells (03m)
 f1a_eia_cell_deg,0.05,0.05,F1a_eia_cells (03m)
 f1a_eia_min_plots,3,3,F1a_eia_cells (03m)
+f1a_cc_eia_plots,127,127,F1a_eia_cells (03m)
+f1a_cc_eia_cells,11,11,F1a_eia_cells (03m)
+f1a_cc_eia_cells_kept,5,5,F1a_eia_cells (03m)
+f1a_cc_eia_plots_dropped,7,7,F1a_eia_cells (03m)
+f1a_cc_aidi_plots,824,824,F1a_eia_cells (03m)
+f1a_cc_aidi_cells,58,58,F1a_eia_cells (03m)
+f1a_cc_aidi_cells_kept,45,45,F1a_eia_cells (03m)
+f1a_cc_aidi_plots_dropped,19,19,F1a_eia_cells (03m)
 ae_reg_2010,7.326,7.3,H5_agronomic_efficiency
 ae_reg_2010_lo,6.388,6.4,H5_agronomic_efficiency
 ae_reg_2010_hi,8.263,8.3,H5_agronomic_efficiency

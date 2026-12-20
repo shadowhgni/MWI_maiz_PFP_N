@@ -321,9 +321,24 @@ for (w in c(2010, 2016, 2024)) { x <- one(ws |> dplyr::filter(wave == w), paste(
   addn(paste0("rf_weather_", w), x$weather_effect_pct, 0, TRUE, note = "W5 SHAP weather (%)"); addn(paste0("rf_year_", w), x$year_effect_pct, 1, TRUE, note = "W5 SHAP year (%)") }
 
 # ---- 9. sources: Table 1, matched IHS, PFP-N at fixed N rates --------------------------------------
-t1 <- tb("T1_sources_national.csv")
+t1_all <- tb("T1_sources_national.csv")
+# crop-cut surveys (owner R5, 2026-12-20): the "eia" keys are now EiA 2022/23 + AIDI 2023/24 pooled (survey = "pooled");
+# per-survey keys t1_cc_eia_* and t1_cc_aidi_* below
+t1 <- t1_all |> dplyr::filter(is.na(survey) | survey == "pooled")
 skey <- c("IHS cross-section" = "ihs", "IHPS panel" = "ihps", "RHoMIS" = "rhomis", "IFPRI survey (CAROB)" = "ifpri",
-          "EiA crop cuts" = "eia", "On-farm trials" = "onfarm", "On-station trials" = "onstation")
+          "Crop-cut surveys" = "eia", "On-farm trials" = "onfarm", "On-station trials" = "onstation")
+svkey <- c(`EiA 2022/23` = "cc_eia", `AIDI 2023/24` = "cc_aidi")
+for (sv in names(svkey)) { k <- svkey[[sv]]
+  x <- one(t1_all |> dplyr::filter(source == "Crop-cut surveys", survey == sv), sv)
+  add(paste0("t1_", k, "_plots"), x$plots, "T1_sources_national, one crop-cut survey", fm(x$plots, 0)); add(paste0("t1_", k, "_sites"), x$sites, "T1", fm(x$sites, 0))
+  addci(paste0("t1_", k, "_N"), x$N_rate_median, x$N_rate_low, x$N_rate_high, 1, FALSE, "T1 median N rate (95% CI), one crop-cut survey")
+  addci(paste0("t1_", k, "_yield"), x$yield_median, x$yield_low, x$yield_high, 0, FALSE, "T1 median yield, one crop-cut survey")
+  addci(paste0("t1_", k, "_pfp"), x$pfp_median, x$pfp_low, x$pfp_high, 1, FALSE, "T1 median PFP-N, one crop-cut survey") }
+a2 <- tb("A2_aidi_measured_check.csv") |> dplyr::filter(survey == "AIDI 2023/24")
+sbkey <- c(all = "all yields", measured = "measured only")
+for (k in names(sbkey)) { x <- one(a2 |> dplyr::filter(subset == sbkey[[k]]), sbkey[[k]])
+  add(paste0("a2_aidi_", k, "_plots"), x$plots, "A2_aidi_measured_check (03m)", fm(x$plots, 0))
+  addn(paste0("a2_aidi_", k, "_yield"), x$yield_median, 0, note = "A2 median yield, AIDI"); addn(paste0("a2_aidi_", k, "_pfp"), x$pfp_median, 1, note = "A2 median PFP-N, AIDI") }
 for (s in names(skey)) { x <- one(t1 |> dplyr::filter(source == s), s); k <- skey[[s]]
   add(paste0("t1_", k, "_plots"), x$plots, "T1_sources_national", fm(x$plots, 0)); add(paste0("t1_", k, "_sites"), x$sites, "T1", fm(x$sites, 0))
   if (!is.na(x$trials)) { add(paste0("t1_", k, "_trials"), x$trials, "T1", fm(x$trials, 0)); add(paste0("t1_", k, "_trials0N"), x$trials_with_zeroN, "T1", fm(x$trials_with_zeroN, 0)) }
@@ -331,7 +346,7 @@ for (s in names(skey)) { x <- one(t1 |> dplyr::filter(source == s), s); k <- ske
   addci(paste0("t1_", k, "_N"), x$N_rate_median, x$N_rate_low, x$N_rate_high, 1, FALSE, "T1 median N rate (95% CI)")
   addci(paste0("t1_", k, "_yield"), x$yield_median, x$yield_low, x$yield_high, 0, FALSE, "T1 median yield")
   addci(paste0("t1_", k, "_pfp"), x$pfp_median, x$pfp_low, x$pfp_high, 1, FALSE, "T1 median PFP-N") }
-f1 <- tb("F1b_dumbbells.csv"); dk <- c("EiA crop cuts" = "eia", "On-farm trials" = "onfarm", "On-station trials" = "onstation")
+f1 <- tb("F1b_dumbbells.csv"); dk <- c("Crop-cut surveys" = "eia", "On-farm trials" = "onfarm", "On-station trials" = "onstation")
 for (s in names(dk)) for (v in c("N_rate", "yield", "pfp")) { x <- one(f1 |> dplyr::filter(source == s, variable == v), paste(s, v))
   dec <- if (v == "yield") 0 else 1
   addci(paste0("near_", dk[[s]], "_", v), x$ihs_near_median, x$ihs_near_low, x$ihs_near_high, dec, FALSE, "F1b_dumbbells, IHS within 20 km (median, 95% CI)")

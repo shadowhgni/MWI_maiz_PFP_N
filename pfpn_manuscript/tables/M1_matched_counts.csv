@@ -23,18 +23,18 @@ IFPRI survey (CAROB),South,2010,11,7,820,178,47
 IFPRI survey (CAROB),South,2013,11,7,347,77,24
 IFPRI survey (CAROB),South,2016,11,7,605,135,53
 IFPRI survey (CAROB),South,2019,11,7,317,53,30
-EiA crop cuts,North,2010,0,0,501,0,0
-EiA crop cuts,North,2013,0,0,324,0,0
-EiA crop cuts,North,2016,0,0,363,0,0
-EiA crop cuts,North,2019,0,0,275,0,0
-EiA crop cuts,Central,2010,127,35,1497,249,33
-EiA crop cuts,Central,2013,127,35,494,136,35
-EiA crop cuts,Central,2016,127,35,931,119,44
-EiA crop cuts,Central,2019,127,35,787,102,42
-EiA crop cuts,South,2010,0,0,820,0,0
-EiA crop cuts,South,2013,0,0,347,0,0
-EiA crop cuts,South,2016,0,0,605,0,0
-EiA crop cuts,South,2019,0,0,317,0,0
+Crop-cut surveys,North,2010,0,0,501,0,0
+Crop-cut surveys,North,2013,0,0,324,0,0
+Crop-cut surveys,North,2016,0,0,363,0,0
+Crop-cut surveys,North,2019,0,0,275,0,0
+Crop-cut surveys,Central,2010,807,656,1497,862,108
+Crop-cut surveys,Central,2013,807,656,494,366,67
+Crop-cut surveys,Central,2016,807,656,931,520,137
+Crop-cut surveys,Central,2019,807,656,787,396,126
+Crop-cut surveys,South,2010,144,139,820,78,16
+Crop-cut surveys,South,2013,144,139,347,52,9
+Crop-cut surveys,South,2016,144,139,605,76,21
+Crop-cut surveys,South,2019,144,139,317,24,16
 On-farm trials,North,2010,342,50,501,73,17
 On-farm trials,North,2013,342,50,324,40,13
 On-farm trials,North,2016,342,50,363,89,32

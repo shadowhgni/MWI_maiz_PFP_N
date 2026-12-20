@@ -14,17 +14,17 @@
 # Needs          install.packages(c("dplyr", "ggplot2", "patchwork", "sf", "ragg", "readr", "tibble", "viridisLite", "scales", "yaml", "here"))
 #                reads params/config.yml once (match_radius_km for the "IHS within <km> km" labels, fig_scalebar_km)
 #                base packages: grDevices, grid, stats, utils. Font Arial (Windows default).
-# Colours        IHS #257de0, EiA #f47230, on-farm #00b894, on-station #f2a600 (one per source, everywhere);
+# Colours        IHS #257de0, crop-cut surveys (EiA + AIDI) #f47230, on-farm #00b894, on-station #f2a600 (one per source, everywhere);
 #                shape and line type are the second cue. RHoMIS and IFPRI are never drawn (owner decision D8).
 # ==============================================================================
 
 NF <- list(
   ihs = "#257de0", eia = "#f47230", onfarm = "#00b894", onstation = "#f2a600", ink = "#191919", ink2 = "#666666", grid = "#e6e6e6",
-  src = c(`EiA crop cuts` = "#f47230", `On-farm trials` = "#00b894", `On-station trials` = "#f2a600"),
-  shape_src = c(`EiA crop cuts` = 17, `On-farm trials` = 15, `On-station trials` = 18),          # filled; the open twin (2, 0, 5) = IHS near
-  shape_near = c(`EiA crop cuts` = 2, `On-farm trials` = 0, `On-station trials` = 5),
-  shape_map = c(`EiA crop cuts` = 24, `On-farm trials` = 22, `On-station trials` = 23),         # fill-able twins for the map
-  lt_src = c(`EiA crop cuts` = "solid", `On-farm trials` = "solid", `On-station trials` = "22"),
+  src = c(`Crop-cut surveys` = "#f47230", `On-farm trials` = "#00b894", `On-station trials` = "#f2a600"),
+  shape_src = c(`Crop-cut surveys` = 17, `On-farm trials` = 15, `On-station trials` = 18),          # filled; the open twin (2, 0, 5) = IHS near
+  shape_near = c(`Crop-cut surveys` = 2, `On-farm trials` = 0, `On-station trials` = 5),
+  shape_map = c(`Crop-cut surveys` = 24, `On-farm trials` = 22, `On-station trials` = 23),         # fill-able twins for the map
+  lt_src = c(`Crop-cut surveys` = "solid", `On-farm trials` = "solid", `On-station trials` = "22"),
   fam = "Arial")
 FIG_SOURCES <- names(NF$src)
 REGIONS_NF <- c("North", "Central", "South")
@@ -141,7 +141,7 @@ fig_map <- function(lay, tag = "a", hex_km, hex_min) {
 # ---- dumbbells: source median vs nearby-IHS median, rows = sources, columns = N rate, yield, PFP-N ------------------------------
 fig_dumbbell <- function(f1b, tag = "b") {
   vl <- c(N_rate = "N rate (kg N ha\u207b\u00b9)", yield = "Maize yield (kg ha\u207b\u00b9)", pfp = "PFP-N (kg kg\u207b\u00b9)")
-  src_short <- c(`EiA crop cuts` = "EiA\ncrop cuts", `On-farm trials` = "On-farm\ntrials", `On-station trials` = "On-station\ntrials")
+  src_short <- c(`Crop-cut surveys` = "Crop-cut\nsurveys", `On-farm trials` = "On-farm\ntrials", `On-station trials` = "On-station\ntrials")
   src_n <- f1b |> dplyr::distinct(source, source_plots) |> dplyr::mutate(source = factor(source, FIG_SOURCES))
   dd <- dplyr::bind_rows(
     f1b |> dplyr::transmute(source, variable, type = "Source", m = source_median, lo = source_low, hi = source_high),
@@ -166,10 +166,10 @@ fig_dumbbell <- function(f1b, tag = "b") {
 }
 
 # ---- Fig 3: N rate, yield, PFP-N (rows) x Malawi, North, Central, South (columns) against harvest year -------------------------
-F3_SERIES <- c("IHS all", "IHPS", "IHS near EiA crop cuts", "IHS near On-farm trials", "IHS near On-station trials", FIG_SOURCES)
-F3_LAB <- c(`IHS all` = "IHS, all plots", IHPS = "IHPS panel", `IHS near EiA crop cuts` = paste(NEAR, "of EiA sites"),
+F3_SERIES <- c("IHS all", "IHPS", "IHS near Crop-cut surveys", "IHS near On-farm trials", "IHS near On-station trials", FIG_SOURCES)
+F3_LAB <- c(`IHS all` = "IHS, all plots", IHPS = "IHPS panel", `IHS near Crop-cut surveys` = paste(NEAR, "of crop-cut sites"),
             `IHS near On-farm trials` = paste(NEAR, "of on-farm trials"), `IHS near On-station trials` = paste(NEAR, "of on-station trials"),
-            `EiA crop cuts` = "EiA crop cuts", `On-farm trials` = "On-farm trials", `On-station trials` = "On-station trials")
+            `Crop-cut surveys` = "Crop-cut surveys", `On-farm trials` = "On-farm trials", `On-station trials` = "On-station trials")
 f3_style <- function() {
   src_of <- function(s) sub("^IHS near ", "", s)
   col <- c(`IHS all` = NF$ihs, IHPS = NF$ihs, stats::setNames(NF$src[src_of(F3_SERIES[3:5])], F3_SERIES[3:5]), NF$src)
@@ -180,11 +180,11 @@ f3_style <- function() {
 fig_f3 <- function(f3) {
   vl <- c(N_rate = "N rate (kg N ha\u207b\u00b9)", yield = "Yield (kg ha\u207b\u00b9)", pfp = "PFP-N (kg kg\u207b\u00b9)")
   stl <- f3_style()
-  off <- c(`IHS all` = -0.55, IHPS = 0.55, `IHS near EiA crop cuts` = -0.2, `IHS near On-farm trials` = 0.0, `IHS near On-station trials` = 0.2,
-           `EiA crop cuts` = 0, `On-farm trials` = 0, `On-station trials` = 0)
+  off <- c(`IHS all` = -0.55, IHPS = 0.55, `IHS near Crop-cut surveys` = -0.2, `IHS near On-farm trials` = 0.0, `IHS near On-station trials` = 0.2,
+           `Crop-cut surveys` = 0, `On-farm trials` = 0, `On-station trials` = 0)
   dd <- f3 |> dplyr::mutate(series = factor(series, F3_SERIES), x = mid_year + off[as.character(series)],
                             region = factor(region, c("Malawi", REGIONS_NF)), variable = factor(variable, names(vl), vl),
-                            kind = ifelse(series %in% FIG_SOURCES & series != "EiA crop cuts", "trial", "point"))
+                            kind = ifelse(series %in% FIG_SOURCES & series != "Crop-cut surveys", "trial", "point"))
   pres <- intersect(F3_SERIES, as.character(unique(dd$series)))   # series with no drawn point (e.g. on-station trials) get no legend entry
   tl <- dd |> dplyr::filter(kind == "trial"); pl <- dd |> dplyr::filter(kind == "point")
   tag <- data.frame(region = factor("Malawi", levels(dd$region)), variable = factor(vl, vl), l = letters[1:3], x = -Inf, y = Inf)
@@ -213,9 +213,9 @@ fig_f3 <- function(f3) {
 # ---- Fig 7b: PFP-N against N rate, one panel per region ------------------------------------------------------------------------
 fig_f7b <- function(f7, panels = c("North", "Central", "South", "Malawi"), nrow = 2, tag = "b", legend = TRUE, y_max = NA_real_) {
   f7 <- f7 |> dplyr::filter(drawn, region %in% panels) |> dplyr::mutate(region = factor(region, panels))
-  ser <- c("IHS all", "IHS near EiA crop cuts", "IHS near On-farm trials", "IHS near On-station trials", FIG_SOURCES)
-  lab <- c(`IHS all` = "IHS, all plots", `IHS near EiA crop cuts` = paste(NEAR, "of EiA sites"), `IHS near On-farm trials` = paste(NEAR, "of on-farm trials"),
-           `IHS near On-station trials` = paste(NEAR, "of on-station trials"), `EiA crop cuts` = "EiA crop cuts", `On-farm trials` = "On-farm trials", `On-station trials` = "On-station trials")
+  ser <- c("IHS all", "IHS near Crop-cut surveys", "IHS near On-farm trials", "IHS near On-station trials", FIG_SOURCES)
+  lab <- c(`IHS all` = "IHS, all plots", `IHS near Crop-cut surveys` = paste(NEAR, "of crop-cut sites"), `IHS near On-farm trials` = paste(NEAR, "of on-farm trials"),
+           `IHS near On-station trials` = paste(NEAR, "of on-station trials"), `Crop-cut surveys` = "Crop-cut surveys", `On-farm trials` = "On-farm trials", `On-station trials` = "On-station trials")
   src_of <- function(s) sub("^IHS near ", "", s)
   col <- c(`IHS all` = NF$ihs, stats::setNames(NF$src[src_of(ser[2:4])], ser[2:4]), NF$src)[ser]
   shp <- c(`IHS all` = NA, stats::setNames(rep(NA, 3), ser[2:4]), NF$shape_src)[ser]

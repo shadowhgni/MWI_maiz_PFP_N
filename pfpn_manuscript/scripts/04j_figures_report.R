@@ -74,7 +74,7 @@ save_fig_nf(do.call(fig8_personal, c(f8_args, list(four_panel = TRUE))), "Fig8_t
 # ---- Table 1 by region as text ---------------------------------------------------------------------------------------------------
 fmt <- function(m, lo, hi, d = 0) ifelse(is.na(m), "", ifelse(is.na(lo), sprintf(paste0("%.", d, "f"), m),
                                                               sprintf(paste0("%.", d, "f (%.", d, "f-%.", d, "f)"), m, lo, hi)))
-t1_txt <- t1 |> dplyr::transmute(region, source, period, plots, sites, trials, trials_with_zeroN,
+t1_txt <- t1 |> dplyr::transmute(region, source, survey, period, plots, sites, trials, trials_with_zeroN,
                                  `N rate, kg N/ha` = fmt(N_rate_median, N_rate_low, N_rate_high),
                                  `Yield, kg/ha` = fmt(yield_median, yield_low, yield_high),
                                  `PFP-N, kg/kg` = fmt(pfp_median, pfp_low, pfp_high, 1)) |>

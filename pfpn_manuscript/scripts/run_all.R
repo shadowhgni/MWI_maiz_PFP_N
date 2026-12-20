@@ -34,6 +34,7 @@
 #     03h : 03h_review_checks.R        checks for the owner's comments on draft 2026-12-14_09h -> tables RV1-RV7 (~5 min)
 #     03i : 03i_review_23h.R           checks asked in the owner's review of the 20h draft -> tables RV*
 #     03j : 03j_carob_studies.R        list of the CAROB data sets used for Malawi maize -> table T_carob_studies
+#     01h : 01h_aidi_crop_cuts.R       AIDI 2023/24 crop cuts (Malawi) in the EiA columns -> interim/aidi_crop_cuts.rds, table A1 (seconds)
 #     03m : 03m_sources_matched.R      every source vs IHS plots within 20 km -> tables T1_*, F1b, F3, F7b, M1 (~2 min)
 #     03k : 03k_oxcart_options.R       unshelled ox-cart options (main D, checks A, B, 150/250 kg) and evidence -> tables RV12*
 #     03n : 03n_conversion_counts.R    WB factor coverage, fallback records, multi-record plots -> table C0c (seconds)
@@ -107,11 +108,11 @@ log_error <- function(step, file, err) {
 }
 
 steps <- data.frame(
-  id = c("01", "01b", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03m", "03k", "03n", "04", "04j", "04b", "04c", "04d", "04e", "04f", "04h", "04g", "04i", "05", "06"),
+  id = c("01", "01b", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "01h", "03m", "03k", "03n", "04", "04j", "04b", "04c", "04d", "04e", "04f", "04h", "04g", "04i", "05", "06"),
   file = c("01_area_rules.R", "01b_harvest_units.R", "02_build_sample.R", "01c_survey_covariates.R", "03_analyses.R", "03l_comparability.R", "03b_shelling_sensitivity.R",
            "01d_climate_covariates.R", "01e_select_climate_index.R", "03c_controlled_trend.R",
            "00_get_chirps_dekadal.R", "00_get_soilgrids_mwi.R", "01f_weather_extra.R", "03e_revision_checks.R",
-           "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R", "03i_review_23h.R", "03j_carob_studies.R", "03m_sources_matched.R", "03k_oxcart_options.R", "03n_conversion_counts.R",
+           "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R", "03i_review_23h.R", "03j_carob_studies.R", "01h_aidi_crop_cuts.R", "03m_sources_matched.R", "03k_oxcart_options.R", "03n_conversion_counts.R",
            "04_figures.R", "04j_figures_report.R", "04b_figures_controlled.R", "04c_figures_revision.R", "04d_figures_descriptive_maps.R", "04e_figures_response_curves.R", "04f_figures_review.R", "04h_figures_review_23h.R", "04g_figures_cgspace.R", "04i_figure_ai_workflow.R",
            "05_supplement.R", "06_text_numbers.R"),
   stringsAsFactors = FALSE)
@@ -201,7 +202,7 @@ for (j in seq_along(todo)) {
 # ---- manifest of the processed (plot-level) data --------------------------------------------
 writer <- c(area_rules_plots.rds = "01", harvest_wb_kg.rds = "01b", analysis_plots.rds = "02", models.rds = "03",
             survey_covariates.rds = "01c", climate_covariates.rds = "01d", svc_grid.rds = "03c", weather_extra.rds = "01f",
-            r3_yield_by_group.rds = "03e", maize_mask.tif = "03e", w5_shap.rds = "03d")
+            r3_yield_by_group.rds = "03e", maize_mask.tif = "03e", w5_shap.rds = "03d", aidi_crop_cuts.rds = "01h")
 fi <- list.files(here::here(cfg$paths$interim), recursive = TRUE, full.names = TRUE)
 fi <- fi[!grepl("MANIFEST\\.csv$", fi)]
 man <- data.frame(file = sub(paste0("^", here::here(), "/"), "", fi), bytes = file.size(fi),

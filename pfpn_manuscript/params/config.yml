@@ -188,3 +188,9 @@ review:                             # 03h_review_checks.R: owner comments of 202
   n_window_rel: 0.15                # Fig. 7b: survey plots within +/-15% of an N rate (comment 124)
   n_line_grid: [15, 150, 5]         # Fig. 7b lines: window centres from, to, step (kg N/ha)
   min_plots_window: 10              # windows with fewer plots are not drawn
+aidi:                               # 01h_aidi_crop_cuts.R: AIDI 2023/24 maize crop cuts (Malawi), pooled with EiA 2022/23 as "Crop-cut surveys" (owner R5, 2026-12-20)
+  maize_rds: "../../../../tempo_Downloads/COPY_OF_CHIDUWA, Mazvita Sheila (CIMMYT-Malawi) - Data/output/2025-09-05.2024_mwi_zmb_maize_new_cols_03.rds"   # read only, outside the project (relative to the project root)
+  country: malawi                   # value of the country column kept
+  yield_cap: 12000                  # kg/ha (grain as delivered): fields above are left out
+  n_cap: 1000                       # kg N/ha: fields above are left out
+  yield_moisture: 12                # dry grain converted to this moisture (%), as EiA in pfpn_scripts/02 (eia_yield_moisture = 12); null = keep dry grain as delivered
