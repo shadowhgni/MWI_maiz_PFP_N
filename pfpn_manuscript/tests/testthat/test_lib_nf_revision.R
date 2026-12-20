@@ -565,3 +565,46 @@ test_that("rc_fit / rc_predict: M1 and M6 fit and predict one value per plot, in
   d0 <- d[1:7, ]; d0$N <- 0
   expect_true(all(rc_predict("M6", m6, d[1:7, ])[d$N[1:7] > 0] > rc_predict("M6", m6, d0)[d$N[1:7] > 0]))  # N raises yield
 })
+test_that("tie_break_target switch: tie_bias reads the pooled bias of the chosen target, and the pick follows it", {
+  rc6 <- expand.grid(model = c("M2", "M6"), group = c("pooled", "wave"), target = unname(RC_TIE_TARGETS), stringsAsFactors = FALSE)
+  rc6$bias <- 0; rc6$bias_pct <- 0
+  set_b <- function(m, tg, b) rc6$bias[rc6$model == m & rc6$group == "pooled" & rc6$target == RC_TIE_TARGETS[[tg]]] <<- b
+  set_b("M2", "0N", -87); set_b("M6", "0N", 20)
+  set_b("M2", "0N_reweighted", -33); set_b("M6", "0N_reweighted", 111)
+  set_b("M2", "fertilised", -3); set_b("M6", "fertilised", 57)
+  rc6$bias[rc6$group == "wave"] <- 999                                  # group rows are never used
+  ch <- data.frame(model = c("M2", "M6"), rmse = c(1011.6, 1010.3), failed_blocks = 0)
+  expect_equal(tie_bias(rc6, "0N")$bias0[tie_bias(rc6, "0N")$model == "M6"], 20)
+  expect_equal(pick_model(ch, tie_bias(rc6, "0N"), candidates = c("M2", "M6"))$pick, "M6")
+  expect_equal(pick_model(ch, tie_bias(rc6, "0N_reweighted"), candidates = c("M2", "M6"))$pick, "M2")
+  expect_equal(pick_model(ch, tie_bias(rc6, "fertilised"), candidates = c("M2", "M6"))$pick, "M2")
+  r <- pick_model(ch, tie_bias(rc6, "fertilised"), candidates = c("M2", "M6"), what = "bias on fertilised plots")
+  expect_match(r$table$rule[r$table$chosen], "bias on fertilised plots", fixed = TRUE)
+  expect_error(tie_bias(rc6, "0n"), "tie_break_target must be one of")
+  expect_error(tie_bias(rc6, c("0N", "fertilised")), "tie_break_target must be one of")
+})
+test_that("oof_bias_table names the weights: pooled ebal for the reweighted target, none otherwise", {
+  d <- rc_toy(n_per = 10, k = 2)
+  oof <- data.frame(row = seq_len(nrow(d)), block = d$block, model = "A", pred = d$yield)
+  tb <- oof_bias_table(oof, d, rep(1, nrow(d)))
+  expect_true(all(tb$weights[tb$target == "0N plots reweighted to fertilised"] == "pooled ebal"))
+  expect_true(all(tb$weights[tb$target != "0N plots reweighted to fertilised"] == "none"))
+})
+test_that("gam_draws: nrow(nd) x nsim draws centred on the GAM prediction; gam_coef_table has parametric and smooth rows", {
+  set.seed(11); n <- 400
+  d <- data.frame(N = stats::runif(n, 0, 120), Xe = stats::runif(n, 0, 100), Ye = stats::runif(n, 0, 100), OM = stats::rbinom(n, 1, .3))
+  d$yield <- 1000 + 20 * d$N - 0.08 * d$N^2 + 3 * d$Xe + 150 * d$OM + stats::rnorm(n, 0, 150)
+  m <- mgcv::gam(yield ~ s(N, k = 5) + OM + s(Xe, Ye, k = 20), data = d, method = "REML")
+  nd <- data.frame(N = c(0, 60, 120), Xe = 50, Ye = 50, OM = 0)
+  set.seed(1); S <- gam_draws(m, nd, 2000)
+  expect_equal(dim(S), c(3L, 2000L))
+  expect_equal(unname(rowMeans(S)), as.numeric(mgcv::predict.gam(m, nd)), tolerance = 0.01)
+  expect_true(all(apply(S, 1, stats::sd) > 0))
+  expect_gt(mean(S[2, ] - S[1, ]), 0)                                    # yield rises with N
+  co <- gam_coef_table(m)
+  expect_setequal(co$type, c("parametric", "smooth"))
+  expect_equal(co$term[co$type == "smooth"], c("s(N)", "s(Xe,Ye)"))
+  expect_true(all(!is.na(co$edf[co$type == "smooth"])) && all(!is.na(co$std.error[co$type == "parametric"])))
+  pa <- co[co$type == "parametric", ]
+  expect_true(all(pa$conf.low < pa$estimate & pa$estimate < pa$conf.high))
+})

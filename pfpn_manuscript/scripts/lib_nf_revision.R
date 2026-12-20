@@ -29,7 +29,8 @@
 #     check_l4_cross_section(n, cfg, where), oxcart_label(cfg, short), tag_variant_errors(f, offset, variant)   main or
 #                                  variant: expected L4 cross-section count, ox-cart wording, variant tag on new error rows
 #                                  (03i, 04g, 03, 04, 05, run_all; round 2 task 8).
-#     RC_LABELS, rc_gam_formula, rc_fit, rc_predict, cv_oof, bias_stats, oof_bias_table, pick_model   yield-model
+#     RC_LABELS, rc_gam_formula, rc_fit, rc_predict, cv_oof, bias_stats, oof_bias_table, RC_TIE_TARGETS, tie_bias,
+#     pick_model, gam_draws, gam_coef_table   yield-model
 #                                  choice of 03f (round 3 task 2, R3-3/R3-4/R3-6): fit and predict M1-M6, spatial-block CV
 #                                  with out-of-fold predictions, out-of-fold bias at 0N (RC6), RMSE choice with bias tie-break.
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
@@ -666,18 +667,33 @@ oof_bias_table <- function(oof, dat, w0, groups = c("wave", "region")) {
                list(group = g, level = l, rows = xm[[g]] %in% l))), recursive = FALSE))
     for (gg in grp) for (tn in names(tg)) {
       z <- xm[gg$rows, ]; z <- z[tg[[tn]]$sel(z), ]
+      # weights: the reweighted target uses the POOLED entropy-balancing weights in every group (no per-group rebalancing)
       out[[length(out) + 1]] <- cbind(data.frame(model = mdl, group = gg$group, level = gg$level, target = tn,
+                                                 weights = if (tn == "0N plots reweighted to fertilised") "pooled ebal" else "none",
                                                  stringsAsFactors = FALSE),
                                       bias_stats(z$yield, z$pred, tg[[tn]]$w(z)))
     }
   }
   do.call(rbind, out)
 }
+# Tie-break targets of the model choice (config response: tie_break_target) and their RC6 target names.
+RC_TIE_TARGETS <- c(`0N` = "0N plots", `0N_reweighted` = "0N plots reweighted to fertilised",
+                    fertilised = "fertilised plots at observed N")
+# Pooled out-of-fold bias of every model for one tie-break target, from the RC6 table (oof_bias_table()):
+# model, bias0, bias0_pct (bias0 = the bias used to break ties, whatever the target).
+tie_bias <- function(rc6, target) {
+  if (length(target) != 1 || !target %in% names(RC_TIE_TARGETS))
+    stop("tie_break_target must be one of ", paste(names(RC_TIE_TARGETS), collapse = ", "), "; got '", paste(target, collapse = ", "), "'", call. = FALSE)
+  x <- rc6[rc6$group == "pooled" & rc6$target == RC_TIE_TARGETS[[target]], c("model", "bias", "bias_pct")]
+  if (anyDuplicated(x$model)) stop("tie_bias: more than one pooled row per model", call. = FALSE)
+  data.frame(model = x$model, bias0 = x$bias, bias0_pct = x$bias_pct, stringsAsFactors = FALSE)
+}
 # Model choice (owner R3-4): among the candidate models with no failed CV block, the lowest mean RMSE wins; models
-# within tol (1% = 0.01) of that RMSE are tied and the tie goes to the smallest |out-of-fold bias at 0N| (pooled,
-# unweighted). choice: model, rmse, failed_blocks; bias0: model, bias0, bias0_pct. Returns list(pick, table): table
+# within tol (1% = 0.01) of that RMSE are tied and the tie goes to the smallest |out-of-fold bias| of the tie-break
+# target (default: 0N plots, pooled, unweighted; `what` names it in the rule text). choice: model, rmse,
+# failed_blocks; bias0: model, bias0, bias0_pct (tie_bias()). Returns list(pick, table): table
 # = choice + bias0, bias0_pct, rmse_vs_best_pct (vs the best of ALL models), tie, rule, chosen.
-pick_model <- function(choice, bias0, candidates, tol = 0.01) {
+pick_model <- function(choice, bias0, candidates, tol = 0.01, what = "bias at 0N") {
   if (anyDuplicated(choice$model) || anyDuplicated(bias0$model)) stop("pick_model: one row per model expected", call. = FALSE)
   tb <- merge(choice, bias0[, c("model", "bias0", "bias0_pct")], by = "model", all.x = TRUE, sort = FALSE)
   if (nrow(tb) != nrow(choice)) stop("pick_model: bias0 join changed the number of models", call. = FALSE)
@@ -693,10 +709,36 @@ pick_model <- function(choice, bias0, candidates, tol = 0.01) {
              ifelse(tb$failed_blocks > 0 | is.na(tb$rmse), "excluded: failed CV blocks",
              ifelse(!tb$tie, paste0("RMSE more than ", pct, " above the best candidate"),
              ifelse(rep(sum(tb$tie) == 1, nrow(tb)), "lowest CV RMSE (no tie)",
-             ifelse(tb$model == pick, paste0("tied within ", pct, " of the best RMSE; smallest |bias at 0N|"),
-                    paste0("tied within ", pct, "; larger |bias at 0N|"))))))
+             ifelse(tb$model == pick, paste0("tied within ", pct, " of the best RMSE; smallest |", what, "|"),
+                    paste0("tied within ", pct, "; larger |", what, "|"))))))
   tb$chosen <- tb$model == pick
   tb$rmse_vs_best_pct <- round(100 * (tb$rmse / min(tb$rmse, na.rm = TRUE) - 1), 2)
   list(pick = pick, table = tb[order(tb$rmse), ])
+}
+# Posterior-style draws of the linear predictor of a GAM (M6 curves, fix round 1): coefficients drawn from a
+# multivariate normal with mean coef(m) and the covariance corrected for smoothing-parameter uncertainty
+# (vcov(m, unconditional = TRUE), Vc; Vp when Vc is not available), times the prediction matrix of nd
+# (predict(type = "lpmatrix")). Returns a matrix nrow(nd) x nsim on the scale of the model's response. Uses the
+# R random-number stream: call set.seed() before.
+gam_draws <- function(m, nd, nsim) {
+  if (!requireNamespace("mgcv", quietly = TRUE)) stop("gam_draws: install.packages('mgcv')", call. = FALSE)
+  V <- if (!is.null(m$Vc)) mgcv::vcov.gam(m, unconditional = TRUE) else mgcv::vcov.gam(m)
+  b <- stats::coef(m)
+  L <- tryCatch(chol(V), error = function(e) stop("gam_draws: covariance not positive definite: ", conditionMessage(e), call. = FALSE))
+  B <- matrix(stats::rnorm(nsim * length(b)), nsim) %*% L + matrix(b, nsim, length(b), byrow = TRUE)
+  X <- mgcv::predict.gam(m, nd, type = "lpmatrix")
+  X %*% t(B)
+}
+# Coefficient table of a GAM for RC2: parametric terms (estimate, std.error, Wald 95% conf.low / conf.high, p.value)
+# and one row per smooth (edf, p.value), from summary.gam. Same column names as sdmTMB::tidy() where they overlap (06 reads them).
+gam_coef_table <- function(m) {
+  s <- mgcv::summary.gam(m)
+  pt <- s$p.table; st <- s$s.table
+  z <- stats::qnorm(0.975)
+  rbind(data.frame(term = rownames(pt), type = "parametric", estimate = pt[, 1], std.error = pt[, 2],
+                   conf.low = pt[, 1] - z * pt[, 2], conf.high = pt[, 1] + z * pt[, 2], edf = NA_real_,
+                   p.value = pt[, 4], stringsAsFactors = FALSE),
+        data.frame(term = rownames(st), type = "smooth", estimate = NA_real_, std.error = NA_real_, conf.low = NA_real_,
+                   conf.high = NA_real_, edf = st[, "edf"], p.value = st[, "p-value"], stringsAsFactors = FALSE), make.row.names = FALSE)
 }
 # ------------------------------- END OF SCRIPT --------------------------------

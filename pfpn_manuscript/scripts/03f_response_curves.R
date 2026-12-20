@@ -20,8 +20,12 @@
 #      Out-of-fold bias table RC6 (owner R3-6): every model x pooled / wave / region x three targets:
 #      0N plots; 0N plots reweighted by entropy balancing (WeightIt, ATT) to resemble fertilised plots in
 #      R, CV, seed, OM, area, t, region and location; fertilised plots at their observed N.
-#      The curves (step 2) need parameter draws: when M5 or M6 wins, they use the sdmTMB model (M2-M4) with
-#      the lowest CV RMSE, or the next one when its draws fail (logged in errors.csv).
+#      The tie-break target is config response: tie_break_target (0N = owner default; 0N_reweighted; fertilised);
+#      RC1 columns pick_if_* show the pick under each target.
+#      The curves (step 2) come from the chosen model itself (M6: coefficient draws from N(coef, Vc) times the
+#      GAM prediction matrix; RC2 lists parametric terms and one row per smooth with edf). Only when the random
+#      forest (M5) wins do they use the sdmTMB model (M2-M4) with the lowest CV RMSE, or the next one when its
+#      draws fail (logged in errors.csv).
 #      Predictors (yield in kg/ha; N in kg/ha, 0 for unfertilised plots):
 #        yield = b0 + b1 N + b2 N^2 + c1 R + c2 R^2 + c3 CV + d1 N x R + d2 N x CV
 #                + e1 OPV + e1h hybrid + e2 OM_used + e3 log(area) + f t + [spatial terms] + error
@@ -171,25 +175,32 @@ if (!anyNA(w0)) {
 rc6 <- oof_bias_table(oof, d, w0 = w0, groups = c("wave", "region")) |>
   dplyr::mutate(label = labs[model], candidate = model %in% rp$curve_candidates, .after = model)
 readr::write_csv(rc6, p(cfg$paths$tables, "RC6_oof_bias.csv"))
-bias0 <- rc6 |> dplyr::filter(group == "pooled", target == "0N plots") |> dplyr::select(model, bias0 = bias, bias0_pct = bias_pct)
+tbt <- if (is.null(rp$tie_break_target)) "0N" else as.character(rp$tie_break_target)
+bias0 <- tie_bias(rc6, tbt)            # fails loudly on an unknown tie_break_target
 stopifnot(nrow(bias0) == length(labs))
 print(as.data.frame(rc6 |> dplyr::filter(group == "pooled") |> dplyr::select(model, target, n, mean_obs, mean_pred, bias, bias_pct, rmse)), digits = 4)
 
 # ---- 2c. choice (owner R3-4): lowest mean CV RMSE among candidates without failed blocks; ties within pick_tol
-#          -> smallest |out-of-fold bias at 0N| (pooled, unweighted) -----------------------------------------------
+#          -> smallest |out-of-fold bias| of the tie-break target (response: tie_break_target; default 0N plots, pooled,
+#          unweighted). RC1 also shows the pick under each other target (pick_if_*). ------------------------------------
+tie_what <- c(`0N` = "bias at 0N", `0N_reweighted` = "bias at 0N reweighted to fertilised", fertilised = "bias on fertilised plots")
 choice <- cv |> dplyr::summarise(rmse = mean(rmse), failed_blocks = sum(is.na(rmse)), .by = model)
 if (any(choice$failed_blocks > 0)) {
   fb <- choice$model[choice$failed_blocks > 0]
   say("WARNING: some CV fits failed (see logs/errors.csv); excluded from the choice: ", paste(fb, collapse = ", "))
   log_err("choice", paste(fb, collapse = ", "), "excluded from the model choice: failed CV blocks (RC1 failed_blocks)")
 }
-pk <- pick_model(choice, bias0, candidates = rp$curve_candidates, tol = tol)
+pk <- pick_model(choice, bias0, candidates = rp$curve_candidates, tol = tol, what = tie_what[[tbt]])
 pick <- pk$pick
+alt <- vapply(names(RC_TIE_TARGETS), function(tg) pick_model(choice, tie_bias(rc6, tg), candidates = rp$curve_candidates, tol = tol)$pick, "")
 choice <- pk$table |> dplyr::mutate(label = labs[model], candidate = model %in% rp$curve_candidates, .after = model) |>
-  dplyr::mutate(bias0 = round(bias0, 1), bias0_pct = round(bias0_pct, 2))
+  dplyr::mutate(bias0 = round(bias0, 1), bias0_pct = round(bias0_pct, 2), tie_break_target = tbt,
+                pick_if_0N = alt[["0N"]], pick_if_0N_reweighted = alt[["0N_reweighted"]], pick_if_fertilised = alt[["fertilised"]])
 readr::write_csv(choice, p(cfg$paths$tables, "RC1_model_choice.csv"))
 print(as.data.frame(choice))
-say("chosen: ", pick, " (", labs[[pick]], "); rule: ", choice$rule[choice$chosen])
+say("chosen: ", pick, " (", labs[[pick]], "); rule: ", choice$rule[choice$chosen], "; pick by tie-break target: ",
+    paste(names(alt), alt, sep = " -> ", collapse = ", "))
+if (length(unique(alt)) > 1) say("NOTE: the tie-break target changes the pick (RC1 pick_if_*); config response: tie_break_target = ", tbt)
 if (!cached) cat(sprintf("| R3-T2 | Response-curve model | %s (candidates %s) | %s | lowest spatial-block CV RMSE; ties within %s%% -> smallest absolute out-of-fold bias at 0N (owner R3-4); RC1_model_choice.csv, RC6_oof_bias.csv | `response: cv_blocks, curve_candidates, pick_tol, gam` |\n",
             paste(names(labs), collapse = ", "), paste(rp$curve_candidates, collapse = ", "), pick, 100 * tol),
     file = p(cfg$paths$decisions_out, "2026-12-14_03h_revision_decisions.md"), append = TRUE)   # a variant appends to its own copy
@@ -199,19 +210,19 @@ m_pick <- tryCatch(fit_one(pick, d), error = function(e) { log_err("fit", pick, 
 saveRDS(list(id = pick, label = labs[[pick]], model = m_pick, data = d, key = key, rhs = rhs, formula = f_fix,
              gam_formula = if (pick == "M6") rc_gam_formula(rp$gam) else NULL,
              predict = "rc_predict(id, model, newdata) from scripts/lib_nf_revision.R (kg/ha)",
-             cv_rmse = choice$rmse[choice$chosen], bias0 = choice$bias0[choice$chosen], rule = choice$rule[choice$chosen],
-             created = Sys.time()),
+             cv_rmse = choice$rmse[choice$chosen], bias0 = choice$bias0[choice$chosen], tie_break_target = tbt,
+             rule = choice$rule[choice$chosen], created = Sys.time()),
         p(cfg$paths$interim, "rc_model_choice.rds"))
 say("interim/rc_model_choice.rds: ", pick, " refitted on all ", nrow(d), " plots")
 
-# curves need parameter draws: if the forest (M5) or the geo-additive model (M6) wins, the curves use the best sdmTMB model; said and logged
-# If a curve model cannot give parameter draws on a scale (e.g. non-positive-definite covariance of the fixed
-# effects), the next sdmTMB model in CV-RMSE order is tried for BOTH scales; every switch is said and logged.
+# curves follow the chosen model (fix round 1, 2026-12-20): M1-M4 and M6 draw from their own fit (M6: coefficient
+# draws x prediction matrix, gam_draws()). Only a random forest (M5) gives no parameter draws: then the sdmTMB model
+# with the lowest CV RMSE is used, or the next one if its draws fail; every switch is said and logged.
 sdm_order <- choice |> dplyr::filter(model %in% c("M2", "M3", "M4"), failed_blocks == 0) |> dplyr::arrange(rmse) |> dplyr::pull(model)
-curve_try <- unique(c(if (pick %in% c("M1", "M2", "M3", "M4")) pick, sdm_order))
+curve_try <- if (pick == "M5") sdm_order else pick
 if (!length(curve_try)) stop("no sdmTMB model with a complete CV for the curves", call. = FALSE)
 curve_id <- curve_try[1]
-if (pick %in% c("M5", "M6")) {
+if (pick == "M5") {
   say(labs[[pick]], " chosen for prediction; curves and intervals use the best sdmTMB model ", curve_id, " (parameter draws needed)")
   log_err("curves", "model", paste(pick, "chosen by CV; curves from", curve_id))
 }
@@ -252,7 +263,8 @@ sc_list <- sc_def$scenario
 # additive: yield (kg/ha) is modelled directly; the year slope is a constant shift in kg/ha, so a long
 #           extrapolation can give yields below zero (kept, flagged and logged).
 # log:      the same predictors for log(yield); the year slope is a proportional change, yields stay positive.
-#           Back-transformed per plot as exp(eta + phi^2 / 2) (mean of a log-normal), then averaged over plots.
+#           Back-transformed per plot as exp(eta + phi^2 / 2) (mean of a log-normal), then averaged over plots
+#           (phi = residual SD of log(yield); M6: sqrt of the GAM scale estimate).
 # config response: curve_scale = the scale of the manuscript figure (files RC2-RC4 without suffix); the other
 # scale is written with the suffix _additive or _log (personal report).
 run_scale <- function(sc) {
@@ -261,7 +273,10 @@ run_scale <- function(sc) {
   m <- fit_one(curve_id, d, fml)
   suf <- if (sc == rp$curve_scale) "" else paste0("_", sc)
   saveRDS(m, p(cfg$paths$interim, paste0("rc_model", suf, ".rds")))
-  if (curve_id != "M1") {
+  if (curve_id == "M6") {                         # GAM: parametric terms with SE + one row per smooth (edf, p)
+    co <- gam_coef_table(m)
+    phi <- if (sc == "log") sqrt(m$sig2) else 0   # residual SD of log(yield)
+  } else if (curve_id != "M1") {
     san <- sdmTMB::sanity(m)
     if (!isTRUE(san$all_ok)) { log_err("fit", paste(curve_id, sc), "sdmTMB sanity check not all ok"); say("WARNING: sanity() not all ok for ", curve_id, " (", sc, ")") }
     co <- sdmTMB::tidy(m, conf.int = TRUE)
@@ -275,6 +290,8 @@ run_scale <- function(sc) {
     if (curve_id == "M1") {
       X <- stats::model.matrix(stats::delete.response(stats::terms(m)), nd, xlev = m$xlevels)
       S <- X %*% t(MASS_free_mvn(stats::coef(m), stats::vcov(m), sims))
+    } else if (curve_id == "M6") {
+      S <- gam_draws(m, nd, sims)               # coefficients ~ MVN(coef, Vc) x lpmatrix
     } else {
       nd2 <- if (curve_id == "M4") dplyr::mutate(nd, X = Xe, Y = Ye) else nd
       S <- stats::predict(m, newdata = nd2, nsim = sims)
