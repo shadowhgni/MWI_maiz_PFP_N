@@ -379,3 +379,30 @@ test_that("shap_bins puts N = 0 in its own bin, then (0, w], (w, 2w] ..., per wa
   expect_false(any(c("hhid", "plot_id", "X", "Y", "lat", "lon") %in% names(b)))
   expect_error(shap_bins(transform(sh, N = -1), 10))
 })
+
+test_that("shap_bins blanks the 5% / 95% quantiles of bins with fewer than min_n plots (mean and n kept)", {
+  sh <- data.frame(wave = 2010, N = c(rep(0, 5), 5, 15, 15, 15, 15), shap_N = c(-5, -4, -3, -2, -1, 1, 2, 3, 4, 5))
+  b <- shap_bins(sh, 10, min_n = 5)
+  w <- b[b$wave == "2010", ]
+  expect_equal(w$n, c(5, 1, 4))
+  expect_equal(w$shap_q05[1], unname(stats::quantile(-5:-1, .05)))          # n = 5: kept
+  expect_true(all(is.na(w$shap_q05[2:3])) && all(is.na(w$shap_q95[2:3])))   # n = 1 and n = 4: blank
+  expect_equal(w$shap_mean, c(-3, 1, 3.5))                                   # means always kept
+  expect_equal(sum(!is.na(shap_bins(sh, 10, min_n = 1)$shap_q05)), nrow(b))  # min_n = 1: nothing blanked
+  expect_error(shap_bins(sh, 10, min_n = 0))
+})
+
+test_that("panel_plot_key links a plot across waves only when its case-plot pair is one household's in every wave", {
+  d <- data.frame(case = c("c1", "c1", "c1", "c1", "c2", "c2", "c3"),
+                  hhid = c("h1", "h1b", "h1c", "h1d", "h2", "h2x", "h3"),
+                  plot = c("P1", "P1", "P1", "P2", "P1", "P1", "P1"),
+                  wave = c(2016, 2019, 2019, 2019, 2016, 2024, 2016))
+  k <- panel_plot_key(d$case, d$hhid, d$plot, d$wave)
+  expect_equal(k[5], k[6])                       # c2 P1: one household in 2016 and one in 2024 -> one plot
+  expect_false(k[2] == k[3])                     # c1 P1 in 2019 held by two split households: two plots
+  expect_false(k[1] %in% k[2:3])                 # ... and neither is linked to 2016 (cannot tell which continues it)
+  expect_equal(length(unique(k)), 6)
+  expect_false(any(duplicated(paste(k, d$wave))))   # never two records of one wave on one key
+  expect_error(panel_plot_key(d$case, d$hhid, d$plot, d$wave[-1]))
+  expect_error(panel_plot_key(c(NA, d$case[-1]), d$hhid, d$plot, d$wave))
+})

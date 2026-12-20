@@ -50,7 +50,8 @@
 #                                          diagnostics, settings, run time
 #         <tables>/RF1d_rf_ae_boot_draws.csv  every bootstrap refit: AE per wave and scale
 #         <tables>/RF2_shap_n.csv         SHAP of N binned by N (config rf_ae: shap_bin_kg; N = 0 its own bin), per wave and
-#                                          pooled: wave, N_low, N_high, n, shap_mean, shap_q05, shap_q95 (kg/ha, main scale)
+#                                          pooled: wave, N_low, N_high, n, shap_mean, shap_q05, shap_q95 (kg/ha, main scale;
+#                                          q05/q95 blank when n < config rf_ae: shap_bin_min_n)
 #         <interim>/RF2_shap_n_plots.csv  wave, N, shap_N, scale, unit: one row per SHAP plot (not committed)
 #         <interim>/rf_ae_model.rds       main forests (both scales), feature list, smearing factor, seed coding
 #                                          (for task 6; plot-level, never committed)
@@ -94,7 +95,8 @@ el <- function() as.numeric(difftime(Sys.time(), t0, units = "mins"))
 rf <- cfg$rf; ra <- cfg$rf_ae
 need <- c("trees", "min_node", "blocks", "boot", "shap_n", "trees_boot", "workers")
 if (!all(need %in% names(rf))) stop("config rf: missing ", paste(setdiff(need, names(rf)), collapse = ", "), call. = FALSE)
-if (is.null(ra$n_max) || is.null(ra$scale) || is.null(ra$shap_bin_kg)) stop("config rf_ae: needs n_max, scale and shap_bin_kg", call. = FALSE)
+if (is.null(ra$n_max) || is.null(ra$scale) || is.null(ra$shap_bin_kg) || is.null(ra$shap_bin_min_n))
+  stop("config rf_ae: needs n_max, scale, shap_bin_kg and shap_bin_min_n", call. = FALSE)
 if (!ra$scale %in% c("level", "log")) stop("config rf_ae: scale must be 'level' or 'log', not '", ra$scale, "'", call. = FALSE)
 scales <- c(ra$scale, setdiff(c("level", "log"), ra$scale))   # main first, then the check
 key <- c("source", "hhid", "plot_id")
@@ -261,9 +263,10 @@ fit_tab <- dplyr::bind_rows(
 tab(fit_tab, "RF1c_rf_ae_fit")
 tab(draws, "RF1d_rf_ae_boot_draws")
 # per-plot SHAP (one row per SHAP plot) stays in interim/ (not committed); the public table is binned by N
-# (config rf_ae: shap_bin_kg; N = 0 its own bin), per wave and pooled (controller ruling, round 2 task 6)
+# (config rf_ae: shap_bin_kg; N = 0 its own bin), per wave and pooled (controller ruling, round 2 task 6); quantiles
+# blank in bins with fewer than rf_ae: shap_bin_min_n plots (round 2 task 7)
 readr::write_csv(shap_n, p(cfg$paths$interim, "RF2_shap_n_plots.csv"))
-tab(dplyr::mutate(shap_bins(shap_n, ra$shap_bin_kg), scale = ra$scale, unit = unique(shap_n$unit)), "RF2_shap_n")
+tab(dplyr::mutate(shap_bins(shap_n, ra$shap_bin_kg, min_n = ra$shap_bin_min_n), scale = ra$scale, unit = unique(shap_n$unit)), "RF2_shap_n")
 print(as.data.frame(rf1))
 m1 <- rf1[rf1$role == "main", ]
 say("done in ", round(el(), 1), " min (bootstrap ", round(t_boot, 1), " min, ", round(t_boot / B * nw, 2), " min per refit per worker); AE-N (",

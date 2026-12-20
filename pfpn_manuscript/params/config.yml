@@ -70,6 +70,7 @@ fig1_eia_min_plots: 3             # Fig 1a: EiA cells with fewer plots than this
 fig_scalebar_km: [0, 20, 50, 100] # map scale bar breaks (km), Fig 1a and other maps drawn with lib_fig_nf.R
 fig7b_y_max: 100                  # Fig 7b y-axis upper limit (kg/kg): IHS lines stay readable; trial IQR bars above it are cut off (coord limits, nothing dropped) and counted in the 04 log
 match_radius_km: 20               # 03m: an IHS plot is "near" a source if its EA lies within this distance of one of the source's sites (design D5)
+report_compare_variant: nooxcart  # 04j: personal-report figures that set the main results beside this variant (Fig 2, Fig 4a; round 2 task 7, R6); read from the variant output folders of params/variants/<name>.yml
 
 # Checks asked in the owner's review comments of 2026-12-13 (03e_revision_checks.R)
 revision:
@@ -111,6 +112,7 @@ rf_ae:
   n_max: 300                        # training plots: N rate from 0 to this (kg N/ha), not only the L4 window; AE-N only for plots with N > 0
   scale: level                      # level = forest of yield in kg/ha (main, Fig 8); log = forest of log yield, smearing back-transform. 03p fits both: the other one is the check (personal report)
   shap_bin_kg: 10                   # committed tables/RF2_shap_n.csv: SHAP of N binned by N (this width, kg N/ha; N = 0 its own bin), by wave and pooled; per-plot SHAP stays in interim/
+  shap_bin_min_n: 5                 # RF2_shap_n.csv: 5% / 95% quantiles left blank (NA) in bins with fewer plots than this (mean and n kept)
 
 # Covariates of the controlled trend (owner request 2026-12-10, model choice A)
 covariates:

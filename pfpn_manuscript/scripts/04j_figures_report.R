@@ -1,5 +1,6 @@
 # ==============================================================================
-# 04j_figures_report.R - personal-report figures: option B, Table 1 by region, Fig 7b by region
+# 04j_figures_report.R - personal-report figures: option B, Table 1 by region, Fig 7b by region, Fig 5 with a plot
+#                         term, Fig 2 and Fig 4a beside the no-ox-cart variant
 # ------------------------------------------------------------------------------
 # What it does (owner decision D6: option B in the personal report, option C in the paper)
 #   OptB_all_regions   rows = North, Central, South; columns = EiA crop cuts, on-farm trials, on-station trials.
@@ -17,22 +18,38 @@
 #                      (one panel per survey method, five since round 2 task 5; moved here from the manuscript supplement).
 #   Fig8_rf_ae_level_vs_log  spatial random-forest AE-N per wave (03p, RF1_rf_ae.csv): kg/ha forest (main, as in Fig 8)
 #                      next to the log-yield forest with smearing back-transform (check; round 2 task 5).
+#   Fig5_ihps_plot_term  Fig. 5 for the IHPS panel without and with a plot random intercept (03i, RV13; round 2 task 7, R8):
+#                      one bar per model (Fig. 5 levels; + plot; + plot with the simple key of RV9, check).
+#   Fig2_main_vs_<variant>   Fig. 2 (median N rate, yield, PFP-N maps by round) for the main analysis beside the variant
+#                      named in config report_compare_variant (nooxcart: ox-cart harvests dropped; round 2 task 7, R6): for each
+#                      variable two map columns sharing one colour scale (set by the main maps, as Fig. 2). Drawn from the
+#                      surfaces 04d saved (Fig2_descriptive_maps_<var>.tif) in the main and the variant figures folders.
+#   Fig4a_main_vs_<variant>  Fig. 4a (local trend of PFP-N) for the main analysis beside the variant, one colour scale
+#                      (set by the main map), from Fig4a_local_trend_masked.csv (04b) in both figures folders.
+#                      Both comparison figures are drawn in the main run only. If the variant outputs are missing, the
+#                      variant panels say "NOT RUN" in red and the gap is logged to logs/errors.csv (the main maps are never
+#                      shown twice); run the variant (run_all.R, PFPN_VARIANT), then this script again.
 #   Every figure also has its data csv next to it. No map is drawn here.
 # Reads   pfpn_manuscript/tables/F7b_curves.csv, T1_sources_region.csv (03m), H5_agronomic_efficiency.csv, B1_burke_type_ae.csv, RF1_rf_ae.csv (03p),
-#         R5_trial_ae_points.csv, R5_trial_ae_trend.csv (03e); pfpn_manuscript/params/config.yml;
+#         R5_trial_ae_points.csv, R5_trial_ae_trend.csv (03e), RV13_panel_plot_variance.csv (03i);
+#         figures/Fig2_descriptive_maps_<var>.tif (04d) and figures/Fig4a_local_trend_masked.csv (04b), in the main figures
+#         folder and in the variant's (params/variants/<report_compare_variant>.yml, paths: figures);
+#         pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds; pfpn_manuscript/params/config.yml;
 #         pfpn_manuscript/scripts/lib_fig_nf.R. No plot-level data.
-# Writes  pfpn_manuscript/reports/figures/OptB_*.png/.pdf/.csv, Fig7b_*.png/.pdf/.csv, Table1_by_region.csv
+# Writes  pfpn_manuscript/reports/figures/OptB_*.png/.pdf/.csv, Fig7b_*.png/.pdf/.csv, Table1_by_region.csv,
+#         Fig5_ihps_plot_term.{png,pdf,csv}, Fig2_main_vs_<variant>.{png,pdf} + Fig2_main_vs_<variant>_<var>.tif (the surfaces
+#         drawn, one layer per version and round), Fig4a_main_vs_<variant>.{png,pdf,csv}; logs/errors.csv (missing variant outputs)
 #         (the folder is ignored by git: these figures are for the personal report only)
 # Run     open R in the project root (PFP_N_MWI/), not as Administrator, then
-#           source("pfpn_manuscript/scripts/04j_figures_report.R")        (about 1 min; after step 03m)
+#           source("pfpn_manuscript/scripts/04j_figures_report.R")        (about 1 min; after 03i, 03m, 03p, 04b, 04d)
 #         or as step 04j of run_all.R.
-# Needs   install.packages(c("dplyr", "tidyr", "readr", "yaml", "here", "ggplot2", "ragg", "scales", "tibble", "patchwork"))
+# Needs   install.packages(c("dplyr", "tidyr", "readr", "yaml", "here", "ggplot2", "ragg", "scales", "tibble", "patchwork", "sf", "terra"))
 #         base packages: grDevices, grid, stats, utils. Font Arial.
 # ==============================================================================
 
 rm(list = ls())
 
-pkgs <- c("dplyr", "tidyr", "readr", "yaml", "here", "ggplot2", "ragg", "scales", "tibble", "patchwork")
+pkgs <- c("dplyr", "tidyr", "readr", "yaml", "here", "ggplot2", "ragg", "scales", "tibble", "patchwork", "sf", "terra")
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
@@ -43,6 +60,11 @@ tb  <- function(f) readr::read_csv(p(cfg$paths$tables, f), show_col_types = FALS
 source(p("pfpn_manuscript", "scripts", "lib_fig_nf.R"))
 out_dir <- p(cfg$paths$report_figures); dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 set.seed(cfg$seed)
+log_err <- function(step, unit, msg) {   # loud failure log (logs/errors.csv)
+  f <- p("logs", "errors.csv")
+  row <- data.frame(time = format(Sys.time()), skill = "pfpn_manuscript", step = step, unit = unit, file = "04j_figures_report.R", error = msg)
+  utils::write.table(row, f, sep = ",", row.names = FALSE, col.names = !file.exists(f), append = file.exists(f))
+}
 
 f7 <- tb("F7b_curves.csv"); t1 <- tb("T1_sources_region.csv")
 stopifnot(nrow(f7) > 0, nrow(t1) > 0)
@@ -75,6 +97,56 @@ save_fig_nf(do.call(fig8_personal, f8_args), "Fig8_trials_points_trend", out_dir
 save_fig_nf(do.call(fig8_personal, c(f8_args, list(four_panel = TRUE))), "Fig8_trials_points_trend_four_panels", out_dir, w_mm = 183, h_mm = 120, data = f8_csv)
 # spatial random-forest AE-N on both scales: kg/ha forest (main, Fig 8) and log-yield forest with smearing back-transform (check)
 save_fig_nf(fig8_rf_scales(rf8), "Fig8_rf_ae_level_vs_log", out_dir, w_mm = 120, h_mm = 80, data = rf8)
+
+# ---- Fig 5 for the IHPS panel with a plot random intercept (03i RV13; round 2 task 7, R8) ----------------------------------------
+rv13 <- tb("RV13_panel_plot_variance.csv")
+stopifnot(nrow(rv13) > 0, all(c("model", "level", "share_pct") %in% names(rv13)))
+save_fig_nf(fig5_plot_term(rv13), "Fig5_ihps_plot_term", out_dir, w_mm = 150, h_mm = 55, data = rv13)
+
+# ---- Fig 2 and Fig 4a: main analysis beside a variant (config report_compare_variant; round 2 task 7, R6) ------------------------
+cv <- cfg$report_compare_variant
+if (is.null(cv) || !nzchar(cv)) stop("config key missing: report_compare_variant", call. = FALSE)
+if (nzchar(attr(cfg, "variant"))) {
+  message("variant run ('", attr(cfg, "variant"), "'): the main-vs-variant figures are drawn in the main run only")
+} else {
+  vcfg <- load_cfg(cv)                       # the variant's folders (params/variants/<cv>.yml)
+  vers <- unname(c("Main", c(nooxcart = "No ox-cart")[cv])); if (is.na(vers[2])) vers[2] <- cv   # column labels
+  adm1 <- sf::st_as_sf(terra::unwrap(readRDS(p(cfg$paths$gadm, "gadm41_MWI_1_pk.rds"))))
+  ins <- compare_inputs(c(paste0("Fig2_descriptive_maps_", names(FIG2_VARS), ".tif"), "Fig4a_local_trend_masked.csv"),
+                        p(cfg$paths$figures), p(vcfg$paths$figures))
+  if (!all(ins$main_ok)) stop("main figure data missing (run 04b and 04d first): ", paste(ins$main[!ins$main_ok], collapse = "; "), call. = FALSE)
+  for (i in which(!ins$variant_ok)) log_err("main_vs_variant", cv, paste0("variant output missing, its panels marked NOT RUN: ", ins$variant[i]))
+  if (any(!ins$variant_ok)) message("WARNING: ", sum(!ins$variant_ok), " variant files missing (logged to logs/errors.csv); run the variant '", cv,
+                                    "' (run_all.R with PFPN_VARIANT), then 04j again")
+  for (i in which(ins$variant_ok)) message("  variant ", ins$file[i], " written ", format(file.mtime(ins$variant[i]), "%Y-%m-%d %H:%M"),
+                                           " (main ", format(file.mtime(ins$main[i]), "%Y-%m-%d %H:%M"), ")")
+  # Fig 2: surfaces of 04d (one layer per round, named <var>_<wave>), both versions
+  f2 <- ins[grepl("^Fig2_", ins$file), ]
+  surf <- list(); miss2 <- if (all(f2$variant_ok)) character(0) else vers[2]
+  for (i in seq_len(nrow(f2))) {
+    v <- sub("^Fig2_descriptive_maps_(.*)\\.tif$", "\\1", f2$file[i])
+    paths <- c(f2$main[i], if (f2$variant_ok[i] && length(miss2) == 0) f2$variant[i])
+    rr <- lapply(seq_along(paths), function(j) {
+      r <- terra::rast(paths[j]); names(r) <- paste0(c("main", cv)[j], "_", names(r)); r })
+    terra::writeRaster(terra::rast(rr), file.path(out_dir, paste0("Fig2_main_vs_", cv, "_", v, ".tif")), overwrite = TRUE)
+    for (j in seq_along(rr)) for (k in names(rr[[j]])) {
+      df <- terra::as.data.frame(rr[[j]][[k]], xy = TRUE, na.rm = TRUE)
+      surf[[length(surf) + 1]] <- data.frame(var = v, wave = as.integer(sub(".*_", "", k)), x = df$x, y = df$y, value = df[[3]], version = vers[j])
+    }
+  }
+  surf <- dplyr::bind_rows(surf)
+  stopifnot(setequal(unique(surf$var), names(FIG2_VARS)))
+  g2 <- fig2_compare(surf, adm1, vers, missing = miss2)
+  ggplot2::ggsave(file.path(out_dir, paste0("Fig2_main_vs_", cv, ".png")), g2, width = 183, height = 215, units = "mm", dpi = 600, device = ragg::agg_png, bg = "white")
+  ggplot2::ggsave(file.path(out_dir, paste0("Fig2_main_vs_", cv, ".pdf")), g2, width = 183, height = 215, units = "mm", device = grDevices::cairo_pdf, bg = "white")
+  message("written ", file.path(out_dir, paste0("Fig2_main_vs_", cv, ".png")), " and .pdf", if (length(miss2)) " (variant panels NOT RUN)")
+  # Fig 4a: masked local-trend cells of 04b, both versions
+  f4 <- ins[ins$file == "Fig4a_local_trend_masked.csv", ]
+  miss4 <- if (f4$variant_ok) character(0) else vers[2]
+  svc <- dplyr::bind_rows(readr::read_csv(f4$main, show_col_types = FALSE) |> dplyr::mutate(version = vers[1]),
+                          if (f4$variant_ok) readr::read_csv(f4$variant, show_col_types = FALSE) |> dplyr::mutate(version = vers[2]))
+  save_fig_nf(fig4a_compare(svc, adm1, vers, missing = miss4), paste0("Fig4a_main_vs_", cv), out_dir, w_mm = 150, h_mm = 120, data = svc)
+}
 
 # ---- Table 1 by region as text ---------------------------------------------------------------------------------------------------
 fmt <- function(m, lo, hi, d = 0) ifelse(is.na(m), "", ifelse(is.na(lo), sprintf(paste0("%.", d, "f"), m),

@@ -5,7 +5,8 @@
 #                theme, save_fig_nf(), a map scale bar with breaks from config fig_scalebar_km placed in the emptiest
 #                corner, and one drawing function per figure: fig_map(), fig_dumbbell(), fig_f3(), fig_f7b(),
 #                fig_optionB(), fig8_survey(), fig8_main(), fig8_personal(), fig8_rf_scales(). All of them read the Task 6 tables (03m) or the map layers (Fig1a_map_layers.gpkg);
-#                none reads plot-level data.
+#                none reads plot-level data. Personal report (round 2 task 7): fig5_plot_term() (03i RV13), compare_inputs(),
+#                fig2_compare() and fig4a_compare() (main beside a variant, from the Fig. 2 surfaces and the Fig. 4a cells).
 # Reads          nothing by itself; used by 04_figures.R, 05_supplement.R and 04j_figures_report.R through
 #                source(here::here("pfpn_manuscript", "scripts", "lib_fig_nf.R"))
 # Writes         nothing by itself (save_fig_nf() writes PNG 600 dpi, vector PDF and, when `data` is given, the CSV
@@ -398,5 +399,120 @@ fig8_rf_scales <- function(rf) {
                                 guide = ggplot2::guide_legend(order = 2, override.aes = list(colour = NF$ink2))) +
     ggplot2::labs(x = "Harvest year", y = expression("Agronomic efficiency of N (kg kg"^-1*")")) +
     theme_nf() + ggplot2::theme(legend.position = "bottom")
+}
+# ---- personal report, round 2 task 7 (decisions R6, R8): Fig 5 with a plot term, Fig 2 and Fig 4a beside a variant ------------
+# Fig. 5 colours (04_figures.R blue ramp), plus the plot level between residual and household
+VD_LEV <- c("Residual", "Plot", "Household", "Enumeration area", "District", "Wave")
+VD_COL <- stats::setNames(c("#0e3d7e", "#1757ac", "#2370cd", "#6aabf1", "#9dc8f7", "#cce3fd"), VD_LEV)
+# Fig. 5 for the IHPS panel without and with a plot random intercept (03i, RV13_panel_plot_variance.csv): one bar per model
+fig5_plot_term <- function(rv13) {
+  mod_lab <- c("Fig 5 levels" = "Fig. 5 levels", "Fig 5 levels + plot" = "+ plot",
+               "Fig 5 levels + plot (RV9 key, check)" = "+ plot, simple key (check)")
+  d <- rv13 |> dplyr::mutate(model = factor(mod_lab[model], rev(mod_lab)), level = factor(level, VD_LEV))
+  if (anyNA(d$model) || anyNA(d$level)) stop("fig5_plot_term: unknown model or level in RV13", call. = FALSE)
+  ggplot2::ggplot(d, ggplot2::aes(share_pct, model, fill = level)) +
+    ggplot2::geom_col(width = 0.6, colour = "white", linewidth = 0.4) +
+    ggplot2::geom_text(ggplot2::aes(label = ifelse(share_pct >= 3, sprintf("%.0f%%", share_pct), ""), colour = as.integer(level) <= 3,
+                                    group = level),   # group = level: labels stack in the same order as the bars
+                       position = ggplot2::position_stack(vjust = 0.5), size = 2, family = NF$fam, show.legend = FALSE) +
+    ggplot2::scale_colour_manual(values = c(`TRUE` = "white", `FALSE` = NF$ink), guide = "none") +
+    ggplot2::scale_fill_manual(values = VD_COL, name = "Level", drop = TRUE) +
+    ggplot2::scale_x_continuous(expand = ggplot2::expansion(c(0, 0.01)), labels = function(x) paste0(x, "%")) +
+    ggplot2::labs(x = "Share of the variance of log PFP-N, IHPS panel", y = NULL) +
+    theme_nf() + ggplot2::theme(legend.position = "bottom", panel.grid.major.y = ggplot2::element_blank())
+}
+
+# Inputs of a main-vs-variant figure: for each file, its path in the main and in the variant folder and whether it is there.
+# A variant file that is missing is NEVER replaced by the main one (that would show the main results twice).
+compare_inputs <- function(files, main_dir, variant_dir) {
+  stopifnot(length(files) > 0, length(main_dir) == 1, length(variant_dir) == 1, main_dir != variant_dir)
+  data.frame(file = files, main = file.path(main_dir, files), variant = file.path(variant_dir, files),
+             main_ok = file.exists(file.path(main_dir, files)), variant_ok = file.exists(file.path(variant_dir, files)),
+             stringsAsFactors = FALSE)
+}
+
+FIG2_VARS <- c(N_rate = "N rate (kg N ha⁻¹)", yield = "Maize yield (kg ha⁻¹)", pfp = "PFP-N (kg kg⁻¹)")
+FIG2_PAL <- list(N_rate = c("#f7fbff", "#c6dbef", "#6baed6", "#2171b5", "#08306b"),     # as 04d (Fig. 2)
+                 yield  = c("#f7fcf5", "#c7e9c0", "#74c476", "#238b45", "#00441b"),
+                 pfp    = c("#fff5eb", "#fdd0a2", "#fd8d3c", "#d94801", "#7f2704"))
+theme_map_nf <- function() {
+  ggplot2::theme_void(base_size = 7, base_family = NF$fam) +
+    ggplot2::theme(text = ggplot2::element_text(colour = NF$ink),
+                   strip.text = ggplot2::element_text(face = "bold", size = 6.5, margin = ggplot2::margin(1, 1, 1, 1)),
+                   legend.position = "bottom", legend.title = ggplot2::element_text(size = 6.5, hjust = 0.5),
+                   legend.text = ggplot2::element_text(size = 6), legend.key.width = grid::unit(6, "mm"),
+                   legend.key.height = grid::unit(2, "mm"), plot.tag = ggplot2::element_text(face = "bold", size = 8))
+}
+# Note drawn in a panel whose version has no data (missing variant outputs): never left looking like a real empty map
+missing_note <- function(missing, versions, row_var, row_val, bb) {
+  if (length(missing) == 0) return(NULL)
+  d <- data.frame(version = factor(missing, versions), x = mean(bb[c("xmin", "xmax")]), y = mean(bb[c("ymin", "ymax")]),
+                  label = "NOT RUN\n(variant outputs\nmissing)")
+  d[[row_var]] <- row_val
+  ggplot2::geom_text(data = d, ggplot2::aes(x, y, label = label), size = 1.8, family = NF$fam, colour = "#b2182b", fontface = "bold",
+                     lineheight = 0.9, inherit.aes = FALSE)
+}
+# Fig. 2 beside a variant: for each variable (N rate, yield, PFP-N) two map columns (versions), rows = survey rounds.
+# surf = var, wave, x, y, value, version (the surfaces of 04d, Fig2_descriptive_maps_<var>.tif); versions = column labels,
+# the first = main: it sets each variable's colour limits (2-98% of its values, as Fig. 2), so both columns share one scale.
+fig2_compare <- function(surf, adm1, versions, missing = character(0)) {
+  stopifnot(all(c("var", "wave", "x", "y", "value", "version") %in% names(surf)), all(surf$version %in% versions),
+            all(missing %in% versions), !versions[1] %in% missing, all(names(FIG2_VARS) %in% surf$var))
+  bb <- sf::st_bbox(adm1); waves <- sort(unique(surf$wave))
+  sb_lat <- bb[["ymin"]] + 0.35; sb_lon <- bb[["xmin"]] + 0.1; km100 <- 100 / (111 * cos(sb_lat * pi / 180))
+  cols <- lapply(seq_along(FIG2_VARS), function(i) {
+    v <- names(FIG2_VARS)[i]
+    s <- surf[surf$var == v, ]; s$version <- factor(s$version, versions); s$wave_f <- factor(s$wave, waves)
+    lim <- stats::quantile(s$value[s$version == versions[1]], c(.02, .98))
+    brk <- pretty(lim, n = 3); brk <- brk[brk >= lim[1] & brk <= lim[2]]
+    g <- ggplot2::ggplot() +
+      ggplot2::geom_raster(data = s, ggplot2::aes(x, y, fill = value)) +
+      ggplot2::geom_sf(data = adm1, fill = NA, colour = NF$ink2, linewidth = 0.12) +
+      missing_note(missing, versions, "wave_f", factor(waves[1], waves), bb) +
+      ggplot2::facet_grid(wave_f ~ version, drop = FALSE, switch = "y") +
+      ggplot2::scale_fill_gradientn(colours = FIG2_PAL[[v]], limits = lim, oob = scales::squish, name = FIG2_VARS[[v]], breaks = brk,
+                                    labels = scales::label_comma(), guide = ggplot2::guide_colourbar(title.position = "top")) +
+      ggplot2::coord_sf(xlim = c(bb[["xmin"]], bb[["xmax"]]), ylim = c(bb[["ymin"]], bb[["ymax"]]), expand = FALSE) +
+      theme_map_nf() +
+      ggplot2::theme(strip.text.y.left = if (i == 1) ggplot2::element_text(face = "bold", size = 7, angle = 0) else ggplot2::element_blank(),
+                     panel.spacing.x = grid::unit(0.5, "mm"))
+    if (i == 1) {   # scale bar (100 km) once, in the empty south-west corner of the last main N-rate panel
+      at <- data.frame(version = factor(versions[1], versions), wave_f = factor(max(waves), waves))
+      g <- g + ggplot2::geom_segment(data = at, ggplot2::aes(x = sb_lon, xend = sb_lon + km100, y = sb_lat, yend = sb_lat),
+                                     linewidth = 0.5, colour = NF$ink, inherit.aes = FALSE) +
+        ggplot2::geom_text(data = at, ggplot2::aes(x = sb_lon + km100 / 2, y = sb_lat + 0.3, label = "100 km"),
+                           size = 1.7, family = NF$fam, colour = NF$ink, inherit.aes = FALSE)
+    }
+    g
+  })
+  patchwork::wrap_plots(cols, nrow = 1)
+}
+# Fig. 4a beside a variant: local trend of PFP-N (% per year), one map per version. svc = the rows of
+# Fig4a_local_trend_masked.csv (04b: lon, lat, pct_year, class) with a version column. Colour limits from the first
+# version (main), as in Fig. 4a (+/- the larger of |2%| and |98%| quantiles); dots = cells whose 95% interval excludes 0,
+# every second cell in each direction (as 04b).
+fig4a_compare <- function(svc, adm1, versions, missing = character(0)) {
+  stopifnot(all(c("lon", "lat", "pct_year", "class", "version") %in% names(svc)), all(svc$version %in% versions),
+            all(missing %in% versions), !versions[1] %in% missing)
+  svc$version <- factor(svc$version, versions)
+  lim <- max(abs(stats::quantile(svc$pct_year[svc$version == versions[1]], c(.02, .98))))
+  dots <- svc |> dplyr::mutate(ix = round((lon - min(lon)) / 0.05), iy = round((lat - min(lat)) / 0.05), .by = version) |>
+    dplyr::filter(class != "interval includes zero", ix %% 2 == 0, iy %% 2 == 0) |> dplyr::mutate(key = "95% interval excludes 0")
+  bb <- sf::st_bbox(adm1)
+  ggplot2::ggplot() +
+    ggplot2::geom_raster(data = svc, ggplot2::aes(lon, lat, fill = pct_year)) +
+    ggplot2::geom_sf(data = adm1, fill = NA, colour = NF$ink2, linewidth = 0.15) +
+    ggplot2::geom_point(data = dots, ggplot2::aes(lon, lat, shape = key), size = 0.12, colour = NF$ink) +
+    missing_note(missing, versions, "version", factor(missing, versions), bb) +
+    ggplot2::facet_wrap(~version, nrow = 1, drop = FALSE) +
+    ggplot2::scale_shape_manual(values = c(`95% interval excludes 0` = 16), name = NULL,
+                                guide = ggplot2::guide_legend(override.aes = list(size = 0.8), order = 2)) +
+    ggplot2::scale_fill_gradient2(low = "#b2182b", mid = "#f2f2f2", high = "#2166ac", midpoint = 0, limits = c(-lim, lim),
+                                  oob = scales::squish, name = "Local trend\nof PFP-N\n(% per year)", guide = ggplot2::guide_colourbar(order = 1)) +
+    ggplot2::scale_x_continuous(breaks = c(33, 34, 35, 36)) +
+    ggplot2::coord_sf(xlim = c(bb[["xmin"]], bb[["xmax"]]), ylim = c(bb[["ymin"]], bb[["ymax"]]), expand = FALSE) +
+    ggplot2::labs(x = NULL, y = NULL) +
+    theme_nf() + ggplot2::theme(axis.line = ggplot2::element_blank(), panel.grid.major.y = ggplot2::element_blank(),
+                                strip.text = ggplot2::element_text(face = "bold", size = 7), legend.position = "right")
 }
 # ------------------------------- END OF SCRIPT --------------------------------

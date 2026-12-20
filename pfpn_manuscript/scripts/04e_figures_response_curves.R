@@ -8,7 +8,7 @@
 #     a  locator map: the three areas (circles of config response: radius_km)
 #     b-d  predicted yield (kg/ha) against N rate (0-150 kg N/ha) in North, Central
 #          and South (log-yield model). Colour = El Nino or not (2016, 2024 vs 2010, 2013, 2019
-#          rainfall); line type = basis: now (solid), 2050 SSP2-4.5 rain with the year at 2017
+#          rainfall; grey / dark red as in SR6b, none of the four source colours); line type = basis: now (solid), 2050 SSP2-4.5 rain with the year at 2017
 #          (rain_only, dotted) and 2050 SSP2-4.5 rain + the survey-year trend to 2050 (rain_trend,
 #          dashed), the bases listed in config response: rain2050_bases (owner 2026-12-20, option C).
 #          Lines = mean over the area's plots, bands = 95% interval of model draws (03f).
@@ -48,7 +48,6 @@ tb  <- function(f) readr::read_csv(p(cfg$paths$tables, f), show_col_types = FALS
 sup_dir <- p(cfg$paths$figures, "supplement"); rep_dir <- p(cfg$paths$figures, "report")
 dir.create(rep_dir, showWarnings = FALSE, recursive = TRUE)
 ink <- "#191919"; ink2 <- "#666666"; grid_col <- "#e6e6e6"; fam <- "Arial"
-col <- c(blue = "#257de0", orange = "#f47230")
 theme_pub <- function() {
   ggplot2::theme_classic(base_size = 7, base_family = fam) +
     ggplot2::theme(text = ggplot2::element_text(colour = ink), axis.text = ggplot2::element_text(colour = ink2, size = 6),
@@ -66,7 +65,9 @@ save_fig <- function(g, file, w_mm, h_mm) {
 area_lev <- names(rp$areas)
 # colour = El Nino or not; line type = basis (short legend keys naming the 2050 basis, owner 2026-12-20)
 en_lab <- c("No El Niño", "El Niño")
-en_col <- stats::setNames(col[c("blue", "orange")], en_lab)
+# scenario colours, the same in SR6, RC_curves_* and SR6b (round 2 task 7): grey = no El Nino, dark red = El Nino;
+# none of the four source colours (IHS, crop-cut, on-farm, on-station), so a colour means one thing across figures
+en_col <- stats::setNames(c("#5b5b5b", "#b2182b"), en_lab)
 bs_lev <- c("now", "rain_only", "rain_trend")
 bs_lab <- c("Now", "2050, SSP2-4.5 rain", "2050, SSP2-4.5 rain + year trend")
 bs_lty <- stats::setNames(c("solid", "11", "42"), bs_lab)
@@ -133,7 +134,7 @@ save_fig(gt, file.path(rep_dir, paste0("RC_curves_", other)), 183, 75)
 # the four source colours (IHS, crop-cut, on-farm, on-station).
 s6 <- tb("RC5_curves_2050_shapes.csv")
 form_lab <- c(exponential = "Exponential (Mitscherlich)", `random forest` = "Spatial random forest")
-sb_col <- stats::setNames(c("#5b5b5b", "#b2182b"), en_lab)
+sb_col <- en_col
 wh_lab <- c("Now", "2050, SSP2-4.5")
 s6 <- dplyr::mutate(s6, area = factor(area, area_lev), form_f = factor(form_lab[form], form_lab),
                     en = factor(ifelse(el_nino, en_lab[2], en_lab[1]), en_lab),

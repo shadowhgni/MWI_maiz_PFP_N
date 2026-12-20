@@ -8,6 +8,13 @@
 #        EA (within wave) and household (within wave). It also counts how many plots are
 #        observed in more than one wave: a plot level separate from residual error needs
 #        repeated observations of the same plot.
+#   RV13 (round 2, decision R8; personal report) The Fig. 5 variance decomposition of the IHPS panel (03_analyses.R H3:
+#        wave, district, EA, household) refitted with a plot random intercept (1 | plot_key), on the same plots.
+#        plot_key = panel_plot_key() (lib): panel case + plot code; a case-plot pair held by two split-off households
+#        of one wave is two plots and is not linked across waves. Only plots seen in 2+ waves separate the plot level
+#        from residual error, so the plot share is weakly identified (few repeated plots). Also fitted with the
+#        simpler key of RV9_plots_repeated (case + plot code, as counted there) as a check. Likelihood-ratio test of
+#        the plot term (REML fits, p halved: variance on the boundary).
 #   RV10 (comment C73) PFP-N against N rate, plot by plot, for the national surveys (IHS
 #        cross-sections, main sample) and the crop-cut surveys (EiA 2022/23 + AIDI 2023/24, pooled), with two curves fitted to
 #        each source on the log scale (multiplicative error):
@@ -26,7 +33,7 @@
 #        the owner's decision).
 # Reads   interim/analysis_plots.rds, survey_covariates.rds, rain_jfm_now_plots.rds, rain2050_cells.rds
 #         pfpn_compiled/pfpn_unified.rds (EiA crop cuts); interim/aidi_crop_cuts.rds (01h, AIDI crop cuts); params/config.yml
-# Writes  tables/RV9_variance_nested.csv, RV9_plots_repeated.csv, RV10_pfp_curve_fits.csv,
+# Writes  tables/RV9_variance_nested.csv, RV9_plots_repeated.csv, RV13_panel_plot_variance.csv, RV10_pfp_curve_fits.csv,
 #         RV10_pfp_curve_lines.csv, RV11_shape_profile.csv, RV11_shape_choice.csv, RV11_shape_curves.csv,
 #         RV11_shape_mechanisms.csv; interim/rv10_points.rds (plot-level N rate and PFP-N, not in git)
 #         logs/run_log.txt, logs/errors.csv
@@ -85,6 +92,44 @@ rep_pl <- a |> dplyr::filter(L4) |> dplyr::mutate(plot_key = paste(dplyr::coales
   dplyr::mutate(design = ifelse(panel, "IHPS panel", "cross-sections"), share_pct = 100 * in_2plus_waves / plots)
 tab(rep_pl, "RV9_plots_repeated"); print(as.data.frame(rep_pl))
 say("RV9 done; elapsed ", el(), " min")
+
+# ---- RV13 Fig 5 (IHPS panel) with a plot random effect (round 2 task 7, R8) ------------------------------------------
+# same levels as Fig 5 (03_analyses.R H3: wave, district, EA, household) plus (1 | plot); fitted on the same plots
+pn13 <- pn |> dplyr::mutate(plot_key = panel_plot_key(panel_case_id, hhid, plot_id, wave),
+                            plot_key_rv9 = paste(dplyr::coalesce(as.character(panel_case_id), hhid), plot_id))
+stopifnot(!anyDuplicated(paste(pn13$plot_key, pn13$wave)))   # two plots of one wave never share a plot key
+f13 <- log_pfp ~ 1 + (1 | wave) + (1 | adm2) + (1 | ea_w) + (1 | hh_w)
+lv13 <- c(wave = "Wave", adm2 = "District", ea_w = "Enumeration area", hh_w = "Household", plot_key = "Plot",
+          plot_key_rv9 = "Plot", Residual = "Residual")
+rv13_fit <- function(form, model, key = NULL) {
+  m <- lme4::lmer(form, data = pn13, REML = TRUE)
+  vc <- as.data.frame(lme4::VarCorr(m))
+  rep_k <- if (is.null(key)) NA_integer_ else sum(table(unique(pn13[, c(key, "wave")])[[key]]) >= 2)
+  list(m = m, tab = tibble::tibble(sample = "IHPS panel, main sample (L4)", model = model, plot_key = if (is.null(key)) "none" else key,
+                                   level = unname(lv13[vc$grp]), variance = vc$vcov, share_pct = 100 * vc$vcov / sum(vc$vcov),
+                                   plots = nrow(pn13), plot_keys = if (is.null(key)) NA_integer_ else length(unique(pn13[[key]])),
+                                   plots_in_2plus_waves = rep_k, singular = lme4::isSingular(m), aic = stats::AIC(m)))
+}
+m13_0 <- rv13_fit(f13, "Fig 5 levels")
+m13_1 <- rv13_fit(stats::update(f13, . ~ . + (1 | plot_key)), "Fig 5 levels + plot", "plot_key")
+m13_2 <- rv13_fit(stats::update(f13, . ~ . + (1 | plot_key_rv9)), "Fig 5 levels + plot (RV9 key, check)", "plot_key_rv9")
+lrt <- function(m1) { a <- stats::anova(m13_0$m, m1$m, refit = FALSE); c(chisq = a$Chisq[2], p = 0.5 * a$`Pr(>Chisq)`[2]) }
+l1 <- lrt(m13_1); l2 <- lrt(m13_2)
+rv13 <- dplyr::bind_rows(m13_0$tab, dplyr::mutate(m13_1$tab, lrt_chisq = l1[["chisq"]], lrt_p = l1[["p"]]),
+                         dplyr::mutate(m13_2$tab, lrt_chisq = l2[["chisq"]], lrt_p = l2[["p"]]))
+if (anyNA(rv13$level)) stop("RV13: unknown variance component ", paste(unique(rv13$level), collapse = ", "), call. = FALSE)
+# the model without the plot term must reproduce Fig 5 (tables/H3_variance_decomposition.csv, IHPS panel)
+h3 <- readr::read_csv(p(cfg$paths$tables, "H3_variance_decomposition.csv"), show_col_types = FALSE) |>
+  dplyr::filter(sample == "IHPS panel, main sample (L4)")
+chk <- dplyr::inner_join(h3 |> dplyr::mutate(level = sub("Plot \\(residual\\)", "Residual", level)) |> dplyr::select(level, share_h3 = share_pct),
+                         m13_0$tab |> dplyr::select(level, share_pct), by = "level", relationship = "one-to-one")
+if (nrow(chk) != 5 || max(abs(chk$share_h3 - chk$share_pct)) > 0.1) {
+  log_err("RV13", "IHPS panel", "model without the plot term does not reproduce H3 (Fig 5) shares: re-run 03_analyses.R first")
+  stop("RV13: model without the plot term does not reproduce H3_variance_decomposition.csv (Fig 5); re-run 03_analyses.R", call. = FALSE)
+}
+tab(rv13, "RV13_panel_plot_variance"); print(as.data.frame(rv13), digits = 3)
+say("RV13 done: ", m13_1$tab$plots_in_2plus_waves[1], " of ", m13_1$tab$plot_keys[1], " panel plots in 2+ waves; plot share ",
+    round(m13_1$tab$share_pct[m13_1$tab$level == "Plot"], 1), "%, LRT p ", signif(l1[["p"]], 2), "; elapsed ", el(), " min")
 
 # ---- RV10 PFP-N against N rate: plot-level points and fitted curves (C73) --------------------------------
 # crop-cut surveys (round 2 task 2, owner R5): EiA 2022/23 + AIDI 2023/24 (01h) pooled as one group, same filters;

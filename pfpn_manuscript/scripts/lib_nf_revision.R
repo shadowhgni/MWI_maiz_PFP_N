@@ -23,6 +23,8 @@
 #                                  for the public table RF2_shap_n.csv (round 2 task 6).
 #     scenarios_2050_cells(cells, cv_pct)   rain and dekadal-CV scenarios per cell, now / 2050 x El Nino or not,
 #                                  2050 El Nino CV = the cell's cv_pct quantile of observed CV (03q; round 2 task 6, R4).
+#     panel_plot_key(case_id, hhid, plot_id, wave)   one key per IHPS plot across waves, for the plot random effect of
+#                                  RV13 (03i; round 2 task 7, R8).
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing at source time; load_cfg() reads params/config.yml and params/variants/<variant>.yml
@@ -452,14 +454,18 @@ rf_ae_data <- function(a, sv, rn, n_max, crs, field_location) {
 }
 # SHAP of N binned for a public table: N = 0 its own bin, then (0, w], (w, 2w], ...; per wave and "pooled":
 # plots (n), mean and 5% / 95% quantiles of SHAP. shap = data frame with wave, N, shap_N.
-shap_bins <- function(shap, width) {
-  stopifnot(all(c("wave", "N", "shap_N") %in% names(shap)), !anyNA(shap$N), all(shap$N >= 0), width > 0)
+# min_n (config rf_ae: shap_bin_min_n): the quantiles of a bin with fewer plots are blank (NA): with 1-4 plots they
+# only repeat single plots' values (round 2 task 7); n and the mean are kept. min_n = 1 blanks nothing.
+shap_bins <- function(shap, width, min_n = 1) {
+  stopifnot(all(c("wave", "N", "shap_N") %in% names(shap)), !anyNA(shap$N), all(shap$N >= 0), width > 0,
+            is.numeric(min_n), length(min_n) == 1, min_n >= 1)
   hi <- ifelse(shap$N == 0, 0, ceiling(shap$N / width) * width)
   b <- data.frame(wave = as.character(shap$wave), N_low = pmax(hi - width, 0), N_high = hi, shap_N = shap$shap_N)
   b <- rbind(b, transform(b, wave = "pooled"))
   q <- function(v, pr) unname(stats::quantile(v, pr))
   b |> dplyr::summarise(n = dplyr::n(), shap_mean = mean(shap_N), shap_q05 = q(shap_N, .05), shap_q95 = q(shap_N, .95),
                         .by = c(wave, N_low, N_high)) |>
+    dplyr::mutate(shap_q05 = ifelse(n < min_n, NA_real_, shap_q05), shap_q95 = ifelse(n < min_n, NA_real_, shap_q95)) |>
     dplyr::arrange(wave == "pooled", wave, N_high) |> as.data.frame()
 }
 # Rainfall scenarios per 0.1 deg cell for the 2050 response curves (03q; round 2 task 6, decision R4).
@@ -486,5 +492,19 @@ scenarios_2050_cells <- function(cells, cv_pct) {
     data.frame(cell = g$cell, scenario = lab("2050", g$el_nino), when = "2050", el_nino = g$el_nino, rain_JFM = g$rf,
                dekcv_JFM = ifelse(g$el_nino, g$cq, g$cf), seasons = ifelse(g$el_nino, g$all_seasons, g$seasons)))
   out[order(out$cell, out$when != "now", out$el_nino), ]
+}
+# One key per IHPS panel plot across waves (03i RV13; round 2 task 7, decision R8). A plot is followed across waves by
+# its panel case (panel_case_id, the tracked household) and its plot code. When a split-off household keeps the same
+# case and the same plot code as another household of the SAME wave, the pair names two different plots and nobody
+# can tell which one continues the earlier plot: every record of that case-plot pair then gets a key of its own
+# household (hhid, wave-specific), so it is never linked across waves and two plots of one wave never share a key.
+panel_plot_key <- function(case_id, hhid, plot_id, wave) {
+  n <- length(case_id)
+  if (length(hhid) != n || length(plot_id) != n || length(wave) != n) stop("panel_plot_key: arguments of different lengths", call. = FALSE)
+  if (anyNA(case_id) || anyNA(hhid) || anyNA(plot_id) || anyNA(wave)) stop("panel_plot_key: missing case, household, plot or wave", call. = FALSE)
+  cp <- paste(case_id, plot_id, sep = " | ")
+  hh_per_wave <- stats::ave(as.character(hhid), cp, wave, FUN = function(h) length(unique(h)))
+  shared <- cp %in% cp[as.integer(hh_per_wave) > 1]
+  ifelse(shared, paste("hh", hhid, plot_id, sep = " | "), paste("case", cp, sep = " | "))
 }
 # ------------------------------- END OF SCRIPT --------------------------------
