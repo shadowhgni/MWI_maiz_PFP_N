@@ -1,0 +1,16 @@
+measure,value
+OOB R2,0.049241965651774855
+OOB RMSE (log PFP-N),0.8633189137902484
+spatial-block CV R2,0.00672790117780786
+spatial-block CV RMSE (log PFP-N),0.8823702932028405
+plots,11140
+distinct locations,28
+trees,500
+min node size,20
+SHAP plots per fit,1500
+blocks,10
+bootstrap refits requested,28
+bootstrap refits used,28
+parallel workers,14
+main fit (min),3.2464354991912843
+whole script (min),27.721805417537688

@@ -238,3 +238,48 @@ test_that("bind_crop_cuts appends AIDI rows and labels the two surveys (round 2 
   expect_error(bind_crop_cuts(out, aidi))                      # AIDI already bound: refused
   expect_error(bind_crop_cuts(u, aidi[0, ]))                   # empty AIDI file: refused
 })
+
+# ---- round 2 task 4: spatial random-forest trend helpers ------------------------------------------------------
+test_that("spatial_blocks gives one block per location and k blocks", {
+  set.seed(1)
+  X <- rep(c(0, 1, 10, 11, 50, 51), each = 3); Y <- rep(c(0, 0, 0, 1, 5, 5), each = 3)
+  b <- spatial_blocks(X, Y, k = 3)
+  expect_length(b, length(X))
+  expect_equal(length(unique(b)), 3)
+  expect_equal(length(unique(paste(X, Y, b))), length(unique(paste(X, Y))))   # a location never spans two blocks
+  expect_equal(b[X == 0][1], b[X == 1][1])                                     # near locations together
+  expect_error(spatial_blocks(c(1, 2), c(1, 2), k = 3), "fewer than")
+  expect_error(spatial_blocks(c(1, NA), c(1, 2), k = 1), "missing coordinates")
+})
+
+test_that("block_boot_rows draws whole blocks with replacement", {
+  set.seed(2)
+  block <- rep(1:4, times = c(2, 3, 4, 5))
+  for (r in 1:20) {
+    i <- block_boot_rows(block)
+    tb <- table(block[i]); sz <- table(block)
+    expect_true(all(tb %% sz[names(tb)] == 0))                 # each drawn block taken whole (possibly twice)
+    expect_equal(sum(tb / sz[names(tb)]), 4)                   # four block draws
+  }
+})
+
+test_that("year_trend recovers a known log-linear slope and uses weights within years", {
+  yrs <- rep(c(2010, 2013, 2016, 2019, 2024), each = 4)
+  v <- -0.02 * (yrs - 2015)
+  tr <- year_trend(v, yrs)
+  expect_equal(tr$slope, -0.02)
+  expect_equal(tr$pct, 100 * (exp(-0.02) - 1))
+  v2 <- c(0, 1); y2 <- c(2010, 2010); w2 <- c(3, 1)
+  v2 <- c(v2, 0); y2 <- c(y2, 2011); w2 <- c(w2, 1)
+  expect_equal(year_trend(v2, y2, w2)$by_year$mean, c(0.25, 0))
+  expect_error(year_trend(1:3, rep(2010, 3)), "fewer than two")
+})
+
+test_that("pred_ratio_trend is the slope of the log mean predicted value", {
+  years <- c(2010, 2013, 2016)
+  pred <- cbind(log(c(10, 20)), log(c(11, 22)), log(c(12, 24)))
+  tr <- pred_ratio_trend(pred, years)
+  expect_equal(tr$by_year$log_mean, log(c(15, 16.5, 18)))
+  slope <- unname(stats::coef(stats::lm(log(c(15, 16.5, 18)) ~ years))[2])
+  expect_equal(tr$slope, slope)
+})

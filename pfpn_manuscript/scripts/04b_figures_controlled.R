@@ -12,15 +12,16 @@
 #   Fig 4  (Fig 8 before 2026-12-13) (a) Local trend of PFP-N (% per year) from Model 2 (spatially
 #          varying slope), cells within config svc_map_max_km (60 km) of a field location;
 #          (b) per-year trend of PFP-N with controls across estimators and
-#          robustness checks (solid = CI excludes 0).
+#          robustness checks (solid = CI excludes 0); row "Spatial random forest (SHAP)" = slope of the
+#          forest's SHAP value of survey year, 95% spatial-block bootstrap CI (03o, owner decision 2026-12-20, option A).
 # Reads   pfpn_manuscript/tables/C1_controlled_trend.csv, C2_wave_effects.csv,
-#         C5_robustness_controlled.csv; interim/svc_grid.rds; interim/svc_grid_ci.rds (03h; dots in
+#         C5_robustness_controlled.csv, C7_rf_trend.csv (03o); interim/svc_grid.rds; interim/svc_grid_ci.rds (03h; dots in
 #         Fig 4a = cells whose 95% interval excludes 0); interim/maize_mask.tif (03e, R7);
 #         pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds
 # Writes  pfpn_manuscript/figures/supplement/SR5_controlled_trend.{png,pdf} (main Fig 3 until 2026-12-13),
 #         Fig4_local_trend_and_checks.{png,pdf}, Fig4a_local_trend_masked.csv
 # Run     open R in the project root (PFP_N_MWI/), then
-#           source("pfpn_manuscript/scripts/04b_figures_controlled.R")   (after 03c)
+#           source("pfpn_manuscript/scripts/04b_figures_controlled.R")   (after 03c and 03o)
 # Needs   install.packages(c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork",
 #           "sf", "terra", "ragg", "tibble", "scales"))
 #         base packages: grDevices, grid, stats. Font Arial (Windows default).
@@ -152,6 +153,12 @@ c1 <- tb("C1_controlled_trend.csv") |> dplyr::filter(outcome == "PFP-N", quantit
                 # the no-seed refit of the main model is its own row, not a second point on the main row (fix round 1, F5)
                 lab = ifelse(grepl("without log_seed", controls), "Spatial model, without seed rate", lab)) |>
   dplyr::transmute(lab, controls, pct, pct_low, pct_high, group = "Estimators")
+# spatial random forest (03o; round 2 task 4): owner decision 2026-12-20, option A = slope of the SHAP value of
+# survey year (% per year), 95% CI from the spatial-block bootstrap; covariates as Model 1, so drawn as covariate-adjusted
+c7 <- tb("C7_rf_trend.csv") |> dplyr::filter(method == "shap_year")
+if (nrow(c7) != 1) stop("C7_rf_trend.csv: expected one shap_year row, found ", nrow(c7), " (run 03o_rf_trend.R)")
+c1 <- dplyr::bind_rows(c1, tibble::tibble(lab = "Spatial random forest (SHAP)", controls = "tier 1", pct = c7$estimate,
+                                          pct_low = c7$ci_low, pct_high = c7$ci_high, group = "Estimators"))
 stopifnot(!anyNA(c1$lab))
 # one point per row label and colour (no duplicate main point)
 stopifnot(!anyDuplicated(paste(c1$lab, ifelse(grepl("^uncontrolled", c1$controls), "u", "a"))))

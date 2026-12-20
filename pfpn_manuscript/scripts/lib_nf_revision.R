@@ -15,6 +15,8 @@
 #     trial_trend(year, ae, B)  linear trend of trial AE on harvest year with bootstrap band (Fig 8).
 #     near_sites, matched_rows, boot_median_ci, wmedian, trial_tid (trial unit shared by 03e and 03m)   sources in the same places, 20 km matching, cluster bootstrap (03m).
 #     bind_crop_cuts(u, aidi), CROP_CUT_SOURCES, CROP_CUT_LABEL   EiA + AIDI crop cuts as one source (03, 03e, 03h, 03i; round 2 task 2).
+#     spatial_blocks, block_boot_rows, year_trend, pred_ratio_trend   spatial random-forest trend (03o; round 2 task 4):
+#                                  k-means spatial blocks, block bootstrap rows, per-year trend of a log-scale effect.
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing at source time; load_cfg() reads params/config.yml and params/variants/<variant>.yml
@@ -313,5 +315,44 @@ load_cfg <- function(variant = Sys.getenv("PFPN_VARIANT", ""),
   for (k in names(ov$paths)) dir.create(here::here(out$paths[[k]]), recursive = TRUE, showWarnings = FALSE)   # the variant's own folders
   attr(out, "variant") <- variant
   out
+}
+# ---- spatial random-forest trend helpers (03o_rf_trend.R; round 2 task 4, 2026-12-20) ----------------------------
+# Spatial blocks: k-means on the DISTINCT locations (X, Y), so that all plots at one location share a block;
+# returns the block number (1..k) of every row. Uses the R random-number stream: call set.seed() before.
+spatial_blocks <- function(X, Y, k, nstart = 20) {
+  if (anyNA(X) || anyNA(Y)) stop("spatial_blocks: missing coordinates", call. = FALSE)
+  key <- paste(X, Y)
+  loc <- data.frame(X = X, Y = Y)[!duplicated(key), ]
+  if (nrow(loc) < k) stop("spatial_blocks: ", nrow(loc), " distinct locations, fewer than ", k, " blocks", call. = FALSE)
+  km <- stats::kmeans(loc, centers = k, nstart = nstart)
+  unname(km$cluster[match(key, paste(loc$X, loc$Y))])
+}
+# One spatial-block bootstrap draw: as many blocks as there are, drawn with replacement; every plot of a drawn
+# block is taken each time the block is drawn. Returns row numbers (with repeats).
+block_boot_rows <- function(block) {
+  b <- sort(unique(block))
+  draw <- b[sample.int(length(b), length(b), replace = TRUE)]
+  unlist(lapply(draw, function(k) which(block == k)), use.names = FALSE)
+}
+# Per-year trend of a log-scale year effect v (e.g. the SHAP value of year, one per plot): weighted mean of v
+# in each survey year, then the least-squares slope of those means on the year (each year counts once, as the
+# round-effect contrast of 03c). pct = 100 (exp(slope) - 1), % per year.
+year_trend <- function(v, year, w = rep(1, length(v))) {
+  stopifnot(length(v) == length(year), length(w) == length(v), !anyNA(v), !anyNA(year), all(w >= 0))
+  g <- split(seq_along(v), year)
+  if (length(g) < 2) stop("year_trend: fewer than two survey years", call. = FALSE)
+  m <- vapply(g, function(i) sum(w[i] * v[i]) / sum(w[i]), numeric(1))
+  yrs <- as.numeric(names(m))
+  slope <- sum((yrs - mean(yrs)) * (m - mean(m))) / sum((yrs - mean(yrs))^2)
+  list(by_year = data.frame(year = yrs, mean = unname(m)), slope = slope, pct = 100 * (exp(slope) - 1))
+}
+# Prediction-ratio trend: pred = matrix of log-scale predictions, one row per plot and one column per survey
+# year (every plot predicted at that year, other covariates as observed). Per year: log of the weighted mean of
+# exp(pred) (the mean predicted PFP-N); slope of those logs on the year; pct as above.
+pred_ratio_trend <- function(pred, years, w = rep(1, nrow(pred))) {
+  stopifnot(is.matrix(pred), ncol(pred) == length(years), length(w) == nrow(pred))
+  lm_ <- apply(pred, 2, function(p) log(sum(w * exp(p)) / sum(w)))
+  slope <- sum((years - mean(years)) * (lm_ - mean(lm_))) / sum((years - mean(years))^2)
+  list(by_year = data.frame(year = years, log_mean = unname(lm_)), slope = slope, pct = 100 * (exp(slope) - 1))
 }
 # ------------------------------- END OF SCRIPT --------------------------------
