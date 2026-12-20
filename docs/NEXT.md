@@ -21,3 +21,8 @@
 - Heaping: interval-censored or rounding-aware models for N (multiples of 11.5 kg) and harvest (multiples of 50 kg).
 - AE: within-household design in the panel (same household's fertilised vs unfertilised plots) - belongs to Job 2.
 - 2023/24 El Nino reference: find a peer-reviewed source (Crossref-checked) before the drought sentence covers 2024 in print.
+
+## From NF round 3 (2026-12-20)
+- 2050 foresight extension (not done; owner R3-3): Maxwell Mkondiwa's empirical-Bayes model of intrinsic yield growth (draft 2026-12-17, after Battisti et al. 2024), fitted to admin-level (ADD) maize yields, could project district yield trends to 2050 and be compared with the response-curve 2050 scenarios (RC3, RC5). It is a foresight tool on admin yields, not a plot-level yield model, so it was not a candidate in the model choice. Needs the ADD yield series and a Crossref-checked reference for Battisti et al. 2024 before any use.
+- Tie-break target M2 (not tested): if config `response: tie_break_target` ever picks M2 (target `fertilised` does today), 03r stops, because M2's sdmTMB parameter draws fail on the real data (hessian not positive definite). Make the M2 draw path robust (e.g. a refit with another mesh, or a bootstrap CI) before switching to the `fertilised` target.
+- M6 has no N x time, N x weather or N x location term, so its Fig 8 counterfactual AE is flat across waves by construction. An M6 variant with s(N, by = wave) or a te(N, R) term could be added as a candidate if the owner wants a per-wave model AE from the geo-additive family.

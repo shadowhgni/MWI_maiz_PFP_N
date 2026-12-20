@@ -11,6 +11,12 @@ What it does
                        (from params/table_descriptions.csv when present)
     [[ANNEX_FIGURES]]  every figure PNG in pfpn_manuscript/figures/ and
                        figures/supplement/ (not archive/), with its file name
+    [[CSV:relpath|cols|label|filter]]   (round 3 task 4, 2026-12-20) one result table inside a
+                       report section: relpath relative to pfpn_manuscript/ (tables/... is read from the
+                       variant's tables folder under --variant), cols = comma-separated columns (empty =
+                       all), label = short caption (may be empty), filter (optional) = "col=a,b;col2=c":
+                       keep rows whose col is one of a, b and whose col2 is c. Numbers to 3 significant
+                       digits, as in the annex. No number is typed in the report: it comes from the csv.
   The assembled text goes to pfpn_manuscript/drafts/src/<name>.md and is built
   with 08_build_docx.build() into pfpn_manuscript/reports/<out>.docx.
   Tables are checked for ID or GPS columns first and the script stops if any has one.
@@ -29,6 +35,7 @@ import csv
 import importlib.util
 import math
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -69,6 +76,41 @@ def table_md(path, desc):
     return out
 
 
+CSV_MARK = re.compile(r"\[\[CSV:([^|\]]+)\|([^|\]]*)\|([^|\]]*)(?:\|([^\]]*))?\]\]")
+
+
+def csv_section_table(m, tab_dir):
+    """[[CSV:relpath|cols|label|filter]] -> a Markdown table (see the header). Stops loudly on a missing file,
+    column or filter column, on ID/GPS columns and on a filter that keeps no row."""
+    rel, cols, lab, filt = m.group(1).strip(), m.group(2), m.group(3).strip(), (m.group(4) or "").strip()
+    path = tab_dir / rel[len("tables/"):] if rel.startswith("tables/") else MS / rel
+    if not path.exists():
+        raise SystemExit(f"[[CSV:{rel}]]: file not found ({path})")
+    rows = list(csv.DictReader(path.open(encoding="utf-8")))
+    if not rows:
+        raise SystemExit(f"[[CSV:{rel}]]: empty table")
+    head = list(rows[0].keys())
+    bad = [c for c in head if c.strip().lower() in ID_COLS]
+    if bad:
+        raise SystemExit(f"{rel} has ID or GPS columns {bad}: not put in a report")
+    for cond in [c for c in filt.split(";") if c.strip()]:
+        col, _, vals = cond.partition("=")
+        col = col.strip(); keep = {v.strip() for v in vals.split(",")}
+        if col not in head:
+            raise SystemExit(f"[[CSV:{rel}]]: filter column {col} missing")
+        rows = [r for r in rows if r[col] in keep]
+    if not rows:
+        raise SystemExit(f"[[CSV:{rel}]]: filter '{filt}' keeps no row")
+    cols = [c.strip() for c in cols.split(",")] if cols.strip() else head
+    miss = [c for c in cols if c not in head]
+    if miss:
+        raise SystemExit(f"[[CSV:{rel}]]: columns {miss} missing")
+    out = ([f"**{lab}**", ""] if lab else [])
+    out += ["| " + " | ".join(c.replace("_", " ") for c in cols) + " |", "|" + "---|" * len(cols)]
+    out += ["| " + " | ".join(fmt(r[c]) for c in cols) + " |" for r in rows]
+    return "\n".join(out) + f"\n\nData: `{rel}`" + (f" (rows where {filt})" if filt else "") + "."
+
+
 def variant_dirs(variant):
     """tables and figure folders of the main analysis, or of params/variants/<variant>.yml (paths:)."""
     if not variant:
@@ -97,6 +139,7 @@ def main(arg, variant=None):
     for p in figs:
         rel = p.relative_to(MS).as_posix()
         f_md += [f"[[FIG:{rel}|160]]", "", f"**Figure A-{p.stem}.** File `{rel}`.", ""]
+    body = CSV_MARK.sub(lambda m: csv_section_table(m, tab_dir), body)
     full = body.replace("[[ANNEX_TABLES]]", "\n".join(t_md)).replace("[[ANNEX_FIGURES]]", "\n".join(f_md))
     (MS / "drafts" / "src" / f"{name}.md").write_text(full, encoding="utf-8")
     print(f"assembled {len(tabs)} tables and {len(figs)} figures")

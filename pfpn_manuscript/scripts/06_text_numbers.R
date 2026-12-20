@@ -11,6 +11,8 @@
 #      trials, published series, response curves). Added 2026-12-19 (NF revision task 9)
 #      so that the text of the manuscript is never typed by hand: the Markdown sources
 #      cite a number as {{name}} and 08_build_docx.py replaces it with the column `text`.
+#   3. Round 3 (2026-12-20, task 4, section 14): yield-model choice (RC1, RC6: mc_* keys), spatial-model
+#      counterfactual AE-N (MA1, MA1c: ma_*), causal forest (CF1: cf_*); Fig 1b per crop-cut survey (near_cc_*).
 #   Each row: name, value (plain, machine-readable), text (as printed: thousands
 #   separator, Unicode minus, "+" where a sign matters), note (source table).
 #   A table that is missing, or a row that is not found, stops the script (loud failure).
@@ -360,13 +362,24 @@ for (s in names(skey)) { x <- one(t1 |> dplyr::filter(source == s), s); k <- ske
   addci(paste0("t1_", k, "_pfp"), x$pfp_median, x$pfp_low, x$pfp_high, 1, FALSE, "T1 median PFP-N") }
 f1 <- tb("F1b_dumbbells.csv"); dk <- c("Crop-cut surveys" = "eia", "On-farm trials" = "onfarm", "On-station trials" = "onstation")
 # F1b rows carry the config labels of the crop-cut surveys (round 3 task 1); the pooled row ("both") feeds the unchanged `near_eia_*` keys
-f1_lab <- function(s) if (s == "Crop-cut surveys") cfg$sources$crop_cut_labels$both else s
+# (round 3 task 4: the F1b label of each key is read from config, never typed; a missing label stops the script)
+cc_lab <- cfg$sources$crop_cut_labels
+if (is.null(cc_lab$both) || is.null(cc_lab$eia) || is.null(cc_lab$aidi)) stop("config sources: crop_cut_labels needs eia, aidi and both", call. = FALSE)
+f1_src <- c(eia = cc_lab$both, onfarm = "On-farm trials", onstation = "On-station trials")   # F1b source label per key
+if (!all(f1_src %in% f1$source)) stop("F1b_dumbbells.csv lacks the rows ", paste(setdiff(f1_src, f1$source), collapse = ", "), " (rerun 03m)", call. = FALSE)
+f1_lab <- function(s) f1_src[[dk[[s]]]]
 for (s in names(dk)) for (v in c("N_rate", "yield", "pfp")) { x <- one(f1 |> dplyr::filter(source == f1_lab(s), variable == v), paste(s, v))
   dec <- if (v == "yield") 0 else 1
   addci(paste0("near_", dk[[s]], "_", v), x$ihs_near_median, x$ihs_near_low, x$ihs_near_high, dec, FALSE, "F1b_dumbbells, IHS within 20 km (median, 95% CI)")
   if (v == "pfp") add(paste0("near_", dk[[s]], "_plots"), x$ihs_near_plots, "F1b IHS plots within 20 km", fm(x$ihs_near_plots, 0))
   if (v == "yield") addn(paste0("ratio_", dk[[s]], "_yield"), x$source_median / x$ihs_near_median, 1, note = "F1b source / nearby IHS median yield")
   if (v == "pfp") addn(paste0("ratio_", dk[[s]], "_pfp"), x$source_median / x$ihs_near_median, 1, note = "F1b source / nearby IHS median PFP-N") }
+# round 3 task 4: each crop-cut survey against the IHS plots near its own sites (Fig 1b rows EiA and AIDI; labels from config)
+for (k in c("eia", "aidi")) for (v in c("yield", "pfp")) {
+  x <- one(f1 |> dplyr::filter(source == cc_lab[[k]], variable == v), paste("F1b", k, v)); dec <- if (v == "yield") 0 else 1
+  addn(paste0("near_cc_", k, "_", v, "_src"), x$source_median, dec, note = paste("F1b", cc_lab[[k]], "median", v))
+  addn(paste0("near_cc_", k, "_", v, "_ihs"), x$ihs_near_median, dec, note = paste("F1b IHS within 20 km of", cc_lab[[k]], "sites, median", v))
+  if (v == "pfp") add(paste0("near_cc_", k, "_plots"), x$ihs_near_plots, "F1b IHS plots within 20 km of this survey's sites", fm(x$ihs_near_plots, 0)) }
 f10 <- tb("F1b_dumbbells_2010on.csv")
 for (s in c("On-farm trials", "On-station trials")) { x <- one(f10 |> dplyr::filter(source == s, variable == "pfp"), s)
   addn(paste0("near10_", dk[[s]], "_pfp_src"), x$source_median, 1, note = "F1b_dumbbells_2010on source"); addn(paste0("near10_", dk[[s]], "_pfp_ihs"), x$ihs_near_median, 1, note = "F1b_2010on IHS near")
@@ -651,6 +664,97 @@ add("rv13_repeated", pr$plots_in_2plus_waves, "RV13 plots in 2+ waves (corrected
 p9 <- one(rv13 |> dplyr::filter(plot_key == "plot_key_rv9", level == "Plot"), "RV13 rv9 plot")
 addn("rv13_rv9_plot_share", p9$share_pct, 1, note = "RV13 plot share (%), RV9 key (check)"); add("rv13_rv9_plot_keys", p9$plot_keys, "RV13 RV9 key", fm(p9$plot_keys, 0))
 add("rv13_rv9_repeated", p9$plots_in_2plus_waves, "RV13 RV9-key plots in 2+ waves"); addn("rv13_rv9_lrt_p", p9$lrt_p, 2, note = "RV13 LRT P, RV9 key")
+
+# ---- 14. NF round 3 (2026-12-20, task 4): yield-model choice (RC1, RC6), model-based AE-N (MA1, MA1c), causal forest (CF1) ---
+# 14a. model choice: spatial-block CV RMSE of M1-M6 (03f RC1) and the out-of-fold bias of each model (RC6). mc_* keys.
+rc1 <- tb("RC1_model_choice.csv"); rc6 <- tb("RC6_oof_bias.csv")
+mods <- paste0("M", 1:6)
+if (!setequal(rc1$model, mods)) stop("RC1: expected models M1-M6, found ", paste(rc1$model, collapse = ", "), call. = FALSE)
+if (any(rc1$failed_blocks > 0)) stop("RC1: a model has failed CV blocks; the text assumes complete CVs (check 03f)", call. = FALSE)
+cand <- rc1 |> dplyr::filter(candidate)
+pick <- one(rc1 |> dplyr::filter(chosen), "RC1 chosen")
+add("mc_pick", pick$model, "RC1 chosen model (prediction pick, Fig 8 counterfactual)")
+add("mc_tie_target", pick$tie_break_target, "RC1 tie_break_target (config response)")
+for (tg in c("0N", "0N_reweighted", "fertilised")) {
+  v <- unique(rc1[[paste0("pick_if_", tg)]]); if (length(v) != 1 || is.na(v)) stop("RC1 pick_if_", tg, " not one value", call. = FALSE)
+  add(paste0("mc_pick_if_", tg), v, paste("RC1 pick if the tie-break target were", tg)) }
+cm <- unique(rc1$curve_model); if (length(cm) != 1) stop("RC1 curve_model not one value", call. = FALSE)
+add("mc_curve_model", cm, "RC1 curve model (RC2-RC4; config response: curve_model_candidates)")
+add("mc_candidates", paste(sort(cand$model), collapse = ";"), "RC1 candidates", paste(sort(cand$model), collapse = ", "))
+add("mc_blocks", cfg$response$cv_blocks, "config response: cv_blocks (k-means spatial blocks)")
+add("mc_tol_pct", 100 * cfg$response$pick_tol, "config response: pick_tol, in % of the lowest RMSE")
+add("mc_n_tied", sum(cand$tie), "RC1 candidates tied within pick_tol")
+for (m in mods) { x <- one(rc1 |> dplyr::filter(model == m), paste("RC1", m))
+  addn(paste0("mc_rmse_", m), x$rmse, 0, note = "RC1 spatial-block CV RMSE (kg/ha)")
+  addn(paste0("mc_rmse_vs_best_", m), x$rmse_vs_best_pct, 2, note = "RC1 RMSE above the best candidate (%)") }
+addn("mc_rmse_cand_min", min(cand$rmse), 0, note = "RC1 lowest candidate RMSE"); addn("mc_rmse_cand_max", max(cand$rmse), 0, note = "RC1 highest candidate RMSE")
+addn("mc_rmse_spread_pct", max(cand$rmse_vs_best_pct), 2, note = "RC1 largest RMSE gap to the best candidate (%)")
+# out-of-fold bias = mean(predicted - observed), kg/ha, pooled, three targets (RC6)
+tkey <- c("0N plots" = "0n", "0N plots reweighted to fertilised" = "0nw", "fertilised plots at observed N" = "fert")
+r6p <- rc6 |> dplyr::filter(group == "pooled")
+for (tg in names(tkey)) {
+  rt <- r6p |> dplyr::filter(target == tg)
+  if (!setequal(rt$model, mods)) stop("RC6 pooled ", tg, ": models missing", call. = FALSE)
+  if (anyNA(rt$bias) || any(rt$n_no_pred > 0)) stop("RC6 pooled ", tg, ": missing out-of-fold predictions", call. = FALSE)
+  for (m in mods) { x <- one(rt |> dplyr::filter(model == m), paste("RC6", m, tg))
+    addn(paste0("mc_bias_", tkey[[tg]], "_", m), x$bias, 0, TRUE, note = paste("RC6 pooled out-of-fold bias (kg/ha),", tg))
+    addn(paste0("mc_biaspct_", tkey[[tg]], "_", m), x$bias_pct, 1, TRUE, note = paste("RC6 pooled out-of-fold bias (% of observed mean),", tg)) }
+  x <- rt[1, ]
+  if (length(unique(rt$n)) != 1 || length(unique(round(rt$mean_obs, 6))) != 1) stop("RC6 ", tg, ": n or observed mean differs between models", call. = FALSE)
+  add(paste0("mc_n_", tkey[[tg]]), x$n, paste("RC6 plots,", tg), fm(x$n, 0))
+  addn(paste0("mc_obs_", tkey[[tg]]), x$mean_obs, 0, note = paste("RC6 observed mean yield (kg/ha),", tg))
+  if (tkey[[tg]] == "0nw") addn("mc_ess_0nw", x$ess, 0, note = "RC6 effective sample size of the entropy-balancing weights")
+  cb <- rt |> dplyr::filter(model %in% cand$model, model != pick$model)
+  addn(paste0("mc_bias_", tkey[[tg]], "_other_absmin"), min(abs(cb$bias)), 0, note = paste("RC6 smallest |bias| of the other candidates,", tg))
+  addn(paste0("mc_bias_", tkey[[tg]], "_other_absmax"), max(abs(cb$bias)), 0, note = paste("RC6 largest |bias| of the other candidates,", tg))
+  ca <- rt |> dplyr::filter(model %in% cand$model)
+  add(paste0("mc_bias_", tkey[[tg]], "_absmax_model"), ca$model[which.max(abs(ca$bias))], paste("RC6 candidate with the largest |bias|,", tg)) }
+add("mc_n_all", sum(r6p$n[r6p$model == "M1" & r6p$target %in% c("0N plots", "fertilised plots at observed N")]), "RC6 plots in the 03f sample (0N + fertilised)",
+    fm(sum(r6p$n[r6p$model == "M1" & r6p$target %in% c("0N plots", "fertilised plots at observed N")]), 0))
+# by wave and region, chosen model, 0N plots (unweighted)
+for (gp in c("wave", "region")) { x <- rc6 |> dplyr::filter(group == gp, model == pick$model, target == "0N plots")
+  if (nrow(x) == 0 || anyNA(x$bias)) stop("RC6: no ", gp, " rows for the chosen model", call. = FALSE)
+  addn(paste0("mc_bias_0n_pick_", gp, "_min"), min(x$bias), 0, TRUE, note = paste("RC6 chosen model, 0N plots, min over", gp))
+  addn(paste0("mc_bias_0n_pick_", gp, "_max"), max(x$bias), 0, TRUE, note = paste("RC6 chosen model, 0N plots, max over", gp)) }
+g6 <- cfg$response$gam; if (is.null(g6$k_N) || is.null(g6$k_R) || is.null(g6$k_xy)) stop("config response: gam needs k_N, k_R, k_xy", call. = FALSE)
+add("mc_gam_kN", g6$k_N, "config response: gam: k_N"); add("mc_gam_kR", g6$k_R, "config response: gam: k_R"); add("mc_gam_kxy", g6$k_xy, "config response: gam: k_xy")
+if (is.null(cfg$climate$model$mesh_cutoff_km)) stop("config climate: model: mesh_cutoff_km missing", call. = FALSE)
+add("mc_mesh_cutoff_km", cfg$climate$model$mesh_cutoff_km, "config climate: model: mesh_cutoff_km (sdmTMB mesh, M2-M4)")
+add("mc_rf_trees", cfg$weather_retest$rf_trees, "config weather_retest: rf_trees (M5)"); add("mc_rf_min_node", cfg$weather_retest$rf_min_node, "config weather_retest: rf_min_node (M5)")
+# 14b. spatial-model counterfactual AE-N (03r MA1): main = chosen model with draw CI; sensitivity = the other candidates (points)
+ma1 <- tb("MA1_model_ae.csv"); ma1c <- tb("MA1c_model_ae_fit.csv")
+mm <- ma1 |> dplyr::filter(role == "main")
+if (length(unique(mm$model)) != 1 || unique(mm$model) != pick$model) stop("MA1 main model (", paste(unique(mm$model), collapse = ","), ") differs from the RC1 pick (", pick$model, "): rerun 03r", call. = FALSE)
+for (w in c("2010", "2013", "2016", "2019", "2024", "pooled")) { x <- one(mm |> dplyr::filter(wave == w), paste("MA1 main", w))
+  addci(paste0("ma_", w), x$estimate, x$ci_low, x$ci_high, 1, FALSE, "MA1 spatial-model counterfactual AE-N (kg/kg), chosen model, 95% CI from parameter draws") }
+mw <- mm |> dplyr::filter(wave != "pooled")
+addn("ma_min", min(mw$estimate), 1, note = "MA1 main, min over waves"); addn("ma_max", max(mw$estimate), 1, note = "MA1 main, max over waves")
+add("ma_fert_plots", one(mm |> dplyr::filter(wave == "pooled"), "MA1 n")$plots, "MA1 fertilised plots with a per-plot AE", fm(one(mm |> dplyr::filter(wave == "pooled"), "MA1 n")$plots, 0))
+add("ma_nsim", one(mm |> dplyr::filter(wave == "pooled"), "MA1 draws")$n_draws, "MA1 parameter draws for the CI")
+ms <- ma1 |> dplyr::filter(role == "sensitivity", wave == "pooled")
+for (m in ms$model) addn(paste0("ma_sens_", m), ms$estimate[ms$model == m], 1, note = paste("MA1 sensitivity, pooled AE-N of", m, "(point estimate)"))
+addn("ma_sens_min", min(ms$estimate), 1, note = "MA1 sensitivity pooled, min over the other candidates"); addn("ma_sens_max", max(ms$estimate), 1, note = "MA1 sensitivity pooled, max")
+ma_all <- c(one(mm |> dplyr::filter(wave == "pooled"), "MA1 pooled")$estimate, ms$estimate)
+addn("ma_all_min", min(ma_all), 1, note = "MA1 pooled AE-N, min over all candidate models (main + sensitivity)"); addn("ma_all_max", max(ma_all), 1, note = "MA1 pooled AE-N, max over all candidates")
+mcp <- function(meas) as.numeric(one(ma1c |> dplyr::filter(part == "settings", measure == meas), paste("MA1c", meas))$value)
+if (mcp("fertilised plots") != one(mm |> dplyr::filter(wave == "pooled"), "MA1 n")$plots) stop("MA1c fertilised plots differ from MA1", call. = FALSE)
+ae_pick <- function(tg) { m <- unique(rc1[[paste0("pick_if_", tg)]]); if (m == pick$model) one(mm |> dplyr::filter(wave == "pooled"), "MA1")$estimate else ms$estimate[ms$model == m] }
+for (tg in c("0N_reweighted", "fertilised")) addn(paste0("ma_pooled_if_", tg), ae_pick(tg), 1, note = paste("MA1 pooled AE-N of the model picked under tie-break target", tg))
+# 14c. causal forest (03r CF1): average partial effect by wave and pooled, 95% CI (estimate +/- 1.96 SE, EA clusters)
+cf1 <- tb("CF1_causal_forest_ae.csv")
+for (w in c("2010", "2013", "2016", "2019", "2024", "pooled")) { x <- one(cf1 |> dplyr::filter(wave == w), paste("CF1", w))
+  addci(paste0("cf_", w), x$estimate, x$ci_low, x$ci_high, 1, FALSE, "CF1 causal-forest average partial effect of N (kg/kg), 95% CI") }
+cw <- cf1 |> dplyr::filter(wave != "pooled")
+addn("cf_min", min(cw$estimate), 1, note = "CF1 min over waves"); addn("cf_max", max(cw$estimate), 1, note = "CF1 max over waves")
+cfp <- one(cf1 |> dplyr::filter(wave == "pooled"), "CF1 pooled")
+add("cf_fert_plots", cfp$plots, "CF1 fertilised plots (pooled)", fm(cfp$plots, 0)); add("cf_trees", cfp$trees, "CF1 trees", fm(cfp$trees, 0))
+add("cf_clusters", cfp$clusters, "CF1 EA clusters", fm(cfp$clusters, 0))
+cfm <- function(meas) as.numeric(one(ma1c |> dplyr::filter(part == "causal forest", measure == meas), paste("MA1c", meas))$value)
+add("cf_plots", cfm("plots"), "MA1c causal-forest plots (fertilised and unfertilised)", fm(cfm("plots"), 0))
+if (cfm("fertilised plots") != cfp$plots) stop("MA1c causal-forest fertilised plots differ from CF1", call. = FALSE)
+addn("cf_cal_mean", cfm("mean.forest.prediction (estimate)"), 2, note = "MA1c grf::test_calibration mean.forest.prediction"); addn("cf_cal_mean_se", cfm("mean.forest.prediction (SE)"), 2, note = "MA1c SE")
+addn("cf_cal_diff", cfm("differential.forest.prediction (estimate)"), 2, note = "MA1c grf::test_calibration differential.forest.prediction"); addn("cf_cal_diff_se", cfm("differential.forest.prediction (SE)"), 2, note = "MA1c SE")
+addn("cf_minus_ma_pooled", cfp$estimate - one(mm |> dplyr::filter(wave == "pooled"), "MA1")$estimate, 1, note = "CF1 pooled minus MA1 main pooled (kg/kg)")
 
 # ---- write ------------------------------------------------------------------------------------------
 res <- dplyr::bind_rows(out)
