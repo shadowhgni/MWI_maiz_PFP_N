@@ -116,9 +116,7 @@ fig_map <- function(lay, tag = "a", hex_km, hex_min) {
     ggplot2::geom_sf(data = reg, fill = NA, colour = NF$ink2, linewidth = 0.3) +
     ggplot2::geom_sf(data = d24, ggplot2::aes(shape = source, colour = source), size = 1.3, stroke = 0.35, fill = NA) +
     ggplot2::geom_sf(data = st, ggplot2::aes(shape = source, fill = harvest_year, colour = source), size = 1.8, stroke = 0.3) +
-    ggplot2::geom_sf(data = st[is.na(st$harvest_year), ], ggplot2::aes(shape = source, colour = source, size = "Year unknown"), fill = "grey75", stroke = 0.3) +
-    ggplot2::scale_size_manual(values = c(`Year unknown` = 1.8), name = NULL,
-                               guide = ggplot2::guide_legend(order = 2, override.aes = list(shape = 22, fill = "grey75", colour = "black", size = 2))) +
+    ggplot2::geom_sf(data = st[is.na(st$harvest_year), ], ggplot2::aes(shape = source, colour = source), size = 1.8, fill = "grey75", stroke = 0.3, show.legend = FALSE) +
     ggplot2::scale_alpha_continuous(range = c(0.25, 0.9), limits = c(hex_min, max(hex$n_eas, hex_min + 1)), breaks = hex_breaks, name = paste0("IHS EAs per\n", hex_km, "-km cell"),
                                     guide = ggplot2::guide_legend(order = 3, override.aes = list(fill = NF$ihs, colour = NA, shape = 22, size = 3))) +
     ggplot2::scale_shape_manual(values = c(NF$shape_map, `IHS 2024 (district)` = 1), breaks = lev_all, limits = lev_all, drop = FALSE, name = "Source",
