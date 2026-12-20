@@ -148,14 +148,12 @@ fig_dumbbell <- function(f1b, tag = "b") {
     f1b |> dplyr::transmute(source, variable, type = NEAR, m = ihs_near_median, lo = ihs_near_low, hi = ihs_near_high)) |>
     dplyr::mutate(source = factor(source, FIG_SOURCES), variable = factor(variable, names(vl), vl), type = factor(type, c("Source", NEAR)),
                   fill = ifelse(type == "Source", NF$src[as.character(source)], "white"))
-  wide <- f1b |> dplyr::mutate(source = factor(source, FIG_SOURCES), variable = factor(variable, names(vl), vl))
   # owner 2026-12-20: the source row and the IHS-within-km row are dodged vertically (source above, IHS below; offset +/- DODGE_1B / 4,
   # the same as position_dodge(width = DODGE_1B) with two groups) so their 95% CIs never overlap. Each facet row holds one source, drawn
-  # at y = 1; the connector joins the two medians.
+  # at y = 1; no connector between the two medians (owner 2026-12-20: only the estimates and their CIs).
   DODGE_1B <- 0.5
   dd <- dd |> dplyr::mutate(y = 1 + ifelse(type == "Source", 1, -1) * DODGE_1B / 4)
   ggplot2::ggplot() +
-    ggplot2::geom_segment(data = wide, ggplot2::aes(x = ihs_near_median, xend = source_median, y = 1 - DODGE_1B / 4, yend = 1 + DODGE_1B / 4, colour = source), linewidth = 0.5, alpha = 0.5) +
     ggplot2::geom_linerange(data = dd, ggplot2::aes(xmin = lo, xmax = hi, y = y, colour = source), linewidth = 0.4) +
     ggplot2::geom_point(data = dd, ggplot2::aes(m, y, colour = source, shape = type, fill = fill), size = 2, stroke = 0.6) +
     ggplot2::facet_grid(source ~ variable, scales = "free", switch = "y", labeller = ggplot2::labeller(source = src_short)) +
