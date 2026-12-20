@@ -72,7 +72,8 @@ miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
 source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))
-cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+cfg <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 cv  <- cfg$covariates
 say <- function(...) message(format(Sys.time(), "%H:%M:%S"), " | ", ...)
 err_file <- here::here(cfg$paths$logs, "errors.csv")

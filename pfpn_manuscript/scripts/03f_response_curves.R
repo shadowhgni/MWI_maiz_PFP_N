@@ -57,7 +57,8 @@ pkgs <- c("dplyr", "tidyr", "sdmTMB", "fmesher", "ranger", "terra", "yaml", "her
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
-cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+cfg <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 rp  <- cfg$response; rc <- cfg$rain2050
 p   <- function(...) here::here(...)
 say <- function(...) {
@@ -163,7 +164,7 @@ print(as.data.frame(choice))
 say("chosen: ", pick, " (", labs[[pick]], ")")
 if (!cached) cat(sprintf("| R2-T1 | Response-curve model | %s | %s | lowest spatial-block CV RMSE (ties within 1%% -> simpler); RC1_model_choice.csv | `response: cv_blocks` |\n",
             paste(names(labs), collapse = ", "), pick),
-    file = p(cfg$paths$decisions, "2026-12-14_03h_revision_decisions.md"), append = TRUE)
+    file = p(cfg$paths$decisions_out, "2026-12-14_03h_revision_decisions.md"), append = TRUE)   # a variant appends to its own copy
 
 # curves need parameter draws: if the forest wins, also fit the best sdmTMB model for the curves and say so
 curve_id <- pick

@@ -42,7 +42,8 @@ pkgs <- c("dplyr", "fixest", "terra", "yaml", "here", "readr", "tibble")
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
-cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+cfg <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 bc  <- cfg$burke_type
 p   <- function(...) here::here(...)
 say <- function(...) {

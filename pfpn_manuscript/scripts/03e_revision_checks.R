@@ -44,7 +44,8 @@ pkgs <- c("dplyr", "tidyr", "fixest", "terra", "readr", "yaml", "here", "tibble"
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
-cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+cfg <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 rv  <- cfg$revision
 p   <- function(...) here::here(...)
 tab <- function(x, f) readr::write_csv(x, p(cfg$paths$tables, paste0(f, ".csv")))

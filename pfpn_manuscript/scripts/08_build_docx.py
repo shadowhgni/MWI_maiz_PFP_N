@@ -37,7 +37,12 @@ Run     from the project root (PFP_N_MWI/):
         or, with tracked changes against the owner's last version:
             python pfpn_manuscript/scripts/08_build_docx.py NF_analysis_PFPN_Malawi:2026-12-19_12h.NF_analysis_PFPN_Malawi \
                 --track pfpn_manuscript/drafts/2026-12-15_21h.NF_analysis_PFPN_Malawi.docx --author "Claude (AI assistant)"
-Needs   Python 3.9+, python-docx (pip install python-docx).
+        a VARIANT run (round 2, 2026-12-20; e.g. no ox-cart, run_all.R with PFPN_VARIANT=nooxcart): add
+            --variant nooxcart
+        numbers then come from the variant's tables/text_numbers.csv and every [[FIG:figures/...]],
+        [[FIG:supplement/...]] or [[FIG:reports/figures/...]] from the variant's folders
+        (params/variants/<name>.yml, paths:); a figure missing there stops the build.
+Needs   Python 3.9+, python-docx (pip install python-docx); PyYAML for --variant.
 """
 import copy
 import csv
@@ -427,6 +432,34 @@ def number_supplement(body, mode):
 
 # ---------------------------------------------------------------- numbers from tables/text_numbers.csv
 NUMBERS = MS / "tables" / "text_numbers.csv"
+VARIANT_DIRS = {}   # main-analysis folder prefix (relative to pfpn_manuscript/) -> variant folder; empty = main analysis
+
+
+def set_variant(name):
+    """--variant NAME: read the numbers and the figures from the folders of params/variants/NAME.yml (paths:)."""
+    global NUMBERS
+    import yaml
+    f = MS / "params" / "variants" / f"{name}.yml"
+    if not f.exists():
+        raise SystemExit(f"variant file not found: {f}")
+    ov = (yaml.safe_load(f.read_text(encoding="utf-8")) or {}).get("paths", {})
+    base = yaml.safe_load((MS / "params" / "config.yml").read_text(encoding="utf-8"))["paths"]
+    for k in ("tables", "figures", "supplement", "report_figures"):
+        if k in ov:
+            pre = pathlib.PurePosixPath(base[k]).relative_to("pfpn_manuscript").as_posix() + "/"
+            VARIANT_DIRS[pre] = ROOT / ov[k]
+    if "tables" not in ov:
+        raise SystemExit(f"{f} has no paths: tables")
+    NUMBERS = ROOT / ov["tables"] / "text_numbers.csv"
+    print(f"variant {name}: numbers from {NUMBERS.relative_to(ROOT).as_posix()}, figures from the variant folders")
+
+
+def resolve_fig(rel):
+    """[[FIG:rel]] (relative to pfpn_manuscript/) -> the file; in a variant, the variant's copy (longest prefix first)."""
+    for pre in sorted(VARIANT_DIRS, key=len, reverse=True):
+        if rel.startswith(pre):
+            return VARIANT_DIRS[pre] / rel[len(pre):]
+    return MS / rel
 
 
 def fill_numbers(src):
@@ -551,7 +584,7 @@ def build(name, out_name=None, out_path=None):
         elif ln.startswith("[[FIG:"):
             flush()
             path, _, w = ln.strip()[6:-2].partition("|")
-            f = MS / path
+            f = resolve_fig(path)
             if not f.exists():
                 raise SystemExit(f"figure not found: {f}")
             d.add_picture(str(f), width=Mm(float(w or 160)))
@@ -833,6 +866,8 @@ if __name__ == "__main__":
         k = args.index("--track"); base_docx = pathlib.Path(args[k + 1]); del args[k:k + 2]
     if "--author" in args:
         k = args.index("--author"); author = args[k + 1]; del args[k:k + 2]
+    if "--variant" in args:
+        k = args.index("--variant"); set_variant(args[k + 1]); del args[k:k + 2]
     for nm in args or ["NF_analysis_PFPN_Malawi"]:
         src, _, outn = nm.partition(":")
         if base_docx is None:

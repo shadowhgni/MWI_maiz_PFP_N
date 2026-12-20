@@ -1,0 +1,17 @@
+# Variant "nooxcart" (owner 2026-12-20, round 2 design): the whole analysis with the unshelled
+# ox-cart harvests DROPPED from the main sample (harvest: main_sample_oxcart = drop, option B),
+# for the owner's personal report. Laid over params/config.yml by load_cfg() in
+# scripts/lib_nf_revision.R when PFPN_VARIANT=nooxcart. Holds only the keys that change:
+# the ox-cart option and the OUTPUT folders (a variant never writes into the main folders).
+# Inputs that do not depend on the ox-cart option stay at the base paths (unified, gadm,
+# raw climate, CHC deltas; tables_base/interim_base = outputs of steps 01 and 01b).
+# Run: see the header of scripts/run_all.R (Sys.setenv(PFPN_VARIANT = "nooxcart")).
+harvest:
+  main_sample_oxcart: drop
+paths:
+  interim: pfpn_manuscript/variants/nooxcart/interim
+  tables: pfpn_manuscript/variants/nooxcart/tables
+  figures: pfpn_manuscript/variants/nooxcart/figures
+  supplement: pfpn_manuscript/variants/nooxcart/supplement
+  report_figures: pfpn_manuscript/variants/nooxcart/reports/figures
+  decisions_out: pfpn_manuscript/variants/nooxcart/decisions

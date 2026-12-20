@@ -3,7 +3,10 @@
 # ------------------------------------------------------------------------------
 # What it does
 #   Small tested functions shared by the revision scripts (01c, 03l, 03m, 04, 04j).
-#   Functions are added here task by task; none reads or writes files.
+#   Functions are added here task by task; none writes files, and only load_cfg() reads one (and,
+#   for a variant, creates the variant's output folders).
+#     load_cfg(variant)            the config: params/config.yml, with params/variants/<variant>.yml laid
+#                                  over it when PFPN_VARIANT is set (round 2, 2026-12-20). Every script uses it.
 #     seed_to_kg(qty, unit_label)  seed quantity in kg from the LSMS quantity and
 #                                  unit label (kilogram, gram, "<n> kg bag").
 #     seed_rate_clean(seed_kg, area_ha, bounds)  seed rate kg/ha, NA outside bounds.
@@ -13,11 +16,11 @@
 #     near_sites, matched_rows, boot_median_ci, wmedian, trial_tid (trial unit shared by 03e and 03m)   sources in the same places, 20 km matching, cluster bootstrap (03m).
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
-# Reads   nothing
+# Reads   nothing at source time; load_cfg() reads params/config.yml and params/variants/<variant>.yml
 # Writes  nothing
 # Run     not run on its own: source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))
 #         Tests: Rscript -e "testthat::test_file('pfpn_manuscript/tests/testthat/test_lib_nf_revision.R')"
-# Needs   base R only for the seed and smd helpers (testthat for the tests); near_sites() calls sf, trial_tid() dplyr; the ae_* helpers call dplyr, MatchIt,
+# Needs   yaml and here for load_cfg(); base R only for the seed and smd helpers (testthat for the tests); near_sites() calls sf, trial_tid() dplyr; the ae_* helpers call dplyr, MatchIt,
 #         WeightIt and fixest with package prefixes. No rm(): scripts source this file.
 # ==============================================================================
 
@@ -261,5 +264,37 @@ drop_orphan_near <- function(f) {
   near <- startsWith(f$series, "IHS near ")
   src <- sub("^IHS near ", "", f$series)
   f[!(near & !(paste(f$region, src) %in% has)), , drop = FALSE]
+}
+
+# ---- configuration (round 2, task 1, 2026-12-20) ------------------------------------------------
+# The one place that reads params/config.yml. Every script calls cfg <- load_cfg().
+# variant = "" (default: environment variable PFPN_VARIANT unset or empty) -> the base config.
+# variant = "nooxcart" -> base config with params/variants/nooxcart.yml laid over it by
+# utils::modifyList (only the keys in the overlay change: the main-sample ox-cart option and the
+# OUTPUT folders, so a variant run never writes into the main tables/, figures/, interim/).
+# Stops if the variant file is missing, if an overlay key does not exist in the base config (typo
+# guard), or if an overlay path equals the base path (a variant must not write over main results).
+# The variant name is kept as attr(cfg, "variant") ("" for the base). For a variant, the overlay's
+# output folders are created (the only thing load_cfg() writes; the base folders already exist).
+load_cfg <- function(variant = Sys.getenv("PFPN_VARIANT", ""),
+                     base_file = here::here("pfpn_manuscript", "params", "config.yml"),
+                     variant_dir = here::here("pfpn_manuscript", "params", "variants")) {
+  cfg <- yaml::read_yaml(base_file)
+  variant <- trimws(variant)
+  if (!nzchar(variant)) { attr(cfg, "variant") <- ""; return(cfg) }
+  f <- file.path(variant_dir, paste0(variant, ".yml"))
+  if (!file.exists(f)) stop("variant file not found: ", f, " (PFPN_VARIANT = '", variant, "')", call. = FALSE)
+  ov <- yaml::read_yaml(f)
+  leaves <- function(x, pre = "") unlist(lapply(names(x), function(k)
+    if (is.list(x[[k]]) && !is.null(names(x[[k]]))) leaves(x[[k]], paste0(pre, k, "$")) else paste0(pre, k)))
+  miss <- setdiff(leaves(ov), leaves(cfg))
+  if (length(miss) > 0) stop("variant '", variant, "': overlay keys not in the base config: ", paste(miss, collapse = ", "), call. = FALSE)
+  same <- names(ov$paths)[vapply(names(ov$paths), function(k) identical(ov$paths[[k]], cfg$paths[[k]]), logical(1))]
+  if (length(same) > 0) stop("variant '", variant, "': paths$", paste(same, collapse = ", paths$"),
+                             " the same as the base: a variant must write to its own folders", call. = FALSE)
+  out <- utils::modifyList(cfg, ov)
+  for (k in names(ov$paths)) dir.create(here::here(out$paths[[k]]), recursive = TRUE, showWarnings = FALSE)   # the variant's own folders
+  attr(out, "variant") <- variant
+  out
 }
 # ------------------------------- END OF SCRIPT --------------------------------

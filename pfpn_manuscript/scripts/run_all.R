@@ -54,7 +54,7 @@
 #         TerraClimate, GADM, CAROB), pfpn_analysis_2/tables/8_aue_estimates.csv
 #         (from pfpn_scripts/04.pfpn_analysis_2.R), MapSPAM rasters (config.yml)
 # Writes  everything the step scripts write (see each header);
-#         pfpn_manuscript/interim/MANIFEST.csv; logs/run_log.txt, logs/errors.csv
+#         <paths$interim>/MANIFEST.csv (pfpn_manuscript/interim/ or the variant's); logs/run_log.txt, logs/errors.csv
 # Run     open R in the project root (PFP_N_MWI/), not as Administrator, then
 #           here::i_am("pfpn_manuscript/scripts/run_all.R")             # set the right path
 #           source("pfpn_manuscript/scripts/run_all.R")                 # all steps
@@ -64,6 +64,16 @@
 #           Sys.setenv(PFPN_ONLY = "04,04b,04c,05"); source("pfpn_manuscript/scripts/run_all.R")
 #         From a terminal (PowerShell):
 #           & "C:\Program Files\R\R-4.6.1\bin\R.exe" --vanilla -e "source('pfpn_manuscript/scripts/run_all.R')"
+#         VARIANT run (round 2, 2026-12-20), e.g. the whole analysis without the unshelled ox-cart harvests:
+#           Sys.setenv(PFPN_VARIANT = "nooxcart"); source("pfpn_manuscript/scripts/run_all.R")
+#         Every script then reads params/config.yml with params/variants/nooxcart.yml laid over it
+#         (load_cfg() in lib_nf_revision.R): harvest$main_sample_oxcart = drop and every OUTPUT folder
+#         under pfpn_manuscript/variants/nooxcart/ (interim, tables, figures, supplement, reports/figures,
+#         decisions). Steps 00a, 00b, 01 and 01b are NOT rerun (their outputs do not depend on the ox-cart
+#         option; 01/01b also write validation/): the variant starts at 02 and reads the base tables of
+#         01/01b from paths$tables_base (listed with md5 in the log). After every step the run checks
+#         that no file in the main output folders changed, and stops if one did.
+#         Clear the variable afterwards: Sys.unsetenv("PFPN_VARIANT").
 #         Whole run about 1 h 15 min on the owner's PC (03d about 30 min, 03c about 15 min).
 # Needs   install.packages(c("cobalt", "dplyr", "fields", "fixest", "fmesher", "ggplot2", "haven", "here",
 #           "lme4", "MatchIt", "mgcv", "patchwork", "purrr", "ragg", "ranger", "readr", "scales",
@@ -81,10 +91,12 @@ miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
 scr <- function(f) here::here("pfpn_manuscript", "scripts", f)
-cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+cfg <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
+variant <- attr(cfg, "variant")   # "" = main analysis
 dir.create(here::here("logs"), showWarnings = FALSE)
 log_line <- function(...) {
-  msg <- paste0(format(Sys.time(), "%Y-%m-%dT%H:%M:%S"), " [run_all] ", ...)
+  msg <- paste0(format(Sys.time(), "%Y-%m-%dT%H:%M:%S"), if (nzchar(variant)) paste0(" [run_all ", variant, "] ") else " [run_all] ", ...)
   message(msg); cat(msg, "\n", file = here::here("logs", "run_log.txt"), append = TRUE)
 }
 log_error <- function(step, file, err) {
@@ -126,6 +138,39 @@ for (k in names(skip_dl)) if (skip_dl[[k]] && run[steps$id == k] && !nzchar(only
   run[steps$id == k] <- FALSE; log_line("step ", k, " skipped: its downloads are already on disk")
 }
 
+# ---- variant run: base-only steps, base inputs, guard on the main output folders ----------------
+# Steps whose outputs do not depend on the variant options (downloads; plot-area rules and harvest
+# units, which read the compiled data, not the ox-cart option) are run in the main analysis only.
+base_only <- c("00a", "00b", "01", "01b")
+# Files a variant run takes from the main analysis instead of rebuilding them (key in config paths:
+# tables_base / interim_base), with the step that writes them and the step that reads them.
+base_inputs <- c(harvest_units_by_wave.csv = "tables_base",    # 01b -> 05 (Supplementary Fig S2, Table harvest_units)
+                 area_rules_summary.csv    = "tables_base")    # 01  -> 05 (Supplementary Table area_rules)
+main_snapshot <- function() {      # every file of the MAIN output folders: size and modification time
+  bc <- load_cfg("")
+  dirs <- unique(here::here(unlist(bc$paths[c("interim", "tables", "figures", "supplement", "report_figures", "decisions_out")])))
+  fi <- unlist(lapply(dirs[dir.exists(dirs)], list.files, recursive = TRUE, full.names = TRUE))
+  inf <- file.info(fi)
+  stats::setNames(paste(inf$size, format(inf$mtime, "%Y-%m-%d %H:%M:%OS3")), fi)
+}
+if (nzchar(variant)) {
+  if (nzchar(only) && any(steps$id[run] %in% base_only))
+    stop("variant '", variant, "': steps ", paste(intersect(steps$id[run], base_only), collapse = ", "),
+         " are run in the main analysis only (unset PFPN_VARIANT to run them)", call. = FALSE)
+  skipped <- intersect(steps$id[run], base_only)
+  run[steps$id %in% base_only] <- FALSE
+  if (length(skipped) > 0) log_line("variant: steps ", paste(skipped, collapse = ", "), " not rerun (outputs do not depend on the variant)")
+  for (k in names(base_inputs)) {
+    f <- here::here(cfg$paths[[base_inputs[[k]]]], k)
+    if (!file.exists(f)) stop("variant '", variant, "' needs the base file ", f, ": run the main analysis (steps 01, 01b) first", call. = FALSE)
+    log_line("variant: from base (paths$", base_inputs[[k]], "): ", sub(paste0("^", here::here(), "/"), "", f), " md5 ", unname(tools::md5sum(f)))
+  }
+  log_line("variant: outputs go to ", cfg$paths$interim, ", ", cfg$paths$tables, ", ", cfg$paths$figures, ", ", cfg$paths$supplement,
+           ", ", cfg$paths$report_figures, ", ", cfg$paths$decisions_out)
+  snap0 <- main_snapshot()
+  log_line("variant: guard on ", length(snap0), " files of the main output folders")
+}
+
 t0 <- Sys.time(); todo <- which(run)
 log_line("starting ", length(todo), " of ", nrow(steps), " steps", if (nzchar(from)) paste0(" from ", from) else "")
 for (j in seq_along(todo)) {
@@ -133,9 +178,19 @@ for (j in seq_along(todo)) {
   log_line("step ", j, " of ", length(todo), " [", steps$id[i], "] ", steps$file[i], " ...")
   ok <- tryCatch({ source(scr(steps$file[i]), local = new.env(parent = globalenv())); TRUE },
                  error = function(e) { log_error(steps$id[i], steps$file[i], conditionMessage(e)); e })
+  if (nzchar(variant)) {            # did this step (even a failed one) touch a main output file? stop at once if so
+    snap1 <- main_snapshot()
+    bad <- c(setdiff(names(snap1), names(snap0)), names(snap0)[names(snap0) %in% names(snap1) & snap0 != snap1[names(snap0)]],
+             setdiff(names(snap0), names(snap1)))
+    if (length(bad) > 0) {
+      msg <- paste0("variant step wrote into the main output folders: ", paste(sub(paste0("^", here::here(), "/"), "", bad), collapse = "; "))
+      log_error(steps$id[i], steps$file[i], msg)
+      stop("step ", steps$id[i], " (", steps$file[i], ") ", msg, call. = FALSE)
+    }
+  }
   if (!isTRUE(ok)) {
     stop("step ", steps$id[i], " (", steps$file[i], ") failed: ", conditionMessage(ok),
-         "\nFix it, then resume with: Sys.setenv(PFPN_FROM = \"", steps$id[i], "\"); source(\"pfpn_manuscript/scripts/run_all.R\")",
+         "\nFix it, then resume with: ", if (nzchar(variant)) paste0("Sys.setenv(PFPN_VARIANT = \"", variant, "\"); ") else "", "Sys.setenv(PFPN_FROM = \"", steps$id[i], "\"); source(\"pfpn_manuscript/scripts/run_all.R\")",
          call. = FALSE)
   }
   el <- as.numeric(difftime(Sys.time(), t0, units = "mins")); st <- as.numeric(difftime(Sys.time(), t1, units = "mins"))
@@ -157,6 +212,7 @@ man <- data.frame(file = sub(paste0("^", here::here(), "/"), "", fi), bytes = fi
 utils::write.csv(man, here::here(cfg$paths$interim, "MANIFEST.csv"), row.names = FALSE)
 log_line("manifest of ", nrow(man), " processed files written to ", file.path(cfg$paths$interim, "MANIFEST.csv"))
 log_line("all done in ", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), " min. Word files: run, in PowerShell from the project root:")
+if (nzchar(variant)) message("  (variant '", variant, "': add --variant ", variant, " to 08_build_docx.py and 09_report_annex.py so they read the variant tables and figures)")
 message("  python pfpn_manuscript/scripts/08_build_docx.py \"NF_analysis_PFPN_Malawi:<date>.NF_analysis_PFPN_Malawi\" \"NF_analysis_PFPN_Malawi_SI:<date>.NF_analysis_PFPN_Malawi_SI\"\n",
         "  python pfpn_manuscript/scripts/10_sfp_report.py <date>_CGSpace_report:<date>_CGSpace_report\n",
         "  python pfpn_manuscript/scripts/09_report_annex.py <date>_personal_report:<date>_personal_report")

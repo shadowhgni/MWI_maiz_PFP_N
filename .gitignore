@@ -51,3 +51,7 @@ pfpn_manuscript/reports/
 pfpn_manuscript/drafts/*CGSpace*
 pfpn_manuscript/drafts/src/*CGSpace_report*.md
 pfpn_manuscript/drafts/src/*personal_report*.md
+
+# ---- variant runs (round 2, 2026-12-20): all outputs of a variant (interim with plot IDs, tables,
+# figures, report) stay on the PC; the overlays themselves are in pfpn_manuscript/params/variants/
+pfpn_manuscript/variants/

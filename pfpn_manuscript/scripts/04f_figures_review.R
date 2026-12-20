@@ -28,10 +28,11 @@ pkgs <- c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork", "ragg")
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
-cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+cfg <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 p   <- function(...) here::here(...)
 tb  <- function(f) readr::read_csv(p(cfg$paths$tables, f), show_col_types = FALSE)
-sup <- p(cfg$paths$figures, "supplement")
+sup <- p(cfg$paths$figures, "supplement"); dir.create(sup, showWarnings = FALSE, recursive = TRUE)
 ink <- "#191919"; ink2 <- "#666666"; grid_col <- "#e6e6e6"; fam <- "Arial"
 col <- c(blue = "#257de0", orange = "#f47230", aqua = "#00b894")
 theme_pub <- function() {

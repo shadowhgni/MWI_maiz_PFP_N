@@ -181,3 +181,49 @@ test_that("drop_orphan_near removes a nearby-IHS comparator whose source is not 
   expect_equal(out$series, c("IHS all", "IHS near On-station trials", "On-station trials"))
   expect_equal(out$region, c("Malawi", "South", "South"))
 })
+
+# ---- Round 2, task 1: config overlay for a variant run (no ox-cart) --------------
+test_that("load_cfg returns the base config without a variant", {
+  base <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+  old <- Sys.getenv("PFPN_VARIANT"); on.exit(Sys.setenv(PFPN_VARIANT = old))
+  Sys.setenv(PFPN_VARIANT = "")
+  cfg <- load_cfg()
+  expect_equal(attr(cfg, "variant"), "")
+  attr(cfg, "variant") <- NULL
+  expect_identical(cfg, base)
+})
+
+test_that("load_cfg('nooxcart') drops ox-carts and moves every output path, nothing else", {
+  base <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+  old <- Sys.getenv("PFPN_VARIANT"); on.exit(Sys.setenv(PFPN_VARIANT = old))
+  Sys.setenv(PFPN_VARIANT = "nooxcart")
+  cfg <- load_cfg()
+  expect_equal(attr(cfg, "variant"), "nooxcart")
+  expect_equal(cfg$harvest$main_sample_oxcart, "drop")
+  for (k in c("tables", "figures", "interim"))
+    expect_equal(cfg$paths[[k]], paste0("pfpn_manuscript/variants/nooxcart/", k))
+  out_keys <- c("interim", "tables", "figures", "supplement", "report_figures", "decisions_out")
+  for (k in out_keys) {
+    expect_true(startsWith(cfg$paths[[k]], "pfpn_manuscript/variants/nooxcart/"))
+    expect_false(identical(cfg$paths[[k]], base$paths[[k]]))
+  }
+  # base inputs of steps 01/01b stay at the base folders
+  expect_equal(cfg$paths$interim_base, base$paths$interim)
+  expect_equal(cfg$paths$tables_base, base$paths$tables)
+  # every other key equal to the base
+  expect_identical(cfg[setdiff(names(base), c("harvest", "paths"))], base[setdiff(names(base), c("harvest", "paths"))])
+  expect_identical(cfg$harvest[names(cfg$harvest) != "main_sample_oxcart"], base$harvest[names(base$harvest) != "main_sample_oxcart"])
+  expect_identical(cfg$paths[setdiff(names(base$paths), out_keys)], base$paths[setdiff(names(base$paths), out_keys)])
+  expect_setequal(names(cfg), names(base))
+  # the explicit argument wins over the environment variable
+  expect_equal(attr(load_cfg(""), "variant"), "")
+})
+
+test_that("load_cfg stops on a missing variant file or an overlay key not in the base", {
+  expect_error(load_cfg("no_such_variant"), "variant file not found")
+  td <- tempfile(); dir.create(td)
+  writeLines(c("harvest:", "  main_sample_oxcrat: drop"), file.path(td, "typo.yml"))
+  expect_error(load_cfg("typo", variant_dir = td), "not in the base config")
+  writeLines(c("paths:", "  tables: pfpn_manuscript/tables"), file.path(td, "same.yml"))
+  expect_error(load_cfg("same", variant_dir = td), "same as the base")
+})

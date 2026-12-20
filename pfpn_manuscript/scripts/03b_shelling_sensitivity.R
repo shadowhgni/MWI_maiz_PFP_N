@@ -42,7 +42,8 @@ pkgs <- c("dplyr", "readr", "yaml", "here", "fixest", "haven", "tibble", "string
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
-cfg   <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+cfg   <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 p     <- function(...) here::here(...)
 say   <- function(...) message(format(Sys.time(), "%H:%M:%S"), " | ", ...)
 reuse <- nzchar(Sys.getenv("PFPN_REUSE_SENS"))   # set PFPN_REUSE_SENS=1 to skip ratios already rebuilt
@@ -75,7 +76,7 @@ say("World Bank maize factors written (", nrow(wb_w), " units)")
 
 # ---- 2. Rebuild the sample for each shelling ratio ---------------------------
 rscript   <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
-build_r   <- p("pfpn_manuscript", "interim", "sens", "run_02.R")
+build_r   <- p(cfg$paths$interim, "sens", "run_02.R")   # child Rscript inherits PFPN_VARIANT, so 02 writes to the same (variant) interim
 dir.create(dirname(build_r), showWarnings = FALSE, recursive = TRUE)
 writeLines("source(here::here('pfpn_manuscript', 'scripts', '02_build_sample.R'))", build_r)
 sens_file <- function(r) p(cfg$paths$interim, "sens", sprintf("analysis_plots_sr%03d.rds", round(100 * r)))

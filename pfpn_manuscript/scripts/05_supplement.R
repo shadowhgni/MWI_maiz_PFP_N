@@ -57,13 +57,15 @@ pkgs <- c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork", "sf", "terra
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
-cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+cfg <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 p   <- function(...) here::here(...)
 say <- function(...) message(format(Sys.time(), "%H:%M:%S"), " | ", ...)
 set.seed(cfg$seed)
 tb  <- function(f) readr::read_csv(p(cfg$paths$tables, f), show_col_types = FALSE)
+tb_base <- function(f) readr::read_csv(p(cfg$paths$tables_base, f), show_col_types = FALSE)   # tables of steps 01/01b (not rebuilt in a variant run)
 fig_dir <- p(cfg$paths$figures, "supplement"); dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
-sup_dir <- p("pfpn_manuscript", "supplement");  dir.create(sup_dir, showWarnings = FALSE, recursive = TRUE)
+sup_dir <- p(cfg$paths$supplement);  dir.create(sup_dir, showWarnings = FALSE, recursive = TRUE)
 
 col <- c(blue = "#257de0", orange = "#f47230", aqua = "#00b894", yellow = "#f2a600", magenta = "#ee7fac")
 ink <- "#191919"; ink2 <- "#666666"; grid_col <- "#e6e6e6"; fam <- "Arial"
@@ -93,7 +95,7 @@ stopifnot(all(c("unit_group", "flag_unshelled", "L4") %in% names(d)))
 l4 <- d |> dplyr::filter(L4)
 
 # ---- S1 conversion route by wave --------------------------------------------
-hu <- tb("harvest_units_by_wave.csv") |>
+hu <- tb_base("harvest_units_by_wave.csv") |>
   dplyr::mutate(wave = as.integer(stringr::str_extract(source, "20[0-2][0-9]")),
                 route = dplyr::case_when(grepl("^NOT converted now; WB factor exists", status) ~ "World Bank factor (not convertible from label)",
                                          grepl("^converted now", status) ~ "unit label states kg",
@@ -300,8 +302,8 @@ tabs <- list(
   maps_medians      = list(rd(p(cfg$paths$figures, "Fig2_descriptive_maps_medians.csv")), "National medians of N rate, yield and PFP-N by wave; plots and locations (04d; Fig. 2)"),
   ae_balance        = list(tb("H5_balance.csv"), "Covariate balance for AE (03)"),
   heaping           = list(tb("S_heaping.csv"), "Rounding of N and harvest quantities (03)"),
-  harvest_units     = list(tb("harvest_units_by_wave.csv"), "Harvest units and conversion route by wave (01b)"),
-  area_rules        = list(tb("area_rules_summary.csv"), "Plot-area rules: plots per rule (01)"),
+  harvest_units     = list(tb_base("harvest_units_by_wave.csv"), "Harvest units and conversion route by wave (01b)"),
+  area_rules        = list(tb_base("area_rules_summary.csv"), "Plot-area rules: plots per rule (01)"),
   covariates        = list(tb("S_covariates_by_round.csv"), "Survey covariates by wave: season, planting, duration, seed, residue, tillage (01c)"),
   climate_location  = list(tb("S_climate_by_round.csv"), "Climate indices and growing degree days by wave, and how each plot was located (01d)"),
   climate_round     = list(tb("W0_index_round_means.csv"), "All 18 weather indices: mean by survey wave on the controlled sample (01d, 01f, 03d)"),

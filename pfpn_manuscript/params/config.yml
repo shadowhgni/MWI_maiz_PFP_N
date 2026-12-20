@@ -6,6 +6,11 @@ paths:
   interim: pfpn_manuscript/interim                 # plot-level working files (ignored by git)
   tables: pfpn_manuscript/tables                   # aggregate tables only (no hhid / GPS)
   figures: pfpn_manuscript/figures
+  supplement: pfpn_manuscript/supplement             # Supplementary_Tables.xlsx and SR9 (05, 03l)
+  report_figures: pfpn_manuscript/reports/figures   # personal-report figures (04j)
+  decisions_out: pfpn_manuscript/decisions          # where scripts WRITE decision records (01e, 03f); a variant writes its own; inputs are read from decisions
+  interim_base: pfpn_manuscript/interim             # base outputs of steps 01/01b (not rebuilt in a variant run, see params/variants/)
+  tables_base: pfpn_manuscript/tables               # base tables of steps 01/01b, read by 05 in every run
   logs: logs
   stoten_points: pfpn_manuscript/params/stoten2022_points.csv
   gadm: pfpn_compiled/raw/gadm                     # GADM level 1 for Malawi (geodata cache)

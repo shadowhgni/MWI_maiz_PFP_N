@@ -20,7 +20,10 @@ Writes  pfpn_manuscript/drafts/src/<name>.md (assembled), pfpn_manuscript/report
 Run     from the project root (PFP_N_MWI/):
           python pfpn_manuscript/scripts/09_report_annex.py <name>:<out>
         e.g. python pfpn_manuscript/scripts/09_report_annex.py 2026-12-13_personal_report:2026-12-13_personal_report
-Needs   python-docx (pip install python-docx); 08_build_docx.py in the same folder.
+        a VARIANT (round 2, 2026-12-20; e.g. no ox-cart): add --variant nooxcart; the annex then lists the
+        tables and figures of that variant's folders (params/variants/<name>.yml, paths: tables, figures) and 08_build_docx.py reads its numbers and figures there too:
+          python pfpn_manuscript/scripts/09_report_annex.py <name>:<out> --variant nooxcart
+Needs   python-docx (pip install python-docx), PyYAML for --variant; 08_build_docx.py in the same folder.
 """
 import csv
 import importlib.util
@@ -52,7 +55,7 @@ def table_md(path, desc):
     bad = [c for c in head if c.strip().lower() in ID_COLS]
     if bad:
         raise SystemExit(f"{path.name} has ID or GPS columns {bad}: not put in a report")
-    out = [f"**Table A-{path.stem}.** {desc} File `tables/{path.name}`, {len(body)} rows.", ""]
+    out = [f"**Table A-{path.stem}.** {desc} File `{path.relative_to(MS).as_posix()}`, {len(body)} rows.", ""]
     out.append("| " + " | ".join(h.replace("_", " ") for h in head) + " |")
     out.append("|" + "---|" * len(head))
     for r in body[:MAX_ROWS]:
@@ -64,16 +67,30 @@ def table_md(path, desc):
     return out
 
 
-def main(arg):
+def variant_dirs(variant):
+    """tables and figure folders of the main analysis, or of params/variants/<variant>.yml (paths:)."""
+    if not variant:
+        return MS / "tables", [MS / "figures"]
+    import yaml
+    f = MS / "params" / "variants" / f"{variant}.yml"
+    if not f.exists():
+        raise SystemExit(f"variant file not found: {f}")
+    ov = (yaml.safe_load(f.read_text(encoding="utf-8")) or {}).get("paths", {})
+    root = MS.parent
+    return root / ov["tables"], [root / ov["figures"]]   # as in the main run: figures/ only, not reports/figures/
+
+
+def main(arg, variant=None):
     name, _, outn = arg.partition(":")
+    tab_dir, fig_dirs = variant_dirs(variant)
     body = (MS / "reports" / "src" / f"{name}.md").read_text(encoding="utf-8")
     dfile = MS / "params" / "table_descriptions.csv"
     desc = {r["file"]: r["description"] for r in csv.DictReader(dfile.open(encoding="utf-8"))} if dfile.exists() else {}
-    tabs = sorted((MS / "tables").glob("*.csv"), key=lambda p: p.name.lower())
+    tabs = sorted(tab_dir.glob("*.csv"), key=lambda p: p.name.lower())
     t_md = []
     for p in tabs:
         t_md += table_md(p, desc.get(p.name, ""))
-    figs = sorted([p for p in (MS / "figures").rglob("*.png") if "archive" not in p.parts], key=lambda p: str(p).lower())
+    figs = sorted([p for d in fig_dirs for p in d.rglob("*.png") if "archive" not in p.parts], key=lambda p: str(p).lower())
     f_md = []
     for p in figs:
         rel = p.relative_to(MS).as_posix()
@@ -84,12 +101,18 @@ def main(arg):
     spec = importlib.util.spec_from_file_location("b08", HERE / "08_build_docx.py")
     b08 = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(b08)
+    if variant:
+        b08.set_variant(variant)
     out = outn or name
     b08.build(name, out if pathlib.Path(out).is_absolute() else f"../reports/{out}")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("usage: python pfpn_manuscript/scripts/09_report_annex.py <name>:<out>")
+    args = sys.argv[1:]
+    var = None
+    if "--variant" in args:
+        k = args.index("--variant"); var = args[k + 1]; del args[k:k + 2]
+    if len(args) != 1:
+        raise SystemExit("usage: python pfpn_manuscript/scripts/09_report_annex.py <name>:<out> [--variant <name>]")
     (MS / "reports").mkdir(exist_ok=True)
-    main(sys.argv[1])
+    main(args[0], var)

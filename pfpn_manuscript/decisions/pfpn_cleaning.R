@@ -17,7 +17,8 @@
 # Needs   install.packages(c("dplyr", "stringr", "yaml", "here")); base: stats
 # ==============================================================================
 
-cfg_cl <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+cfg_cl <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 ar_cl  <- cfg_cl$area_rules
 `%||%` <- function(a, b) if (is.null(a)) b else a
 # Sensitivity override (03b_shelling_sensitivity.R): PFPN_SHELLING_RATIO replaces the main shelling ratio

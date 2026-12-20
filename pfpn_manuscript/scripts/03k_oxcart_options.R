@@ -36,7 +36,8 @@ pkgs <- c("dplyr", "readr", "yaml", "here", "fixest")
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
-cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+cfg <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 p   <- function(...) here::here(...)
 say <- function(...) message(format(Sys.time(), "%H:%M:%S"), " | ", ...)
 set.seed(cfg$seed)
@@ -52,7 +53,7 @@ log_err <- function(step, unit, err) {            # failures are loud: logs/erro
 }
 
 # ---- 1. Main-sample cross-section plots ----------------------------------------------------------------
-d <- readRDS(p("pfpn_manuscript", "interim", "analysis_plots.rds")) |>
+d <- readRDS(p(cfg$paths$interim, "analysis_plots.rds")) |>
   dplyr::filter(L4 %in% TRUE, !panel) |>
   dplyr::mutate(t = wave - 2010, ea_w = paste(source, ea_id), region = tools::toTitleCase(tolower(region)),
                 log_area = log(area_ha), log_N = log(N_rate), OM_used = dplyr::coalesce(as.logical(OM_used), FALSE))

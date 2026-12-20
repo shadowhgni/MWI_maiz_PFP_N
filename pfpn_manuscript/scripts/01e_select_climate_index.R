@@ -29,7 +29,8 @@ pkgs <- c("dplyr", "fixest", "yaml", "here", "readr", "tibble", "purrr")
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
-cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+cfg <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 p   <- function(...) here::here(...)
 key <- c("source", "hhid", "plot_id")
 
@@ -73,8 +74,8 @@ readr::write_csv(res |> dplyr::mutate(dplyr::across(c(rmse, rmse_no_climate, gai
 yaml::write_yaml(list(date = format(Sys.Date()), decided_by = "evidence rule agreed with DH (owner: 'whichever is best')",
                       criterion = "lowest leave-one-season-out RMSE of log maize yield; ties within 0.5% -> SPEI, then shorter window",
                       selected = pick, candidates = cand, plots = nrow(d), seasons_held_out = seasons,
-                      table = "pfpn_manuscript/tables/S_climate_index_selection.csv"),
-                 p(cfg$paths$decisions, "climate_index_selection.yml"))
+                      table = file.path(cfg$paths$tables, "S_climate_index_selection.csv")),
+                 p(cfg$paths$decisions_out, "climate_index_selection.yml"))   # a variant writes its own record, never the main decisions/
 print(as.data.frame(res))
 message("selected: ", pick)
 

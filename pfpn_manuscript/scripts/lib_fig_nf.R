@@ -29,7 +29,8 @@ NF <- list(
 FIG_SOURCES <- names(NF$src)
 REGIONS_NF <- c("North", "Central", "South")
 # labels and scale bar read from config (final fix wave 2026-12-19: no typed distances)
-NF_CFG <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+NF_CFG <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 if (is.null(NF_CFG$match_radius_km) || is.null(NF_CFG$fig_scalebar_km)) stop("config key missing: match_radius_km or fig_scalebar_km", call. = FALSE)
 NEAR <- paste0("IHS within ", NF_CFG$match_radius_km, " km")          # e.g. "IHS within 20 km"
 SCALEBAR_KM <- as.numeric(unlist(NF_CFG$fig_scalebar_km))                # c(0, 20, 50, 100)

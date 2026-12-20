@@ -52,7 +52,8 @@ pkgs <- c("dplyr", "readr", "yaml", "here", "tibble", "fixest", "MatchIt", "Weig
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
-cfg <- yaml::read_yaml(here::here("pfpn_manuscript", "params", "config.yml"))
+source(here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R"))   # load_cfg()
+cfg <- load_cfg()   # params/config.yml, plus params/variants/<PFPN_VARIANT>.yml when that variable is set
 p   <- function(...) here::here(...)
 source(p("pfpn_manuscript", "scripts", "lib_nf_revision.R"))
 tab <- function(x, f) readr::write_csv(x, p(cfg$paths$tables, paste0(f, ".csv")))
@@ -256,7 +257,7 @@ love <- cmp1 |>
                 stage = factor(stage, c("raw", "within_EA", "PSM", "ebal"),
                                c("Raw", "Within EA", "Matched (PSM)", "Entropy-balanced")),
                 group = factor(group, c("current", "new"), c("Balancing set", "Added variables")))
-fig_dir <- p("pfpn_manuscript", "supplement"); dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
+fig_dir <- p(cfg$paths$supplement); dir.create(fig_dir, showWarnings = FALSE, recursive = TRUE)
 readr::write_csv(love |> dplyr::transmute(period, group, covariate, level, label = as.character(label), stage = as.character(stage),
                                           smd, smd_plotted, clipped, band, n_used, n_missing), file.path(fig_dir, "SR9_love_plot.csv"))
 ink <- "#191919"; ink2 <- "#666666"
