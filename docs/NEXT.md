@@ -35,3 +35,5 @@
 - (Task 3 minor 12) Fit cache: `rc_fit_sig()` does not include the code of `rc_fit()`, so a change of a model definition in the lib reuses stale fits in `interim/fits/` until `cache_version` is bumped by hand. Hash `deparse(rc_fit)` into the signature, or keep a comment next to `rc_fit()` to bump `cache_version`.
 - (Task 2) The check that the response-curve model is unchanged compares with the previous RC1 only, not with the curves themselves.
 - (Task 2) A spatial CV block with no plot of the fit sample is reported as a failed block; report it as empty instead.
+
+- (Final review m8) Two tables share the prefix A2: `tables/A2_aidi_measured_check.csv` (03m) and `tables/A2_aidi_area_sensitivity.csv` (01h). Rename the second one A4 when convenient; it touches 01h, 05, 06 and the tests (test_round4_task3.R, test_fig1_crop_cuts.R).
