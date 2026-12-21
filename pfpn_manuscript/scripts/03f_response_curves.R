@@ -150,7 +150,10 @@ d$block <- km$cluster[match(paste(d$Xe, d$Ye), paste(loc$Xe, loc$Ye))]
 cv_cache <- p(cfg$paths$interim, "rc_cv.rds")     # the CV is the slow part: reused when sample, formula and models are unchanged
 sig <- list(n = nrow(d), yield_sum = sum(d$yield), rhs = rhs, blocks = rp$cv_blocks, models = names(labs),
             gam = rp$gam, mesh_cutoff_km = cfg$climate$model$mesh_cutoff_km, rf_trees = cfg$weather_retest$rf_trees,
-            rf_min_node = cfg$weather_retest$rf_min_node, seed = cfg$seed, oof = "v2")
+            rf_min_node = cfg$weather_retest$rf_min_node, seed = cfg$seed, oof = "v2",
+            # fingerprint of every column of the model data (predictors, coordinates, key), so a covariate that changes
+            # with the same sample size, yield sum and N cannot reuse stale out-of-fold predictions (final review minor 6)
+            data_hash = rlang::hash(as.data.frame(d[, setdiff(names(d), "block")])))
 cv_rows <- as.data.frame(d[, c(key, "yield", "N")])   # plots in row order: the cached predictions are attached by position
 cached <- FALSE
 chk <- cv_cache_check(if (file.exists(cv_cache)) readRDS(cv_cache) else NULL, sig, cv_rows)
@@ -249,11 +252,15 @@ print(as.data.frame(choice))
 say("chosen: ", pick, " (", labs[[pick]], "); rule: ", choice$rule[choice$chosen], "; pick by tie-break target: ",
     paste(names(alt), alt, sep = " -> ", collapse = ", "))
 if (length(unique(alt)) > 1) say("NOTE: the tie-break target changes the pick (RC1 pick_if_*); config response: tie_break_target = ", tbt)
-# decision rows (only when the CV was recomputed): the prediction pick and the curve model are two choices
-if (!cached) cat(sprintf("| R3-T2 | Prediction model (Fig 8 counterfactual, interim/rc_model_choice.rds) | %s (candidates %s) | %s | lowest spatial-block CV RMSE; ties within %s%% -> smallest absolute out-of-fold %s (tie_break_target = %s; owner R3-4); RC1_model_choice.csv, RC6_oof_bias.csv | `response: cv_blocks, curve_candidates, pick_tol, tie_break_target, gam` |\n| R3-T2b | Response-curve model (RC2-RC4) | %s | %s | lowest spatial-block CV RMSE; ties within %s%% -> lower complexity (round 2 rule; M6 has no N x weather terms); RC1 column curve_model | `response: curve_model_candidates, pick_tol` |\n",
+# decision rows (only when the CV was recomputed AND the same rows are not already in the log): the prediction pick
+# and the curve model are two choices; an identical choice is not appended twice to the owner's decision log
+dec_rows <- sprintf("| R3-T2 | Prediction model (Fig 8 counterfactual, interim/rc_model_choice.rds) | %s (candidates %s) | %s | lowest spatial-block CV RMSE; ties within %s%% -> smallest absolute out-of-fold %s (tie_break_target = %s; owner R3-4); RC1_model_choice.csv, RC6_oof_bias.csv | `response: cv_blocks, curve_candidates, pick_tol, tie_break_target, gam` |\n| R3-T2b | Response-curve model (RC2-RC4) | %s | %s | lowest spatial-block CV RMSE; ties within %s%% -> lower complexity (round 2 rule; M6 has no N x weather terms); RC1 column curve_model | `response: curve_model_candidates, pick_tol` |\n",
             paste(names(labs), collapse = ", "), paste(rp$curve_candidates, collapse = ", "), pick, 100 * tol, tie_what[[tbt]], tbt,
-            paste(curve_cands, collapse = ", "), curve_pick, 100 * tol),
-    file = p(cfg$paths$decisions_out, "2026-12-14_03h_revision_decisions.md"), append = TRUE)   # a variant appends to its own copy
+            paste(curve_cands, collapse = ", "), curve_pick, 100 * tol)
+dec_file <- p(cfg$paths$decisions_out, "2026-12-14_03h_revision_decisions.md")   # a variant appends to its own copy
+dec_old <- if (file.exists(dec_file)) gsub("\r", "", paste(readLines(dec_file, warn = FALSE), collapse = "\n")) else ""
+if (!cached && !grepl(sub("\n$", "", dec_rows), dec_old, fixed = TRUE)) cat(dec_rows, file = dec_file, append = TRUE)
+if (!cached && grepl(sub("\n$", "", dec_rows), dec_old, fixed = TRUE)) say("decision rows R3-T2/R3-T2b already in the log: not appended again")
 
 # the pick refitted on the full sample, self-describing, for later steps (Fig 8 model counterfactual, round 3 task 3)
 m_pick <- if (!is.null(full_fit[[pick]])) full_fit[[pick]] else tryCatch(fit_one(pick, d), error = function(e) { log_err("fit", pick, conditionMessage(e)); stop("refit of the chosen model ", pick, " failed: ", conditionMessage(e), call. = FALSE) })

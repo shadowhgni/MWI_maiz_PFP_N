@@ -789,6 +789,12 @@ rk <- rank(cand$rmse, ties.method = "min")[cand$model == pick$model]
 RANK_WORD <- c("first", "second", "third", "fourth", "fifth", "sixth")
 add("mc_pick_rank", rk, "RC1 rank of the pick among the candidates by CV RMSE (1 = lowest)", RANK_WORD[rk])
 add("mc_n_cand", nrow(cand), "RC1 number of candidate models", fm(nrow(cand), 0))
+# rank of the pick by |bias| among the candidates, largest first (personal report: variant-safe wording, final review note)
+for (tg in c("0N plots reweighted to fertilised", "fertilised plots at observed N")) {
+  b <- r6p |> dplyr::filter(target == tg, model %in% cand$model)
+  k <- rank(-abs(b$bias), ties.method = "min")[b$model == pick$model]
+  add(paste0("mc_bias_rank_", if (grepl("reweighted", tg)) "0nw" else "fert"), k, paste("RC6: rank of the pick by |pooled bias| among the candidates (1 = largest),", tg),
+      if (k == 1) "the largest" else paste("the", RANK_WORD[k], "largest")) }
 san_sdm <- rc1 |> dplyr::filter(model %in% sdm)
 add("mc_sdm_sanity_failed", sum(!san_sdm$sanity_ok), "RC1: sdmTMB full-sample fits (M2-M4) that failed sdmTMB::sanity()")
 ma_san <- ma1 |> dplyr::filter(model %in% sdm) |> dplyr::distinct(model, sanity_ok)
@@ -816,6 +822,12 @@ claims <- c(
   "every measured source applied more N than the IHS plots near it (median)" = all(fN$source_median > fN$ihs_near_median),
   "the sdmTMB fits (M2-M4) did not all pass sdmTMB::sanity() (RC1 and MA1), so their AE-N is called indicative" =
     any(!san_sdm$sanity_ok) && any(!ma_san$sanity_ok),
+  # final review minor 7: "no decline" for the random forest and the causal forest = the 2024 estimate is not below
+  # the lower 95% bound of the 2010 estimate
+  "the spatial random forest shows no decline (2024 estimate >= 2010 lower CI)" =
+    one(rf1 |> dplyr::filter(scale == "level", wave == "2024"), "RF1 2024")$estimate >= one(rf1 |> dplyr::filter(scale == "level", wave == "2010"), "RF1 2010")$ci_low,
+  "the causal forest shows no decline (2024 estimate >= 2010 lower CI)" =
+    one(cf1 |> dplyr::filter(wave == "2024"), "CF1 2024")$estimate >= one(cf1 |> dplyr::filter(wave == "2010"), "CF1 2010")$ci_low,
   "the counterfactual CI comes from parameter draws (not an EA-clustered bootstrap): pick is not the random forest" = pick$model != "M5")
 text_claims_check(claims, log_fun = function(msg) {
   f <- p("logs", "errors.csv")

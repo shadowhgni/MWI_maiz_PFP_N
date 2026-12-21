@@ -4,12 +4,12 @@ settings,M6,tie_break_target,0N
 settings,M6,03f sample plots,16642
 settings,M6,fertilised plots,11646
 settings,M6,parameter draws (nsim),500
-run time (min),M2,refit (chosen: as fitted by 03f) and point AE,0.09
-run time (min),M3,refit (chosen: as fitted by 03f) and point AE,0.14
-run time (min),M4,refit (chosen: as fitted by 03f) and point AE,1.89
-run time (min),M5,refit (chosen: as fitted by 03f) and point AE,0.16
-run time (min),M6,refit (chosen: as fitted by 03f) and point AE,0.14
-run time (min),M6,CI,0.16
+run time (min),M2,refit (chosen: as fitted by 03f) and point AE,0.19
+run time (min),M3,refit (chosen: as fitted by 03f) and point AE,0.43
+run time (min),M4,refit (chosen: as fitted by 03f) and point AE,7.91
+run time (min),M5,refit (chosen: as fitted by 03f) and point AE,0.41
+run time (min),M6,refit (chosen: as fitted by 03f) and point AE,0.48
+run time (min),M6,CI,0.88
 "AE diagnostics, pooled",M2,median AE (kg/kg),8.987
 "AE diagnostics, pooled",M2,ratio of mean gain to mean N (kg/kg),8.862
 "AE diagnostics, pooled",M2,share of plots with AE < 0,0.000
@@ -33,4 +33,4 @@ causal forest,grf::causal_forest,mean.forest.prediction (estimate),0.999
 causal forest,grf::causal_forest,mean.forest.prediction (SE),0.026
 causal forest,grf::causal_forest,differential.forest.prediction (estimate),1.061
 causal forest,grf::causal_forest,differential.forest.prediction (SE),0.080
-causal forest,grf::causal_forest,run time (min),0.890
+causal forest,grf::causal_forest,run time (min),2.910
