@@ -119,3 +119,77 @@ test_that("fig2_compare and fig4a_compare mark a missing variant as NOT RUN inst
   g4b <- fig4a_compare(rbind(m$svc, transform(m$svc, version = "No ox-cart")), m$adm1, v)
   expect_false(any(vapply(g4b$layers, function(l) is.data.frame(l$data) && "label" %in% names(l$data), logical(1))))
 })
+
+# ---- round 4 task 1: Fig 1 two versions, north arrow, n labels; Fig 6a n -----------------------------------------------------------
+tbl_r4 <- function(f) readr::read_csv(here::here("pfpn_manuscript", "tables", f), show_col_types = FALSE)
+lay_r4 <- function() {
+  gp <- here::here("pfpn_manuscript", "figures", "Fig1a_map_layers.gpkg")
+  testthat::skip_if_not(file.exists(gp))
+  stats::setNames(lapply(c("sites", "ihs_hex", "ihs_2024_districts", "regions"), function(l) sf::st_read(gp, layer = l, quiet = TRUE)), c("sites", "ihs_hex", "ihs_2024_districts", "regions"))
+}
+label_texts <- function(g) {   # every text string drawn by the geom_text / geom_label layers, plus legend and strip labels
+  b <- ggplot2::ggplot_build(g)
+  unlist(lapply(b$data, function(d) if ("label" %in% names(d)) as.character(d$label)))
+}
+
+test_that("north arrow sits in the top-right quadrant of the map frame and replaces the bare N at the top left", {
+  lay <- lay_r4(); hk <- NF_CFG$fig1_hex_km; hm <- NF_CFG$fig1_hex_min_eas
+  for (det in c(FALSE, TRUE)) {
+    g <- fig_map(lay, hex_km = hk, hex_min = hm, detail = det)
+    na <- attr(g, "north_arrow")
+    expect_gt(na$x_m, (na$xmin + na$xmax) / 2); expect_gt(na$y_tip_m, (na$ymin + na$ymax) / 2)   # right half, upper half
+    expect_lt(na$y_label_m, na$ymax); expect_lt(na$x_m, na$xmax)                                  # inside the frame
+    txt <- g$layers[vapply(g$layers, function(l) inherits(l$geom, "GeomText"), logical(1))]
+    n_pos <- do.call(rbind, lapply(txt, function(l) { d <- l$data; if (is.data.frame(d) && all(c("x", "y", "l") %in% names(d))) d[d$l == "N", c("x", "y")] else NULL }))
+    expect_equal(nrow(n_pos), 1)                                                                  # one "N" only
+    expect_gt(n_pos$x, (na$xmin + na$xmax) / 2)                                                   # not at the top left
+    expect_true(any(vapply(g$layers, function(l) inherits(l$geom, "GeomSegment") && !is.null(l$geom_params$arrow), logical(1))))
+    expect_false(attr(g, "scale_bar")$corner[1] == "TR")                                          # the scale bar never takes the arrow's corner
+  }
+})
+
+test_that("main Fig 1 has no EiA / AIDI label anywhere; the report version has both", {
+  lay <- lay_r4(); skip_if_not(file.exists(here::here("pfpn_manuscript", "tables", "F1b_dumbbells.csv")))
+  f1b <- tbl_r4("F1b_dumbbells.csv")
+  main_a <- fig_map(lay, hex_km = NF_CFG$fig1_hex_km, hex_min = NF_CFG$fig1_hex_min_eas, detail = FALSE)
+  main_b <- fig_dumbbell(f1b, detail = FALSE)
+  rep_a <- fig_map(lay, hex_km = NF_CFG$fig1_hex_km, hex_min = NF_CFG$fig1_hex_min_eas, detail = TRUE)
+  rep_b <- fig_dumbbell(f1b, detail = TRUE)
+  txt_of <- function(g) { b <- ggplot2::ggplot_build(g); paste(c(unlist(lapply(b$layout$layout, as.character)), unlist(lapply(g$scales$scales, function(s) c(s$name, s$labels, s$limits, s$breaks))),
+                                                              unlist(g$labels)), collapse = " | ") }
+  strips <- function(g) { l <- ggplot2::ggplot_build(g)$layout$layout; as.character(l$source) }
+  expect_false(any(grepl("EiA|AIDI", c(txt_of(main_a), txt_of(main_b), strips(main_b)))))
+  expect_setequal(strips(main_b), F1B_SRC_MAIN)
+  expect_equal(sum(grepl("EiA", strips(rep_b))) + sum(grepl("AIDI", strips(rep_b))) > 0, TRUE)
+  expect_true(grepl("EiA", txt_of(rep_a)) && grepl("AIDI", txt_of(rep_a)))
+  expect_setequal(levels(main_a$layers[[5]]$data$source), MAP_SRC_MAIN)
+})
+
+test_that("Fig 1b n labels equal the plot counts of the table, for both versions", {
+  skip_if_not(file.exists(here::here("pfpn_manuscript", "tables", "F1b_dumbbells.csv")))
+  f1b <- tbl_r4("F1b_dumbbells.csv")
+  nt <- f1b_n_table(f1b)
+  fmt <- function(x) format(x, big.mark = ",", trim = TRUE)
+  for (i in seq_len(nrow(nt))) expect_equal(nt$label[i], paste0("n = ", fmt(nt$source_plots[i]), "\nIHS n = ", fmt(nt$ihs_near_plots[i])))
+  pooled <- unique(f1b[f1b$source == CC_LAB[["both"]], c("source_plots", "ihs_near_plots")])
+  expect_equal(nrow(pooled), 1); expect_match(nt$label[nt$source == CC_LAB[["both"]]], paste0("n = ", fmt(pooled$source_plots)), fixed = TRUE)
+  for (det in c(FALSE, TRUE)) {
+    g <- fig_dumbbell(f1b, detail = det)
+    rl <- attr(g, "row_labels")
+    for (src in names(rl)) {
+      r <- nt[nt$source == src, ]
+      expect_true(grepl(paste0("n = ", fmt(r$source_plots), "\nIHS n = ", fmt(r$ihs_near_plots)), rl[[src]], fixed = TRUE))
+    }
+    expect_equal(length(rl), if (det) 5 else 3)
+  }
+  expect_error(f1b_n_table(transform(f1b, source_plots = ifelse(seq_len(nrow(f1b)) == 1, 1, source_plots))), "several plot counts")
+})
+
+test_that("Fig 6a ladder n labels equal plots_used of the ladder table", {
+  skip_if_not(file.exists(here::here("pfpn_manuscript", "tables", "ladder_trend_verdicts.csv")))
+  lad <- tbl_r4("ladder_trend_verdicts.csv"); lad <- lad[lad$weighted, ]; lad$label <- lad$model
+  nl <- ladder_n_labels(lad)
+  expect_equal(nrow(nl), sum(lad$rung %in% paste0("L", 1:5)))
+  expect_equal(nl$n_lab, paste0("n = ", format(lad$plots_used[lad$rung %in% paste0("L", 1:5)], big.mark = ",", trim = TRUE)))
+  expect_error(ladder_n_labels(transform(lad, plots_used = NA_real_)), "plots_used missing")
+})

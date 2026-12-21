@@ -74,6 +74,17 @@ f7 <- tb("F7b_curves.csv"); t1 <- tb("T1_sources_region.csv")
 stopifnot(nrow(f7) > 0, nrow(t1) > 0)
 fig_regions <- c("North", "Central", "South")
 
+# ---- Fig 1 with the crop-cut detail (round 4 task 1, R4-4): EiA 2022/23, AIDI 2023/24 and both pooled; the main paper draws one crop-cut source ----
+gp_ <- p(cfg$paths$figures, "Fig1a_map_layers.gpkg")
+if (!file.exists(gp_)) stop("map layers missing: ", gp_, " (run 03m)", call. = FALSE)
+lay1 <- stats::setNames(lapply(c("sites", "ihs_hex", "ihs_2024_districts", "regions"), function(l) sf::st_read(gp_, layer = l, quiet = TRUE)),
+                        c("sites", "ihs_hex", "ihs_2024_districts", "regions"))
+f1b_ <- tb("F1b_dumbbells.csv")
+g1r <- patchwork::wrap_plots(A = fig_map(lay1, tag = "a", hex_km = cfg$fig1_hex_km, hex_min = cfg$fig1_hex_min_eas, detail = TRUE),
+                             B = fig_dumbbell(f1b_, tag = "b", detail = TRUE), C = patchwork::guide_area(), design = "AB\nAC", widths = c(0.38, 0.62), heights = c(0.66, 0.34), guides = "collect") &
+  ggplot2::theme(legend.position = "right", legend.box = "horizontal", legend.box.just = "top", legend.spacing.x = grid::unit(2, "mm"), legend.justification = c(0, 1))
+save_fig_nf(g1r, "Fig1_data_map_cropcut_detail", out_dir, w_mm = 183, h_mm = 165, data = f1b_)
+
 # ---- option B -------------------------------------------------------------------------------------------------------------------
 optb_data <- f7 |> dplyr::filter(drawn, region %in% fig_regions, series != "IHS all")
 save_fig_nf(fig_optionB(f7), "OptB_all_regions", out_dir, w_mm = 183, h_mm = 150, data = optb_data)

@@ -126,14 +126,16 @@ lay <- list(sites = sf::st_read(p(cfg$paths$figures, "Fig1a_map_layers.gpkg"), l
             ihs_hex = sf::st_read(p(cfg$paths$figures, "Fig1a_map_layers.gpkg"), layer = "ihs_hex", quiet = TRUE),
             ihs_2024_districts = sf::st_read(p(cfg$paths$figures, "Fig1a_map_layers.gpkg"), layer = "ihs_2024_districts", quiet = TRUE),
             regions = sf::st_read(p(cfg$paths$figures, "Fig1a_map_layers.gpkg"), layer = "regions", quiet = TRUE))
-g1a <- fig_map(lay, tag = "a", hex_km = cfg$fig1_hex_km, hex_min = cfg$fig1_hex_min_eas)
+# main paper (round 4 task 1, R4-4): crop-cut surveys as ONE source (pooled F1b row, colour #f47230, triangle); the EiA / AIDI detail is Fig 1 of the
+# personal report (04j: reports/figures/Fig1_data_map_cropcut_detail.png)
+g1a <- fig_map(lay, tag = "a", hex_km = cfg$fig1_hex_km, hex_min = cfg$fig1_hex_min_eas, detail = FALSE)
 f1b <- tb("F1b_dumbbells.csv")
-g1b <- fig_dumbbell(f1b, tag = "b")
+g1b <- fig_dumbbell(f1b, tag = "b", detail = FALSE)
 g1 <- patchwork::wrap_plots(A = g1a, B = g1b, C = patchwork::guide_area(), design = "AB\nAC", widths = c(0.38, 0.62), heights = c(0.66, 0.34), guides = "collect") &
   ggplot2::theme(legend.position = "right", legend.box = "horizontal", legend.box.just = "top", legend.spacing.x = grid::unit(2, "mm"),
                  legend.justification = c(0, 1))   # owner 2026-12-20: legends pushed left in the guide area (the gap before b's legend is set in fig_dumbbell)
-save_fig_nf(g1, "Fig1_data_map", fig_dir, w_mm = 183, h_mm = 165, data = f1b)
-sb <- attr(g1a, "scale_bar"); say("Fig 1a scale bar placed in corner ", sb$corner, " (breaks ", sb$breaks_km, " km)")
+save_fig_nf(g1, "Fig1_data_map", fig_dir, w_mm = 183, h_mm = 165, data = f1b |> dplyr::filter(!source %in% CC_LAB[c("eia", "aidi")]))   # the csv holds the rows drawn
+sb <- attr(g1a, "scale_bar"); say("Fig 1a scale bar placed in corner ", sb$corner, " (breaks ", sb$breaks_km, " km); north arrow top right")
 # the Fig 1b numbers are saved above (Fig1_data_map.csv); the map layers stay in Fig1a_map_layers.gpkg next to the PNG
 
 # ==============================================================================
@@ -248,6 +250,7 @@ lad <- tb("ladder_trend_verdicts.csv") |> dplyr::filter(weighted) |>
                                        .default = "Sensitivity on the main sample (L4)"),
                 sig = pct_low > 0 | pct_high < 0)
 ord <- unique(lad$label)
+n_lad <- ladder_n_labels(lad)   # n plots per ladder rung and design (round 4 task 1, R4-5)
 lad <- lad |> dplyr::mutate(label = factor(label, rev(ord)),
                             fillsig = ifelse(sig, "95% CI excludes 0", "95% CI includes 0"))
 g4a <- ggplot2::ggplot(lad, ggplot2::aes(pct_per_year, label, colour = design)) +
@@ -256,7 +259,11 @@ g4a <- ggplot2::ggplot(lad, ggplot2::aes(pct_per_year, label, colour = design)) 
                           position = ggplot2::position_dodge(width = 0.6)) +
   ggplot2::geom_point(ggplot2::aes(shape = fillsig), size = 1.7, fill = "white", stroke = 0.6,
                       position = ggplot2::position_dodge(width = 0.6)) +
+  # n plots at the right end of each ladder row (small text, in the design colour, dodged like the points)
+  ggplot2::geom_text(data = dplyr::mutate(n_lad, grp = "Cumulative ladder", label = factor(label, levels(lad$label))), ggplot2::aes(x = Inf, y = label, label = n_lab, colour = design),
+                     inherit.aes = FALSE, hjust = 1.05, size = 4.2 / ggplot2::.pt, family = "Arial", position = ggplot2::position_dodge(width = 0.6), show.legend = FALSE) +
   ggplot2::facet_wrap(~grp, ncol = 1, scales = "free_y", space = "free_y") +
+  ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0.05, 0.22))) +
   ggplot2::scale_colour_manual(values = c(`Cross-sections` = col[["blue"]], `IHPS panel, household FE` = col[["orange"]]), name = NULL) +
   ggplot2::scale_shape_manual(values = c(`95% CI excludes 0` = 16, `95% CI includes 0` = 21), name = NULL) +
   ggplot2::labs(x = "Trend in PFP-N (% per year, 95% CI)", y = NULL, tag = "a") +
