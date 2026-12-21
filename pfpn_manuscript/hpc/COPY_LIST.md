@@ -2,7 +2,7 @@
 
 Prepared 2026-12-21 for the model steps 03f and 03r (main and variant nooxcart). Read `README.md` for the order of the steps.
 
-Terms: **PC project** = `C:\Users\DHOUGNI\OneDrive - CIMMYT\Documents\Harare 2023\Sustainable_Farming_Science_Prgm\PFP_N_MWI\`
+Terms: **PC project** = the project folder on your PC (the folder that holds `pfpn_manuscript`)
 (called `<PC>` below). **Z: project** = the project folder on the cluster, seen from Windows as `Z:\<PROJECT>\`
 (placeholder `<PROJECT>`: you choose the name; `Z:` is your cluster home folder, so the same folder is `~/<PROJECT>` in PuTTY).
 `<PROJECT>` is what goes into `PFPN_ROOT` in the two job scripts.
@@ -73,7 +73,7 @@ uses lower-case hex). A mismatch means a broken copy (Z: disconnects): copy agai
 ## D. PowerShell block for part A (optional; run on the PC, Z: mapped)
 
 ```powershell
-$pc = "C:\Users\DHOUGNI\OneDrive - CIMMYT\Documents\Harare 2023\Sustainable_Farming_Science_Prgm\PFP_N_MWI"
+$pc = "<PC>"           # fill in: the project folder on your PC
 $z  = "Z:\<PROJECT>"        # fill in
 $files = @(
   "pfpn_manuscript\params\config.yml", "pfpn_manuscript\params\variants\nooxcart.yml",
