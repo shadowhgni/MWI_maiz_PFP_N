@@ -831,3 +831,10 @@ test_that("oof_r2 gives cv_r2_fert on the fertilised plots", {
   r <- oof_r2(oof, dat)
   expect_equal(r$cv_r2_fert, 1); expect_lt(r$cv_r2_0N, 0)
 })
+test_that("rc_pick_candidates (fix round 1 of R4-2): no slope-less forest among the pick candidates when fit on fertilised plots", {
+  rp <- list(curve_candidates = c("M2", "M3", "M4", "M5", "M6"), counterfactual_candidates = c("M2", "M3", "M4", "M6"))
+  expect_equal(rc_pick_candidates(rp, "fertilised"), c("M2", "M3", "M4", "M6"))
+  expect_equal(rc_pick_candidates(rp["curve_candidates"], "all"), c("M2", "M3", "M4", "M5", "M6"))   # round 3
+  expect_error(rc_pick_candidates(rp["curve_candidates"], "fertilised"), "must have an N slope")
+  expect_error(rc_pick_candidates(list(counterfactual_candidates = c("M2", "M9")), "fertilised"), "unknown candidate")
+})

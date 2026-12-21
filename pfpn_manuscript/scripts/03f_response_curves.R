@@ -5,7 +5,7 @@
 # What it does
 #   1. Model choice (decide-by-evidence; owner R3-4, 2026-12-20). Criterion fixed before fitting: lowest
 #      mean RMSE of plot yield (kg/ha) in spatially withheld blocks (k-means on field locations, config
-#      response: cv_blocks) among the candidates (response: curve_candidates) with no failed CV block;
+#      response: cv_blocks) among the candidates (response: counterfactual_candidates, else curve_candidates; fix round 1 of R4-2: M5 not a candidate with fit_sample = fertilised) with no failed CV block;
 #      candidates within response: pick_tol (1%) of that RMSE are tied, and the tie goes to the smallest
 #      absolute OUT-OF-FOLD bias at 0N (mean predicted - observed yield on unfertilised plots, each plot
 #      predicted by a model fitted without its block). Candidates, all with the same predictors:
@@ -163,6 +163,10 @@ pred_one <- function(id, m, nd) rc_predict(id, m, nd)
 labs <- RC_LABELS
 if (!all(rp$curve_candidates %in% names(labs))) stop("config response: curve_candidates has unknown ids: ",
   paste(setdiff(rp$curve_candidates, names(labs)), collapse = ", "), call. = FALSE)
+# candidates of the counterfactual pick (fix round 1 of R4-2): response: counterfactual_candidates (M2-M4, M6 with
+# fit_sample = fertilised; the forest M5 has no N slope and stays as a benchmark row), else curve_candidates
+pc <- rc_pick_candidates(rp, fs)
+say("counterfactual pick candidates: ", paste(pc, collapse = ", "), " (fit_sample = ", fs, ")")
 tol <- if (is.null(rp$pick_tol)) 0.01 else rp$pick_tol
 
 # ---- 2. spatial cross-validation with out-of-fold predictions ------------------------------------
@@ -218,7 +222,7 @@ if (!anyNA(w0)) {
 }
 # With fit_sample = fertilised the "0N plots" targets are EXTRAPOLATION biases: the models never saw a 0N plot.
 rc6 <- oof_bias_table(oof, d, w0 = w0, groups = c("wave", "region")) |>
-  dplyr::mutate(label = labs[model], candidate = model %in% rp$curve_candidates, .after = model) |>
+  dplyr::mutate(label = labs[model], candidate = model %in% pc, .after = model) |>
   dplyr::mutate(fit_sample = fs)
 readr::write_csv(rc6, p(cfg$paths$tables, "RC6_oof_bias.csv"))
 tbt <- if (is.null(rp$tie_break_target)) "0N" else as.character(rp$tie_break_target)
@@ -236,18 +240,20 @@ if (any(choice$failed_blocks > 0)) {
   say("WARNING: some CV fits failed (see logs/errors.csv); excluded from the choice: ", paste(fb, collapse = ", "))
   log_err("choice", paste(fb, collapse = ", "), "excluded from the model choice: failed CV blocks (RC1 failed_blocks)")
 }
-pk <- pick_model(choice, bias0, candidates = rp$curve_candidates, tol = tol, what = tie_what[[tbt]])
+pk <- pick_model(choice, bias0, candidates = pc, tol = tol, what = tie_what[[tbt]])
 if (!pk$tie_bias_ok) {
   msg <- paste0("tie-break target ", tbt, ": out-of-fold bias missing for every tied model (see logs/errors.csv, e.g. entropy balancing)")
   log_err("choice", tbt, msg); stop(msg, call. = FALSE)
 }
 pick <- pk$pick
 alt <- vapply(names(RC_TIE_TARGETS), function(tg) {         # NA when that target's bias is missing for every tied model
-  a <- pick_model(choice, tie_bias(rc6, tg), candidates = rp$curve_candidates, tol = tol)
+  a <- pick_model(choice, tie_bias(rc6, tg), candidates = pc, tol = tol)
   if (a$tie_bias_ok) a$pick else NA_character_ }, "")
-choice <- pk$table |> dplyr::mutate(label = labs[model], candidate = model %in% rp$curve_candidates, .after = model) |>
+choice <- pk$table |> dplyr::mutate(label = labs[model], candidate = model %in% pc, .after = model) |>
   dplyr::mutate(bias0 = round(bias0, 1), bias0_pct = round(bias0_pct, 2), tie_break_target = tbt,
-                pick_if_0N = alt[["0N"]], pick_if_0N_reweighted = alt[["0N_reweighted"]], pick_if_fertilised = alt[["fertilised"]])
+                pick_if_0N = alt[["0N"]], pick_if_0N_reweighted = alt[["0N_reweighted"]], pick_if_fertilised = alt[["fertilised"]],
+                # fix round 1 of R4-2: a model left out of the pick for having no N slope is a benchmark, not a baseline
+                rule = dplyr::if_else(model %in% RC_NO_SLOPE & !candidate & fs == "fertilised", "not a candidate: no N slope, cannot extrapolate to N = 0 (benchmark; fix round 1 of R4-2)", rule))
 # curve model (fix round 2, 2026-12-20): its own choice, round 2 rule, among response: curve_model_candidates
 # (lowest CV RMSE; within pick_tol -> lower complexity). M6 has no N x rain or N x CV term, so it cannot show how
 # El Nino or 2050 rainfall changes the N response, which is what the curves are for.
@@ -296,8 +302,8 @@ say("chosen: ", pick, " (", labs[[pick]], "); rule: ", choice$rule[choice$chosen
 if (length(unique(alt)) > 1) say("NOTE: the tie-break target changes the pick (RC1 pick_if_*); config response: tie_break_target = ", tbt)
 # decision rows (only when the CV was recomputed AND the same rows are not already in the log): the prediction pick
 # and the curve model are two choices; an identical choice is not appended twice to the owner's decision log
-dec_rows <- sprintf("| R3-T2 | Prediction model (Fig 8 counterfactual, interim/rc_model_choice.rds) | %s (candidates %s) | %s | lowest spatial-block CV RMSE; ties within %s%% -> smallest absolute out-of-fold %s (tie_break_target = %s; owner R3-4); fit sample %s (owner R4-2); RC1_model_choice.csv, RC6_oof_bias.csv | `response: cv_blocks, curve_candidates, pick_tol, tie_break_target, fit_sample, gam` |\n| R3-T2b | Response-curve model (RC2-RC4) | %s | %s | lowest spatial-block CV RMSE; ties within %s%% -> lower complexity (round 2 rule; M6 has no N x weather terms); CV fit sample %s; curves fitted on all plots; RC1 column curve_model | `response: curve_model_candidates, pick_tol` |\n",
-            paste(names(labs), collapse = ", "), paste(rp$curve_candidates, collapse = ", "), pick, 100 * tol, tie_what[[tbt]], tbt, fs,
+dec_rows <- sprintf("| R3-T2 | Prediction model (Fig 8 counterfactual, interim/rc_model_choice.rds) | %s (candidates %s) | %s | lowest spatial-block CV RMSE; ties within %s%% -> smallest absolute out-of-fold %s (tie_break_target = %s; owner R3-4); fit sample %s (owner R4-2); RC1_model_choice.csv, RC6_oof_bias.csv | `response: cv_blocks, counterfactual_candidates, pick_tol, tie_break_target, fit_sample, gam` |\n| R3-T2b | Response-curve model (RC2-RC4) | %s | %s | lowest spatial-block CV RMSE; ties within %s%% -> lower complexity (round 2 rule; M6 has no N x weather terms); CV fit sample %s; curves fitted on all plots; RC1 column curve_model | `response: curve_model_candidates, pick_tol` |\n",
+            paste(names(labs), collapse = ", "), paste(pc, collapse = ", "), pick, 100 * tol, tie_what[[tbt]], tbt, fs,
             paste(curve_cands, collapse = ", "), curve_pick, 100 * tol, fs)
 dec_file <- p(cfg$paths$decisions_out, "2026-12-14_03h_revision_decisions.md")   # a variant appends to its own copy
 dec_old <- if (file.exists(dec_file)) gsub("\r", "", paste(readLines(dec_file, warn = FALSE), collapse = "\n")) else ""

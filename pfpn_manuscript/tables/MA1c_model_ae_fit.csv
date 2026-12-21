@@ -1,18 +1,18 @@
 part,model,measure,value
-settings,M5,chosen model,M5
-settings,M5,tie_break_target,0N
-settings,M5,03f sample plots,16642
-settings,M5,fertilised plots,11646
-settings,M5,parameter draws (nsim),500
-settings,M5,fit_sample,fertilised
-settings,M5,plots in the model fits,11646
-settings,M5,lowest fitted N (kg/ha),10.0060280730804
-run time (min),M2,refit (chosen: as fitted by 03f) and point AE,0.06
-run time (min),M3,refit (chosen: as fitted by 03f) and point AE,0.11
-run time (min),M4,refit (chosen: as fitted by 03f) and point AE,1.56
-run time (min),M5,refit (chosen: as fitted by 03f) and point AE,0.03
-run time (min),M6,refit (chosen: as fitted by 03f) and point AE,0.92
-run time (min),M5,CI,27.58
+settings,M6,chosen model,M6
+settings,M6,tie_break_target,0N
+settings,M6,03f sample plots,16642
+settings,M6,fertilised plots,11646
+settings,M6,parameter draws (nsim),500
+settings,M6,fit_sample,fertilised
+settings,M6,plots in the model fits,11646
+settings,M6,lowest fitted N (kg/ha),10.0060280730804
+run time (min),M2,refit (chosen: as fitted by 03f) and point AE,0.08
+run time (min),M3,refit (chosen: as fitted by 03f) and point AE,0.17
+run time (min),M4,refit (chosen: as fitted by 03f) and point AE,2.36
+run time (min),M5,refit (chosen: as fitted by 03f) and point AE,0.17
+run time (min),M6,refit (chosen: as fitted by 03f) and point AE,0.23
+run time (min),M6,CI,0.3
 "AE diagnostics, pooled",M2,median AE (kg/kg),12.114
 "AE diagnostics, pooled",M2,ratio of mean gain to mean N (kg/kg),11.488
 "AE diagnostics, pooled",M2,share of plots with AE < 0, 0.000
@@ -36,4 +36,4 @@ causal forest,grf::causal_forest,mean.forest.prediction (estimate),0.999
 causal forest,grf::causal_forest,mean.forest.prediction (SE),0.026
 causal forest,grf::causal_forest,differential.forest.prediction (estimate),1.061
 causal forest,grf::causal_forest,differential.forest.prediction (SE),0.080
-causal forest,grf::causal_forest,run time (min),1.200
+causal forest,grf::causal_forest,run time (min),1.190

@@ -88,12 +88,12 @@ test_that("text_claims_check stops in the main run, logs a NOTE in a variant run
 })
 
 test_that("the main text cites the pick through generic keys, and 06 writes them with the guard", {
-  expect_false(grepl("\\{\\{mc_bias(pct)?_(0n|0nw|fert)_M[1-6]\\}\\}", md_main))
-  expect_true(all(c("{{mc_pick_name}}", "{{mc_bias_0n_pick}}", "{{mc_bias_0nw_pick}}", "{{mc_bias_0n_par_absmax}}", "{{cf_minus_ma_pooled}}", "{{rfae_pooled}}")
+  expect_false(grepl("\\{\\{mc_bias(pct)?_(0n|0nw|fert)_M[1-46]\\}\\}", md_main))   # M5 = fixed forest benchmark (fix round 1 of R4-2), cited by id on purpose; the pick only through generic keys
+  expect_true(all(c("{{mc_pick_name}}", "{{mc_bias_0n_pick}}", "{{mc_bias_0nw_slope_min}}", "{{mc_bias_0n_slope_min}}", "{{mc_bias_0n_slope_max}}", "{{ma_minus_cf_pooled}}", "{{rfae_pooled}}")
                   %in% regmatches(md_main, gregexpr("\\{\\{[A-Za-z0-9_]+\\}\\}", md_main))[[1]]))
   src <- paste(readLines(ms_file("scripts", "06_text_numbers.R"), encoding = "UTF-8", warn = FALSE), collapse = "\n")
   expect_match(src, "text_claims_check(claims", fixed = TRUE)
-  expect_match(src, "pick$model == \"M5\"", fixed = TRUE)   # round 4 (R4-2): the pick the text describes
+  expect_match(src, "pick$model == \"M6\"", fixed = TRUE)   # round 4 fix round 1: the pick the text describes (M5 not a candidate)
   skip_if_not(file.exists(ms_file("tables", "text_numbers.csv")))
   tn <- readr::read_csv(ms_file("tables", "text_numbers.csv"), show_col_types = FALSE)
   expect_true(all(c("mc_pick_name", "mc_bias_0n_pick_2010", "mc_bias_0nw_sdm_min", "ma_sdm_max", "pf_fixed_lo", "f1b_eia_N_src") %in% tn$name))

@@ -625,6 +625,21 @@ rc_fit_rows <- function(dat, fit_sample, n_window) {
     stop("rc_fit_rows: n_window must be two N rates (kg/ha), 0 < lower <= upper; got ", paste(n_window, collapse = ", "), call. = FALSE)
   dat$N > 0 & dat$N >= n_window[1] & dat$N <= n_window[2]
 }
+# Candidates of the Fig 8 counterfactual PICK (fix round 1 of R4-2, controller ruling 2026-12-21). rp = config
+# response:. counterfactual_candidates when set, else curve_candidates (round 3). With fit_sample = fertilised the
+# zero-N yield must come from a fitted N response ("predicting 0N from their slope", owner R4-2): the random forest
+# (M5) has no slope (at N = 0 it returns the yield of the lowest fitted N rates), so it may not be a candidate there;
+# it stays in the CV tables as a benchmark and in MA1 as a sensitivity row. Returns the candidate ids.
+RC_NO_SLOPE <- "M5"
+rc_pick_candidates <- function(rp, fit_sample) {
+  cc <- if (!is.null(rp$counterfactual_candidates)) unlist(rp$counterfactual_candidates) else unlist(rp$curve_candidates)
+  if (!length(cc)) stop("config response: counterfactual_candidates (or curve_candidates) is empty", call. = FALSE)
+  if (!all(cc %in% names(RC_LABELS))) stop("config response: unknown candidate ids ", paste(setdiff(cc, names(RC_LABELS)), collapse = ", "), call. = FALSE)
+  if (identical(fit_sample, "fertilised") && any(cc %in% RC_NO_SLOPE))
+    stop("config response: with fit_sample = fertilised the counterfactual candidates must have an N slope; remove ",
+         paste(intersect(cc, RC_NO_SLOPE), collapse = ", "), " (owner R4-2, fix round 1)", call. = FALSE)
+  cc
+}
 # The training set of a counterfactual yield model: the rows of dat that rc_fit_rows() allows. With fit_sample =
 # "fertilised" it fails loudly if a 0N row would reach a fit (review focus 1 of round 4).
 rc_train_set <- function(dat, fit_sample, n_window) {

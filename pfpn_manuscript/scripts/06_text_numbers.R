@@ -736,8 +736,12 @@ add("ma_nsim", one(mm |> dplyr::filter(wave == "pooled"), "MA1 draws")$n_draws, 
 add("ma_ci_blocks", cfg$rf$blocks, "config rf: blocks (k-means blocks of the spatial-block bootstrap of 03r when the pick is M5)")
 ms <- ma1 |> dplyr::filter(role == "sensitivity", wave == "pooled")
 for (m in ms$model) addn(paste0("ma_sens_", m), ms$estimate[ms$model == m], 1, note = paste("MA1 sensitivity, pooled AE-N of", m, "(point estimate)"))
-addn("ma_sens_min", min(ms$estimate), 1, note = "MA1 sensitivity pooled, min over the other candidates"); addn("ma_sens_max", max(ms$estimate), 1, note = "MA1 sensitivity pooled, max")
-ma_all <- c(one(mm |> dplyr::filter(wave == "pooled"), "MA1 pooled")$estimate, ms$estimate)
+# fix round 1 of R4-2: ma_sens_* and ma_all_* run over the counterfactual CANDIDATES (RC1 candidate = TRUE); a benchmark
+# row without an N slope (M5 with fit_sample = fertilised) keeps only its own key ma_sens_<id>
+ms_c <- ms |> dplyr::filter(model %in% rc1$model[rc1$candidate])
+if (!nrow(ms_c)) stop("MA1: no sensitivity row of a counterfactual candidate", call. = FALSE)
+addn("ma_sens_min", min(ms_c$estimate), 1, note = "MA1 sensitivity pooled, min over the other counterfactual candidates"); addn("ma_sens_max", max(ms_c$estimate), 1, note = "MA1 sensitivity pooled, max over the other counterfactual candidates")
+ma_all <- c(one(mm |> dplyr::filter(wave == "pooled"), "MA1 pooled")$estimate, ms_c$estimate)
 addn("ma_all_min", min(ma_all), 1, note = "MA1 pooled AE-N, min over all candidate models (main + sensitivity)"); addn("ma_all_max", max(ma_all), 1, note = "MA1 pooled AE-N, max over all candidates")
 mcp <- function(meas) as.numeric(one(ma1c |> dplyr::filter(part == "settings", measure == meas), paste("MA1c", meas))$value)
 if (mcp("fertilised plots") != one(mm |> dplyr::filter(wave == "pooled"), "MA1 n")$plots) stop("MA1c fertilised plots differ from MA1", call. = FALSE)
@@ -758,6 +762,7 @@ if (cfm("fertilised plots") != cfp$plots) stop("MA1c causal-forest fertilised pl
 addn("cf_cal_mean", cfm("mean.forest.prediction (estimate)"), 2, note = "MA1c grf::test_calibration mean.forest.prediction"); addn("cf_cal_mean_se", cfm("mean.forest.prediction (SE)"), 2, note = "MA1c SE")
 addn("cf_cal_diff", cfm("differential.forest.prediction (estimate)"), 2, note = "MA1c grf::test_calibration differential.forest.prediction"); addn("cf_cal_diff_se", cfm("differential.forest.prediction (SE)"), 2, note = "MA1c SE")
 addn("cf_minus_ma_pooled", cfp$estimate - one(mm |> dplyr::filter(wave == "pooled"), "MA1")$estimate, 1, note = "CF1 pooled minus MA1 main pooled (kg/kg)")
+addn("ma_minus_cf_pooled", one(mm |> dplyr::filter(wave == "pooled"), "MA1")$estimate - cfp$estimate, 1, note = "MA1 main pooled minus CF1 pooled (kg/kg)")
 # 14d. fix round 1 (review I1-I5, m7, m8): the pick named generically, its biases, the sdmTMB comparison, and a guard on
 # every claim the text makes about these tables (text_claims_check in lib: stop in the main run, NOTE + errors.csv in a variant)
 RC_TEXT_NAME <- c(M1 = "linear model", M2 = "spatial mixed model without a varying N slope",
@@ -831,22 +836,34 @@ addn("mc_bias_0n_par_absmin", min(abs(m0n_par$bias)), 0, note = "RC6 pooled |0N 
 addn("mc_bias_0n_par_absmax", max(abs(m0n_par$bias)), 0, note = "RC6 pooled |0N bias|, max over M2-M4, M6 (kg/ha)")
 addn("mc_bias_0nw_par_min", min(m0w_par$bias), 0, TRUE, note = "RC6 pooled reweighted 0N bias, min over M2-M4, M6")
 addn("mc_bias_0nw_par_max", max(m0w_par$bias), 0, TRUE, note = "RC6 pooled reweighted 0N bias, max over M2-M4, M6")
+# fix round 1 of R4-2: every slope-based model (M1-M4, M6, i.e. all but RC_NO_SLOPE) vs the observed 0N plots
+slope_m <- setdiff(mods, RC_NO_SLOPE)
+m0n_sl <- r6p |> dplyr::filter(target == "0N plots", model %in% slope_m); m0w_sl <- m0w |> dplyr::filter(model %in% slope_m)
+if (nrow(m0n_sl) != length(slope_m)) stop("RC6: pooled 0N rows missing for a slope-based model", call. = FALSE)
+addn("mc_bias_0n_slope_min", min(m0n_sl$bias), 0, TRUE, note = "RC6 pooled 0N bias, min over the slope-based models M1-M4, M6 (kg/ha)")
+addn("mc_bias_0n_slope_max", max(m0n_sl$bias), 0, TRUE, note = "RC6 pooled 0N bias, max over M1-M4, M6 (kg/ha)")
+addn("mc_biaspct_0n_slope_min", min(m0n_sl$bias_pct), 0, TRUE, note = "RC6 pooled 0N bias (% of observed), min over M1-M4, M6")
+addn("mc_biaspct_0n_slope_max", max(m0n_sl$bias_pct), 0, TRUE, note = "RC6 pooled 0N bias (% of observed), max over M1-M4, M6")
+addn("mc_bias_0nw_slope_min", min(m0w_sl$bias), 0, TRUE, note = "RC6 pooled reweighted 0N bias, min over M1-M4, M6")
+addn("mc_bias_0nw_slope_max", max(m0w_sl$bias), 0, TRUE, note = "RC6 pooled reweighted 0N bias, max over M1-M4, M6")
+ma_m5 <- ms |> dplyr::filter(model == "M5")
 claims <- c(
-  "the prediction pick is M5, the random forest the text describes (constant below the lowest fitted N)" = pick$model == "M5",
+  "the prediction pick is M6, the geo-additive model the text describes (flat AE across waves by construction)" = pick$model == "M6",
+  "the random forest M5 is not a counterfactual candidate (no N slope; fix round 1 of R4-2)" = !rc1$candidate[rc1$model == "M5"],
   "all candidates tied within pick_tol" = all(cand$tie),
-  "the pick's out-of-fold 0N bias has both signs across waves" = any(w6$bias < 0) && any(w6$bias > 0),
+  "the pick under-predicts the yield of 0N plots in every wave and region" = all(w6$bias < 0) &&
+    all((rc6 |> dplyr::filter(group == "region", model == pick$model, target == "0N plots"))$bias < 0),
   "the baseline M1 is also within pick_tol of the best candidate" = rc1$rmse_vs_best_pct[rc1$model == "M1"] <= 100 * cfg$response$pick_tol,
   "the baseline M1 has the lowest CV RMSE of all models" = rc1$model[which.min(rc1$rmse)] == "M1",
-  "every parametric candidate (M2-M4, M6) under-predicts the yield of 0N plots, raw and reweighted" = all(m0n_par$bias < 0) && all(m0w_par$bias < 0),
-  "the pick over-predicts the yield of 0N plots, raw and reweighted" = r6p$bias[r6p$target == "0N plots" & r6p$model == pick$model] > 0 && m0w$bias[m0w$model == pick$model] > 0,
+  "every slope-based model (M1-M4, M6) under-predicts the yield of 0N plots, raw and reweighted" = all(m0n_sl$bias < 0) && all(m0w_sl$bias < 0),
+  "the forest benchmark M5 over-predicts the yield of 0N plots" = r6p$bias[r6p$target == "0N plots" & r6p$model == "M5"] > 0,
   "the reweighted 0N target gives the same pick; the fertilised target another" = unique(rc1$pick_if_0N_reweighted) == pick$model && unique(rc1$pick_if_fertilised) != pick$model,
   "some candidates have a negative cross-validated R2 on 0N plots" = min(cand$cv_r2_0N) < 0,
   "all three curve candidates (M3-M5) are within pick_tol of the best of them and the simplest (M3) is the curve model" =
     { cc_ <- rc1 |> dplyr::filter(model %in% c("M3", "M4", "M5")); all(cc_$rmse <= min(cc_$rmse) * (1 + cfg$response$pick_tol)) && unique(rc1$curve_model) == "M3" },
-  "the forest counterfactual lies below and every parametric candidate above the three linear methods (pooled)" =
-    one(mm |> dplyr::filter(wave == "pooled"), "MA1")$estimate < min(lp$estimate) && min(ms$estimate) > max(lp$estimate),
-  "the causal forest lies below every parametric counterfactual candidate (pooled)" = cfp$estimate < min(ms$estimate),
-  "the causal forest lies above the counterfactual and the random forest" = cfp$estimate > one(mm |> dplyr::filter(wave == "pooled"), "MA1")$estimate &&
+  "every counterfactual candidate lies above the three linear methods and the forest benchmark M5 below them (pooled)" =
+    min(ma_all) > max(lp$estimate) && ma_m5$estimate < min(lp$estimate),
+  "the causal forest lies below every counterfactual candidate and above the random forest (pooled)" = cfp$estimate < min(ma_all) &&
     cfp$estimate > one(rf1 |> dplyr::filter(scale == "level", wave == "pooled"), "RF1")$estimate,
   "the random forest and the causal forest use the same fertilised plots" = nfe == cfp$plots,
   "the lower fixed SOC threshold has no estimate and the upper one has five waves" = !any(bts$soc_threshold == sf[1]) && sum(bts$soc_threshold == sf[2]) == 5,
@@ -859,7 +876,7 @@ claims <- c(
     one(rf1 |> dplyr::filter(scale == "level", wave == "2024"), "RF1 2024")$estimate >= one(rf1 |> dplyr::filter(scale == "level", wave == "2010"), "RF1 2010")$ci_low,
   "the causal forest shows no decline (2024 estimate >= 2010 lower CI)" =
     one(cf1 |> dplyr::filter(wave == "2024"), "CF1 2024")$estimate >= one(cf1 |> dplyr::filter(wave == "2010"), "CF1 2010")$ci_low,
-  "the counterfactual CI comes from the spatial-block bootstrap (pick is the random forest)" = pick$model == "M5" && grepl("bootstrap", mm$ci_method[1]),
+  "the counterfactual CI comes from parameter draws (not an EA-clustered bootstrap): pick is not the random forest" = pick$model != "M5",
   # round 4 task 2 (R4-2): Methods say the counterfactual models are fitted on fertilised plots only, the 0N yield is
   # extrapolated below the lower end of the N window, and the 0N plots never entered a fit
   "the counterfactual models are fitted on fertilised plots only (fit_sample = fertilised in RC1, RC6 and MA1)" =

@@ -120,7 +120,7 @@ if (sum(rc1$chosen) != 1 || rc1$model[rc1$chosen] != o$id)
 if (!identical(as.character(o$tie_break_target), tbt))
   stop("rc_model_choice.rds was chosen with tie_break_target = ", o$tie_break_target, " but config response: tie_break_target = ", tbt,
        ": rerun 03f first", call. = FALSE)
-if (!o$id %in% cands) stop("chosen model ", o$id, " is not in config response: curve_candidates", call. = FALSE)
+if (!o$id %in% cands) stop("chosen model ", o$id, " is not in config response: curve_candidates (the models with an MA1 row)", call. = FALSE)
 # fit sample (owner R4-2, 2026-12-21; config response: fit_sample): the pick was fitted by 03f on it, and every
 # sensitivity refit below uses the same one (rc_train_set() inside fit_one); a mismatch with the config stops here
 if (is.null(rp$fit_sample)) stop("config response: fit_sample is missing (all or fertilised; owner R4-2)", call. = FALSE)
@@ -134,6 +134,9 @@ need <- c("yield", "N", "R", "CV", "seed_OPV", "seed_hybrid", "OM_used", "log_ar
 if (!all(need %in% names(d))) stop("rc_model_choice.rds data lacks ", paste(setdiff(need, names(d)), collapse = ", "), call. = FALSE)
 if (anyNA(d[, setdiff(need, o$key)])) stop("rc_model_choice.rds data has missing predictors", call. = FALSE)
 fert <- d$N > 0
+# candidates of the pick (fix round 1 of R4-2): M5 has no N slope and is a sensitivity row only with fit_sample = fertilised
+pc <- rc_pick_candidates(rp, fs)
+if (!o$id %in% pc) stop("chosen model ", o$id, " is not a counterfactual candidate (", paste(pc, collapse = ", "), "): rerun 03f", call. = FALSE)
 n_fit <- sum(rc_fit_rows(d, fs, nwin))
 if (!identical(as.numeric(n_fit), as.numeric(o$n_fit))) stop("rc_model_choice.rds: ", o$n_fit, " plots in the fit but ", n_fit, " by the config: rerun 03f", call. = FALSE)
 yrs <- sort(unique(d$wave))
@@ -212,7 +215,7 @@ MA_NOTE <- c(M1 = paste0("N x rain and N x CV terms: AE-N varies with the wave's
              M2 = paste0("N x rain and N x CV terms: AE-N varies with the wave's N distribution and rainfall; ", NO_NT),
              M3 = paste0("N x rain, N x CV and a spatially varying N slope: AE-N varies with N, rainfall and location; ", NO_NT),
              M4 = paste0("N x rain, N x CV and a spatially varying N slope (EA locations): AE-N varies with N, rainfall and location; ", NO_NT),
-             M5 = "random forest: AE-N can vary with every covariate, survey year included",
+             M5 = if (fs == "fertilised") "random forest: no N slope, so it cannot extrapolate below the lowest fitted N (at N = 0 it predicts the yield of the lowest-N fertilised plots) and its AE-N is biased low; benchmark only, not a candidate for the pick (fix round 1 of R4-2); AE-N can vary with every covariate, survey year included" else "random forest: AE-N can vary with every covariate, survey year included",
              M6 = paste0("no N x time, N x weather or N x location term: AE-N differs between waves only through each wave's N distribution; ", NO_NT))
 FS_NOTE <- if (fs == "fertilised") paste0("fitted on fertilised plots only (N ", nwin[1], "-", nwin[2], " kg/ha); 0N predicted by extrapolation below the lowest fitted N (",
                                          nwin[1], " kg N/ha); ") else "fitted on all plots, 0N plots included; "
