@@ -710,23 +710,23 @@ t1_cc_eia_yield_hi,3051.74,"3,052","T1 median yield, one crop-cut survey"
 t1_cc_eia_pfp,49.115,49.1,"T1 median PFP-N, one crop-cut survey"
 t1_cc_eia_pfp_lo,41.332,41.3,"T1 median PFP-N, one crop-cut survey"
 t1_cc_eia_pfp_hi,55.3,55.3,"T1 median PFP-N, one crop-cut survey"
-t1_cc_aidi_plots,824,824,"T1_sources_national, one crop-cut survey"
-t1_cc_aidi_sites,760,760,T1
-t1_cc_aidi_N,92.272,92.3,"T1 median N rate (95% CI), one crop-cut survey"
-t1_cc_aidi_N_lo,89.076,89.1,"T1 median N rate (95% CI), one crop-cut survey"
-t1_cc_aidi_N_hi,97.251,97.3,"T1 median N rate (95% CI), one crop-cut survey"
-t1_cc_aidi_yield,2498.54,"2,499","T1 median yield, one crop-cut survey"
-t1_cc_aidi_yield_lo,2357.21,"2,357","T1 median yield, one crop-cut survey"
+t1_cc_aidi_plots,851,851,"T1_sources_national, one crop-cut survey"
+t1_cc_aidi_sites,786,786,T1
+t1_cc_aidi_N,68.201,68.2,"T1 median N rate (95% CI), one crop-cut survey"
+t1_cc_aidi_N_lo,67.443,67.4,"T1 median N rate (95% CI), one crop-cut survey"
+t1_cc_aidi_N_hi,75.779,75.8,"T1 median N rate (95% CI), one crop-cut survey"
+t1_cc_aidi_yield,2497.35,"2,497","T1 median yield, one crop-cut survey"
+t1_cc_aidi_yield_lo,2349.43,"2,349","T1 median yield, one crop-cut survey"
 t1_cc_aidi_yield_hi,2673.81,"2,674","T1 median yield, one crop-cut survey"
-t1_cc_aidi_pfp,28.208,28.2,"T1 median PFP-N, one crop-cut survey"
-t1_cc_aidi_pfp_lo,26.294,26.3,"T1 median PFP-N, one crop-cut survey"
-t1_cc_aidi_pfp_hi,30.635,30.6,"T1 median PFP-N, one crop-cut survey"
-a2_aidi_all_plots,824,824,A2_aidi_measured_check (03m)
-a2_aidi_all_yield,2498.54,"2,499","A2 median yield, AIDI"
-a2_aidi_all_pfp,28.208,28.2,"A2 median PFP-N, AIDI"
-a2_aidi_measured_plots,577,577,A2_aidi_measured_check (03m)
-a2_aidi_measured_yield,2563.97,"2,564","A2 median yield, AIDI"
-a2_aidi_measured_pfp,28.53,28.5,"A2 median PFP-N, AIDI"
+t1_cc_aidi_pfp,37.67,37.7,"T1 median PFP-N, one crop-cut survey"
+t1_cc_aidi_pfp_lo,35.267,35.3,"T1 median PFP-N, one crop-cut survey"
+t1_cc_aidi_pfp_hi,40.288,40.3,"T1 median PFP-N, one crop-cut survey"
+a2_aidi_all_plots,851,851,A2_aidi_measured_check (03m)
+a2_aidi_all_yield,2497.35,"2,497","A2 median yield, AIDI"
+a2_aidi_all_pfp,37.67,37.7,"A2 median PFP-N, AIDI"
+a2_aidi_measured_plots,593,593,A2_aidi_measured_check (03m)
+a2_aidi_measured_yield,2568.63,"2,569","A2 median yield, AIDI"
+a2_aidi_measured_pfp,37.663,37.7,"A2 median PFP-N, AIDI"
 t1_ihs_plots,11646,"11,646",T1_sources_national
 t1_ihs_sites,2288,"2,288",T1
 t1_ihs_period,2010-2024,2010–2024,T1 (en dash between years in the printed form)
@@ -775,18 +775,18 @@ t1_ifpri_yield_hi,1335.66,"1,336",T1 median yield
 t1_ifpri_pfp,15.565,15.6,T1 median PFP-N
 t1_ifpri_pfp_lo,10.145,10.1,T1 median PFP-N
 t1_ifpri_pfp_hi,26.087,26.1,T1 median PFP-N
-t1_eia_plots,951,951,T1_sources_national
-t1_eia_sites,795,795,T1
+t1_eia_plots,978,978,T1_sources_national
+t1_eia_sites,821,821,T1
 t1_eia_period,2023-2024,2023–2024,T1 (en dash between years in the printed form)
-t1_eia_N,89.076,89.1,T1 median N rate (95% CI)
-t1_eia_N_lo,84.326,84.3,T1 median N rate (95% CI)
-t1_eia_N_hi,92.934,92.9,T1 median N rate (95% CI)
-t1_eia_yield,2616.2,"2,616",T1 median yield
+t1_eia_N,68.201,68.2,T1 median N rate (95% CI)
+t1_eia_N_lo,65.342,65.3,T1 median N rate (95% CI)
+t1_eia_N_hi,73.884,73.9,T1 median N rate (95% CI)
+t1_eia_yield,2605.9,"2,606",T1 median yield
 t1_eia_yield_lo,2460.91,"2,461",T1 median yield
-t1_eia_yield_hi,2757.44,"2,757",T1 median yield
-t1_eia_pfp,30.736,30.7,T1 median PFP-N
-t1_eia_pfp_lo,28.151,28.2,T1 median PFP-N
-t1_eia_pfp_hi,32.775,32.8,T1 median PFP-N
+t1_eia_yield_hi,2756.98,"2,757",T1 median yield
+t1_eia_pfp,38.912,38.9,T1 median PFP-N
+t1_eia_pfp_lo,36.394,36.4,T1 median PFP-N
+t1_eia_pfp_hi,42.777,42.8,T1 median PFP-N
 t1_onfarm_plots,3920,"3,920",T1_sources_national
 t1_onfarm_sites,202,202,T1
 t1_onfarm_trials,365,365,T1
@@ -821,12 +821,12 @@ near_eia_N_rate_hi,60.036,60.0,"F1b_dumbbells, IHS within 20 km (median, 95% CI)
 near_eia_yield,1176.69,"1,177","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
 near_eia_yield_lo,1094.77,"1,095","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
 near_eia_yield_hi,1235.53,"1,236","F1b_dumbbells, IHS within 20 km (median, 95% CI)"
-ratio_eia_yield,2.223,2.2,F1b source / nearby IHS median yield
+ratio_eia_yield,2.215,2.2,F1b source / nearby IHS median yield
 near_eia_pfp,21.739,21.7,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
 near_eia_pfp_lo,20.29,20.3,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
 near_eia_pfp_hi,21.739,21.7,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
 near_eia_plots,2374,"2,374",F1b IHS plots within 20 km
-ratio_eia_pfp,1.414,1.4,F1b source / nearby IHS median PFP-N
+ratio_eia_pfp,1.79,1.8,F1b source / nearby IHS median PFP-N
 near_onfarm_N_rate,56.834,56.8,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
 near_onfarm_N_rate_lo,56.834,56.8,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
 near_onfarm_N_rate_hi,60.894,60.9,"F1b_dumbbells, IHS within 20 km (median, 95% CI)"
@@ -856,9 +856,9 @@ near_cc_eia_yield_ihs,1300.55,"1,301","F1b IHS within 20 km of Crop-cut survey E
 near_cc_eia_pfp_src,49.115,49.1,F1b Crop-cut survey EiA 2022/23 median pfp
 near_cc_eia_pfp_ihs,21.739,21.7,"F1b IHS within 20 km of Crop-cut survey EiA 2022/23 sites, median pfp"
 near_cc_eia_plots,606,606,F1b IHS plots within 20 km of this survey's sites
-near_cc_aidi_yield_src,2498.54,"2,499",F1b Crop-cut survey AIDI 2023/24 (El Niño) median yield
+near_cc_aidi_yield_src,2497.35,"2,497",F1b Crop-cut survey AIDI 2023/24 (El Niño) median yield
 near_cc_aidi_yield_ihs,1156.45,"1,156","F1b IHS within 20 km of Crop-cut survey AIDI 2023/24 (El Niño) sites, median yield"
-near_cc_aidi_pfp_src,28.208,28.2,F1b Crop-cut survey AIDI 2023/24 (El Niño) median pfp
+near_cc_aidi_pfp_src,37.67,37.7,F1b Crop-cut survey AIDI 2023/24 (El Niño) median pfp
 near_cc_aidi_pfp_ihs,21.739,21.7,"F1b IHS within 20 km of Crop-cut survey AIDI 2023/24 (El Niño) sites, median pfp"
 near_cc_aidi_plots,2005,"2,005",F1b IHS plots within 20 km of this survey's sites
 near10_onfarm_pfp_src,57.174,57.2,F1b_dumbbells_2010on source
@@ -877,29 +877,45 @@ m1_onstation_North,0,0,"M1_matched_counts: IHS plots within 20 km, 2010-2019, sa
 m1_onstation_Central,605,605,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
 m1_onstation_South,207,207,"M1_matched_counts: IHS plots within 20 km, 2010-2019, same region"
 win_ihs_60,17.391,17.4,RV7 median PFP-N +/-15%
-win_eia_60,43.11,43.1,RV7
+win_eia_60,43.453,43.5,RV7
 win_ihs_100,15.217,15.2,RV7 median PFP-N +/-15%
-win_eia_100,27.991,28.0,RV7
+win_eia_100,27.151,27.2,RV7
 f3_onstation_bins_drawn,0,0,F3: on-station year bins with >= 10 trials (none)
 f3_undated_onfarm,120,120,F3 undated on-farm trials (Malawi)
 f3_onfarm_2023_trials,14,14,F3 2023 on-farm trials (Malawi)
 f3_first_window,2005-2007,2005–2007,F3_trial_bins_dropped: earliest drawn trial window (any panel)
-f1a_eia_points_001deg,283,283,F1a_eia_cells (03m)
-f1a_eia_plots,951,951,F1a_eia_cells (03m)
-f1a_eia_cells,69,69,F1a_eia_cells (03m)
+f1a_eia_points_001deg,284,284,F1a_eia_cells (03m)
+f1a_eia_plots,978,978,F1a_eia_cells (03m)
+f1a_eia_cells,71,71,F1a_eia_cells (03m)
 f1a_eia_cells_kept,50,50,F1a_eia_cells (03m)
-f1a_eia_cells_dropped,19,19,F1a_eia_cells (03m)
-f1a_eia_plots_dropped,26,26,F1a_eia_cells (03m)
+f1a_eia_cells_dropped,21,21,F1a_eia_cells (03m)
+f1a_eia_plots_dropped,29,29,F1a_eia_cells (03m)
 f1a_eia_cell_deg,0.05,0.05,F1a_eia_cells (03m)
 f1a_eia_min_plots,3,3,F1a_eia_cells (03m)
 f1a_cc_eia_plots,127,127,F1a_eia_cells (03m)
 f1a_cc_eia_cells,11,11,F1a_eia_cells (03m)
 f1a_cc_eia_cells_kept,5,5,F1a_eia_cells (03m)
 f1a_cc_eia_plots_dropped,7,7,F1a_eia_cells (03m)
-f1a_cc_aidi_plots,824,824,F1a_eia_cells (03m)
-f1a_cc_aidi_cells,58,58,F1a_eia_cells (03m)
+f1a_cc_aidi_plots,851,851,F1a_eia_cells (03m)
+f1a_cc_aidi_cells,60,60,F1a_eia_cells (03m)
 f1a_cc_aidi_cells_kept,45,45,F1a_eia_cells (03m)
-f1a_cc_aidi_plots_dropped,19,19,F1a_eia_cells (03m)
+f1a_cc_aidi_plots_dropped,22,22,F1a_eia_cells (03m)
+aidi_area_note,reported,AIDI N rates use the farmer-reported maize field size (kg N applied divided by the reported area).,config aidi: n_area (R4-8): sentence for every caption that shows crop-cut surveys
+fig1_cc_label,Crop-cut surveys 2022/23 and 2023/24,Crop-cut surveys 2022/23 and 2023/24,config sources: crop_cut_labels$both (R4-10)
+fig1_main_version,pooled,pooled,config fig1_main_crop_cut (R4-11): which Fig 1 the main draft shows
+fig1_cc_symbols,pooled,cells of the crop-cut surveys 2022/23 and 2023/24 (orange triangles),"Fig 1 caption, panel a: crop-cut symbols, follows config fig1_main_crop_cut"
+fig1_cc_privacy_detail,pooled,", the two crop-cut surveys pooled","Fig 1 caption: privacy counts: pooled wording, or per survey when the detail version is the main one (R4-11)"
+fig1_cc_rows,pooled,the two crop-cut surveys pooled in one row,"Fig 1 caption, panel b: crop-cut rows, follows config fig1_main_crop_cut"
+curve_n_max,300,300,response curves run from 0 to the upper end of filters: n_window_kg_ha (R4-12)
+cc_n_overlap,TRUE,"The 95% CIs of the median N rate overlap (EiA 68.8, 54.6–74.9; AIDI, reported area, 68.2, 67.4–75.8), so the two surveys applied similar N rates.",F1b: 95% CIs of the median N rate of EiA and AIDI overlap (personal report sentence)
+cc_eia_n_plots,127,127,F1b plots of this crop-cut survey
+cc_eia_nrate,68.821,68.8,"F1b median N rate (95% CI), this crop-cut survey"
+cc_eia_nrate_lo,54.552,54.6,"F1b median N rate (95% CI), this crop-cut survey"
+cc_eia_nrate_hi,74.871,74.9,"F1b median N rate (95% CI), this crop-cut survey"
+cc_aidi_n_plots,851,851,F1b plots of this crop-cut survey
+cc_aidi_nrate,68.201,68.2,"F1b median N rate (95% CI), this crop-cut survey"
+cc_aidi_nrate_lo,67.443,67.4,"F1b median N rate (95% CI), this crop-cut survey"
+cc_aidi_nrate_hi,75.779,75.8,"F1b median N rate (95% CI), this crop-cut survey"
 ae_reg_2010,7.326,7.3,H5_agronomic_efficiency
 ae_reg_2010_lo,6.388,6.4,H5_agronomic_efficiency
 ae_reg_2010_hi,8.263,8.3,H5_agronomic_efficiency
@@ -1108,12 +1124,12 @@ rc_trend_decade_hi,-6.134,−6.1,RC2: 95% CI high (% per decade)
 rain2050_pct_min,1.9,1.9,"S_rain2050_by_round: change in Jan-Mar rainfall, 2050 SSP2-4.5 vs now, min over waves (%)"
 rain2050_pct_max,2.5,2.5,S_rain2050_by_round: max over waves (%)
 rc_2050_trend_share,74.48,74,"RC2: exp(b_t * (2050 - 2017)/10), % of today's level from the extrapolated survey-year trend alone"
-rc_2050_rain_min,-0.227,−0.2,"RC3 rain_only: change in predicted yield, 2050 SSP2-4.5 rain (year at 2017) vs now, min over areas, El Nino status, N (%)"
+rc_2050_rain_min,-1.41,−1.4,"RC3 rain_only: change in predicted yield, 2050 SSP2-4.5 rain (year at 2017) vs now, min over areas, El Nino status, N (%)"
 rc_2050_rain_max,1.454,+1.5,RC3 rain_only: max (%)
 rc_2050r_ae_min,-0.0194,−0.02,"RC4 rain_only: change in AE-N at 60 kg N/ha, 2050 vs now, min (kg/kg)"
 rc_2050r_ae_max,0.0395,+0.04,RC4 rain_only: max (kg/kg)
 rc_2050r_ae_n_exclude0,2,2,RC4 rain_only: AE contrasts (of 6) whose CI excludes 0
-rc_2050_share_min,74.439,74.4,"RC3 rain_trend: 2050 yield / today's, min over areas, El Nino status and N rates (%)"
+rc_2050_share_min,73.549,73.5,"RC3 rain_trend: 2050 yield / today's, min over areas, El Nino status and N rates (%)"
 rc_2050_share_max,75.678,75.7,RC3 rain_trend: max (%)
 rc_2050_ae_min,2.172,2.2,"RC4 rain_trend: fall in AE-N at 60 kg N/ha, 2050 vs now, min (kg/kg)"
 rc_2050_ae_max,3.265,3.3,RC4 rain_trend: max (kg/kg)
@@ -1142,42 +1158,42 @@ aidi_estimated,258,258,A1: yield estimated with the grain-to-cob ratio
 aidi_yield_cap,12000,"12,000",config aidi: yield_cap (kg/ha)
 aidi_n_cap,1000,"1,000",config aidi: n_cap (kg N/ha)
 aidi_moisture,12,12,config aidi: yield_moisture (%)
-a2_aidi_est_pfp,27.784,27.8,A2 median PFP-N (95% CI)
-a2_aidi_est_pfp_lo,23.768,23.8,A2 median PFP-N (95% CI)
-a2_aidi_est_pfp_hi,31.5,31.5,A2 median PFP-N (95% CI)
-a2_aidi_est_yield,2293.67,"2,294",A2 median yield (95% CI)
-a2_aidi_est_yield_lo,2007.69,"2,008",A2 median yield (95% CI)
-a2_aidi_est_yield_hi,2660.8,"2,661",A2 median yield (95% CI)
-a2_pool_est_pfp,27.784,27.8,A2 median PFP-N (95% CI)
-a2_pool_est_pfp_lo,23.768,23.8,A2 median PFP-N (95% CI)
-a2_pool_est_pfp_hi,31.5,31.5,A2 median PFP-N (95% CI)
-a2_pool_est_yield,2293.67,"2,294",A2 median yield (95% CI)
-a2_pool_est_yield_lo,2007.69,"2,008",A2 median yield (95% CI)
-a2_pool_est_yield_hi,2660.8,"2,661",A2 median yield (95% CI)
-a2_aidi_meas_pfp,28.53,28.5,A2 median PFP-N (95% CI)
-a2_aidi_meas_pfp_lo,25.821,25.8,A2 median PFP-N (95% CI)
-a2_aidi_meas_pfp_hi,31.135,31.1,A2 median PFP-N (95% CI)
-a2_aidi_meas_yield,2563.97,"2,564",A2 median yield (95% CI)
-a2_aidi_meas_yield_lo,2408.5,"2,409",A2 median yield (95% CI)
-a2_aidi_meas_yield_hi,2756.17,"2,756",A2 median yield (95% CI)
-a2_pool_meas_pfp,31.739,31.7,A2 median PFP-N (95% CI)
-a2_pool_meas_pfp_lo,28.593,28.6,A2 median PFP-N (95% CI)
-a2_pool_meas_pfp_hi,34.45,34.5,A2 median PFP-N (95% CI)
+a2_aidi_est_pfp,38.207,38.2,A2 median PFP-N (95% CI)
+a2_aidi_est_pfp_lo,33.437,33.4,A2 median PFP-N (95% CI)
+a2_aidi_est_pfp_hi,43.638,43.6,A2 median PFP-N (95% CI)
+a2_aidi_est_yield,2293.38,"2,293",A2 median yield (95% CI)
+a2_aidi_est_yield_lo,1996.2,"1,996",A2 median yield (95% CI)
+a2_aidi_est_yield_hi,2648,"2,648",A2 median yield (95% CI)
+a2_pool_est_pfp,38.207,38.2,A2 median PFP-N (95% CI)
+a2_pool_est_pfp_lo,33.437,33.4,A2 median PFP-N (95% CI)
+a2_pool_est_pfp_hi,43.638,43.6,A2 median PFP-N (95% CI)
+a2_pool_est_yield,2293.38,"2,293",A2 median yield (95% CI)
+a2_pool_est_yield_lo,1996.2,"1,996",A2 median yield (95% CI)
+a2_pool_est_yield_hi,2648,"2,648",A2 median yield (95% CI)
+a2_aidi_meas_pfp,37.663,37.7,A2 median PFP-N (95% CI)
+a2_aidi_meas_pfp_lo,35.182,35.2,A2 median PFP-N (95% CI)
+a2_aidi_meas_pfp_hi,41.094,41.1,A2 median PFP-N (95% CI)
+a2_aidi_meas_yield,2568.63,"2,569",A2 median yield (95% CI)
+a2_aidi_meas_yield_lo,2424.38,"2,424",A2 median yield (95% CI)
+a2_aidi_meas_yield_hi,2774.03,"2,774",A2 median yield (95% CI)
+a2_pool_meas_pfp,40.077,40.1,A2 median PFP-N (95% CI)
+a2_pool_meas_pfp_lo,36.502,36.5,A2 median PFP-N (95% CI)
+a2_pool_meas_pfp_hi,43.351,43.4,A2 median PFP-N (95% CI)
 a2_pool_meas_yield,2701.14,"2,701",A2 median yield (95% CI)
-a2_pool_meas_yield_lo,2530.82,"2,531",A2 median yield (95% CI)
-a2_pool_meas_yield_hi,2824.85,"2,825",A2 median yield (95% CI)
-a2_aidi_allci_pfp,28.208,28.2,A2 median PFP-N (95% CI)
-a2_aidi_allci_pfp_lo,26.294,26.3,A2 median PFP-N (95% CI)
-a2_aidi_allci_pfp_hi,30.635,30.6,A2 median PFP-N (95% CI)
-a2_aidi_allci_yield,2498.54,"2,499",A2 median yield (95% CI)
-a2_aidi_allci_yield_lo,2357.21,"2,357",A2 median yield (95% CI)
+a2_pool_meas_yield_lo,2530.98,"2,531",A2 median yield (95% CI)
+a2_pool_meas_yield_hi,2826.44,"2,826",A2 median yield (95% CI)
+a2_aidi_allci_pfp,37.67,37.7,A2 median PFP-N (95% CI)
+a2_aidi_allci_pfp_lo,35.267,35.3,A2 median PFP-N (95% CI)
+a2_aidi_allci_pfp_hi,40.288,40.3,A2 median PFP-N (95% CI)
+a2_aidi_allci_yield,2497.35,"2,497",A2 median yield (95% CI)
+a2_aidi_allci_yield_lo,2349.43,"2,349",A2 median yield (95% CI)
 a2_aidi_allci_yield_hi,2673.81,"2,674",A2 median yield (95% CI)
-a2_pool_allci_pfp,30.736,30.7,A2 median PFP-N (95% CI)
-a2_pool_allci_pfp_lo,28.151,28.2,A2 median PFP-N (95% CI)
-a2_pool_allci_pfp_hi,32.775,32.8,A2 median PFP-N (95% CI)
-a2_pool_allci_yield,2616.2,"2,616",A2 median yield (95% CI)
+a2_pool_allci_pfp,38.912,38.9,A2 median PFP-N (95% CI)
+a2_pool_allci_pfp_lo,36.394,36.4,A2 median PFP-N (95% CI)
+a2_pool_allci_pfp_hi,42.777,42.8,A2 median PFP-N (95% CI)
+a2_pool_allci_yield,2605.9,"2,606",A2 median yield (95% CI)
 a2_pool_allci_yield_lo,2460.91,"2,461",A2 median yield (95% CI)
-a2_pool_allci_yield_hi,2757.44,"2,757",A2 median yield (95% CI)
+a2_pool_allci_yield_hi,2756.98,"2,757",A2 median yield (95% CI)
 f3_onfarm_N_min,59.5,59,"F3_by_year Malawi on-farm trials, geometric mean N rate, min over windows drawn"
 f3_onfarm_N_max,131.95,132,F3 max
 f3_ihs_N_min,54.26,54,"F3_by_year Malawi IHS all plots, geometric mean N rate, min over waves"
@@ -1185,7 +1201,7 @@ f3_ihs_N_max,59.35,59,F3 max
 f3_onfarm_N_windows,9,9,F3 on-farm windows drawn (Malawi)
 f3_onfarm_N_above_ihs,7,7,F3 on-farm windows whose 95% CI lies above every IHS wave's CI
 f3_cc_N_2023,57.16,57,"F3 crop-cut surveys, geometric mean N rate"
-f3_cc_N_2024,86.88,87,"F3 crop-cut surveys, geometric mean N rate"
+f3_cc_N_2024,62.52,63,"F3 crop-cut surveys, geometric mean N rate"
 unfert_yield_2010,687.03,687,R3 median yield (kg/ha)
 unfert_area_2010,0.3359,0.34,R3 median plot area (ha)
 unfert_om_2010,13.65,14,R3 % of plots with organic fertilizer
@@ -1432,7 +1448,6 @@ ma_min,11.332,11.3,"MA1 main, min over waves"
 ma_max,11.432,11.4,"MA1 main, max over waves"
 ma_fert_plots,11646,"11,646",MA1 fertilised plots with a per-plot AE
 ma_nsim,500,500,"MA1 draws for the CI: parameter draws, or successful spatial-block bootstrap refits when the pick is the random forest (M5)"
-ma_ci_blocks,10,10,config rf: blocks (k-means blocks of the spatial-block bootstrap of 03r when the pick is M5)
 ma_sens_M2,11.979,12.0,"MA1 sensitivity, pooled AE-N of M2 (point estimate)"
 ma_sens_M3,11.758,11.8,"MA1 sensitivity, pooled AE-N of M3 (point estimate)"
 ma_sens_M4,11.619,11.6,"MA1 sensitivity, pooled AE-N of M4 (point estimate)"
@@ -1528,18 +1543,16 @@ mc_bias_rank_fert,2,the second largest,"RC6: rank of the pick by |pooled bias| a
 mc_sdm_sanity_failed,3,3,RC1: sdmTMB full-sample fits (M2-M4) that failed sdmTMB::sanity()
 pf_fixed_lo,10,10,"config burke_type: soc_fixed, lower (g/kg)"
 pf_fixed_hi,20,20,"config burke_type: soc_fixed, upper (g/kg)"
-f1b_eia_N_src,89.08,89,F1b source median N rate (kg N/ha)
+f1b_eia_N_src,68.2,68,F1b source median N rate (kg N/ha)
 f1b_onfarm_N_src,69,69,F1b source median N rate (kg N/ha)
 f1b_onstation_N_src,69,69,F1b source median N rate (kg N/ha)
-mc_bias_0n_par_min,-322.62,−323,"RC6 pooled 0N bias, min over the parametric candidates M2-M4, M6 (kg/ha)"
-mc_bias_0n_par_max,-255.87,−256,"RC6 pooled 0N bias, max over M2-M4, M6 (kg/ha)"
-mc_bias_0n_par_absmin,255.87,256,"RC6 pooled |0N bias|, min over M2-M4, M6 (kg/ha)"
-mc_bias_0n_par_absmax,322.62,323,"RC6 pooled |0N bias|, max over M2-M4, M6 (kg/ha)"
-mc_bias_0nw_par_min,-236.42,−236,"RC6 pooled reweighted 0N bias, min over M2-M4, M6"
-mc_bias_0nw_par_max,-129.35,−129,"RC6 pooled reweighted 0N bias, max over M2-M4, M6"
-mc_bias_0n_slope_min,-333.72,−334,"RC6 pooled 0N bias, min over the slope-based models M1-M4, M6 (kg/ha)"
-mc_bias_0n_slope_max,-255.87,−256,"RC6 pooled 0N bias, max over M1-M4, M6 (kg/ha)"
-mc_biaspct_0n_slope_min,-37.79,−38,"RC6 pooled 0N bias (% of observed), min over M1-M4, M6"
-mc_biaspct_0n_slope_max,-28.97,−29,"RC6 pooled 0N bias (% of observed), max over M1-M4, M6"
-mc_bias_0nw_slope_min,-236.42,−236,"RC6 pooled reweighted 0N bias, min over M1-M4, M6"
-mc_bias_0nw_slope_max,-129.35,−129,"RC6 pooled reweighted 0N bias, max over M1-M4, M6"
+mc_bias_0n_slope_absmin,255.87,256,"RC6 pooled |0N bias|, min over M1-M4, M6 (kg/ha)"
+mc_bias_0n_slope_absmax,333.72,334,"RC6 pooled |0N bias|, max over M1-M4, M6 (kg/ha)"
+mc_biaspct_0n_slope_absmin,28.97,29,"RC6 pooled |0N bias| (% of observed), min over M1-M4, M6"
+mc_biaspct_0n_slope_absmax,37.79,38,"RC6 pooled |0N bias| (% of observed), max over M1-M4, M6"
+mc_bias_0nw_slope_absmin,129.35,129,"RC6 pooled |reweighted 0N bias|, min over M1-M4, M6"
+mc_bias_0nw_slope_absmax,236.42,236,"RC6 pooled |reweighted 0N bias|, max over M1-M4, M6"
+mc_bias_0n_pick_abs,255.87,256,RC6 pooled |0N bias| of the pick (kg/ha)
+mc_biaspct_0n_pick_abs,28.971,29.0,RC6 pooled |0N bias| of the pick (%)
+mc_cand_list,M2;M3;M4;M6,"M2, M3, M4 and M6",RC1 counterfactual candidates (config response: counterfactual_candidates)
+mc_bench_list,M5,M5,RC1 models that are neither candidates nor the baseline M1 (benchmarks)

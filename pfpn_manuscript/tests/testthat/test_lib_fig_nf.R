@@ -160,6 +160,8 @@ test_that("main Fig 1 has no EiA / AIDI label anywhere; the report version has b
   strips <- function(g) { l <- ggplot2::ggplot_build(g)$layout$layout; as.character(l$source) }
   expect_false(any(grepl("EiA|AIDI", c(txt_of(main_a), txt_of(main_b), strips(main_b)))))
   expect_setequal(strips(main_b), F1B_SRC_MAIN)
+  expect_equal(CC_LAB[["both"]], "Crop-cut surveys 2022/23 and 2023/24")                       # owner R4-10: the pooled label
+  expect_true(CC_LAB[["both"]] %in% MAP_SRC_MAIN && CC_LAB[["both"]] %in% F1B_SRC_MAIN)
   expect_equal(sum(grepl("EiA", strips(rep_b))) + sum(grepl("AIDI", strips(rep_b))) > 0, TRUE)
   expect_true(grepl("EiA", txt_of(rep_a)) && grepl("AIDI", txt_of(rep_a)))
   expect_setequal(levels(main_a$layers[[5]]$data$source), MAP_SRC_MAIN)
@@ -170,15 +172,18 @@ test_that("Fig 1b n labels equal the plot counts of the table, for both versions
   f1b <- tbl_r4("F1b_dumbbells.csv")
   nt <- f1b_n_table(f1b)
   fmt <- function(x) format(x, big.mark = ",", trim = TRUE)
-  for (i in seq_len(nrow(nt))) expect_equal(nt$label[i], paste0("n = ", fmt(nt$source_plots[i]), "\nIHS n = ", fmt(nt$ihs_near_plots[i])))
+  for (i in seq_len(nrow(nt))) {   # "(n = 951)" with an italic n (ggtext markup *n*), thousands with a comma
+    expect_equal(nt$label[i], paste0("(*n* = ", fmt(nt$source_plots[i]), ")<br>(IHS *n* = ", fmt(nt$ihs_near_plots[i]), ")"))
+    expect_equal(nt$plain[i], paste0("(n = ", fmt(nt$source_plots[i]), ") (IHS n = ", fmt(nt$ihs_near_plots[i]), ")"))
+  }
   pooled <- unique(f1b[f1b$source == CC_LAB[["both"]], c("source_plots", "ihs_near_plots")])
-  expect_equal(nrow(pooled), 1); expect_match(nt$label[nt$source == CC_LAB[["both"]]], paste0("n = ", fmt(pooled$source_plots)), fixed = TRUE)
+  expect_equal(nrow(pooled), 1); expect_match(nt$label[nt$source == CC_LAB[["both"]]], paste0("(*n* = ", fmt(pooled$source_plots), ")"), fixed = TRUE)
   for (det in c(FALSE, TRUE)) {
     g <- fig_dumbbell(f1b, detail = det)
     rl <- attr(g, "row_labels")
     for (src in names(rl)) {
       r <- nt[nt$source == src, ]
-      expect_true(grepl(paste0("n = ", fmt(r$source_plots), "\nIHS n = ", fmt(r$ihs_near_plots)), rl[[src]], fixed = TRUE))
+      expect_true(grepl(paste0("(*n* = ", fmt(r$source_plots), ")<br>(IHS *n* = ", fmt(r$ihs_near_plots), ")"), rl[[src]], fixed = TRUE))
     }
     expect_equal(length(rl), if (det) 5 else 3)
   }
@@ -192,4 +197,13 @@ test_that("Fig 6a ladder n labels equal plots_used of the ladder table", {
   expect_equal(nrow(nl), sum(lad$rung %in% paste0("L", 1:5)))
   expect_equal(nl$n_lab, paste0("n = ", format(lad$plots_used[lad$rung %in% paste0("L", 1:5)], big.mark = ",", trim = TRUE)))
   expect_error(ladder_n_labels(transform(lad, plots_used = NA_real_)), "plots_used missing")
+  # y labels: second line "(*n* = a | b)", a = cross-sections, b = panel, read from the table
+  lad$design <- ifelse(grepl("panel", lad$design), "IHPS panel, household FE", "Cross-sections")
+  yl <- ladder_y_labels(lad, cols = c(`Cross-sections` = "#257de0", `IHPS panel, household FE` = "#f47230"))
+  expect_equal(length(yl), 5)
+  for (l in names(yl)) {
+    v <- lad[lad$label == l, ]
+    expect_match(yl[[l]], paste0("(*n* = <span style='color:#257de0'>", format(v$plots_used[v$design == "Cross-sections"], big.mark = ",", trim = TRUE),
+                                 "</span> | <span style='color:#f47230'>", format(v$plots_used[v$design != "Cross-sections"], big.mark = ",", trim = TRUE), "</span>)"), fixed = TRUE)
+  }
 })

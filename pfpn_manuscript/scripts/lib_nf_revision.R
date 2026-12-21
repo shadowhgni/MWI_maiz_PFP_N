@@ -317,6 +317,14 @@ bind_crop_cuts <- function(u, aidi) {
 # guard), or if an overlay path equals the base path (a variant must not write over main results).
 # The variant name is kept as attr(cfg, "variant") ("" for the base). For a variant, the overlay's
 # output folders are created (the only thing load_cfg() writes; the base folders already exist).
+# N grid of every yield response curve (owner R4-12): from config response: n_grid$from in steps of n_grid$step up to the upper end of
+# filters: n_window_kg_ha, never a typed upper limit
+n_grid_seq <- function(cfg) {
+  g <- cfg$response$n_grid; w <- as.numeric(unlist(cfg$filters$n_window_kg_ha))
+  if (is.null(g$from) || is.null(g$step) || length(w) != 2 || anyNA(w)) stop("config response: n_grid needs from and step, and filters: n_window_kg_ha two values (R4-12)", call. = FALSE)
+  seq(as.numeric(g$from), w[2], by = as.numeric(g$step))
+}
+
 load_cfg <- function(variant = Sys.getenv("PFPN_VARIANT", ""),
                      base_file = here::here("pfpn_manuscript", "params", "config.yml"),
                      variant_dir = here::here("pfpn_manuscript", "params", "variants")) {

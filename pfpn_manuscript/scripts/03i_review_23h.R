@@ -253,7 +253,7 @@ scen <- cells |> dplyr::summarise(R = mean(rain_JFM) / 100, CV = mean(dekcv_JFM)
   dplyr::mutate(scenario = ifelse(el_nino, "now, El Nino", "now, no El Nino"))
 centres <- tibble::tibble(area = names(rp$areas), lon = vapply(rp$areas, `[`, 0, 1), lat = vapply(rp$areas, `[`, 0, 2))
 ck <- to_km(centres$lon, centres$lat)
-ngrid <- seq(rp$n_grid[1], rp$n_grid[2], by = rp$n_grid[3])
+ngrid <- n_grid_seq(cfg)   # 0 to the upper end of filters: n_window_kg_ha (owner R4-12)
 pc <- d |> dplyr::filter(!is.na(cell))
 curves <- list(); mech <- list()
 for (j in seq_len(nrow(choice))) {

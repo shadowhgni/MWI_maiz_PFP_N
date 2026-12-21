@@ -47,7 +47,7 @@
 #      c1, c2, c3 shift the intercept (yield at zero N); d1, d2 change the slope and
 #      the plateau. This separates mechanism (1) "intercept" from (2) "slope/plateau"
 #      of van Ittersum et al. (2025, Global Food Security 45:100857, Fig. 2b).
-#   2. With the chosen model, predicted yield ~ N (0-150 kg/ha) for plots within
+#   2. With the chosen model, predicted yield ~ N (0 to the upper end of filters: n_window_kg_ha, 300 kg/ha; owner R4-12) for plots within
 #      radius_km of three centres (config response: areas), under scenarios that differ ONLY in
 #      rainfall at each plot's own 0.1 deg cell and in the year term t:
 #        now, no El Nino                 mean of 2010, 2013, 2019 seasons; t = 0 (2017)
@@ -362,7 +362,14 @@ scen_cell <- dplyr::bind_rows(
 stopifnot(!anyDuplicated(scen_cell[, c("cell", "scenario")]))
 centres <- tibble::tibble(area = names(rp$areas), lon = vapply(rp$areas, `[`, 0, 1), lat = vapply(rp$areas, `[`, 0, 2))
 ck <- to_km(centres$lon, centres$lat)
-ngrid <- seq(rp$n_grid[1], rp$n_grid[2], by = rp$n_grid[3])
+ngrid <- n_grid_seq(cfg)   # 0 to the upper end of filters: n_window_kg_ha (owner R4-12)
+# where the plots lie on the N axis, per area (plots within radius_km of the centre): counts per 5 kg N/ha bin, for the rug of the curve figure (no plot ids, no coordinates)
+rug_rows <- lapply(seq_len(nrow(centres)), function(i) {
+  inn <- sqrt((d$Xe[!is.na(d$cell)] - ck[i, 1])^2 + (d$Ye[!is.na(d$cell)] - ck[i, 2])^2) <= rp$radius_km
+  nn <- d$N[!is.na(d$cell)][inn]
+  tibble::tibble(area = centres$area[i], N_bin_start = floor(nn / rp$n_grid$step) * rp$n_grid$step) |> dplyr::count(area, N_bin_start, name = "plots")
+})
+readr::write_csv(dplyr::bind_rows(rug_rows) |> dplyr::mutate(bin_width = rp$n_grid$step), p(cfg$paths$tables, "RC3_n_rug.csv"))
 plots_cell <- d |> dplyr::filter(!is.na(cell))
 MASS_free_mvn <- function(mu, V, n) { L <- chol(V); matrix(stats::rnorm(n * length(mu)), n) %*% L + matrix(mu, n, length(mu), byrow = TRUE) }
 sc_list <- sc_def$scenario
@@ -435,7 +442,7 @@ run_scale <- function(sc) {
         mech[[length(mech) + 1]] <- tibble::tibble(area = centres$area[i], contrast = paste(cp[1], "vs", cp[2]),
                                                    basis = sc_def$basis[match(cp[1], sc_def$scenario)],
                                                    metric = c(y0 = "yield at zero N (intercept, kg/ha)", ae60 = "AE-N at 60 kg N/ha (slope, kg/kg)",
-                                                              ymax = "maximum yield 0-150 kg N (plateau, kg/ha)")[[mm]],
+                                                              ymax = paste0("maximum yield 0-", max(ngrid), " kg N (plateau, kg/ha)"))[[mm]],
                                                    difference = mean(dlt), low = stats::quantile(dlt, .025), high = stats::quantile(dlt, .975))
       }
     }

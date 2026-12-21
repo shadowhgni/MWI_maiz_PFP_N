@@ -47,8 +47,8 @@ F1B_SRC <- c(CC_LAB[["eia"]], CC_LAB[["aidi"]], CC_LAB[["both"]], "On-farm trial
 F1B_COL <- c(CC_COL, NF$src[c("On-farm trials", "On-station trials")])[F1B_SRC]
 MAP_SRC <- c(CC_LAB[["eia"]], CC_LAB[["aidi"]], "On-farm trials", "On-station trials")                    # map symbols of Fig 1a (report version, crop-cut detail)
 # round 4 task 1 (owner R4-4): the main-paper Fig 1 draws the crop-cut surveys as ONE source, in the existing "both" colour (#f47230) and the
-# triangle shape; the personal report keeps the EiA / AIDI / both detail (detail = TRUE in fig_map and fig_dumbbell)
-CC_ONE <- FIG_SOURCES[[1]]                                                                              # "Crop-cut surveys"
+# triangle shape (the config switch fig1_main_crop_cut says which version the main draft uses, owner R4-11); the personal report keeps the EiA / AIDI / both detail (detail = TRUE in fig_map and fig_dumbbell)
+CC_ONE <- CC_LAB[["both"]]                                                                              # "Crop-cut surveys 2022/23 and 2023/24" (owner R4-10, from config)
 MAP_SRC_MAIN <- c(CC_ONE, "On-farm trials", "On-station trials")
 F1B_SRC_MAIN <- c(CC_LAB[["both"]], "On-farm trials", "On-station trials")                             # rows of the main Fig 1b (pooled row)
 
@@ -150,7 +150,7 @@ fig_map <- function(lay, tag = "a", hex_km, hex_min, detail = TRUE) {
   na_ <- north_arrow_nf(bb)
   yrs <- range(st$harvest_year, na.rm = TRUE)       # colour bar = trial harvest years (crop cuts are coloured by survey)
   lev_all <- c(map_src, "IHS 2024 (district)")
-  src_lab <- function(x) sub("^(Crop-cut survey \\w+) ", "\\1\n", x)       # two-line legend keys: a one-line AIDI label would push panel b's legend off the figure
+  src_lab <- function(x) sub("^(Crop-cut surveys) (2022)", "\\1\n\\2", sub("^(Crop-cut survey \\w+) ", "\\1\n", x))       # two-line legend keys: a one-line AIDI label would push panel b's legend off the figure
   # hexagon legend: starts at the minimum drawn count (hex_min) and ends at the maximum
   hex_breaks <- sort(unique(round(c(hex_min, pretty(c(hex_min, max(hex$n_eas, hex_min + 1)), 3)))))
   hex_breaks <- hex_breaks[hex_breaks >= hex_min & hex_breaks <= max(hex$n_eas, hex_min + 1)]
@@ -191,8 +191,20 @@ ladder_n_labels <- function(lad) {
   stopifnot(all(c("rung", "design", "plots_used") %in% names(lad)))
   out <- lad[lad$rung %in% paste0("L", 1:5), c("label", "design", "rung", "plots_used")]
   if (anyNA(out$plots_used)) stop("Fig 6a: plots_used missing for a ladder rung", call. = FALSE)
-  out$n_lab <- paste0("n = ", format(out$plots_used, big.mark = ",", trim = TRUE))
+  out$n_lab <- paste0("n = ", format(out$plots_used, big.mark = ",", trim = TRUE))   # plain text (tests)
   out
+}
+# y-axis labels of the ladder rows with the n in a second line: "(*n* = 27,423 | 7,334)", italic n (ggtext markup), each number in its design colour
+# (cross-sections first, then the panel). Returns a named character vector: row label -> markdown label.
+ladder_y_labels <- function(lad, cols) {
+  nl <- ladder_n_labels(lad); nm <- c("Cross-sections", "IHPS panel, household FE")
+  stopifnot(all(nm %in% names(cols)))
+  fmt <- function(x) format(x, big.mark = ",", trim = TRUE)
+  vapply(unique(nl$label), function(l) {
+    v <- nl[nl$label == l, ]
+    nn <- vapply(nm, function(k) { x <- v$plots_used[v$design == k]; if (length(x) != 1) stop("Fig 6a: ", l, " has no single plots_used for ", k, call. = FALSE); paste0("<span style='color:", cols[[k]], "'>", fmt(x), "</span>") }, "")
+    paste0(l, "<br>(*n* = ", nn[[1]], " | ", nn[[2]], ")")
+  }, "")
 }
 
 # ---- dumbbells: source median vs nearby-IHS median, rows = sources, columns = N rate, yield, PFP-N ------------------------------
@@ -201,7 +213,10 @@ f1b_n_table <- function(f1b) {
   stopifnot(all(c("source", "source_plots", "ihs_near_plots") %in% names(f1b)))
   n <- dplyr::distinct(f1b[, c("source", "source_plots", "ihs_near_plots")])
   if (anyDuplicated(n$source) > 0) stop("Fig 1b n labels: a source has several plot counts across variables: ", paste(unique(n$source[duplicated(n$source)]), collapse = "; "), call. = FALSE)
-  n$label <- paste0("n = ", format(n$source_plots, big.mark = ",", trim = TRUE), "\nIHS n = ", format(n$ihs_near_plots, big.mark = ",", trim = TRUE))
+  # owner 2026-12-21: sample sizes read (n = 951) with an italic n (Nature style); markdown for ggtext (<br> = new line); `plain` is the same text without markup
+  fmt <- function(x) format(x, big.mark = ",", trim = TRUE)
+  n$label <- paste0("(*n* = ", fmt(n$source_plots), ")<br>(IHS *n* = ", fmt(n$ihs_near_plots), ")")
+  n$plain <- paste0("(n = ", fmt(n$source_plots), ") (IHS n = ", fmt(n$ihs_near_plots), ")")
   n
 }
 
@@ -211,10 +226,10 @@ fig_dumbbell <- function(f1b, tag = "b", detail = TRUE) {
   # detail = FALSE (main paper): the pooled crop-cut row only, drawn as the one crop-cut source
   if (!detail) f1b <- f1b[f1b$source %in% F1B_SRC_MAIN | !f1b$source %in% F1B_SRC, ]
   if (!all(f1b$source %in% F1B_SRC)) stop("Fig 1b: sources not drawn: ", paste(setdiff(unique(f1b$source), F1B_SRC), collapse = "; "), call. = FALSE)
-  src_short <- stats::setNames(c("Crop-cut survey\nEiA 2022/23", "Crop-cut survey\nAIDI 2023/24\n(El Ni\u00f1o)", "Crop-cut\nsurveys, both", "On-farm\ntrials", "On-station\ntrials"), F1B_SRC)
+  src_short <- stats::setNames(c("Crop-cut survey\nEiA 2022/23", "Crop-cut survey\nAIDI 2023/24\n(El Ni\u00f1o)", "Crop-cut surveys\n2022/23 and 2023/24", "On-farm\ntrials", "On-station\ntrials"), F1B_SRC)
   src_short <- src_short[intersect(F1B_SRC, f1b$source)]
-  nt <- f1b_n_table(f1b); src_short <- stats::setNames(paste0(src_short, "\n", nt$label[match(names(src_short), nt$source)]), names(src_short))   # n under each row label
-  if (!detail) src_short[[CC_LAB[["both"]]]] <- sub("^Crop-cut\nsurveys, both", "Crop-cut\nsurveys", src_short[[CC_LAB[["both"]]]])
+  nt <- f1b_n_table(f1b); src_short <- gsub("\n", "<br>", src_short, fixed = TRUE)
+  src_short <- stats::setNames(paste0(src_short, "<br>", nt$label[match(names(src_short), nt$source)]), names(src_short))   # (n = ...) under each row label, ggtext markup
   dd <- dplyr::bind_rows(
     f1b |> dplyr::transmute(source, variable, type = "Source", m = source_median, lo = source_low, hi = source_high),
     f1b |> dplyr::transmute(source, variable, type = NEAR, m = ihs_near_median, lo = ihs_near_low, hi = ihs_near_high)) |>
@@ -236,11 +251,21 @@ fig_dumbbell <- function(f1b, tag = "b", detail = TRUE) {
     ggplot2::scale_y_continuous(limits = c(0.3, 1.7), expand = ggplot2::expansion(0)) + ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0.1, 0.1)), breaks = scales::breaks_pretty(3), labels = scales::label_comma()) +
     ggplot2::labs(x = NULL, y = NULL, tag = tag) +
     theme_nf() + ggplot2::theme(axis.text.y = ggplot2::element_blank(), axis.ticks.y = ggplot2::element_blank(), axis.line.y = ggplot2::element_blank(),
-                                strip.placement = "outside", strip.text.y.left = ggplot2::element_text(angle = 0, hjust = 1, size = 6.5),
+                                strip.placement = "outside", strip.text.y.left = ggtext::element_markdown(angle = 0, hjust = 1, size = 6.5),
                                 strip.text.x = ggplot2::element_text(size = 6.5), panel.grid.major.y = ggplot2::element_blank(),
                                 panel.grid.major.x = ggplot2::element_line(colour = NF$grid, linewidth = 0.25), panel.spacing = grid::unit(2.5, "mm"))
   attr(g, "row_labels") <- src_short   # the strip text of each row, n included (tests read it)
   g
+}
+
+# ---- Fig 1 composed: map (a) + dumbbells (b) + shared legends; detail = FALSE pooled crop cuts, TRUE EiA / AIDI / both (round 4 task 1) ----------
+fig1_compose <- function(lay, f1b, hex_km, hex_min, detail) {
+  g1a <- fig_map(lay, tag = "a", hex_km = hex_km, hex_min = hex_min, detail = detail)
+  g1b <- fig_dumbbell(f1b, tag = "b", detail = detail)
+  g <- patchwork::wrap_plots(A = g1a, B = g1b, C = patchwork::guide_area(), design = "AB\nAC", widths = c(0.38, 0.62), heights = c(0.66, 0.34), guides = "collect") &
+    ggplot2::theme(legend.position = "right", legend.box = "horizontal", legend.box.just = "top", legend.spacing.x = grid::unit(2, "mm"),
+                   legend.justification = c(0, 1))   # owner 2026-12-20: legends pushed left in the guide area (the gap before b's legend is set in fig_dumbbell)
+  list(fig = g, map = g1a, f1b_drawn = if (detail) f1b else f1b[!f1b$source %in% CC_LAB[c("eia", "aidi")], ])
 }
 
 # ---- Fig 3: N rate, yield, PFP-N (rows) x Malawi, North, Central, South (columns) against harvest year -------------------------

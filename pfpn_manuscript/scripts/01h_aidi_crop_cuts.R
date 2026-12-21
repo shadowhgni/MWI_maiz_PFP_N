@@ -10,7 +10,11 @@
 #      never printed.
 #   2. Keeps Malawi (aidi: country) and maps the columns to those of the EiA rows of pfpn_unified.rds that 03m uses:
 #        longitude, latitude (latitude is stored as text: converted to a number), date = harvest date (year 2024, the
-#        harvest year, as EiA 2022/23 has year 2023), N_fertilizer = mineral_n_rate_kg_ha, yield = all_gr_yield_kg_ha
+#        harvest year, as EiA 2022/23 has year 2023), N_fertilizer = the N rate on the area chosen in aidi: n_area
+#        (owner R4-8, 2026-12-21): "reported" = kg N applied / farmer-reported maize field size (maize_field_size_ha),
+#        with kg N applied = mineral_n_rate_kg_ha x geotraced area (the file's rate is kg N / geotraced area, checked
+#        exactly on every field); "gps" = mineral_n_rate_kg_ha as in the file. The GPS rate is kept as N_rate_gps
+#        (interim only) for the sensitivity check. yield = all_gr_yield_kg_ha
 #        (dry grain, kg/ha; measured or estimated with a fixed grain-to-cob ratio), yield_estimated =
 #        is_gr_yield_corrected == "corrected_value" (FALSE = measured, "original_value"), adm2 = district_gadm.
 #   3. Converts the dry grain to aidi$yield_moisture % moisture (12 %), as pfpn_scripts/02.pfpn_compile.R does for EiA
@@ -68,7 +72,8 @@ if (!file.exists(f_in)) {
   stop("AIDI file not found: ", f_in, " (is the OneDrive folder synced?)", call. = FALSE)
 }
 keep_cols <- c("country", "longitude", "latitude", "district_gadm", "date_harvesting",
-               "mineral_n_rate_kg_ha", "all_gr_yield_kg_ha", "is_gr_yield_corrected")
+               "mineral_n_rate_kg_ha", "all_gr_yield_kg_ha", "is_gr_yield_corrected",
+               "plot_geotraced_area_m2", "maize_field_size_ha")   # areas only (the trace itself is not kept)
 raw <- as.data.frame(readRDS(f_in))
 miss_c <- setdiff(keep_cols, names(raw))
 if (length(miss_c) > 0) { log_err("read", "AIDI", paste("columns missing:", paste(miss_c, collapse = ", "))); stop("AIDI columns missing: ", paste(miss_c, collapse = ", "), call. = FALSE) }
@@ -95,11 +100,21 @@ y <- tibble::tibble(
   adm2 = tools::toTitleCase(tolower(as.character(x$district_gadm))),
   latitude = lat, longitude = lon,
   date = as.character(x$date_harvesting),
-  N_fertilizer = suppressWarnings(as.numeric(x$mineral_n_rate_kg_ha)),
+  N_rate_gps = suppressWarnings(as.numeric(x$mineral_n_rate_kg_ha)),          # kg N / geotraced area, as in the file
+  area_gps_ha = suppressWarnings(as.numeric(x$plot_geotraced_area_m2)) / 1e4,
+  area_rep_ha = suppressWarnings(as.numeric(x$maize_field_size_ha)),
   yield_dm = suppressWarnings(as.numeric(x$all_gr_yield_kg_ha)),       # dry grain as delivered, kg/ha
   yield_moisture = if (is.null(moist)) 0 else moist,
   yield_estimated = ifelse(is.na(corr), NA, corr == "corrected_value"),
   yield_source = "crop_cut", crop_cut = TRUE)
+# N rate on the area chosen in aidi: n_area (owner R4-8): kg N applied = file rate x geotraced area, divided by the
+# reported maize field size; a field with N = 0 stays 0; a missing or non-positive reported size gives NA (n_missing rule)
+n_area <- if (is.null(ai$n_area)) "gps" else ai$n_area
+if (!n_area %in% c("gps", "reported")) stop("config aidi: n_area must be gps or reported", call. = FALSE)
+y$N_fertilizer <- if (n_area == "gps") y$N_rate_gps else
+  ifelse(y$N_rate_gps %in% 0, 0, ifelse(is.finite(y$area_rep_ha) & y$area_rep_ha > 0, y$N_rate_gps * y$area_gps_ha / y$area_rep_ha, NA_real_))
+say("N rate on the ", n_area, " area (aidi: n_area); median of N > 0: GPS ", round(stats::median(y$N_rate_gps[y$N_rate_gps > 0], na.rm = TRUE), 1),
+    ", reported ", round(stats::median((y$N_rate_gps * y$area_gps_ha / y$area_rep_ha)[y$N_rate_gps > 0], na.rm = TRUE), 1), " kg N/ha")
 # moisture basis of the yield analysed (as EiA); the yield cap below is applied to this value
 y$yield <- if (is.null(moist)) y$yield_dm else y$yield_dm / (1 - moist / 100)
 yrs <- unique(substr(y$date, 1, 4))
@@ -118,7 +133,7 @@ rule <- function(dat, drop, step, label) {
   dat[!drop, ]
 }
 y <- rule(y, is.na(y$yield_dm), "yield_missing", "grain yield missing")
-y <- rule(y, is.na(y$N_fertilizer), "n_missing", "mineral N rate missing")
+y <- rule(y, is.na(y$N_fertilizer), "n_missing", if (n_area == "reported") "mineral N rate missing, or reported maize field size missing / zero (aidi: n_area = reported)" else "mineral N rate missing")
 n_cap_dm_only <- sum(y$yield_dm <= ai$yield_cap & y$yield > ai$yield_cap, na.rm = TRUE)   # out only because the cap is on the converted yield
 y <- rule(y, y$yield > ai$yield_cap, "yield_cap", paste0("grain yield > ", ai$yield_cap, " kg/ha at ", if (is.null(moist)) "dry matter" else paste0(moist, " % moisture"),
                                                          " (aidi: yield_cap; ", n_cap_dm_only, " of them have dry grain <= ", ai$yield_cap, ")"))

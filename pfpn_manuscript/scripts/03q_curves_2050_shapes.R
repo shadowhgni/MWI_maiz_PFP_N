@@ -6,7 +6,7 @@
 # ------------------------------------------------------------------------------
 # What it does
 #   For the three areas of SR6 (config response: areas; plots within radius_km of each centre, at most 400 drawn
-#   per area, as 03f and 03i RV11), predicted yield (kg/ha) at N = 0, 5, ..., 150 kg N/ha (response: n_grid)
+#   per area, as 03f and 03i RV11), predicted yield (kg/ha) at N = 0, 5, ..., upper end of filters: n_window_kg_ha (response: n_grid; owner R4-12)
 #   under four rainfall scenarios at each plot's own 0.1 deg cell (scenarios_2050_cells() in lib_nf_revision.R):
 #     now, no El Nino     mean Jan-Mar rain and dekadal CV of the 2010, 2013, 2019 seasons (CHIRPS, 01g)
 #     now, El Nino        mean of the El Nino seasons 2016 and 2024 (config rain2050: el_nino)
@@ -151,7 +151,7 @@ stopifnot(setequal(unique(sc$scenario), sc_lev), !anyDuplicated(sc[, c("cell", "
 # ---- area plots x scenario x N (one table for both forms) ----------------------------------------------------------------
 centres <- tibble::tibble(area = names(rp$areas), lon = vapply(rp$areas, `[`, 0, 1), lat = vapply(rp$areas, `[`, 0, 2))
 ck <- to_km(centres$lon, centres$lat)
-ngrid <- seq(rp$n_grid[1], rp$n_grid[2], by = rp$n_grid[3])
+ngrid <- n_grid_seq(cfg)   # 0 to the upper end of filters: n_window_kg_ha (owner R4-12)
 pc <- d |> dplyr::filter(!is.na(cell))
 nd <- list()
 for (i in seq_len(nrow(centres))) {

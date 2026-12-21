@@ -64,6 +64,7 @@ fig8_trial_trend: true             # Fig 8: draw a linear trend (bootstrap band)
 fig8_y_min: -2                      # Fig 8 y-axis lower limit, slightly below 0 so that trials with AE near 0 show whole
 fig8_y_max: 80                      # Fig 8 y-axis upper limit (kg/kg); trial points above it are not dropped, only cut off, and are counted in R5_trial_ae_summary.csv
 fig8_x_range: [2009, 2025]       # manuscript Fig 8 x axis (harvest year): survey range with a small margin; trials are reference lines
+fig1_main_crop_cut: pooled        # owner R4-11 (2026-12-21): which Fig 1 the main draft uses: pooled = crop-cut surveys as one source (default), detail = EiA 2022/23 and AIDI 2023/24 apart (and pooled); the other version always goes to reports/figures; the main Fig 1 caption follows (06 key fig1_main_version)
 fig1_hex_km: 20                   # Fig 1a: hexagon cell size (km, flat-to-flat), owner 2026-12-19
 fig1_hex_min_eas: 3               # Fig 1a: hexagons with fewer IHS EAs than this are suppressed (privacy margin), in the gpkg and the figure
 fig1_eia_cell_deg: 0.05          # Fig 1a: EiA crop-cut points aggregated to cells of this size (degrees), plots summed (final fix wave 2026-12-19, privacy)
@@ -185,7 +186,7 @@ rain2050:                           # 01g_rain_2050.R: CHC-CMIP6 daily precipita
   el_nino: [2016, 2024]             # season-end years with El Nino drought; the other rounds are "without El Nino"
   use_placeholder: false            # owner 2026-12-14: CHC server unreachable -> 2050 uses TODAY's rainfall and the year trend to 2050; set false and re-run 01g, 03f, 04e when the download works
 response:                           # 03f_response_curves.R: yield ~ N rate curves by area and rainfall scenario
-  n_grid: [0, 150, 5]               # N rates (kg/ha): from, to, step
+  n_grid: {from: 0, step: 5}        # N rates (kg/ha) of every yield response curve: from 0 in steps of `step`, up to the upper end of filters: n_window_kg_ha (300; owner R4-12, 2026-12-21: no typed upper end)
   cv_blocks: 10                     # k-means spatial blocks for the model choice (spatial cross-validation)
   nsim: 300                         # draws from the fitted model for curve uncertainty
   radius_km: 60                     # area = plots within this distance of the centre
@@ -232,9 +233,10 @@ aidi:                               # 01h_aidi_crop_cuts.R: AIDI 2023/24 maize c
   country: malawi                   # value of the country column kept
   yield_cap: 12000                  # kg/ha (grain as delivered): fields above are left out
   n_cap: 1000                       # kg N/ha: fields above are left out
+  n_area: reported                  # area the N rate is expressed on: reported = farmer-reported maize field size (maize_field_size_ha; owner R4-8, 2026-12-21, after the GPS-trace checks), gps = geotraced plot area (as in the AIDI file)
   yield_moisture: 12                # dry grain converted to this moisture (%), as EiA in pfpn_scripts/02 (eia_yield_moisture = 12); null = keep dry grain as delivered
 sources:                            # labels of the crop-cut surveys in Fig 1 and Table 1 (round 3 task 1, owner R3-2, 2026-12-20); the other figures keep the pooled "Crop-cut surveys"
   crop_cut_labels:
     eia: "Crop-cut survey EiA 2022/23"
     aidi: "Crop-cut survey AIDI 2023/24 (El Ni\u00f1o)"
-    both: "Crop-cut surveys, both"
+    both: "Crop-cut surveys 2022/23 and 2023/24"   # owner R4-10 (2026-12-21): the pooled label

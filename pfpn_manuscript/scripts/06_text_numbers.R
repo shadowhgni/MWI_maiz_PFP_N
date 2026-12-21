@@ -404,6 +404,35 @@ add("f3_first_window", fw$bin[1], "F3_trial_bins_dropped: earliest drawn trial w
 ec <- tb("F1a_eia_cells.csv")
 for (nm in ec$name) add(paste0("f1a_", nm), ec$value[ec$name == nm], "F1a_eia_cells (03m)", if (grepl("deg", nm)) as.character(ec$value[ec$name == nm]) else fm(ec$value[ec$name == nm], 0))
 
+# round 4 task 1 (owner R4-8, R4-10, R4-11): AIDI N rate basis in captions, the main Fig 1 version (config fig1_main_crop_cut), the curve N range, EiA vs AIDI
+if (is.null(cfg$aidi$n_area) || !cfg$aidi$n_area %in% c("reported", "gps")) stop("config aidi: n_area must be reported or gps", call. = FALSE)
+add("aidi_area_note", cfg$aidi$n_area, "config aidi: n_area (R4-8): sentence for every caption that shows crop-cut surveys",
+    if (cfg$aidi$n_area == "reported") "AIDI N rates use the farmer-reported maize field size (kg N applied divided by the reported area)."
+    else "AIDI N rates use the GPS-measured field size (kg N applied divided by the measured area).")
+add("fig1_cc_label", cc_lab$both, "config sources: crop_cut_labels$both (R4-10)", cc_lab$both)
+f1main <- cfg$fig1_main_crop_cut
+if (is.null(f1main) || !f1main %in% c("pooled", "detail")) stop("config fig1_main_crop_cut must be pooled or detail (R4-11)", call. = FALSE)
+res_so_far <- function(k) { i <- which(vapply(out, function(o) o$name == k, logical(1))); if (length(i) != 1) stop("text key not yet defined: ", k, call. = FALSE); out[[i]]$text }
+add("fig1_main_version", f1main, "config fig1_main_crop_cut (R4-11): which Fig 1 the main draft shows", f1main)
+add("fig1_cc_symbols", f1main, "Fig 1 caption, panel a: crop-cut symbols, follows config fig1_main_crop_cut",
+    if (f1main == "pooled") paste0("cells of the ", sub("^Crop-cut", "crop-cut", cc_lab$both), " (orange triangles)")
+    else "cells of the two crop-cut surveys, drawn apart: EiA 2022/23 (harvest 2023, pink triangles) and AIDI 2023/24 (harvest 2024, an El Ni\u00f1o season; dark purple triangles)")
+add("fig1_cc_privacy_detail", f1main, "Fig 1 caption: privacy counts: pooled wording, or per survey when the detail version is the main one (R4-11)",
+    if (f1main == "pooled") ", the two crop-cut surveys pooled" else paste0("; EiA ", res_so_far("f1a_cc_eia_plots_dropped"), " of ", res_so_far("f1a_cc_eia_plots"), ", AIDI ", res_so_far("f1a_cc_aidi_plots_dropped"), " of ", res_so_far("f1a_cc_aidi_plots")))
+add("fig1_cc_rows", f1main, "Fig 1 caption, panel b: crop-cut rows, follows config fig1_main_crop_cut",
+    if (f1main == "pooled") "the two crop-cut surveys pooled in one row" else "crop-cut surveys in three rows: EiA 2022/23, AIDI 2023/24 and both pooled")
+nmax <- max(n_grid_seq(cfg)); add("curve_n_max", nmax, "response curves run from 0 to the upper end of filters: n_window_kg_ha (R4-12)", fm(nmax, 0))
+# EiA vs AIDI N rate (reported area), side by side, and whether the 95% CIs overlap (personal report)
+fe <- one(f1 |> dplyr::filter(source == cc_lab$eia, variable == "N_rate"), "F1b EiA N rate"); fa <- one(f1 |> dplyr::filter(source == cc_lab$aidi, variable == "N_rate"), "F1b AIDI N rate")
+ovl <- max(fe$source_low, fa$source_low) <= min(fe$source_high, fa$source_high)
+ci_txt <- function(x) paste0(fm(x$source_median, 1), ", ", fm(x$source_low, 1), "\u2013", fm(x$source_high, 1))
+add("cc_n_overlap", ovl, "F1b: 95% CIs of the median N rate of EiA and AIDI overlap (personal report sentence)",
+    paste0("The 95% CIs of the median N rate ", if (ovl) "overlap" else "do not overlap", " (EiA ", ci_txt(fe), "; AIDI, reported area, ", ci_txt(fa), "), so the two surveys applied ",
+           if (ovl) "similar" else "different", " N rates."))
+for (k in c("eia", "aidi")) { x <- one(f1 |> dplyr::filter(source == cc_lab[[k]], variable == "N_rate"), k)
+  add(paste0("cc_", k, "_n_plots"), x$source_plots, "F1b plots of this crop-cut survey", fm(x$source_plots, 0))
+  addci(paste0("cc_", k, "_nrate"), x$source_median, x$source_low, x$source_high, 1, FALSE, "F1b median N rate (95% CI), this crop-cut survey") }
+
 # ---- 10. agronomic efficiency (H5, B1, RV6, R5, R6, CMP1, CMP2) -----------------------------------
 h5 <- tb("H5_agronomic_efficiency.csv")
 mk <- c("unadjusted regression" = "reg", "propensity-score matching" = "psm", "entropy balancing" = "ebal")
@@ -886,7 +915,16 @@ claims <- c(
   "the model fits hold only the fertilised plots (n_fit = fertilised plots with a per-plot AE)" =
     n_fit_rc1 == one(mm |> dplyr::filter(wave == "pooled"), "MA1 n")$plots,
   "the lowest fitted N rate is the lower end of the N window, so N = 0 is an extrapolation" =
-    mcp("lowest fitted N (kg/ha)") >= nwin[1])
+    mcp("lowest fitted N (kg/ha)") >= nwin[1],
+  # round 4 task 1 (R4-10, R4-11, R4-12): crop-cut label, main Fig 1 version, AIDI N basis, curve range
+  "the pooled crop-cut label is `Crop-cut surveys 2022/23 and 2023/24` and F1b holds it" =
+    identical(cc_lab$both, "Crop-cut surveys 2022/23 and 2023/24") && cc_lab$both %in% f1$source,
+  "the main Fig 1 follows config fig1_main_crop_cut and the pooled caption names no survey separately" =
+    f1main %in% c("pooled", "detail") && (f1main == "detail" || !grepl("EiA|AIDI", paste(res_so_far("fig1_cc_symbols"), res_so_far("fig1_cc_rows"), res_so_far("fig1_cc_privacy_detail")))),
+  "the AIDI N rate basis in the captions is the one in config aidi: n_area" =
+    grepl(if (cfg$aidi$n_area == "reported") "reported" else "GPS", res_so_far("aidi_area_note")),
+  "the response curves run to the upper end of the N window (RC3 and RC4)" =
+    max(tb("RC3_curves.csv")$N) == nwin[2] && max(n_grid_seq(cfg)) == nwin[2])
 text_claims_check(claims, log_fun = function(msg) {
   f <- p("logs", "errors.csv")
   row <- data.frame(time = format(Sys.time()), skill = "pfpn_manuscript", step = "text_claims", unit = Sys.getenv("PFPN_VARIANT", ""), file = "06_text_numbers.R", error = msg)

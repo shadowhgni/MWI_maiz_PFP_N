@@ -54,7 +54,7 @@
 
 rm(list = ls())
 
-pkgs <- c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork", "sf", "terra", "ragg", "scales",
+pkgs <- c("dplyr", "readr", "yaml", "here", "ggplot2", "ggtext", "patchwork", "sf", "terra", "ragg", "scales",
           "mgcv", "writexl", "tibble", "stringr", "tidyr")
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
@@ -267,7 +267,7 @@ rd <- function(f) readr::read_csv(f, show_col_types = FALSE)
 # SR10: Fig 1b dumbbells for trials from 2010 on (tables from 03m; design in lib_fig_nf.R)
 source(p("pfpn_manuscript", "scripts", "lib_fig_nf.R"))
 f1b10 <- tb("F1b_dumbbells_2010on.csv")
-save_fig_nf(fig_dumbbell(f1b10, tag = "") + ggplot2::theme(legend.position = "bottom", plot.tag = ggplot2::element_blank()),
+save_fig_nf(fig_dumbbell(f1b10, tag = "", detail = identical(cfg$fig1_main_crop_cut, "detail")) + ggplot2::theme(legend.position = "bottom", plot.tag = ggplot2::element_blank()),
             "SR10_dumbbells_trials_2010on", fig_dir, w_mm = 183, h_mm = 85, data = f1b10)
 ma1c <- tb("MA1c_model_ae_fit.csv") |> dplyr::mutate(value = as.character(value))   # 03r fit table: split between the MA1 and CF1 sheets
 if (!"causal forest" %in% ma1c$part) stop("MA1c_model_ae_fit.csv has no causal-forest rows (rerun 03r)", call. = FALSE)

@@ -34,23 +34,30 @@ test_that("F1b has the three crop-cut rows and the surveys add up to the pooled 
   expect_true(all(f$ihs_near_plots > 0))
 })
 
-test_that("the split leaves the pooled crop-cut numbers in T1, F3 and F1b unchanged (against the pre-split commit)", {
+test_that("after R4-8 (AIDI N rate on the reported field size) only the AIDI and pooled crop-cut rows differ from the pre-split tables; EiA, IHS and trial rows are unchanged", {
+  # round 4 task 1: the baseline is the pre-split commit for everything R4-8 cannot touch (EiA rows, trials, other household surveys, IHS);
+  # the pooled and AIDI crop-cut rows now hold the reported-area values and are checked by their invariants (pooled = EiA + AIDI plots; AIDI N rate from
+  # the reported field size is lower than the GPS-area rate of the pre-split table)
   t1_old <- git_tbl("T1_sources_national.csv"); f3_old <- git_tbl("F3_by_year.csv"); f1_old <- git_tbl("F1b_dumbbells.csv")
   skip_if(is.null(t1_old) || is.null(f3_old) || is.null(f1_old), "git history of the tables not available")
   skip_if_not(file.exists(here::here("pfpn_manuscript", "tables", "F3_by_year.csv")))
   t1 <- tbl("T1_sources_national.csv"); f3 <- tbl("F3_by_year.csv"); f1 <- tbl("F1b_dumbbells.csv")
-  pick <- function(x, r) x[r, ] |> as.data.frame(); num <- function(x) x[vapply(x, is.numeric, logical(1))]
-  # Table 1: every row of the old table (pooled crop-cut row and per-survey rows included) is identical
-  expect_equal(num(pick(t1, seq_len(nrow(t1_old)))), num(pick(t1_old, seq_len(nrow(t1_old)))), tolerance = 1e-9)
-  expect_equal(t1[t1$source == "Crop-cut surveys" & t1$survey == "pooled", ]$plots, t1_old[t1_old$source == "Crop-cut surveys" & t1_old$survey == "pooled", ]$plots)
-  # Fig 3: the pooled "Crop-cut surveys" series
-  a <- f3[f3$series == "Crop-cut surveys", ]; b <- f3_old[f3_old$series == "Crop-cut surveys", ]
+  num <- function(x) x[vapply(x, is.numeric, logical(1))]
+  keep <- function(x) !(x$source == "Crop-cut surveys" & x$survey %in% c("pooled", "AIDI 2023/24"))
+  o <- t1_old[keep(t1_old), ]; n_ <- t1[keep(t1), ]
+  expect_equal(nrow(n_), nrow(o)); expect_equal(num(as.data.frame(n_)), num(as.data.frame(o)), tolerance = 1e-9)   # EiA rows included
+  # Fig 3: every series but the pooled crop-cut one
+  a <- f3[f3$series != "Crop-cut surveys", ]; b <- f3_old[f3_old$series != "Crop-cut surveys", ]
   expect_gt(nrow(a), 0)
   expect_equal(a, b, tolerance = 1e-9, ignore_attr = TRUE)
-  # Fig 1b: the pooled row equals the old "Crop-cut surveys" row; trial rows too
-  o <- f1_old[f1_old$source == "Crop-cut surveys", -1]; nw <- f1[f1$source == cc[["both"]], -1]
-  expect_equal(nw, o, tolerance = 1e-9, ignore_attr = TRUE)
-  for (s in c("On-farm trials", "On-station trials")) expect_equal(f1[f1$source == s, ], f1_old[f1_old$source == s, ], tolerance = 1e-9, ignore_attr = TRUE)
+  # Fig 1b: trial rows (the pre-split table has one pooled crop-cut row, "Crop-cut surveys")
+  fo <- f1_old[f1_old$source %in% c("On-farm trials", "On-station trials"), ]; fn_ <- f1[f1$source %in% c("On-farm trials", "On-station trials"), ]
+  expect_equal(fn_, fo, tolerance = 1e-9, ignore_attr = TRUE)
+  # invariants of the changed rows: pooled plots = EiA + AIDI; the pooled and the AIDI N-rate medians are the reported-area values (lower than the old GPS ones)
+  pl <- function(x, s) unique(x$source_plots[x$source == s])
+  expect_equal(pl(f1, cc[["eia"]]) + pl(f1, cc[["aidi"]]), pl(f1, cc[["both"]]))
+  med <- function(x, s) x$source_median[x$source == s & x$variable == "N_rate"]
+  expect_lt(med(f1, cc[["both"]]), med(f1_old, "Crop-cut surveys"))
 })
 
 test_that("the map layer has a survey column, per-survey cells >= 3 plots, no coordinates finer than the cell", {
