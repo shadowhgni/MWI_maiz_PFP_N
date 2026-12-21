@@ -46,7 +46,7 @@
 #         or Sys.setenv(PFPN_ONLY = "03s"); source("pfpn_manuscript/scripts/run_all.R")
 #         e.g. "C:/Program Files/R/R-4.6.1/bin/Rscript.exe" -e "source('pfpn_manuscript/scripts/03s_curves_by_wave.R')"
 # Needs   install.packages(c("dplyr", "readr", "tibble", "here", "yaml", "mgcv", "sdmTMB", "fmesher", "ranger", "rlang"))
-#         base packages: stats, utils
+#         base packages: stats, utils, tools (tools::toTitleCase)
 # ==============================================================================
 
 rm(list = ls())

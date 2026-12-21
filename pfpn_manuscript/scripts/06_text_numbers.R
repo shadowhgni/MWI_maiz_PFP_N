@@ -21,7 +21,8 @@
 #   separator, Unicode minus, "+" where a sign matters), note (source table).
 #   A table that is missing, or a row that is not found, stops the script (loud failure).
 # Reads   pfpn_manuscript/params/config.yml, pfpn_manuscript/interim/analysis_plots.rds,
-#         pfpn_manuscript/tables/*.csv (aggregates written by steps 03-04)
+#         pfpn_manuscript/tables/*.csv (aggregates written by steps 03-04),
+#         pfpn_manuscript/drafts/src/NF_analysis_PFPN_Malawi.md and _SI.md (only to check that they cite no internal report)
 # Writes  pfpn_manuscript/tables/text_numbers.csv (aggregates only; no IDs, no coordinates)
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/06_text_numbers.R")
@@ -421,9 +422,17 @@ add("fig1_cc_symbols", f1main, "Fig 1 caption, panel a: crop-cut symbols, follow
     else "cells of the two crop-cut surveys, drawn apart: EiA 2022/23 (harvest 2023, pink triangles) and AIDI 2023/24 (harvest 2024, an El Ni\u00f1o season; dark purple triangles)")
 add("fig1_cc_privacy_detail", f1main, "Fig 1 caption: privacy counts: pooled wording, or per survey when the detail version is the main one (R4-11)",
     if (f1main == "pooled") ", the two crop-cut surveys pooled" else paste0("; EiA ", res_so_far("f1a_cc_eia_plots_dropped"), " of ", res_so_far("f1a_cc_eia_plots"), ", AIDI ", res_so_far("f1a_cc_aidi_plots_dropped"), " of ", res_so_far("f1a_cc_aidi_plots")))
+# final review I1: the sentences of the Methods that say where the crop-cut surveys are shown apart follow the switch (no mention of an internal report)
+add("fig1_methods_sentence", f1main, "Methods, Data: where the two crop-cut surveys are shown apart and pooled; follows config fig1_main_crop_cut (R4-11)",
+    if (f1main == "pooled") "Table 1 shows the two surveys separately and pooled; Fig. 1 and the other figures pool them as one source, \"crop-cut surveys\"."
+    else "Table 1 and Fig. 1 show the two surveys separately and pooled; the other figures pool them as one source, \"crop-cut surveys\".")
+add("fig1_cc_shown_phrase", f1main, "Methods, Comparisons between sources: where the two crop-cut surveys are shown apart and pooled; follows config fig1_main_crop_cut (R4-11)",
+    if (f1main == "pooled") "are shown separately and pooled in Table 1, each compared with the national-survey plots near its own sites, and pooled as one source in Fig. 1 and the other figures"
+    else "are shown separately and pooled in Table 1 and in Fig. 1, each compared with the national-survey plots near its own sites, and pooled as one source in the other figures")
 add("fig1_cc_rows", f1main, "Fig 1 caption, panel b: crop-cut rows, follows config fig1_main_crop_cut",
     if (f1main == "pooled") "the two crop-cut surveys pooled in one row" else "crop-cut surveys in three rows: EiA 2022/23, AIDI 2023/24 and both pooled")
 nmax <- max(n_grid_seq(cfg)); add("curve_n_max", nmax, "response curves run from 0 to the upper end of filters: n_window_kg_ha (R4-12)", fm(nmax, 0))
+add("curve_radius_km", cfg$response$radius_km, "config response: radius_km (area = plots within this distance of the centre; the rug counts all of them)", fm(cfg$response$radius_km, 0))
 add("curve_n_step", cfg$response$n_grid$step, "config response: n_grid: step, kg N/ha between grid values and width of a rug bin", fm(cfg$response$n_grid$step, 0))
 rug3 <- tb("RC3_n_rug.csv")
 if (!all(rug3$bin_width == cfg$response$n_grid$step)) stop("RC3_n_rug bin width differs from config response: n_grid: step: rerun 03f", call. = FALSE)
@@ -725,6 +734,11 @@ for (m in mods) { x <- one(rc1 |> dplyr::filter(model == m), paste("RC1", m))
   addn(paste0("mc_rmse_vs_best_", m), x$rmse_vs_best_pct, 2, note = "RC1 RMSE above the best candidate (%)") }
 addn("mc_rmse_cand_min", min(cand$rmse), 0, note = "RC1 lowest candidate RMSE"); addn("mc_rmse_cand_max", max(cand$rmse), 0, note = "RC1 highest candidate RMSE")
 addn("mc_rmse_spread_pct", max(cand$rmse_vs_best_pct), 2, note = "RC1 largest RMSE gap to the best candidate (%)")
+# final review m2: the sentence about the baseline M1 is written from the data, so it holds in the main run and in a variant
+m1_ <- one(rc1 |> dplyr::filter(model == "M1"), "RC1 M1")
+add("mc_m1_phrase", m1_$rmse, "RC1: how the baseline M1 compares with the best candidate (lowest of all models, or within x% of the best candidate)",
+    if (m1_$model == rc1$model[which.min(rc1$rmse)]) paste0("had the lowest RMSE of all (", fm(m1_$rmse, 0), " kg ha^^\u2212\u0031^^)")
+    else paste0("was within ", fm(abs(m1_$rmse_vs_best_pct), 2), "% of the best candidate (", fm(m1_$rmse, 0), " kg ha^^\u2212\u0031^^)"))
 # out-of-fold bias = mean(predicted - observed), kg/ha, pooled, three targets (RC6)
 tkey <- c("0N plots" = "0n", "0N plots reweighted to fertilised" = "0nw", "fertilised plots at observed N" = "fert")
 r6p <- rc6 |> dplyr::filter(group == "pooled")
@@ -838,7 +852,8 @@ n_fit_rc1 <- unique(rc1$n_fit); if (length(n_fit_rc1) != 1 || n_fit_rc1 != mcp("
 add("mc_n_fit", n_fit_rc1, "RC1 plots in the full-sample fit of the counterfactual models", fm(n_fit_rc1, 0))
 addn("ma_lowest_fit_n", mcp("lowest fitted N (kg/ha)"), 0, note = "MA1c lowest N rate among the plots of the model fits (kg N/ha)")
 for (m in mods) addn(paste0("mc_cv_r2_fert_", m), one(rc1 |> dplyr::filter(model == m), paste("RC1", m))$cv_r2_fert, 2, note = "RC1 cross-validated R2, fertilised plots")
-addn("mc_cv_r2_fert_cand_min", min(cand$cv_r2_fert), 2, note = "RC1 cv_r2_fert, min over candidates"); addn("mc_cv_r2_fert_cand_max", max(cand$cv_r2_fert), 2, note = "RC1 cv_r2_fert, max over candidates")
+# final review I2: three decimals, so a narrow range does not print as "0.21-0.21"
+addn("mc_cv_r2_fert_cand_min", min(cand$cv_r2_fert), 3, note = "RC1 cv_r2_fert, min over candidates"); addn("mc_cv_r2_fert_cand_max", max(cand$cv_r2_fert), 3, note = "RC1 cv_r2_fert, max over candidates")
 add("mc_pick_rank", rk,"RC1 rank of the pick among the candidates by CV RMSE (1 = lowest)", RANK_WORD[rk])
 add("mc_n_cand", nrow(cand), "RC1 number of candidate models", fm(nrow(cand), 0))
 # rank of the pick by |bias| among the candidates, largest first (personal report: variant-safe wording, final review note)
@@ -871,6 +886,7 @@ addn("mc_biaspct_0n_slope_absmin", min(abs(m0n_sl$bias_pct)), 0, note = "RC6 poo
 addn("mc_biaspct_0n_slope_absmax", max(abs(m0n_sl$bias_pct)), 0, note = "RC6 pooled |0N bias| (% of observed), max over M1-M4, M6")
 addn("mc_bias_0nw_slope_absmin", min(abs(m0w_sl$bias)), 0, note = "RC6 pooled |reweighted 0N bias|, min over M1-M4, M6")
 addn("mc_bias_0nw_slope_absmax", max(abs(m0w_sl$bias)), 0, note = "RC6 pooled |reweighted 0N bias|, max over M1-M4, M6")
+addn("mc_bias_0n_M5_abs", abs(one(r6p |> dplyr::filter(target == "0N plots", model == "M5"), "RC6 M5 0N")$bias), 0, note = "RC6 pooled |0N bias| of the forest M5 (kg/ha); the text says over-predicted (guard below)")
 x_ <- one(r6p |> dplyr::filter(target == "0N plots", model == pick$model), "RC6 pick 0N")
 addn("mc_bias_0n_pick_abs", abs(x_$bias), 0, note = "RC6 pooled |0N bias| of the pick (kg/ha)"); addn("mc_biaspct_0n_pick_abs", abs(x_$bias_pct), 1, note = "RC6 pooled |0N bias| of the pick (%)")
 # candidate set and benchmark (review important 1, fix round 2): read from RC1 (config response: counterfactual_candidates)
@@ -886,7 +902,15 @@ claims <- c(
   "the pick under-predicts the yield of 0N plots in every wave and region" = all(w6$bias < 0) &&
     all((rc6 |> dplyr::filter(group == "region", model == pick$model, target == "0N plots"))$bias < 0),
   "the baseline M1 is also within pick_tol of the best candidate" = rc1$rmse_vs_best_pct[rc1$model == "M1"] <= 100 * cfg$response$pick_tol,
-  "the baseline M1 has the lowest CV RMSE of all models" = rc1$model[which.min(rc1$rmse)] == "M1",
+  # final review m2: "lowest of all" is no longer claimed (it fails in the no-ox-cart variant); the text key mc_m1_phrase follows the data
+  "the cross-validated R2 range of the candidates on fertilised plots is printed as two different values" = res_so_far("mc_cv_r2_fert_cand_min") != res_so_far("mc_cv_r2_fert_cand_max"),
+  # final review I1: the manuscript and its SI cite no internal (personal) report
+  "the manuscript and the SI sources contain no mention of a personal report" =
+    !any(grepl("personal report", c(readLines(p("pfpn_manuscript", "drafts", "src", "NF_analysis_PFPN_Malawi.md"), encoding = "UTF-8", warn = FALSE),
+                                     readLines(p("pfpn_manuscript", "drafts", "src", "NF_analysis_PFPN_Malawi_SI.md"), encoding = "UTF-8", warn = FALSE)), ignore.case = TRUE)),
+  "the Methods sentences on the crop-cut surveys follow config fig1_main_crop_cut (pooled: Fig. 1 pools them; detail: Fig. 1 shows them apart)" =
+    grepl(if (f1main == "pooled") "Fig. 1 and the other figures pool" else "Table 1 and Fig. 1 show", res_so_far("fig1_methods_sentence"), fixed = TRUE) &&
+    grepl(if (f1main == "pooled") "pooled as one source in Fig. 1" else "and in Fig. 1,", res_so_far("fig1_cc_shown_phrase"), fixed = TRUE),
   "every slope-based model (M1-M4, M6) under-predicts the yield of 0N plots, raw and reweighted" = all(m0n_sl$bias < 0) && all(m0w_sl$bias < 0),
   "reweighting reduces but does not remove the 0N bias of every slope-based model (|reweighted| < |raw|, reweighted still < 0)" =
     all(abs(m0w_sl$bias[match(slope_m, m0w_sl$model)]) < abs(m0n_sl$bias[match(slope_m, m0n_sl$model)])) && all(m0w_sl$bias < 0),

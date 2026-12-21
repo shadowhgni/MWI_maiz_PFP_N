@@ -1020,7 +1020,8 @@ rc_fit_sig <- function(train, fml, cfg) {
   if (!requireNamespace("rlang", quietly = TRUE)) stop("rc_fit_sig: install.packages('rlang')", call. = FALSE)
   miss <- setdiff(RC_DATA_COLS, names(train))
   if (length(miss)) stop("rc_fit_sig: training data lacks ", paste(miss, collapse = ", "), call. = FALSE)
-  list(n = nrow(train), data_hash = rlang::hash(as.data.frame(train[, RC_DATA_COLS])),
+  # final review m9: the code of rc_fit() (model definitions) is part of the signature, so an edit of a model invalidates the cached fits
+  list(n = nrow(train), data_hash = rlang::hash(as.data.frame(train[, RC_DATA_COLS])), code_hash = rlang::hash(paste(deparse(rc_fit), collapse = "\n")),
        formula = paste(deparse(fml), collapse = " "), gam = cfg$response$gam, mesh_cutoff_km = cfg$climate$model$mesh_cutoff_km,
        rf = cfg$weather_retest[c("rf_trees", "rf_min_node")], seed = cfg$seed, cache_version = 2L)
 }
@@ -1078,19 +1079,22 @@ value_or_na <- function(x, keys) vapply(keys, function(k) if (k %in% names(x) &&
 # of the prediction-matrix rows times the draw. The point curve (mean = group mean of the prediction at the fitted
 # coefficients, identical to pd_curve() for a GAM) comes from the same prediction matrix, so the GAM is predicted once
 # per N. Speed: the full prediction matrix of 16 642 plots takes ~10 s per N (the thin-plate spatial basis), so it is built
-# once at the first grid value; the columns that change with N are found by comparing it with the matrix at the last grid
-# value. If those columns are the same in every row (N enters alone, no interaction with a plot covariate: the case of M6),
+# once at the first grid value; the columns that change with N are found by comparing it with the matrices at the middle and
+# the last grid value. If those columns are the same in every row (N enters alone, no interaction with a plot covariate: the case of M6),
 # their group mean at another N is the matrix of one plot at that N, which is exact; otherwise every N gets the full matrix.
 # Returns data.frame(group, N, mean, plots, low, high, draws_mean, n_draws).
 pd_gam_band <- function(m, nd, grid, groups, B, probs = c(0.025, 0.975)) {
   b <- stats::coef(m)
   lp <- function(x) mgcv::predict.gam(m, x, type = "lpmatrix")
   gmean <- function(X) t(vapply(groups, function(i) colMeans(X[i, , drop = FALSE]), numeric(ncol(X))))
-  X0 <- lp(rc_set_n(nd, grid[1])); X1 <- lp(rc_set_n(nd, grid[length(grid)]))
-  ncol_n <- which(colSums(abs(X1 - X0)) > 0)
+  # final review m7: the N-dependent columns are found by comparing THREE grid values (first, middle, last), so a column that
+  # happens to be equal at the two ends but differs in between (e.g. (N - 150)^2 * R on 0-300) is still seen as N-dependent
+  X0 <- lp(rc_set_n(nd, grid[1])); X1 <- lp(rc_set_n(nd, grid[length(grid)])); Xm <- lp(rc_set_n(nd, grid[ceiling(length(grid) / 2)]))
+  ncol_n <- which(colSums(abs(X1 - X0)) > 0 | colSums(abs(Xm - X0)) > 0)
   n_only <- length(ncol_n) > 0 && all(apply(X0[, ncol_n, drop = FALSE], 2, function(v) max(v) - min(v)) < 1e-12) &&
-    all(apply(X1[, ncol_n, drop = FALSE], 2, function(v) max(v) - min(v)) < 1e-12)
-  Xg0 <- gmean(X0); rm(X1)
+    all(apply(X1[, ncol_n, drop = FALSE], 2, function(v) max(v) - min(v)) < 1e-12) &&
+    all(apply(Xm[, ncol_n, drop = FALSE], 2, function(v) max(v) - min(v)) < 1e-12)
+  Xg0 <- gmean(X0); rm(X1, Xm)
   do.call(rbind, lapply(grid, function(n) {
     if (n_only) { Xg <- Xg0; Xg[, ncol_n] <- matrix(lp(rc_set_n(nd[1, , drop = FALSE], n))[1, ncol_n], nrow(Xg), length(ncol_n), byrow = TRUE) }
     else Xg <- gmean(lp(rc_set_n(nd, n)))

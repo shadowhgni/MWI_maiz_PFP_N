@@ -905,8 +905,11 @@ fig1_cc_label,Crop-cut surveys 2022/23 and 2023/24,Crop-cut surveys 2022/23 and 
 fig1_main_version,pooled,pooled,config fig1_main_crop_cut (R4-11): which Fig 1 the main draft shows
 fig1_cc_symbols,pooled,cells of the crop-cut surveys 2022/23 and 2023/24 (orange triangles),"Fig 1 caption, panel a: crop-cut symbols, follows config fig1_main_crop_cut"
 fig1_cc_privacy_detail,pooled,", the two crop-cut surveys pooled","Fig 1 caption: privacy counts: pooled wording, or per survey when the detail version is the main one (R4-11)"
+fig1_methods_sentence,pooled,"Table 1 shows the two surveys separately and pooled; Fig. 1 and the other figures pool them as one source, ""crop-cut surveys"".","Methods, Data: where the two crop-cut surveys are shown apart and pooled; follows config fig1_main_crop_cut (R4-11)"
+fig1_cc_shown_phrase,pooled,"are shown separately and pooled in Table 1, each compared with the national-survey plots near its own sites, and pooled as one source in Fig. 1 and the other figures","Methods, Comparisons between sources: where the two crop-cut surveys are shown apart and pooled; follows config fig1_main_crop_cut (R4-11)"
 fig1_cc_rows,pooled,the two crop-cut surveys pooled in one row,"Fig 1 caption, panel b: crop-cut rows, follows config fig1_main_crop_cut"
 curve_n_max,300,300,response curves run from 0 to the upper end of filters: n_window_kg_ha (R4-12)
+curve_radius_km,60,60,config response: radius_km (area = plots within this distance of the centre; the rug counts all of them)
 curve_n_step,5,5,"config response: n_grid: step, kg N/ha between grid values and width of a rug bin"
 cc_n_overlap,TRUE,"The 95% CIs of the median N rate overlap (EiA 68.8, 54.6–74.9; AIDI, reported area, 68.2, 67.4–75.8), so the two surveys applied similar N rates.",F1b: 95% CIs of the median N rate of EiA and AIDI overlap (personal report sentence)
 cc_eia_n_plots,127,127,F1b plots of this crop-cut survey
@@ -1364,6 +1367,7 @@ mc_rmse_vs_best_M6,0.42,0.42,RC1 RMSE above the best candidate (%)
 mc_rmse_cand_min,1070.96,"1,071",RC1 lowest candidate RMSE
 mc_rmse_cand_max,1079.2,"1,079",RC1 highest candidate RMSE
 mc_rmse_spread_pct,0.92,0.92,RC1 largest RMSE gap to the best candidate (%)
+mc_m1_phrase,1069.41197488303,"had the lowest RMSE of all (1,069 kg ha^^−1^^)","RC1: how the baseline M1 compares with the best candidate (lowest of all models, or within x% of the best candidate)"
 mc_bias_0n_M1,-333.72,−334,"RC6 pooled out-of-fold bias (kg/ha), 0N plots"
 mc_biaspct_0n_M1,-37.786,−37.8,"RC6 pooled out-of-fold bias (% of observed mean), 0N plots"
 mc_bias_0n_M2,-322.62,−323,"RC6 pooled out-of-fold bias (kg/ha), 0N plots"
@@ -1535,8 +1539,8 @@ mc_cv_r2_fert_M3,0.214,0.21,"RC1 cross-validated R2, fertilised plots"
 mc_cv_r2_fert_M4,0.2108,0.21,"RC1 cross-validated R2, fertilised plots"
 mc_cv_r2_fert_M5,0.2186,0.22,"RC1 cross-validated R2, fertilised plots"
 mc_cv_r2_fert_M6,0.2138,0.21,"RC1 cross-validated R2, fertilised plots"
-mc_cv_r2_fert_cand_min,0.2108,0.21,"RC1 cv_r2_fert, min over candidates"
-mc_cv_r2_fert_cand_max,0.214,0.21,"RC1 cv_r2_fert, max over candidates"
+mc_cv_r2_fert_cand_min,0.21078,0.211,"RC1 cv_r2_fert, min over candidates"
+mc_cv_r2_fert_cand_max,0.21396,0.214,"RC1 cv_r2_fert, max over candidates"
 mc_pick_rank,3,third,RC1 rank of the pick among the candidates by CV RMSE (1 = lowest)
 mc_n_cand,4,4,RC1 number of candidate models
 mc_bias_rank_0nw,4,the fourth largest,"RC6: rank of the pick by |pooled bias| among the candidates (1 = largest), 0N plots reweighted to fertilised"
@@ -1553,6 +1557,7 @@ mc_biaspct_0n_slope_absmin,28.97,29,"RC6 pooled |0N bias| (% of observed), min o
 mc_biaspct_0n_slope_absmax,37.79,38,"RC6 pooled |0N bias| (% of observed), max over M1-M4, M6"
 mc_bias_0nw_slope_absmin,129.35,129,"RC6 pooled |reweighted 0N bias|, min over M1-M4, M6"
 mc_bias_0nw_slope_absmax,236.42,236,"RC6 pooled |reweighted 0N bias|, max over M1-M4, M6"
+mc_bias_0n_M5_abs,99.58,100,RC6 pooled |0N bias| of the forest M5 (kg/ha); the text says over-predicted (guard below)
 mc_bias_0n_pick_abs,255.87,256,RC6 pooled |0N bias| of the pick (kg/ha)
 mc_biaspct_0n_pick_abs,28.971,29.0,RC6 pooled |0N bias| of the pick (%)
 mc_cand_list,M2;M3;M4;M6,"M2, M3, M4 and M6",RC1 counterfactual candidates (config response: counterfactual_candidates)

@@ -60,7 +60,7 @@
 #    N range, 0-300). It is NOT (Y(N) - Y(0)) / N and NOT the marginal effect at the plot's own rate; column estimand of
 #    CF1 says so. 95% CI = +/- 1.96 SE. It may differ from the counterfactual through (a) the straight-line-in-N assumption,
 #    (b) its identification of the effect of N (from differences in N among plots with similar covariates, rather than
-#    from one response fitted to all plots) and (c) the sample (forest sample: N 0-300 incl. N < 10; 03f: 0 N or the
+#    from one response fitted to the fertilised plots, config response: fit_sample) and (c) the sample (forest sample: N 0-300 incl. N < 10; 03f: 0 N or the
 #    L4 window). These three reasons are not tested (as in the text and CF1).
 #    Sample sizes of both methods: logs/run_log.txt and MA1c (not typed here: they differ in the variant runs).
 # Reads   <interim>/rc_model_choice.rds (03f), <tables>/RC1_model_choice.csv (03f), <interim>/analysis_plots.rds (02),

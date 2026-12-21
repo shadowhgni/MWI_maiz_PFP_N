@@ -70,7 +70,8 @@
 #         1 - SSE/SST of the out-of-fold predictions, pooled and 0N plots; sanity_ok, sanity_flags = sdmTMB::sanity() of the
 #         full-sample fit of M2-M4, NA / "not applicable" for the other models; final fix 2026-12-21; round 4: cv_r2_fert
 #         on fertilised plots, fit_sample, n_fit = plots in the full-sample fit),
-#         RC6_oof_bias.csv (out-of-fold bias by model x group x target; column fit_sample), RC2_coefficients.csv, RC3_curves.csv (mean and 95% band
+#         RC6_oof_bias.csv (out-of-fold bias by model x group x target; column fit_sample), RC3_n_rug.csv (counts of all plots within radius_km
+#         of each area centre per N bin, for the rug of SR6), RC2_coefficients.csv, RC3_curves.csv (mean and 95% band
 #         by area, scenario, N; column basis = now / rain_only / rain_trend), RC4_mechanisms.csv on the
 #         curve_scale; the same with suffix _additive or _log;
 #         decisions/2026-12-14_03h_revision_decisions.md (choice row appended);

@@ -73,6 +73,23 @@ test_that("pd_gam_band: draws equal to the coefficients give a zero-width band a
   mi <- mgcv::gam(yield ~ s(N, k = 4) + ti(N, R, k = 3) + CV + t, data = d, method = "REML")
   Bi <- matrix(stats::coef(mi), 3, length(stats::coef(mi)), byrow = TRUE)
   expect_equal(pd_gam_band(mi, d, grid, g, Bi)$mean, pd_curve("M6", mi, d, grid, g)$mean)
+  # final review m7: a term equal at the first and the last grid value but not in between must not be held fixed
+  g3 <- c(0, 150, 300)
+  mq <- mgcv::gam(yield ~ s(N, k = 4) + I((N - 150)^2 * R / 1e4) + CV + t, data = d, method = "REML")
+  Bq <- matrix(stats::coef(mq), 3, length(stats::coef(mq)), byrow = TRUE)
+  expect_equal(pd_gam_band(mq, d, g3, g, Bq)$mean, pd_curve("M6", mq, d, g3, g)$mean)
+})
+
+test_that("rc_fit_sig changes when the code of rc_fit() changes (final review m9)", {
+  skip_if_not_installed("rlang")
+  d <- syn(); fml <- yield ~ N
+  s1 <- rc_fit_sig(d, fml, cfg_t)
+  expect_true(is.character(s1$code_hash) && nzchar(s1$code_hash))
+  expect_identical(rc_fit_sig(d, fml, cfg_t), s1)
+  rc_orig <- rc_fit
+  on.exit(assign("rc_fit", rc_orig, envir = globalenv()), add = TRUE)
+  assign("rc_fit", function(id, dat, fml, cfg) NULL, envir = globalenv())
+  expect_false(identical(rc_fit_sig(d, fml, cfg_t)$code_hash, s1$code_hash))
 })
 
 test_that("value_or_na keeps one value per key and gives NA for a model whose curves failed (03s RC7c)", {
