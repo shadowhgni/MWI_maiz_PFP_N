@@ -108,7 +108,7 @@ readr::write_csv(dplyr::select(cu, -en, -bas), file.path(sup_dir, "SR6_response_
 gc_ <- ggplot2::ggplot(cu, ggplot2::aes(N, yield, colour = en, fill = en, linetype = bas, group = scenario)) +
   ggplot2::geom_ribbon(ggplot2::aes(ymin = low, ymax = high), alpha = 0.08, colour = NA, show.legend = FALSE) +
   ggplot2::geom_line(linewidth = 0.6) +
-  ggplot2::geom_rug(data = rug, ggplot2::aes(x = N), inherit.aes = FALSE, sides = "b", alpha = 0.12, length = ggplot2::unit(1.5, "mm"), colour = ink, linewidth = 0.15) +
+  ggplot2::geom_rug(data = rug, ggplot2::aes(x = N), inherit.aes = FALSE, sides = "b", alpha = 0.35, length = ggplot2::unit(1.5, "mm"), colour = ink, linewidth = 0.15) +
   ggplot2::facet_wrap(~area, nrow = 1) +
   ggplot2::scale_colour_manual(values = en_col, name = NULL) + ggplot2::scale_fill_manual(values = en_col, name = NULL, guide = "none") +
   ggplot2::scale_linetype_manual(values = bs_lty, name = NULL) +

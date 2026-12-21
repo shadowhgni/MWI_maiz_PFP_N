@@ -131,7 +131,6 @@ y <- tibble::tibble(
   yield_moisture = if (is.null(moist)) 0 else moist,
   yield_estimated = ifelse(is.na(corr), NA, corr == "corrected_value"),
   yield_source = "crop_cut", crop_cut = TRUE,
-  site = ifelse(is.finite(lon) & is.finite(lat), paste(round(lon, 3), round(lat, 3)), NA_character_),   # bootstrap cluster of A2 (as 03m); interim only
   trace_points = chk$trace_points, trace_ok = chk$trace_ok, trace_self_crossing = chk$trace_self_crossing,
   area_ratio = chk$area_ratio, area_disagree = chk$area_disagree)
 # N rate on the area chosen in aidi: n_area (owner R4-8): kg N applied = file rate x geotraced area, divided by the
@@ -190,12 +189,14 @@ readr::write_csv(a1, p(cfg$paths$tables, "A1_aidi_filter.csv"))
 n_rep <- ifelse(y$N_rate_gps %in% 0, 0, ifelse(is.finite(y$area_rep_ha) & y$area_rep_ha > 0, y$N_rate_gps * y$area_gps_ha / y$area_rep_ha, NA_real_))
 rate_on <- list(reported = n_rep, gps = y$N_rate_gps)
 win_of <- function(r) is.finite(r) & r >= nwin[1] & r <= nwin[2] & y$yield > 0
-cl_all <- dplyr::coalesce(y$site, paste("nosite", seq_len(nrow(y))))
+# bootstrap cluster: a local vector (rounded coordinates, as 03m builds it), never a column of the interim output
+site <- ifelse(is.finite(y$longitude) & is.finite(y$latitude), paste(round(y$longitude, 3), round(y$latitude, 3)), NA_character_)
+cl_all <- dplyr::coalesce(site, paste("nosite", seq_len(nrow(y))))
 a2 <- dplyr::bind_rows(lapply(names(rate_on), function(k) {
   r <- rate_on[[k]]; i <- win_of(r)
   out <- tibble::tibble(area = k, area_label = c(reported = "farmer-reported maize field size", gps = "GPS (geotraced) area")[[k]],
                         main = k == n_area, fields = sum(i), fields_in_window_on_both = sum(win_of(rate_on$reported) & win_of(rate_on$gps)),
-                        sites = dplyr::n_distinct(y$site[i & !is.na(y$site)]))
+                        sites = dplyr::n_distinct(site[i & !is.na(site)]))
   for (v in c("N_rate", "yield", "pfp")) {
     val <- switch(v, N_rate = r[i], yield = y$yield[i], pfp = y$yield[i] / r[i])
     b <- boot_median_ci(val, cl_all[i], B = cfg$revision$bootstrap_B, seed = cfg$seed)

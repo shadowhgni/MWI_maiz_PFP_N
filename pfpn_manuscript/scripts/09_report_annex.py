@@ -14,9 +14,11 @@ What it does
     [[CSV:relpath|cols|label|filter]]   (round 3 task 4, 2026-12-20) one result table inside a
                        report section: relpath relative to pfpn_manuscript/ (tables/... is read from the
                        variant's tables folder under --variant), cols = comma-separated columns (empty =
-                       all), label = short caption (may be empty), filter (optional) = "col=a,b;col2=c":
+                       all; a column written col=Header is printed under Header), label = short caption
+                       (may be empty), filter (optional) = "col=a,b;col2=c":
                        keep rows whose col is one of a, b and whose col2 is c. Numbers to 3 significant
-                       digits, as in the annex. No number is typed in the report: it comes from the csv.
+                       digits, as in the annex; non-whole numbers of 1,000 or more as whole numbers with a
+                       thousands separator. No number is typed in the report: it comes from the csv.
   The assembled text goes to pfpn_manuscript/drafts/src/<name>.md and is built
   with 08_build_docx.build() into pfpn_manuscript/reports/<out>.docx.
   Tables are checked for ID or GPS columns first and the script stops if any has one.
@@ -54,7 +56,9 @@ def fmt(v):
     if math.isinf(f):                  # e.g. a ratio with a zero denominator in a table (round 2, 2026-12-20)
         return "Inf" if f > 0 else "-Inf"
     if f == int(f) and abs(f) < 1e7:
-        return f"{int(f)}"
+        return f"{int(f)}"                 # whole numbers as they are (counts, survey years)
+    if abs(f) >= 1000:                     # e.g. a median yield: whole kg with a thousands separator, not 2.5e+03
+        return f"{f:,.0f}"                 # (round 4 minors, 2026-12-21)
     return f"{f:.3g}"
 
 
@@ -101,12 +105,15 @@ def csv_section_table(m, tab_dir):
         rows = [r for r in rows if r[col] in keep]
     if not rows:
         raise SystemExit(f"[[CSV:{rel}]]: filter '{filt}' keeps no row")
-    cols = [c.strip() for c in cols.split(",")] if cols.strip() else head
+    # a column may be given as col=Header (round 4 minors, 2026-12-21): Header is printed instead of the column name
+    spec = [c.strip() for c in cols.split(",")] if cols.strip() else head
+    cols = [c.partition("=")[0].strip() for c in spec]
+    shown = [c.partition("=")[2].strip() or c.partition("=")[0].strip().replace("_", " ") for c in spec]
     miss = [c for c in cols if c not in head]
     if miss:
         raise SystemExit(f"[[CSV:{rel}]]: columns {miss} missing")
     out = ([f"**{lab}**", ""] if lab else [])
-    out += ["| " + " | ".join(c.replace("_", " ") for c in cols) + " |", "|" + "---|" * len(cols)]
+    out += ["| " + " | ".join(shown) + " |", "|" + "---|" * len(cols)]
     out += ["| " + " | ".join(fmt(r[c]) for c in cols) + " |" for r in rows]
     return "\n".join(out) + f"\n\nData: `{rel}`" + (f" (rows where {filt})" if filt else "") + "."
 

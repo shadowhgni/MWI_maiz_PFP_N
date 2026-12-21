@@ -106,7 +106,12 @@ test_that("round 4 (R4-2): the counterfactual models are fitted on fertilised pl
   tn <- readr::read_csv(ms_file("tables", "text_numbers.csv"), show_col_types = FALSE)
   expect_equal(tn$value[tn$name == "mc_fit_sample"], "fertilised")
   ma1 <- readr::read_csv(ms_file("tables", "MA1_model_ae.csv"), show_col_types = FALSE)
-  expect_true(all(ma1$fit_sample == "fertilised")); expect_true(all(grepl("extrapolation below the lowest fitted N", ma1$note)))
+  expect_true(all(ma1$fit_sample == "fertilised"))
+  # models with an N slope extrapolate their 0N yield; the forest M5 (no N slope) cannot, and its note must say so
+  # (anchored on the exact phrase so the forest's "no extrapolation below the lowest fitted N" cannot satisfy the first check)
+  slope <- ma1$model != "M5"
+  expect_true(all(grepl("0N predicted by extrapolation", ma1$note[slope], fixed = TRUE)))
+  expect_true(all(grepl("no extrapolation|cannot extrapolate", ma1$note[!slope])))
 })
 
 test_that("fix round 2: the Methods name the counterfactual candidates through keys, never the old range M2-M6", {

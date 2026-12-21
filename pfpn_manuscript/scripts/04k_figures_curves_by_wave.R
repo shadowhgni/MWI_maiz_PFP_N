@@ -10,7 +10,8 @@
 #                                parameter draws (grey ribbon);
 #     RC7_curves_by_wave_models  every model M1-M6 as one line each (colour = model, legend), the M6 band underneath.
 #   In both, the part below the lower end of the N window (10 kg N/ha), where the models fitted on fertilised plots only
-#   extrapolate, is dashed (legend "Extrapolated"); the random forest M5 (benchmark) is flat there by construction.
+#   extrapolate, is dashed (legend "Extrapolated") on a light grey strip; the random forest M5 (benchmark) is flat there
+#   by construction.
 #   A rug on the x axis shows the fertilised plots of the fit sample (one tick per plot at its 5 kg N/ha bin), so sparse
 #   parts of the 0-300 range stay visible.
 # Reads   <tables>/RC7_curves_by_wave.csv, RC7b_curves_by_wave_rug.csv (03s); config filters:, response:
@@ -53,8 +54,8 @@ SHORT <- c(M1 = "M1 linear model", M2 = "M2 spatial field", M3 = "M3 spatial fie
 mods <- intersect(names(SHORT), unique(rc7$model))
 lab_of <- stats::setNames(paste0(SHORT[mods], ROLE_TXT[vapply(mods, function(m) unique(rc7$role[rc7$model == m]), "")]), mods)
 # model colours: none of the four source colours of the paper (IHS blue, crop-cut orange, on-farm green, on-station yellow);
-# the main model in ink (black), the baseline in grey
-MOD_COL <- c(M1 = "#9a9a9a", M2 = "#56b4e9", M3 = "#1b7837", M4 = "#762a83", M5 = "#a6611a", M6 = NF$ink)[mods]
+# the main model in ink (black); the baseline M1 in muted red, not grey, so it stands apart from the grey M6 band
+MOD_COL <- c(M1 = "#d6604d", M2 = "#56b4e9", M3 = "#1b7837", M4 = "#762a83", M5 = "#a6611a", M6 = NF$ink)[mods]
 names(MOD_COL) <- lab_of[mods]
 RANGE_LAB <- c(paste0("Fitted range (", nwin[1], "\u2013", nwin[2], " kg N ha\u207b\u00b9)"), paste0("Extrapolated (< ", nwin[1], " kg N ha\u207b\u00b9)"))
 
@@ -73,8 +74,10 @@ readr::write_csv(rug, file.path(out_dir, "RC7_curves_by_wave_rug.csv"))
 
 base_plot <- function(dat_lines, band) {
   ggplot2::ggplot() +
+    # light strip over the extrapolated range (below the lower end of the N window), so the short dashed part is seen
+    ggplot2::annotate("rect", xmin = -Inf, xmax = nwin[1], ymin = -Inf, ymax = Inf, fill = "#ececec", colour = NA) +
     ggplot2::geom_ribbon(data = band, ggplot2::aes(N, ymin = low, ymax = high), fill = "#bdbdbd", alpha = 0.55, colour = NA) +
-    ggplot2::geom_rug(data = ru, ggplot2::aes(x = N), sides = "b", alpha = 0.10, length = grid::unit(1.2, "mm"), colour = NF$ink, linewidth = 0.12) +
+    ggplot2::geom_rug(data = ru, ggplot2::aes(x = N), sides = "b", alpha = 0.35, length = grid::unit(1.2, "mm"), colour = NF$ink, linewidth = 0.12) +
     ggplot2::facet_grid(wave_f ~ area) +
     ggplot2::scale_linetype_manual(values = stats::setNames(c("solid", "22"), RANGE_LAB), name = NULL, drop = FALSE) +
     ggplot2::scale_x_continuous(breaks = seq(0, max(grid), 100), expand = ggplot2::expansion(c(0, 0.03))) +

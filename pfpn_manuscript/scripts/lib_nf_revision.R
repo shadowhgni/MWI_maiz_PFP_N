@@ -39,7 +39,7 @@
 #     rc_set_n, rc_plot_ae, mvn_draws, rc_ae_draws, wave_draw_ci, rc_ae_boot, cf_covariates, cf_ape_by_wave   model-based
 #                                  AE-N of Fig 8 (03r; round 3 task 3, R3-5): counterfactual AE of the 03f models with parameter
 #                                  draws or block bootstrap, causal-forest average partial effect (grf).
-#     RC_DATA_COLS, rc_fit_sig, rc_fit_cached, pd_groups, pd_curve, pd_gam_band, gam_coef_draws   per-wave response
+#     RC_DATA_COLS, rc_fit_sig, rc_fit_cached, pd_groups, pd_curve, pd_gam_band, gam_coef_draws, value_or_na   per-wave response
 #                                  curves of every counterfactual model (03s; round 4 task 3, R4-3): fit cache interim/fits/,
 #                                  partial dependence by wave x area, GAM band from one set of coefficient draws.
 #     aidi_trace_checks(trace, area_gps_ha, area_rep_ha, crs, band)   AIDI GPS-trace flags computed in memory (01h; round 4,
@@ -1069,6 +1069,10 @@ pd_curve <- function(id, m, nd, grid, groups, pred_fun = rc_predict) {
                plots = lengths(groups), stringsAsFactors = FALSE, row.names = NULL)
   }))
 }
+# value_or_na(x, keys): the numeric value of each key in the named list or vector x, NA where the key is absent (03s: run
+# minutes of the curves of each model, absent when the curves of a fitted model failed). Same length as keys, unnamed.
+value_or_na <- function(x, keys) vapply(keys, function(k) if (k %in% names(x) && length(x[[k]]) == 1) as.numeric(x[[k]]) else NA_real_, 0, USE.NAMES = FALSE)
+
 # 95% band of the partial-dependence curve of a GAM (M6) from parameter draws: B = gam_coef_draws(m, nsim) (one set of
 # draws for the whole grid). The prediction is linear in the coefficients, so the group mean of a draw is the group mean
 # of the prediction-matrix rows times the draw. The point curve (mean = group mean of the prediction at the fitted

@@ -29,3 +29,9 @@
 
 - (2026-12-21, round 3 final review minor 8) In a variant run (`PFPN_VARIANT`), 06 still stops on a failed `one()` lookup or an NA claim instead of logging a NOTE like `text_claims_check` does. Make the lookups variant-tolerant (NOTE + errors.csv row) if a variant ever lacks a table row the main run has.
 - (2026-12-21, minor 12) Fig 8: the on-station reference band could be drawn as two thin lines instead of a grey band, to keep it apart from the error bands of the estimators.
+
+## From NF round 4 reviews (2026-12-21, minors left as notes)
+- (Task 3 minor 11) Tests: the RC7 table assembly of 03s (the `extrapolated` flag, the one-to-one join of the M6 band) and `split_range()` of 04k have no unit test; the "no coordinates out of 01h" rule is an in-script `stopifnot` only. Move both pieces into lib functions and test them.
+- (Task 3 minor 12) Fit cache: `rc_fit_sig()` does not include the code of `rc_fit()`, so a change of a model definition in the lib reuses stale fits in `interim/fits/` until `cache_version` is bumped by hand. Hash `deparse(rc_fit)` into the signature, or keep a comment next to `rc_fit()` to bump `cache_version`.
+- (Task 2) The check that the response-curve model is unchanged compares with the previous RC1 only, not with the curves themselves.
+- (Task 2) A spatial CV block with no plot of the fit sample is reported as a failed block; report it as empty instead.

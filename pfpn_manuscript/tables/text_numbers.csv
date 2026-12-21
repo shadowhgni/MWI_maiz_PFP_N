@@ -907,6 +907,7 @@ fig1_cc_symbols,pooled,cells of the crop-cut surveys 2022/23 and 2023/24 (orange
 fig1_cc_privacy_detail,pooled,", the two crop-cut surveys pooled","Fig 1 caption: privacy counts: pooled wording, or per survey when the detail version is the main one (R4-11)"
 fig1_cc_rows,pooled,the two crop-cut surveys pooled in one row,"Fig 1 caption, panel b: crop-cut rows, follows config fig1_main_crop_cut"
 curve_n_max,300,300,response curves run from 0 to the upper end of filters: n_window_kg_ha (R4-12)
+curve_n_step,5,5,"config response: n_grid: step, kg N/ha between grid values and width of a rug bin"
 cc_n_overlap,TRUE,"The 95% CIs of the median N rate overlap (EiA 68.8, 54.6–74.9; AIDI, reported area, 68.2, 67.4–75.8), so the two surveys applied similar N rates.",F1b: 95% CIs of the median N rate of EiA and AIDI overlap (personal report sentence)
 cc_eia_n_plots,127,127,F1b plots of this crop-cut survey
 cc_eia_nrate,68.821,68.8,"F1b median N rate (95% CI), this crop-cut survey"

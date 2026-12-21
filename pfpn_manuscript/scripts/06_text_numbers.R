@@ -424,6 +424,9 @@ add("fig1_cc_privacy_detail", f1main, "Fig 1 caption: privacy counts: pooled wor
 add("fig1_cc_rows", f1main, "Fig 1 caption, panel b: crop-cut rows, follows config fig1_main_crop_cut",
     if (f1main == "pooled") "the two crop-cut surveys pooled in one row" else "crop-cut surveys in three rows: EiA 2022/23, AIDI 2023/24 and both pooled")
 nmax <- max(n_grid_seq(cfg)); add("curve_n_max", nmax, "response curves run from 0 to the upper end of filters: n_window_kg_ha (R4-12)", fm(nmax, 0))
+add("curve_n_step", cfg$response$n_grid$step, "config response: n_grid: step, kg N/ha between grid values and width of a rug bin", fm(cfg$response$n_grid$step, 0))
+rug3 <- tb("RC3_n_rug.csv")
+if (!all(rug3$bin_width == cfg$response$n_grid$step)) stop("RC3_n_rug bin width differs from config response: n_grid: step: rerun 03f", call. = FALSE)
 # EiA vs AIDI N rate (reported area), side by side, and whether the 95% CIs overlap (personal report)
 fe <- one(f1 |> dplyr::filter(source == cc_lab$eia, variable == "N_rate"), "F1b EiA N rate"); fa <- one(f1 |> dplyr::filter(source == cc_lab$aidi, variable == "N_rate"), "F1b AIDI N rate")
 ovl <- max(fe$source_low, fa$source_low) <= min(fe$source_high, fa$source_high)
@@ -982,6 +985,10 @@ addn("rc7_y10_spread_max", max(y0f$hi - y0f$lo), 0, note = "RC7: the same spread
 # M6 is additive in N: every wave x area curve is the same shape shifted up or down (checked, not assumed)
 shape <- rc7 |> dplyr::filter(model == main7) |> dplyr::mutate(rel = mean - mean[N == 0], .by = c(wave, area))
 m5_flat <- rc7 |> dplyr::filter(model == "M5", N <= nwin[1]) |> dplyr::summarise(span = diff(range(mean)), .by = c(wave, area))
+# M1-M4 share the fixed part with N x rain and N x CV (03f rhs): the gain over the N window differs between wave x area groups
+gain_win <- rc7 |> dplyr::filter(model %in% c("M1", "M2", "M3", "M4")) |>
+  dplyr::summarise(g = mean[N == nwin[2]] - mean[N == nwin[1]], .by = c(model, wave, area)) |>
+  dplyr::summarise(spread = max(g) - min(g), .by = model)
 claims_r4t3 <- c(
   "the A2 reported-area row is the Table 1 AIDI row (same fields and medians), when aidi: n_area = reported" =
     cfg$aidi$n_area != "reported" || {
@@ -996,6 +1003,8 @@ claims_r4t3 <- c(
   "RC7: the main model M6 gives the same curve shape in every wave and area (additive N term)" =
     main7 == "M6" && max(abs(shape$rel - stats::ave(shape$rel, shape$N, FUN = function(v) v[1]))) < 1e-6,
   "RC7: the forest M5 is flat below the lower end of the N window (no extrapolation)" = max(m5_flat$span) < 1e-6,
+  "report: M1-M4 have N x rain and N x CV terms, so their gain over the N window differs between waves and regions" =
+    nrow(gain_win) == 4 && all(gain_win$spread > 1),
   "report: the slope-based models differ more at N = 0 than at the lower end of the window (extrapolation widens the spread)" =
     max(y0$hi - y0$lo) > max(y0f$hi - y0f$lo),
   "report: the GPS-traced AIDI field is usually smaller than the reported one (median ratio < 1, all Malawi fields)" =

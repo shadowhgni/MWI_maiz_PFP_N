@@ -118,7 +118,7 @@ if (length(miss_m)) say("WARNING: no curves for ", paste(miss_m, collapse = ", "
 nsim <- cfg$model_ae$nsim
 if (is.null(nsim)) stop("config model_ae: nsim is missing", call. = FALSE)
 role_of <- function(id) if (id == o$id) "main" else if (id == "M1") "baseline" else if (id %in% RC_NO_SLOPE) "benchmark" else "sensitivity"
-curves <- list(); pd_time <- c(); band <- NULL
+curves <- list(); pd_time <- list(); band <- NULL
 for (id in names(fits)) {
   tm <- Sys.time()
   cu <- tryCatch({
@@ -173,7 +173,9 @@ rug <- dplyr::bind_rows(dplyr::count(rx, wave, N_bin_start, name = "plots") |> d
   dplyr::mutate(bin_width = rp$n_grid$step) |> dplyr::select(wave, area, N_bin_start, bin_width, plots) |> dplyr::arrange(wave, area, N_bin_start)
 tab(rug, "RC7b_curves_by_wave_rug")
 fit_tab <- dplyr::bind_rows(fit_info) |>
-  dplyr::mutate(curve_minutes = round(unname(unlist(pd_time[model])), 2), role = vapply(model, role_of, ""),
+  # a model whose fit worked but whose curves failed (logged above) keeps its row, with curve_minutes NA and curves "failed"
+  dplyr::mutate(curve_minutes = round(value_or_na(pd_time, model), 2), curves = dplyr::if_else(model %in% names(curves), "ok", "failed"),
+                role = vapply(model, role_of, ""),
                 fit_sample = fs, n_window = paste(nwin, collapse = "-"), grid = paste0(min(grid), "-", max(grid), " by ", rp$n_grid$step),
                 band = dplyr::if_else(model == "M6" & !is.null(band), paste0(nsim, " coefficient draws (gam_coef_draws, pd_gam_band), 2.5/97.5 percentiles of the group mean"), "none"),
                 prediction_plots = nrow(d))

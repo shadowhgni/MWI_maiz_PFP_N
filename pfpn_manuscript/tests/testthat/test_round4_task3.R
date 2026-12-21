@@ -75,6 +75,18 @@ test_that("pd_gam_band: draws equal to the coefficients give a zero-width band a
   expect_equal(pd_gam_band(mi, d, grid, g, Bi)$mean, pd_curve("M6", mi, d, grid, g)$mean)
 })
 
+test_that("value_or_na keeps one value per key and gives NA for a model whose curves failed (03s RC7c)", {
+  pd_time <- list(); pd_time[["M1"]] <- 0.04; pd_time[["M6"]] <- 0.37        # M2-M5: fitted, curves failed
+  v <- value_or_na(pd_time, paste0("M", 1:6))
+  expect_length(v, 6); expect_equal(v[c(1, 6)], c(0.04, 0.37)); expect_true(all(is.na(v[2:5])))
+  expect_equal(value_or_na(c(a = 1, b = 2), c("b", "z")), c(2, NA))
+  expect_equal(value_or_na(list(), character(0)), numeric(0))
+  # the RC7c assembly of 03s keeps the row of a model whose curves failed
+  fit_info <- tibble::tibble(model = paste0("M", 1:6))
+  ft <- dplyr::mutate(fit_info, curve_minutes = round(value_or_na(pd_time, model), 2), curves = dplyr::if_else(model %in% names(pd_time), "ok", "failed"))
+  expect_equal(nrow(ft), 6L); expect_equal(ft$curves, c("ok", rep("failed", 4), "ok"))
+})
+
 test_that("rc_fit_cached saves a fit, reuses it for the same training set, refits when the data change", {
   d <- syn(); tr <- d[d$N > 0, ]; dir <- file.path(tempdir(), paste0("fits_", as.integer(stats::runif(1, 1, 1e8))))
   r1 <- rc_fit_cached("M1", tr, fml, cfg_t, dir)
