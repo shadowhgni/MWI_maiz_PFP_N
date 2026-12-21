@@ -231,7 +231,6 @@ aidi:                               # 01h_aidi_crop_cuts.R: AIDI 2023/24 maize c
   country: malawi                   # value of the country column kept
   yield_cap: 12000                  # kg/ha (grain as delivered): fields above are left out
   n_cap: 1000                       # kg N/ha: fields above are left out
-  n_area: reported                  # area the N rate is expressed on: reported = farmer-reported maize field size (maize_field_size_ha; owner R4-8, 2026-12-21, after the GPS-trace checks), gps = geotraced plot area (as in the AIDI file)
   yield_moisture: 12                # dry grain converted to this moisture (%), as EiA in pfpn_scripts/02 (eia_yield_moisture = 12); null = keep dry grain as delivered
 sources:                            # labels of the crop-cut surveys in Fig 1 and Table 1 (round 3 task 1, owner R3-2, 2026-12-20); the other figures keep the pooled "Crop-cut surveys"
   crop_cut_labels:
