@@ -17,6 +17,8 @@
 | R4-5 | Fig 6a: n on the cumulative ladder if possible. |
 | R4-6 | Personal report: how S1-S8 are obtained; which tests are Wald and which LRT. |
 | R4-7 | New version name 2026-12-21_12h. |
+| R4-8 | (reverses the GPS part of R4-1, after the AIDI area checks and the owner's Google Earth look: "they seem not to be accurately tracked") AIDI N rate on the farmer-reported maize field size: "C switch AIDI to reported area". Config `aidi: n_area: reported`; kg N applied = file rate x geotraced area; 10-300 window unchanged. IHS keeps its own area rule. |
+| R4-9 | "add GPS area in the SI and/or personal report": the GPS-area AIDI results (N rate, yield, PFP-N) as a sensitivity table in the SI and in the personal report, with the area checks (GPS/reported ratio, self-crossing traces) computed reproducibly. |
 
 ## Global constraints
 
@@ -70,7 +72,9 @@
 - Tables `tables/RC7_curves_by_wave.csv` (model, wave, area, N, mean, low, high where available) saved next to the figures; figures in `figures/report/`.
 - Report source sections: (a) AIDI area check (counts from validation/aidi_n_check/aidi_area_disagreement.csv as numbers computed by a script, no coordinates); (b) how S1-S8 are obtained (table); (c) tests used: Wald (fixest coeftable t-tests with clustered SE, fixest::wald joint tests, sdmTMB::tidy z and Wald CIs, summary.gam) vs LRT (03i variance component, anova refit = FALSE, halved p); (d) per-wave curves with both figures; (e) the R4-2 change and its consequence.
 
+- R4-8/R4-9 (added 2026-12-21): 01h already computes the reported-area rate (config aidi: n_area; GPS rate kept as N_rate_gps, area_gps_ha, area_rep_ha in interim). Add in 01h: per-field area-check flags computed from the trace in memory (GPS/reported ratio, < 0.5 or > 2, self-crossing via sf::st_is_valid, points) without keeping coordinates; table `tables/A2_aidi_area_sensitivity.csv` (AIDI fields in the 10-300 window on each area: n, median N rate, yield, PFP-N with 95% CI as T1 does) and `tables/A3_aidi_area_checks.csv` (counts). SI table + caption (05, SI md) and personal-report section; 06 keys; Methods sentence that AIDI N rates use the reported field size and why.
+
 ### Task 4: reruns and builds
 
-- Main: `PFPN_ONLY=03f,03r,03s,04,04j,04k,05,06` (plus 03/03m if Task 1 changed them), then the no-ox-cart variant, sequentially; tests; commit outputs (tables, figures; no interim).
+- Main: from 01h (AIDI change reaches 03, 03e, 03h, 03i, 03m), i.e. `PFPN_ONLY=01h,03,03e,03h,03i,03m,03f,03r,03s,04,04j,04k,05,06` (03f reuses its CV when the model data are unchanged), then the no-ox-cart variant, sequentially; tests; commit outputs (tables, figures; no interim).
 - Builds: drafts `2026-12-21_12h.NF_analysis_PFPN_Malawi(.docx, _SI.docx)` tracked against `drafts/2026-12-15_21h.*`; reports `2026-12-21_12h_round4_report`, `2026-12-21_12h_personal_report` (+ no-ox-cart annex).
