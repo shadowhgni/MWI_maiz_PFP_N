@@ -1,6 +1,6 @@
 # ==============================================================================
 # check_hpc.R - pre-flight for the model steps of the PFP-N manuscript pipeline on the HPC
-#               (03f response curves + model choice, 03r model AE-N / causal forest)
+#               (03f response curves + model choice, 03r model AE-N / causal forest, 03s per-wave curves of M1-M6)
 # ------------------------------------------------------------------------------
 # What it does (in about 1 minute; it must fail here, not after hours)
 #   1. R version, platform, node, cores and memory given by SLURM (if any).
@@ -23,7 +23,7 @@
 # Run     open R in the project root (PFP_N_MWI/ on the PC, the project folder on the cluster), not as
 #         Administrator, then
 #           source("pfpn_manuscript/hpc/check_hpc.R")
-#         steps to check (default "03f,03r"; same variable as run_all.R):
+#         steps to check (default "03f,03r,03s"; same variable as run_all.R):
 #           Sys.setenv(PFPN_ONLY = "03r"); source("pfpn_manuscript/hpc/check_hpc.R")
 #         one variant only (default: main + every variant found): Sys.setenv(PFPN_CHECK_VARIANTS = "nooxcart")
 #         ("main" for the main analysis only).
@@ -57,12 +57,12 @@ say("project root: ", here::here())
 say("R: ", R.version.string, " | platform ", R.version$platform, " | node ", Sys.info()[["nodename"]])
 say("SLURM: job ", Sys.getenv("SLURM_JOB_ID", "none (not in a job)"), " | cpus-per-task ", Sys.getenv("SLURM_CPUS_PER_TASK", "?"),
     " | mem (MB) ", Sys.getenv("SLURM_MEM_PER_NODE", "?"), " | OMP_NUM_THREADS ", Sys.getenv("OMP_NUM_THREADS", "unset"))
-only <- Sys.getenv("PFPN_ONLY", "03f,03r")
+only <- Sys.getenv("PFPN_ONLY", "03f,03r,03s")
 steps_sel <- trimws(strsplit(only, ",")[[1]])
 say("steps checked: ", paste(steps_sel, collapse = ", "))
-if (!all(steps_sel %in% c("03f", "03r")))
-  say("note: this check knows the inputs of 03f and 03r only; other steps in PFPN_ONLY are not checked: ",
-      paste(setdiff(steps_sel, c("03f", "03r")), collapse = ", "))
+if (!all(steps_sel %in% c("03f", "03r", "03s")))
+  say("note: this check knows the inputs of 03f, 03r and 03s only; other steps in PFPN_ONLY are not checked: ",
+      paste(setdiff(steps_sel, c("03f", "03r", "03s")), collapse = ", "))
 if (nzchar(Sys.getenv("PFPN_FROM", ""))) say("note: PFPN_FROM is set (", Sys.getenv("PFPN_FROM"), "); PFPN_ONLY takes precedence in run_all.R")
 
 # ---- 2. packages ------------------------------------------------------------------------------------------
@@ -94,7 +94,7 @@ if (any(pk$required & is.na(pk$version))) {
 # the whole pipeline needs every step script to exist (run_all.R stops otherwise)
 lib_file <- here::here("pfpn_manuscript", "scripts", "lib_nf_revision.R")
 ra_file  <- here::here("pfpn_manuscript", "scripts", "run_all.R")
-for (f in c(ra_file, lib_file, here::here("pfpn_manuscript", "scripts", c("03f_response_curves.R", "03r_model_ae.R"))))
+for (f in c(ra_file, lib_file, here::here("pfpn_manuscript", "scripts", c("03f_response_curves.R", "03r_model_ae.R", "03s_curves_by_wave.R"))))
   if (!file.exists(f)) add_bad("script missing: ", sub(paste0("^", here::here(), "/"), "", f))
 if (file.exists(ra_file)) {
   txt <- paste(readLines(ra_file, warn = FALSE), collapse = "\n")
@@ -165,9 +165,9 @@ if (!is.function(lib_env$load_cfg)) {
     for (f in c("analysis_plots.rds", "survey_covariates.rds", "rain_jfm_now_plots.rds"))
       need(P(cfg$paths$interim, f), paste0("03f, 03r; written by ", c(analysis_plots.rds = "02", survey_covariates.rds = "01c", rain_jfm_now_plots.rds = "01g")[[f]]))
     need(P(cfg$paths$interim, "rain2050_cells.rds"), "03f (scenarios); written by 01g")
-    if ("03r" %in% steps_sel && !"03f" %in% steps_sel) {
-      need(P(cfg$paths$interim, "rc_model_choice.rds"), "03r; written by 03f (03f is not in PFPN_ONLY)", "from-earlier-step")
-      need(P(cfg$paths$tables, "RC1_model_choice.csv"), "03r; written by 03f (03f is not in PFPN_ONLY)", "from-earlier-step")
+    if (any(c("03r", "03s") %in% steps_sel) && !"03f" %in% steps_sel) {   # 03s (round 4 task 3) reads the same two 03f outputs
+      need(P(cfg$paths$interim, "rc_model_choice.rds"), "03r, 03s; written by 03f (03f is not in PFPN_ONLY)", "from-earlier-step")
+      need(P(cfg$paths$tables, "RC1_model_choice.csv"), "03r, 03s; written by 03f (03f is not in PFPN_ONLY)", "from-earlier-step")
     }
     if (nzchar(v)) for (f in c("harvest_units_by_wave.csv", "area_rules_summary.csv"))
       need(P(cfg$paths$tables_base, f), "run_all.R variant check (base table of step 01 / 01b)")

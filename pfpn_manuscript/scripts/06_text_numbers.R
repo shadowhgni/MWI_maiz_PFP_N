@@ -15,6 +15,8 @@
 #      counterfactual AE-N (MA1, MA1c: ma_*), causal forest (CF1: cf_*); Fig 1b per crop-cut survey (near_cc_*).
 #      Round 4 (2026-12-21, task 2, owner R4-2): fit sample of the counterfactual models (mc_fit_sample, mc_n_fit,
 #      ma_lowest_fit_n, mc_cv_r2_fert_*) and text claims that the 0N yield is extrapolated (0N plots never fitted).
+#      Round 4 task 3 (2026-12-21, section 15; owner R4-3, R4-8, R4-9): AIDI on the GPS vs the reported area (A2_aidi_area_sensitivity:
+#      ar_* keys), the GPS-trace checks (A3: a3_*), the per-wave response curves of every model (RC7: rc7_*), with their text claims.
 #   Each row: name, value (plain, machine-readable), text (as printed: thousands
 #   separator, Unicode minus, "+" where a sign matters), note (source table).
 #   A table that is missing, or a row that is not found, stops the script (loud failure).
@@ -926,6 +928,80 @@ claims <- c(
   "the response curves run to the upper end of the N window (RC3 and RC4)" =
     max(tb("RC3_curves.csv")$N) == nwin[2] && max(n_grid_seq(cfg)) == nwin[2])
 text_claims_check(claims, log_fun = function(msg) {
+  f <- p("logs", "errors.csv")
+  row <- data.frame(time = format(Sys.time()), skill = "pfpn_manuscript", step = "text_claims", unit = Sys.getenv("PFPN_VARIANT", ""), file = "06_text_numbers.R", error = msg)
+  utils::write.table(row, f, sep = ",", row.names = FALSE, col.names = !file.exists(f), append = file.exists(f)) })
+
+# ---- 15. NF round 4 task 3 (2026-12-21): AIDI on the GPS vs the reported area (A2_aidi_area_sensitivity, A3; R4-8/R4-9),
+#          per-wave response curves of every model (RC7; R4-3). ar_ = AIDI area sensitivity, a3_ = GPS-trace checks, rc7_ = curves
+ar <- tb("A2_aidi_area_sensitivity.csv"); a3 <- tb("A3_aidi_area_checks.csv")
+akey <- c(reported = "rep", gps = "gps")
+for (k in names(akey)) { x <- one(ar |> dplyr::filter(area == k), paste("A2 area", k))
+  add(paste0("ar_", akey[[k]], "_fields"), x$fields, paste("A2_aidi_area_sensitivity: AIDI fields in the N window with yield > 0, N on the", k, "area"), fm(x$fields, 0))
+  add(paste0("ar_", akey[[k]], "_sites"), x$sites, "A2_aidi_area_sensitivity: sites", fm(x$sites, 0))
+  addci(paste0("ar_", akey[[k]], "_N"), x$N_rate_median, x$N_rate_low, x$N_rate_high, 1, FALSE, paste("A2 median N rate (95% CI), N on the", k, "area"))
+  addci(paste0("ar_", akey[[k]], "_yield"), x$yield_median, x$yield_low, x$yield_high, 0, FALSE, paste("A2 median yield (95% CI), fields in the window on the", k, "area"))
+  addci(paste0("ar_", akey[[k]], "_pfp"), x$pfp_median, x$pfp_low, x$pfp_high, 1, FALSE, paste("A2 median PFP-N (95% CI), N on the", k, "area")) }
+ar_both <- unique(ar$fields_in_window_on_both); if (length(ar_both) != 1) stop("A2: fields_in_window_on_both not one value", call. = FALSE)
+add("ar_both_fields", ar_both, "A2: AIDI fields in the N window on both areas", fm(ar_both, 0))
+band_a <- as.numeric(unlist(cfg$aidi$area_ratio_band)); if (length(band_a) != 2) stop("config aidi: area_ratio_band needs two values", call. = FALSE)
+if (!all(a3$band_low == band_a[1]) || !all(a3$band_high == band_a[2])) stop("A3 band differs from config aidi: area_ratio_band: rerun 01h", call. = FALSE)
+add("a3_band_lo", band_a[1], "config aidi: area_ratio_band (lower)", format(band_a[1])); add("a3_band_hi", band_a[2], "config aidi: area_ratio_band (upper)", format(band_a[2]))
+a3_sets <- c(malawi = "mw", analysed = "ana")
+for (sn in names(a3_sets)) {
+  x <- one(a3 |> dplyr::filter(set == sn), paste("A3", sn)); k <- paste0("a3_", a3_sets[[sn]])
+  add(paste0(k, "_fields"), x$fields, paste("A3 fields,", x$fields_set), fm(x$fields, 0))
+  add(paste0(k, "_both"), x$with_both_areas, "A3 fields with a GPS and a reported area", fm(x$with_both_areas, 0))
+  add(paste0(k, "_outside"), x$outside_band, "A3 GPS / reported area outside the band", fm(x$outside_band, 0))
+  addn(paste0(k, "_outside_pct"), x$outside_band_pct, 0, note = "A3 % of the fields with both areas outside the band")
+  add(paste0(k, "_lt"), x$gps_lt_reported_band, "A3 GPS area below band_low x reported", fm(x$gps_lt_reported_band, 0))
+  add(paste0(k, "_gt"), x$gps_gt_reported_band, "A3 GPS area above band_high x reported", fm(x$gps_gt_reported_band, 0))
+  addn(paste0(k, "_ratio_med"), x$median_ratio, 2, note = "A3 median GPS / reported area"); addn(paste0(k, "_ratio_q25"), x$q25_ratio, 2, note = "A3 25th percentile"); addn(paste0(k, "_ratio_q75"), x$q75_ratio, 2, note = "A3 75th percentile")
+  add(paste0(k, "_self"), x$self_crossing, "A3 traces whose boundary crosses itself (sf::st_is_valid)", fm(x$self_crossing, 0))
+  addn(paste0(k, "_self_pct"), x$self_crossing_pct, 0, note = "A3 % of usable traces that cross themselves")
+  add(paste0(k, "_self_and_out"), x$self_crossing_and_outside_band, "A3 traces both self-crossing and outside the band", fm(x$self_crossing_and_outside_band, 0))
+  add(paste0(k, "_trace_bad"), x$trace_not_usable, "A3 fields without a usable trace", fm(x$trace_not_usable, 0))
+  addn(paste0(k, "_points_med"), x$median_points, 0, note = "A3 median points per trace") }
+# RC7 (03s): per-wave partial-dependence curves of M1-M6
+rc7 <- tb("RC7_curves_by_wave.csv"); rc7c <- tb("RC7c_curves_by_wave_fit.csv")
+main7 <- unique(rc7$model[rc7$role == "main"]); if (length(main7) != 1 || main7 != pick$model) stop("RC7 main model differs from the RC1 pick: rerun 03s", call. = FALSE)
+add("rc7_models", paste(sort(unique(rc7$model)), collapse = ";"), "RC7 models with per-wave curves", list_words(sort(unique(rc7$model))))
+add("rc7_nsim", cfg$model_ae$nsim, "config model_ae: nsim, coefficient draws of the M6 band (RC7)", fm(cfg$model_ae$nsim, 0))
+add("rc7_pred_plots", unique(rc7c$prediction_plots), "RC7c: plots of the 03f sample averaged in every curve", fm(unique(rc7c$prediction_plots), 0))
+mw7 <- rc7 |> dplyr::filter(model == main7, area == "Malawi")
+for (w in sort(unique(mw7$wave))) for (n_ in c(0, nwin[1], 100, max(n_grid_seq(cfg)))) {
+  x <- one(mw7 |> dplyr::filter(wave == w, N == n_), paste("RC7", w, n_))
+  addn(paste0("rc7_main_", w, "_y", n_), x$mean, 0, note = paste("RC7 main model, Malawi, wave", w, ", predicted yield at N =", n_, "(kg/ha)")) }
+gain <- mw7 |> dplyr::summarise(g = mean[N == 100] - mean[N == 0], .by = wave)
+addn("rc7_main_gain100", gain$g[1], 0, note = "RC7 main model: yield gain from 0 to 100 kg N/ha (the same in every wave and area for the additive M6)")
+slope_m7 <- setdiff(unique(rc7$model), RC_NO_SLOPE)
+y0 <- rc7 |> dplyr::filter(area == "Malawi", N == 0, model %in% slope_m7) |> dplyr::summarise(lo = min(mean), hi = max(mean), .by = wave)
+addn("rc7_y0_spread_max", max(y0$hi - y0$lo), 0, note = "RC7: largest spread (max - min over the slope models M1-M4, M6) of the predicted yield at N = 0, Malawi, over waves (kg/ha)")
+y0f <- rc7 |> dplyr::filter(area == "Malawi", N == nwin[1], model %in% slope_m7) |> dplyr::summarise(lo = min(mean), hi = max(mean), .by = wave)
+addn("rc7_y10_spread_max", max(y0f$hi - y0f$lo), 0, note = "RC7: the same spread at the lower end of the N window (kg/ha)")
+# M6 is additive in N: every wave x area curve is the same shape shifted up or down (checked, not assumed)
+shape <- rc7 |> dplyr::filter(model == main7) |> dplyr::mutate(rel = mean - mean[N == 0], .by = c(wave, area))
+m5_flat <- rc7 |> dplyr::filter(model == "M5", N <= nwin[1]) |> dplyr::summarise(span = diff(range(mean)), .by = c(wave, area))
+claims_r4t3 <- c(
+  "the A2 reported-area row is the Table 1 AIDI row (same fields and medians), when aidi: n_area = reported" =
+    cfg$aidi$n_area != "reported" || {
+      t1a <- one(t1_all |> dplyr::filter(source == "Crop-cut surveys", survey == "AIDI 2023/24"), "T1 AIDI"); xr <- one(ar |> dplyr::filter(area == "reported"), "A2 reported")
+      xr$fields == t1a$plots && isTRUE(all.equal(c(xr$N_rate_median, xr$yield_median, xr$pfp_median), c(t1a$N_rate_median, t1a$yield_median, t1a$pfp_median))) },
+  "Methods: AIDI N rates use the reported field size (config aidi: n_area = reported)" = identical(cfg$aidi$n_area, "reported"),
+  "Methods: of the analysed AIDI fields that disagree, most have a GPS area below the reported size" =
+    with(one(a3 |> dplyr::filter(set == "analysed"), "A3 analysed"), gps_lt_reported_band > gps_gt_reported_band),
+  "Methods: the median AIDI N rate is higher on the GPS area and the PFP-N lower" =
+    ar$N_rate_median[ar$area == "gps"] > ar$N_rate_median[ar$area == "reported"] && ar$pfp_median[ar$area == "gps"] < ar$pfp_median[ar$area == "reported"],
+  "RC7 runs from 0 to the upper end of the N window for every model" = min(rc7$N) == 0 && max(rc7$N) == nwin[2] && setequal(unique(rc7$model), paste0("M", 1:6)),
+  "RC7: the main model M6 gives the same curve shape in every wave and area (additive N term)" =
+    main7 == "M6" && max(abs(shape$rel - stats::ave(shape$rel, shape$N, FUN = function(v) v[1]))) < 1e-6,
+  "RC7: the forest M5 is flat below the lower end of the N window (no extrapolation)" = max(m5_flat$span) < 1e-6,
+  "report: the slope-based models differ more at N = 0 than at the lower end of the window (extrapolation widens the spread)" =
+    max(y0$hi - y0$lo) > max(y0f$hi - y0f$lo),
+  "report: the GPS-traced AIDI field is usually smaller than the reported one (median ratio < 1, all Malawi fields)" =
+    one(a3 |> dplyr::filter(set == "malawi"), "A3 malawi")$median_ratio < 1,
+  "RC7: the main model has a 95% band at every point" = !anyNA(rc7$low[rc7$model == main7]) && all(rc7$low[rc7$model == main7] <= rc7$mean[rc7$model == main7]))
+text_claims_check(claims_r4t3, log_fun = function(msg) {
   f <- p("logs", "errors.csv")
   row <- data.frame(time = format(Sys.time()), skill = "pfpn_manuscript", step = "text_claims", unit = Sys.getenv("PFPN_VARIANT", ""), file = "06_text_numbers.R", error = msg)
   utils::write.table(row, f, sep = ",", row.names = FALSE, col.names = !file.exists(f), append = file.exists(f)) })

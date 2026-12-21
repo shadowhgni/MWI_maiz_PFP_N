@@ -39,6 +39,11 @@
 #     rc_set_n, rc_plot_ae, mvn_draws, rc_ae_draws, wave_draw_ci, rc_ae_boot, cf_covariates, cf_ape_by_wave   model-based
 #                                  AE-N of Fig 8 (03r; round 3 task 3, R3-5): counterfactual AE of the 03f models with parameter
 #                                  draws or block bootstrap, causal-forest average partial effect (grf).
+#     RC_DATA_COLS, rc_fit_sig, rc_fit_cached, pd_groups, pd_curve, pd_gam_band, gam_coef_draws   per-wave response
+#                                  curves of every counterfactual model (03s; round 4 task 3, R4-3): fit cache interim/fits/,
+#                                  partial dependence by wave x area, GAM band from one set of coefficient draws.
+#     aidi_trace_checks(trace, area_gps_ha, area_rep_ha, crs, band)   AIDI GPS-trace flags computed in memory (01h; round 4,
+#                                  R4-8/R4-9): points, self-crossing (sf::st_is_valid), GPS / reported area ratio; no coordinates out.
 #     ae_sample, ae_match, ae_ebal, ae_feols               agronomic-efficiency sample, balancing and outcome model
 #                                  (03_analyses.R H5 and 03l both call them).
 # Reads   nothing at source time; load_cfg() reads params/config.yml and params/variants/<variant>.yml
@@ -866,13 +871,18 @@ text_claims_check <- function(claims, variant = Sys.getenv("PFPN_VARIANT", ""), 
 # (predict(type = "lpmatrix")). Returns a matrix nrow(nd) x nsim on the scale of the model's response. Uses the
 # R random-number stream: call set.seed() before.
 gam_draws <- function(m, nd, nsim) {
-  if (!requireNamespace("mgcv", quietly = TRUE)) stop("gam_draws: install.packages('mgcv')", call. = FALSE)
+  B <- gam_coef_draws(m, nsim)
+  X <- mgcv::predict.gam(m, nd, type = "lpmatrix")
+  X %*% t(B)
+}
+# The coefficient draws of gam_draws() alone (nsim x coefficients), so that a caller can reuse ONE set of draws for many
+# prediction matrices (03s: the same draws at every N of the curve grid). Same random-number use as gam_draws().
+gam_coef_draws <- function(m, nsim) {
+  if (!requireNamespace("mgcv", quietly = TRUE)) stop("gam_coef_draws: install.packages('mgcv')", call. = FALSE)
   V <- if (!is.null(m$Vc)) mgcv::vcov.gam(m, unconditional = TRUE) else mgcv::vcov.gam(m)
   b <- stats::coef(m)
   L <- tryCatch(chol(V), error = function(e) stop("gam_draws: covariance not positive definite: ", conditionMessage(e), call. = FALSE))
-  B <- matrix(stats::rnorm(nsim * length(b)), nsim) %*% L + matrix(b, nsim, length(b), byrow = TRUE)
-  X <- mgcv::predict.gam(m, nd, type = "lpmatrix")
-  X %*% t(B)
+  matrix(stats::rnorm(nsim * length(b)), nsim) %*% L + matrix(b, nsim, length(b), byrow = TRUE)
 }
 # Coefficient table of a GAM for RC2: parametric terms (estimate, std.error, Wald 95% conf.low / conf.high, p.value)
 # and one row per smooth (edf, p.value), from summary.gam. Same column names as sdmTMB::tidy() where they overlap (06 reads them).
@@ -998,5 +1008,133 @@ cf_ape_by_wave <- function(cf, wave, W) {
                ci_low = unname(a[["estimate"]] - 1.96 * a[["std.err"]]), ci_high = unname(a[["estimate"]] + 1.96 * a[["std.err"]]),
                plots = sum(s), stringsAsFactors = FALSE)
   }))
+}
+# ---- per-wave response curves of every counterfactual model (03s; NF round 4 task 3, owner R4-3, 2026-12-21) -----------
+# Fit cache of the counterfactual yield models M1-M6 (interim/fits/<id>.rds). A fit is reused only when its signature
+# (training rows and their predictor values, model formula, GAM basis sizes, mesh cutoff, forest settings, seed) is
+# identical to the one of the training set at hand; otherwise it is refitted and saved again. The cache never decides
+# a result: the same fit is obtained either way, only faster.
+RC_DATA_COLS <- c("yield", "N", "N2", "R", "R2", "CV", "NR", "NCV", "seed_OPV", "seed_hybrid", "OM_used", "log_area", "t",
+                  "region", "X", "Y", "Xe", "Ye")
+rc_fit_sig <- function(train, fml, cfg) {
+  if (!requireNamespace("rlang", quietly = TRUE)) stop("rc_fit_sig: install.packages('rlang')", call. = FALSE)
+  miss <- setdiff(RC_DATA_COLS, names(train))
+  if (length(miss)) stop("rc_fit_sig: training data lacks ", paste(miss, collapse = ", "), call. = FALSE)
+  list(n = nrow(train), data_hash = rlang::hash(as.data.frame(train[, RC_DATA_COLS])),
+       formula = paste(deparse(fml), collapse = " "), gam = cfg$response$gam, mesh_cutoff_km = cfg$climate$model$mesh_cutoff_km,
+       rf = cfg$weather_retest[c("rf_trees", "rf_min_node")], seed = cfg$seed, cache_version = 2L)
+}
+# Returns list(model, reused (TRUE = read from the cache), minutes (fit time; that of the cached fit when reused), file).
+# model_in: an already fitted model of the same training set (e.g. the 03f pick) to save instead of refitting.
+# The formula gets a small empty environment before the fit: a formula built at the top level of a script carries that
+# script's whole environment, which saveRDS() would write into every fit (about 100 MB each in the first 03s run;
+# cache_version 2 in rc_fit_sig() refits those). Every variable of the models is a column of `train`, so nothing changes.
+rc_fit_cached <- function(id, train, fml, cfg, dir, model_in = NULL) {
+  sig <- rc_fit_sig(train, fml, cfg)
+  environment(fml) <- new.env(parent = baseenv())
+  f <- file.path(dir, paste0(id, ".rds"))
+  if (file.exists(f)) {
+    old <- readRDS(f)
+    if (identical(old$id, id) && identical(old$sig, sig)) return(list(model = old$model, reused = TRUE, minutes = old$minutes, file = f))
+  }
+  t1 <- Sys.time()
+  m <- if (!is.null(model_in)) model_in else rc_fit(id, train, fml, cfg)
+  mins <- as.numeric(difftime(Sys.time(), t1, units = "mins"))
+  dir.create(dir, showWarnings = FALSE, recursive = TRUE)
+  saveRDS(list(id = id, label = RC_LABELS[[id]], model = m, sig = sig, n_fit = nrow(train), minutes = mins, created = Sys.time(),
+               predict = "rc_predict(id, model, newdata) from scripts/lib_nf_revision.R (kg/ha)"), f)
+  list(model = m, reused = FALSE, minutes = mins, file = f)
+}
+# Groups of plots for the per-wave curves: every survey wave x area (area = Malawi, i.e. all plots of the wave, and each
+# region). Returns a named list of row indices; names "wave|area". A wave x region with no plot gets no entry.
+pd_groups <- function(wave, region, regions = c("North", "Central", "South")) {
+  if (length(wave) != length(region)) stop("pd_groups: wave and region differ in length", call. = FALSE)
+  out <- list()
+  for (w in sort(unique(wave))) {
+    out[[paste0(w, "|Malawi")]] <- which(wave == w)
+    for (r in regions) { i <- which(wave == w & region %in% r); if (length(i)) out[[paste0(w, "|", r)]] <- i }
+  }
+  out
+}
+# Partial-dependence curve of a fitted model: for each N of the grid, every plot of nd gets that N (rc_set_n(): N and
+# the predictors built from it), the model predicts every plot, and the predictions are averaged over the plots of each
+# group (list of row indices, pd_groups()). Every other covariate stays as observed. pred_fun(id, m, newdata) returns
+# one prediction per row (default rc_predict()). Returns data.frame(group, N, mean, plots).
+pd_curve <- function(id, m, nd, grid, groups, pred_fun = rc_predict) {
+  if (!length(groups) || is.null(names(groups))) stop("pd_curve: groups must be a named list of row indices", call. = FALSE)
+  do.call(rbind, lapply(grid, function(n) {
+    pr <- pred_fun(id, m, rc_set_n(nd, n))
+    if (length(pr) != nrow(nd) || anyNA(pr)) stop("pd_curve: ", id, " gave missing predictions at N = ", n, call. = FALSE)
+    data.frame(group = names(groups), N = n, mean = vapply(groups, function(i) mean(pr[i]), numeric(1)),
+               plots = lengths(groups), stringsAsFactors = FALSE, row.names = NULL)
+  }))
+}
+# 95% band of the partial-dependence curve of a GAM (M6) from parameter draws: B = gam_coef_draws(m, nsim) (one set of
+# draws for the whole grid). The prediction is linear in the coefficients, so the group mean of a draw is the group mean
+# of the prediction-matrix rows times the draw. The point curve (mean = group mean of the prediction at the fitted
+# coefficients, identical to pd_curve() for a GAM) comes from the same prediction matrix, so the GAM is predicted once
+# per N. Speed: the full prediction matrix of 16 642 plots takes ~10 s per N (the thin-plate spatial basis), so it is built
+# once at the first grid value; the columns that change with N are found by comparing it with the matrix at the last grid
+# value. If those columns are the same in every row (N enters alone, no interaction with a plot covariate: the case of M6),
+# their group mean at another N is the matrix of one plot at that N, which is exact; otherwise every N gets the full matrix.
+# Returns data.frame(group, N, mean, plots, low, high, draws_mean, n_draws).
+pd_gam_band <- function(m, nd, grid, groups, B, probs = c(0.025, 0.975)) {
+  b <- stats::coef(m)
+  lp <- function(x) mgcv::predict.gam(m, x, type = "lpmatrix")
+  gmean <- function(X) t(vapply(groups, function(i) colMeans(X[i, , drop = FALSE]), numeric(ncol(X))))
+  X0 <- lp(rc_set_n(nd, grid[1])); X1 <- lp(rc_set_n(nd, grid[length(grid)]))
+  ncol_n <- which(colSums(abs(X1 - X0)) > 0)
+  n_only <- length(ncol_n) > 0 && all(apply(X0[, ncol_n, drop = FALSE], 2, function(v) max(v) - min(v)) < 1e-12) &&
+    all(apply(X1[, ncol_n, drop = FALSE], 2, function(v) max(v) - min(v)) < 1e-12)
+  Xg0 <- gmean(X0); rm(X1)
+  do.call(rbind, lapply(grid, function(n) {
+    if (n_only) { Xg <- Xg0; Xg[, ncol_n] <- matrix(lp(rc_set_n(nd[1, , drop = FALSE], n))[1, ncol_n], nrow(Xg), length(ncol_n), byrow = TRUE) }
+    else Xg <- gmean(lp(rc_set_n(nd, n)))
+    S <- Xg %*% t(B)
+    data.frame(group = names(groups), N = n, mean = as.numeric(Xg %*% b), plots = lengths(groups),
+               low = apply(S, 1, stats::quantile, probs[1]), high = apply(S, 1, stats::quantile, probs[2]),
+               draws_mean = rowMeans(S), n_draws = ncol(S), stringsAsFactors = FALSE, row.names = NULL)
+  }))
+}
+
+# ---- AIDI GPS-trace checks (01h; NF round 4 task 3, owner R4-8/R4-9, 2026-12-21) -------------------------------------
+# The geotraced boundary of an AIDI field is an ODK geoshape string: points "lat lon altitude accuracy" separated by
+# ";". aidi_trace_checks() reads each trace IN MEMORY, builds the polygon in a metric CRS and returns per-field flags
+# only (no coordinate leaves the function):
+#   trace_points          points in the trace (closing point not counted twice)
+#   trace_ok              the trace gives a polygon (>= 3 distinct points, every point two numbers)
+#   trace_self_crossing   the boundary crosses itself (sf::st_is_valid FALSE with a self-intersection reason); NA if not trace_ok
+#   trace_invalid_other   invalid for another reason (e.g. repeated points); NA if not trace_ok
+#   area_ratio            GPS area / farmer-reported area (NA when either is missing or not positive)
+#   area_disagree         area_ratio outside band (default 0.5-2: GPS area under half or over twice the reported area)
+aidi_trace_checks <- function(trace, area_gps_ha, area_rep_ha, crs, band = c(0.5, 2)) {
+  if (!requireNamespace("sf", quietly = TRUE)) stop("aidi_trace_checks: install.packages('sf')", call. = FALSE)
+  n <- length(trace)
+  if (length(area_gps_ha) != n || length(area_rep_ha) != n) stop("aidi_trace_checks: trace and areas differ in length", call. = FALSE)
+  band <- as.numeric(unlist(band)); if (length(band) != 2 || !(band[1] < band[2])) stop("aidi_trace_checks: band must be two numbers, low < high", call. = FALSE)
+  pts <- rep(NA_integer_, n); ok <- rep(FALSE, n); geoms <- vector("list", n)
+  for (k in seq_len(n)) {
+    s <- trace[k]
+    if (is.na(s) || !nzchar(trimws(s))) next
+    p <- strsplit(trimws(unlist(strsplit(as.character(s), ";", fixed = TRUE))), "\\s+")
+    p <- p[lengths(p) > 0 & vapply(p, function(v) nzchar(v[1]), logical(1))]
+    xy <- suppressWarnings(t(vapply(p, function(v) as.numeric(v[1:2]), numeric(2))))
+    if (!length(p) || anyNA(xy)) next
+    if (nrow(xy) > 1 && all(xy[1, ] == xy[nrow(xy), ])) xy <- xy[-nrow(xy), , drop = FALSE]   # closing point given
+    pts[k] <- nrow(xy)
+    if (nrow(unique(xy)) < 3) next
+    ok[k] <- TRUE
+    geoms[[k]] <- sf::st_polygon(list(rbind(xy[, 2:1], xy[1, 2:1])))     # (lon, lat), ring closed
+  }
+  self <- rep(NA, n); other <- rep(NA, n)
+  if (any(ok)) {
+    g <- sf::st_transform(sf::st_sfc(geoms[ok], crs = 4326), crs)
+    rs <- sf::st_is_valid(g, reason = TRUE)
+    self[ok] <- grepl("Self-intersection", rs, ignore.case = TRUE)
+    other[ok] <- rs != "Valid Geometry" & !self[ok]
+  }
+  ratio <- ifelse(is.finite(area_gps_ha) & area_gps_ha > 0 & is.finite(area_rep_ha) & area_rep_ha > 0, area_gps_ha / area_rep_ha, NA_real_)
+  data.frame(trace_points = pts, trace_ok = ok, trace_self_crossing = self, trace_invalid_other = other,
+             area_ratio = ratio, area_disagree = ifelse(is.na(ratio), NA, ratio < band[1] | ratio > band[2]))
 }
 # ------------------------------- END OF SCRIPT --------------------------------

@@ -58,3 +58,7 @@ pfpn_manuscript/drafts/src/*personal_report*.md
 # ---- variant runs (round 2, 2026-12-20): all outputs of a variant (interim with plot IDs, tables,
 # figures, report) stay on the PC; the overlays themselves are in pfpn_manuscript/params/variants/
 pfpn_manuscript/variants/
+
+# ---- HPC copy-back lists (round 4 task 3): written on the cluster by pfpn_manuscript/hpc/run_models_hpc.R, they list
+# interim file paths and md5 of one run; kept on the PC only
+hpc_outputs_*.txt

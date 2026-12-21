@@ -3,8 +3,9 @@
 #                    and write the list of files to copy back
 # ------------------------------------------------------------------------------
 # What it does
-#   1. Reads the steps from PFPN_ONLY (default "03f,03r": the spatial CV and response curves, then the
-#      model counterfactual and causal forest) and the analysis from PFPN_VARIANT ("" = main, "nooxcart").
+#   1. Reads the steps from PFPN_ONLY (default "03f,03r,03s": the spatial CV and response curves, then the
+#      model counterfactual and causal forest, then the per-wave response curves of every model M1-M6, round 4
+#      task 3) and the analysis from PFPN_VARIANT ("" = main, "nooxcart").
 #   2. Runs check_hpc.R first (packages, smoke test, inputs, output folders): stops in about a minute if
 #      anything is missing.
 #   3. Pins the thread settings of ranger to the cores SLURM gave (R_RANGER_NUM_THREADS); sdmTMB runs on one core.
@@ -15,11 +16,11 @@
 #      The list is written also when a step fails (status FAILED, with the step), and the run then stops with
 #      an error so SLURM marks the job FAILED.
 # Reads   whatever check_hpc.R lists (interim/*.rds of earlier steps, params/config.yml)
-# Writes  what 03f / 03r write (tables RC*, MA1*, CF1*, interim rds, decisions row) in the main folders or in
+# Writes  what 03f / 03r / 03s write (tables RC*, MA1*, CF1*, RC7*, interim rds incl. interim/fits/<id>.rds, decisions row) in the main folders or in
 #         pfpn_manuscript/variants/<variant>/...; logs/run_log.txt, logs/errors.csv;
 #         pfpn_manuscript/hpc/hpc_outputs_<main|variant>.txt
 # Run     open R in the project root (the project folder on the cluster, set in the job script), then
-#           Sys.setenv(PFPN_ONLY = "03f,03r", PFPN_VARIANT = "")        # optional; these are the defaults
+#           Sys.setenv(PFPN_ONLY = "03f,03r,03s", PFPN_VARIANT = "")    # optional; these are the defaults
 #           source("pfpn_manuscript/hpc/run_models_hpc.R")
 #         from PuTTY: sbatch jobs/pfpn_models_main.sh (see README.md); the job runs
 #           R --vanilla -e "source('pfpn_manuscript/hpc/run_models_hpc.R')"
@@ -38,7 +39,7 @@ if (!file.exists(file.path("pfpn_manuscript", "hpc", "run_models_hpc.R")))
 here::i_am("pfpn_manuscript/hpc/run_models_hpc.R")
 
 only    <- Sys.getenv("PFPN_ONLY", "")
-if (!nzchar(only)) only <- "03f,03r"
+if (!nzchar(only)) only <- "03f,03r,03s"
 variant <- trimws(Sys.getenv("PFPN_VARIANT", ""))
 lab     <- if (nzchar(variant)) variant else "main"
 Sys.setenv(PFPN_ONLY = only)

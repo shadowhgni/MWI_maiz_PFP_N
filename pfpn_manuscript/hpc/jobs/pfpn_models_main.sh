@@ -27,7 +27,7 @@ set -eo pipefail
 
 PFPN_ROOT="__PFPN_ROOT__"       # project folder on the cluster (owner fills in)
 R_MODULE=""                     # module providing R, e.g. "R/4.4"; empty if R is on PATH  [check: module avail R]
-STEPS="03f,03r"                 # PFPN_ONLY: add nothing else here without asking (03s will be added later)
+STEPS="03f,03r,03s"             # PFPN_ONLY: 03s = per-wave response curves of every model (round 4 task 3; ~10 min on the PC)
 
 if [[ "$PFPN_ROOT" == __* ]]; then echo "ERROR: fill in PFPN_ROOT in $0" >&2; exit 1; fi
 if [[ -n "$R_MODULE" ]]; then

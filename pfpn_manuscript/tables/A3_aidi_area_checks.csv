@@ -1,0 +1,4 @@
+set,fields_set,fields,with_both_areas,gps_lt_reported_band,gps_gt_reported_band,outside_band,outside_band_pct,band_low,band_high,median_ratio,q25_ratio,q75_ratio,trace_usable,trace_not_usable,self_crossing,self_crossing_pct,self_crossing_and_outside_band,median_points,q25_points,q75_points
+malawi,every Malawi field of the AIDI file,1049,1044,264,23,287,27.490421455938694,0.5,2,0.7071942173032055,0.4975661033196698,0.9533396228499176,1046,3,261,24.95219885277247,51,17.5,12,41
+kept,fields kept after the yield and N caps (01h),1021,1019,256,22,278,27.281648675171738,0.5,2,0.7070529307279323,0.49827766396338036,0.9526527966069138,1019,2,257,25.220804710500488,49,18,12,41.5
+analysed,"fields in the N window (10-300 kg N/ha, on the reported area) with yield > 0 (Table 1)",851,851,202,16,218,25.616921269095183,0.5,2,0.7153300467898025,0.5099501446657502,0.9452488664829457,851,0,215,25.26439482961222,41,18,12,44.5

@@ -1556,3 +1556,82 @@ mc_bias_0n_pick_abs,255.87,256,RC6 pooled |0N bias| of the pick (kg/ha)
 mc_biaspct_0n_pick_abs,28.971,29.0,RC6 pooled |0N bias| of the pick (%)
 mc_cand_list,M2;M3;M4;M6,"M2, M3, M4 and M6",RC1 counterfactual candidates (config response: counterfactual_candidates)
 mc_bench_list,M5,M5,RC1 models that are neither candidates nor the baseline M1 (benchmarks)
+ar_rep_fields,851,851,"A2_aidi_area_sensitivity: AIDI fields in the N window with yield > 0, N on the reported area"
+ar_rep_sites,786,786,A2_aidi_area_sensitivity: sites
+ar_rep_N,68.201,68.2,"A2 median N rate (95% CI), N on the reported area"
+ar_rep_N_lo,67.443,67.4,"A2 median N rate (95% CI), N on the reported area"
+ar_rep_N_hi,75.779,75.8,"A2 median N rate (95% CI), N on the reported area"
+ar_rep_yield,2497.35,"2,497","A2 median yield (95% CI), fields in the window on the reported area"
+ar_rep_yield_lo,2349.43,"2,349","A2 median yield (95% CI), fields in the window on the reported area"
+ar_rep_yield_hi,2673.81,"2,674","A2 median yield (95% CI), fields in the window on the reported area"
+ar_rep_pfp,37.67,37.7,"A2 median PFP-N (95% CI), N on the reported area"
+ar_rep_pfp_lo,35.267,35.3,"A2 median PFP-N (95% CI), N on the reported area"
+ar_rep_pfp_hi,40.288,40.3,"A2 median PFP-N (95% CI), N on the reported area"
+ar_gps_fields,822,822,"A2_aidi_area_sensitivity: AIDI fields in the N window with yield > 0, N on the gps area"
+ar_gps_sites,758,758,A2_aidi_area_sensitivity: sites
+ar_gps_N,92.272,92.3,"A2 median N rate (95% CI), N on the gps area"
+ar_gps_N_lo,89.082,89.1,"A2 median N rate (95% CI), N on the gps area"
+ar_gps_N_hi,97.216,97.2,"A2 median N rate (95% CI), N on the gps area"
+ar_gps_yield,2498.54,"2,499","A2 median yield (95% CI), fields in the window on the gps area"
+ar_gps_yield_lo,2362.27,"2,362","A2 median yield (95% CI), fields in the window on the gps area"
+ar_gps_yield_hi,2674.27,"2,674","A2 median yield (95% CI), fields in the window on the gps area"
+ar_gps_pfp,28.208,28.2,"A2 median PFP-N (95% CI), N on the gps area"
+ar_gps_pfp_lo,26.156,26.2,"A2 median PFP-N (95% CI), N on the gps area"
+ar_gps_pfp_hi,30.636,30.6,"A2 median PFP-N (95% CI), N on the gps area"
+ar_both_fields,812,812,A2: AIDI fields in the N window on both areas
+a3_band_lo,0.5,0.5,config aidi: area_ratio_band (lower)
+a3_band_hi,2,2,config aidi: area_ratio_band (upper)
+a3_mw_fields,1049,"1,049","A3 fields, every Malawi field of the AIDI file"
+a3_mw_both,1044,"1,044",A3 fields with a GPS and a reported area
+a3_mw_outside,287,287,A3 GPS / reported area outside the band
+a3_mw_outside_pct,27.49,27,A3 % of the fields with both areas outside the band
+a3_mw_lt,264,264,A3 GPS area below band_low x reported
+a3_mw_gt,23,23,A3 GPS area above band_high x reported
+a3_mw_ratio_med,0.7072,0.71,A3 median GPS / reported area
+a3_mw_ratio_q25,0.4976,0.50,A3 25th percentile
+a3_mw_ratio_q75,0.9533,0.95,A3 75th percentile
+a3_mw_self,261,261,A3 traces whose boundary crosses itself (sf::st_is_valid)
+a3_mw_self_pct,24.95,25,A3 % of usable traces that cross themselves
+a3_mw_self_and_out,51,51,A3 traces both self-crossing and outside the band
+a3_mw_trace_bad,3,3,A3 fields without a usable trace
+a3_mw_points_med,17.5,18,A3 median points per trace
+a3_ana_fields,851,851,"A3 fields, fields in the N window (10-300 kg N/ha, on the reported area) with yield > 0 (Table 1)"
+a3_ana_both,851,851,A3 fields with a GPS and a reported area
+a3_ana_outside,218,218,A3 GPS / reported area outside the band
+a3_ana_outside_pct,25.62,26,A3 % of the fields with both areas outside the band
+a3_ana_lt,202,202,A3 GPS area below band_low x reported
+a3_ana_gt,16,16,A3 GPS area above band_high x reported
+a3_ana_ratio_med,0.7153,0.72,A3 median GPS / reported area
+a3_ana_ratio_q25,0.51,0.51,A3 25th percentile
+a3_ana_ratio_q75,0.9452,0.95,A3 75th percentile
+a3_ana_self,215,215,A3 traces whose boundary crosses itself (sf::st_is_valid)
+a3_ana_self_pct,25.26,25,A3 % of usable traces that cross themselves
+a3_ana_self_and_out,41,41,A3 traces both self-crossing and outside the band
+a3_ana_trace_bad,0,0,A3 fields without a usable trace
+a3_ana_points_med,18,18,A3 median points per trace
+rc7_models,M1;M2;M3;M4;M5;M6,"M1, M2, M3, M4, M5 and M6",RC7 models with per-wave curves
+rc7_nsim,500,500,"config model_ae: nsim, coefficient draws of the M6 band (RC7)"
+rc7_pred_plots,16642,"16,642",RC7c: plots of the 03f sample averaged in every curve
+rc7_main_2010_y0,553.87,554,"RC7 main model, Malawi, wave 2010 , predicted yield at N = 0 (kg/ha)"
+rc7_main_2010_y10,673.58,674,"RC7 main model, Malawi, wave 2010 , predicted yield at N = 10 (kg/ha)"
+rc7_main_2010_y100,1649.52,"1,650","RC7 main model, Malawi, wave 2010 , predicted yield at N = 100 (kg/ha)"
+rc7_main_2010_y300,3105.34,"3,105","RC7 main model, Malawi, wave 2010 , predicted yield at N = 300 (kg/ha)"
+rc7_main_2013_y0,574.6,575,"RC7 main model, Malawi, wave 2013 , predicted yield at N = 0 (kg/ha)"
+rc7_main_2013_y10,694.31,694,"RC7 main model, Malawi, wave 2013 , predicted yield at N = 10 (kg/ha)"
+rc7_main_2013_y100,1670.25,"1,670","RC7 main model, Malawi, wave 2013 , predicted yield at N = 100 (kg/ha)"
+rc7_main_2013_y300,3126.08,"3,126","RC7 main model, Malawi, wave 2013 , predicted yield at N = 300 (kg/ha)"
+rc7_main_2016_y0,562.72,563,"RC7 main model, Malawi, wave 2016 , predicted yield at N = 0 (kg/ha)"
+rc7_main_2016_y10,682.43,682,"RC7 main model, Malawi, wave 2016 , predicted yield at N = 10 (kg/ha)"
+rc7_main_2016_y100,1658.37,"1,658","RC7 main model, Malawi, wave 2016 , predicted yield at N = 100 (kg/ha)"
+rc7_main_2016_y300,3114.19,"3,114","RC7 main model, Malawi, wave 2016 , predicted yield at N = 300 (kg/ha)"
+rc7_main_2019_y0,651.17,651,"RC7 main model, Malawi, wave 2019 , predicted yield at N = 0 (kg/ha)"
+rc7_main_2019_y10,770.88,771,"RC7 main model, Malawi, wave 2019 , predicted yield at N = 10 (kg/ha)"
+rc7_main_2019_y100,1746.82,"1,747","RC7 main model, Malawi, wave 2019 , predicted yield at N = 100 (kg/ha)"
+rc7_main_2019_y300,3202.65,"3,203","RC7 main model, Malawi, wave 2019 , predicted yield at N = 300 (kg/ha)"
+rc7_main_2024_y0,698.57,699,"RC7 main model, Malawi, wave 2024 , predicted yield at N = 0 (kg/ha)"
+rc7_main_2024_y10,818.28,818,"RC7 main model, Malawi, wave 2024 , predicted yield at N = 10 (kg/ha)"
+rc7_main_2024_y100,1794.22,"1,794","RC7 main model, Malawi, wave 2024 , predicted yield at N = 100 (kg/ha)"
+rc7_main_2024_y300,3250.04,"3,250","RC7 main model, Malawi, wave 2024 , predicted yield at N = 300 (kg/ha)"
+rc7_main_gain100,1095.65,"1,096",RC7 main model: yield gain from 0 to 100 kg N/ha (the same in every wave and area for the additive M6)
+rc7_y0_spread_max,67.87,68,"RC7: largest spread (max - min over the slope models M1-M4, M6) of the predicted yield at N = 0, Malawi, over waves (kg/ha)"
+rc7_y10_spread_max,57.82,58,RC7: the same spread at the lower end of the N window (kg/ha)

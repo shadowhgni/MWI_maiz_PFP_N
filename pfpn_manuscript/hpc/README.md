@@ -4,10 +4,12 @@ Prepared 2026-12-21. Nothing here was run on the cluster (Claude cannot reach it
 Files: `check_hpc.R` (pre-flight), `run_models_hpc.R` (runs the steps, writes the copy-back list),
 `jobs/pfpn_models_main.sh`, `jobs/pfpn_models_nooxcart.sh` (sbatch jobs), `COPY_LIST.md` (what to copy).
 
-What runs: step **03f** (spatial cross-validation of 6 yield models, model choice, response curves; 1.5-2 h on the PC)
-and step **03r** (counterfactual AE-N of every candidate model, causal forest), in this order, as one job per analysis:
+What runs: step **03f** (spatial cross-validation of 6 yield models, model choice, response curves; 1.5-2 h on the PC),
+step **03r** (counterfactual AE-N of every candidate model, causal forest; saves each fit to `interim/fits/<model>.rds`)
+and step **03s** (round 4 task 3: yield response to N per survey wave, Malawi and each region, from every model M1-M6;
+reuses the fits of `interim/fits/`; about 10 min on the PC), in this order, as one job per analysis:
 main, and variant `nooxcart` (no unshelled ox-cart harvests). Their inputs are the interim plot tables of the earlier steps
-(copied, not recomputed); their outputs are tables RC*, MA*, CF*, plus the fitted-model files in `interim/`.
+(copied, not recomputed); their outputs are tables RC*, MA*, CF*, RC7*, plus the fitted-model files in `interim/` and `interim/fits/`.
 
 ## Why the two jobs are chained (not run together)
 
@@ -94,8 +96,8 @@ Needs first: the jobs of Goal 1 finished OK; Z: mapped.
    ```
    Note: 04j draws Fig 2 / Fig 4a of the main analysis beside the variant (config `report_compare_variant`), so run it for the main analysis
    again AFTER the variant (run_all.R header, "Full rerun" step 3): `Sys.setenv(PFPN_ONLY = "04j"); source(...)`. The other figure steps of
-   the report (04e: response curves SR6; 04h) can be added to PFPN_ONLY in the same way; steps 04 to 06 read the tables you copied back, so
-   03f and 03r are not recomputed.
+   the report (04e: response curves SR6; 04h; 04k: per-wave curves RC7 of 03s) can be added to PFPN_ONLY in the same way; steps 04 to 06
+   read the tables you copied back, so 03f, 03r and 03s are not recomputed.
 3. **PC: check** that `tables\RC1_model_choice.csv` has exactly one `chosen` row, that `logs\errors.csv` has no new row from the job
    (or that you read it), and that the figures open.
 
@@ -109,9 +111,10 @@ Needs first: the jobs of Goal 1 finished OK; Z: mapped.
 - The variant `nooxcart` also needs the main interim of the earlier steps copied to its own folder (done in COPY_LIST.md, rows 9-12).
 - Pilot unit for 03f/03r: the one-unit test is the short pilot of step 4 (the first CV block); a smaller sample is not meaningful for a spatial CV.
 
-## TODO (later, not implemented)
+## Done in round 4 task 3 (2026-12-21)
 
-- TODO: a later step (after the current task) will save ALL model fits to `interim/fits/`; when that exists, add the folder to the copy-back list
-  (`hpc_outputs_*.txt` lists new files automatically) and to `COPY_LIST.md` part C.
-- TODO: step 03s (response curves per survey wave, not written yet) must be registered in `run_all.R` (`steps` table) before it can be
-  put in `STEPS` of the job scripts (PFPN_ONLY); then add its inputs to `check_hpc.R` (section 4) and re-lint.
+- 03r and 03s save every full-sample model fit to `interim/fits/<model>.rds` (M1-M6; reused when the training set and settings are
+  unchanged); `hpc_outputs_*.txt` lists them automatically and `COPY_LIST.md` part C names the folder.
+- Step 03s is registered in `run_all.R`, in the default `PFPN_ONLY` of `run_models_hpc.R` and `check_hpc.R` (`03f,03r,03s`) and in
+  `STEPS` of both job scripts; `check_hpc.R` checks its inputs (with `03s` alone: `rc_model_choice.rds`, `RC1_model_choice.csv`).
+- `hpc_outputs_*.txt` (the copy-back lists written on the cluster) are ignored by git (`.gitignore`).

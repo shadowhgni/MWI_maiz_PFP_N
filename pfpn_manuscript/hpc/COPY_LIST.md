@@ -1,6 +1,6 @@
 # COPY_LIST - what to copy to the cluster (Z:) and what to bring back
 
-Prepared 2026-12-21 for the model steps 03f and 03r (main and variant nooxcart). Read `README.md` for the order of the steps.
+Prepared 2026-12-21 for the model steps 03f, 03r and 03s (main and variant nooxcart; 03s added in round 4 task 3). Read `README.md` for the order of the steps.
 
 Terms: **PC project** = the project folder on your PC (the folder that holds `pfpn_manuscript`)
 (called `<PC>` below). **Z: project** = the project folder on the cluster, seen from Windows as `Z:\<PROJECT>\`
@@ -16,7 +16,7 @@ Z: must be mapped (Explorer shows `Z:` connected) before any copy. Copy with Exp
 ## A. PC to Z: (before the run). Total about 12 MB
 
 The pipeline needs only the interim plot tables of the earlier steps, not the 2 GB `pfpn_compiled/`. `run_all.R` stops
-if any of its 41 step scripts is missing, so the whole `scripts/` folder goes, not only 03f and 03r.
+if any of its 43 step scripts is missing, so the whole `scripts/` folder goes, not only 03f, 03r and 03s.
 
 | # | From (`<PC>\...`) | To (`Z:\<PROJECT>\...`) | Size | Why |
 |---|---|---|---|---|
@@ -60,7 +60,8 @@ project root). Typical content:
 | Copy back | Path (main; the variant's are under `pfpn_manuscript\variants\nooxcart\`) | Note |
 |---|---|---|
 | tables | `pfpn_manuscript\tables\RC1_model_choice.csv`, `RC2_*`, `RC3_*`, `RC4_*`, `RC6_oof_bias.csv`, `MA1_model_ae.csv`, `MA1c_model_ae_fit.csv`, `CF1_causal_forest_ae.csv` | small; needed by 04, 04e, 04j, 05, 06 |
-| model objects | `pfpn_manuscript\interim\rc_model_choice.rds`, `rc_model.rds`, `rc_model_additive.rds`, `rc_cv.rds`, `MA1_plot_ae.rds`, `CF1_plot_cate.rds` | about 120 MB each for the three `rc_model*.rds`; copy them so the PC can reuse the fits without rerunning |
+| model objects | `pfpn_manuscript\interim\rc_model_choice.rds`, `rc_model.rds`, `rc_model_additive.rds`, `rc_cv.rds`, `MA1_plot_ae.rds`, `CF1_plot_cate.rds`, and the folder `pfpn_manuscript\interim\fits\` (M1.rds ... M6.rds, from 03r and 03s) | about 120 MB each for the three `rc_model*.rds`; copy them so the PC can reuse the fits without rerunning |
+| tables of 03s | `pfpn_manuscript\tables\RC7_curves_by_wave.csv`, `RC7b_curves_by_wave_rug.csv`, `RC7c_curves_by_wave_fit.csv` | small; read by 04k, 06 |
 | decision log | `pfpn_manuscript\decisions\2026-12-14_03h_revision_decisions.md` | **do not overwrite** the PC file (it may have been edited since the copy); open both and paste the new rows from the Z: copy (the appended block at the end) |
 | logs | `logs\run_log.txt`, `logs\errors.csv` | **do not overwrite** the PC logs; read them on Z: or append the new lines. Rows in `errors.csv` are a loud failure record: read them before trusting the tables |
 

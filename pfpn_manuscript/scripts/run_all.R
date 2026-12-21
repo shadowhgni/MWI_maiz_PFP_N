@@ -43,6 +43,10 @@
 #     03p : 03p_rf_ae.R                spatial random-forest AE-N per wave (Fig 8 fifth method), block bootstrap -> tables RF1*, RF2_shap_n, interim/rf_ae_model.rds (29 min measured with rf: boot 200: main fits + SHAP ~9 min, 15 batches of 14 parallel refits ~1.4 min each; after 01c, 01g)
 #     03r : 03r_model_ae.R             Fig 8 methods 4 and 6: spatial-model counterfactual AE-N of the 03f pick (parameter draws; point estimates of every
 #                                      candidate M2-M6 as sensitivity) and causal-forest average partial effect (grf) -> tables MA1*, CF1 (3 min measured 2026-12-20 with M6 chosen; after 03f, 03p)
+#     03s : 03s_curves_by_wave.R       yield response to N per survey wave, Malawi and each region, from every counterfactual model M1-M6
+#                                      (partial dependence 0-300 kg N/ha; M6 band from parameter draws; round 4 task 3, R4-3) -> tables RC7*,
+#                                      interim/fits/<id>.rds (measured on the PC 2026-12-21: ~7 min when M1-M5 are fitted here, 4 min of
+#                                      them fitting, M4 the longest at 2 min; 3.2 min with the fits of interim/fits/; after 03f, 03r)
 #     03q : 03q_curves_2050_shapes.R   2050 yield-N curves, exponential vs spatial random forest, 2050 El Nino with 90th-percentile CV -> tables RC5* (20 min measured with rf: boot 200; after 03i, 03p)
 #     04  : 04_figures.R               Figs 1, 3, 5, 6, 7, 8 (Fig 1 map with scale bar, Fig 3, Fig 7b from the 03m tables)
 #     04b : 04b_figures_controlled.R   Fig 4 (local-trend map), Supplementary Fig SR5 (controlled trend)
@@ -53,6 +57,7 @@
 #     04h : 04h_figures_review_23h.R   personal-report figures for the owner's 23h review
 #     04j : 04j_figures_report.R       personal-report figures: option B per region, Fig 7b by region, Table 1 by region, Fig 5 with a plot term, Fig 2 / Fig 4a beside the variant of config report_compare_variant (reports/figures/; after 03i, 04b, 04d; main run only for the comparison:
 #                                      rerun it in the main analysis AFTER the variant run, see "Full rerun" below)
+#     04k : 04k_figures_curves_by_wave.R  personal-report figures RC7_curves_by_wave_main / _models (figures/report/; seconds; after 03s)
 #     04g : 04g_figures_cgspace.R      figures and small tables for the CGSpace working paper
 #     04i : 04i_figure_ai_workflow.R   workflow diagram for the CGSpace report on AI use
 #     05  : 05_supplement.R            Supplementary Figs S1-S9 + Supplementary_Tables.xlsx
@@ -130,12 +135,12 @@ log_error <- function(step, file, err) {
 }
 
 steps <- data.frame(
-  id = c("01", "01b", "01h", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03m", "03k", "03n", "03o", "03p", "03r", "03q", "04", "04b", "04c", "04d", "04e", "04f", "04h", "04j", "04g", "04i", "05", "06"),
+  id = c("01", "01b", "01h", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03m", "03k", "03n", "03o", "03p", "03r", "03s", "03q", "04", "04b", "04c", "04d", "04e", "04f", "04h", "04j", "04k", "04g", "04i", "05", "06"),
   file = c("01_area_rules.R", "01b_harvest_units.R", "01h_aidi_crop_cuts.R", "02_build_sample.R", "01c_survey_covariates.R", "03_analyses.R", "03l_comparability.R", "03b_shelling_sensitivity.R",
            "01d_climate_covariates.R", "01e_select_climate_index.R", "03c_controlled_trend.R",
            "00_get_chirps_dekadal.R", "00_get_soilgrids_mwi.R", "01f_weather_extra.R", "03e_revision_checks.R",
-           "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R", "03i_review_23h.R", "03j_carob_studies.R", "03m_sources_matched.R", "03k_oxcart_options.R", "03n_conversion_counts.R", "03o_rf_trend.R", "03p_rf_ae.R", "03r_model_ae.R", "03q_curves_2050_shapes.R",
-           "04_figures.R", "04b_figures_controlled.R", "04c_figures_revision.R", "04d_figures_descriptive_maps.R", "04e_figures_response_curves.R", "04f_figures_review.R", "04h_figures_review_23h.R", "04j_figures_report.R", "04g_figures_cgspace.R", "04i_figure_ai_workflow.R",
+           "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R", "03i_review_23h.R", "03j_carob_studies.R", "03m_sources_matched.R", "03k_oxcart_options.R", "03n_conversion_counts.R", "03o_rf_trend.R", "03p_rf_ae.R", "03r_model_ae.R", "03s_curves_by_wave.R", "03q_curves_2050_shapes.R",
+           "04_figures.R", "04b_figures_controlled.R", "04c_figures_revision.R", "04d_figures_descriptive_maps.R", "04e_figures_response_curves.R", "04f_figures_review.R", "04h_figures_review_23h.R", "04j_figures_report.R", "04k_figures_curves_by_wave.R", "04g_figures_cgspace.R", "04i_figure_ai_workflow.R",
            "05_supplement.R", "06_text_numbers.R"),
   stringsAsFactors = FALSE)
 stopifnot(all(file.exists(scr(steps$file))))
@@ -235,7 +240,7 @@ fi <- fi[!grepl("MANIFEST\\.csv$", fi)]
 man <- data.frame(file = sub(paste0("^", here::here(), "/"), "", fi), bytes = file.size(fi),
                   modified = format(file.mtime(fi), "%Y-%m-%d %H:%M"), md5 = unname(tools::md5sum(fi)),
                   written_by_step = ifelse(basename(fi) %in% names(writer), writer[basename(fi)],
-                                           ifelse(grepl("/sens/", fi), "03b", "")),
+                                           ifelse(grepl("/sens/", fi), "03b", ifelse(grepl("/fits/", fi), "03r, 03s", ""))),
                   stringsAsFactors = FALSE)
 utils::write.csv(man, here::here(cfg$paths$interim, "MANIFEST.csv"), row.names = FALSE)
 log_line("manifest of ", nrow(man), " processed files written to ", file.path(cfg$paths$interim, "MANIFEST.csv"))

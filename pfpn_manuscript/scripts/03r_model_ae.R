@@ -73,6 +73,7 @@
 #         <tables>/CF1_causal_forest_ae.csv   same columns (role = main) + se, estimand, trees, clusters
 #         <tables>/MA1c_model_ae_fit.csv  settings, run times, causal-forest calibration test, AE diagnostics
 #         <interim>/MA1_plot_ae.rds   per-plot AE of every candidate (key, wave, N, model, ae; never committed)
+#         <interim>/fits/<id>.rds     the full-sample fit of every candidate (round 4 task 3; reused by 03s; never committed)
 #         <interim>/CF1_plot_cate.rds per-plot conditional partial effect of the causal forest (never committed)
 #         logs/errors.csv (failed refits, dropped plots), logs/run_log.txt
 # Run     open R in the project root (PFP_N_MWI/), not as Administrator, then
@@ -149,10 +150,15 @@ say("chosen model ", o$id, " (", o$label, "; tie_break_target ", tbt, "); 03f sa
 # fit_one fits on the fit sample of whatever data it gets (also the bootstrap draws of M5): no 0N plot reaches a fit
 # when fit_sample = fertilised (rc_train_set() stops if one would); predictions (own N and N = 0) use the full data
 fit_one <- function(id, dat) rc_fit(id, rc_train_set(dat, fs, nwin), o$formula, cfg)
+# round 4 task 3 (2026-12-21): every full-sample fit is saved to <interim>/fits/<id>.rds (rc_fit_cached(): reused when the
+# training set, formula and settings are identical, else refitted and saved), so that 03s and later runs reuse them
+fit_dir <- p(cfg$paths$interim, "fits")
+train_full <- rc_train_set(d, fs, nwin)
 pt <- list(); plot_ae <- list(); fit_time <- c(); san_of <- list()
 for (id in cands) {
   tm <- Sys.time()
-  m <- if (id == o$id) o$model else tryCatch(fit_one(id, d), error = function(e) { log_err("refit", id, conditionMessage(e)); NULL })
+  m <- tryCatch(rc_fit_cached(id, train_full, o$formula, cfg, fit_dir, model_in = if (id == o$id) o$model else NULL)$model,
+                error = function(e) { log_err("refit", id, conditionMessage(e)); NULL })
   if (is.null(m)) { say("WARNING: refit of ", id, " failed (logs/errors.csv); no sensitivity row"); next }
   san_of[[id]] <- rc_sanity(id, m)               # sdmTMB::sanity() for M2-M4; NA / "not applicable" for lm, GAM, forest
   if (identical(san_of[[id]]$sanity_ok, FALSE)) { # as in 03f: logged and shown in MA1 (sanity_ok, sanity_flags); the point estimate is kept

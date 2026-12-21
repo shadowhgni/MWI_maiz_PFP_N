@@ -26,6 +26,7 @@
 #   SR10 Fig. 1b check: dumbbells of EiA crop cuts, on-farm and on-station trials against IHS within 20 km, with trials dated
 #      before 2010 and undated trials left out (03m F1b_dumbbells_2010on.csv); figures/supplement/SR10_dumbbells_trials_2010on
 #      (PNG, PDF, CSV). Tables added: sources_region (T1_sources_region.csv), dumbbells_2010on.
+#   Table added 2026-12-21 (round 4 task 3, R4-9): aidi_area (A2_aidi_area_sensitivity.csv + A3_aidi_area_checks.csv, 01h).
 #   Tables added 2026-12-20 (round 3 task 4): model_choice (RC1_model_choice.csv), oof_bias (RC6_oof_bias.csv),
 #      model_ae (MA1_model_ae.csv + MA1c fit rows), causal_forest (CF1_causal_forest_ae.csv + MA1c causal-forest rows).
 #   Tables added 2026-12-19 (task 9): seed_drops (C0b_seed_drops.csv), ae_comparability (CMP1_balance.csv),
@@ -359,6 +360,10 @@ tabs <- list(
                             "Yield against N rate today and in 2050, exponential form and spatial random forest, by area and scenario; scenario rain and dekadal CV; coefficients and settings (03q; Supplementary figure of the 2050 curves)"),
   aidi_filter       = list(tb("A1_aidi_filter.csv"), "AIDI 2023/24 crop cuts: rows read, left out and counted at each filtering step (01h)"),
   aidi_measured     = list(tb("A2_aidi_measured_check.csv"), "Crop-cut surveys by survey (EiA 2022/23, AIDI 2023/24, pooled): all yields, measured only, ratio-estimated only (03m)"),
+  # NF round 4 task 3 (owner R4-8/R4-9, 2026-12-21): AIDI on the GPS area vs the reported area, and the GPS-trace checks (01h)
+  aidi_area         = list(dplyr::bind_rows(tb("A2_aidi_area_sensitivity.csv") |> dplyr::mutate(part = "N rate, yield and PFP-N on each area", .before = 1),
+                                            tb("A3_aidi_area_checks.csv") |> dplyr::mutate(part = "GPS-trace and area checks (counts)", .before = 1)),
+                           "AIDI 2023/24 crop cuts with the N rate on the farmer-reported maize field size (main) and on the GPS-traced area: fields in the N window with yield > 0, median N rate, yield and PFP-N with 95% CI (cluster bootstrap over sites, as Table 1); checks of the GPS traces: GPS / reported area ratio outside the band of config aidi: area_ratio_band, self-crossing boundaries (sf::st_is_valid), points per trace, for all Malawi fields, the fields kept after the caps and the analysed fields (01h)"),
   # NF round 3 (2026-12-20, task 4): yield-model choice with out-of-fold bias (03f), spatial-model counterfactual and causal forest (03r)
   model_choice      = list(tb("RC1_model_choice.csv"),
                            "Yield-model choice: spatial-block CV RMSE (kg/ha, withheld plots of the fit sample) of M1 (baseline), M5 (random forest; no N slope, benchmark only when fit_sample = fertilised) and the counterfactual candidates (response: counterfactual_candidates: M2-M4, M6), all fitted on the fit sample (fit_sample: fertilised = fertilised plots in the N window only, 0N yield extrapolated; owner R4-2), failed blocks, out-of-fold bias at 0N (kg/ha, %), tie within pick_tol, rule, chosen model; tie-break target and the pick under each target; response-curve model (03f)"),
