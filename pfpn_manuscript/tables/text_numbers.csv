@@ -908,6 +908,7 @@ fig1_cc_privacy_detail,pooled,", the two crop-cut surveys pooled","Fig 1 caption
 fig1_methods_sentence,pooled,"Table 1 shows the two surveys separately and pooled; Fig. 1 and the other figures pool them as one source, ""crop-cut surveys"".","Methods, Data: where the two crop-cut surveys are shown apart and pooled; follows config fig1_main_crop_cut (R4-11)"
 fig1_cc_shown_phrase,pooled,"are shown separately and pooled in Table 1, each compared with the national-survey plots near its own sites, and pooled as one source in Fig. 1 and the other figures","Methods, Comparisons between sources: where the two crop-cut surveys are shown apart and pooled; follows config fig1_main_crop_cut (R4-11)"
 fig1_cc_rows,pooled,the two crop-cut surveys pooled in one row,"Fig 1 caption, panel b: crop-cut rows, follows config fig1_main_crop_cut"
+fig1_cc_near_cite,pooled,Table 1; Fig. 1b shows the two surveys pooled,Results: where the per-survey near-site crop-cut comparisons are shown; follows config fig1_main_crop_cut (R4-11)
 curve_n_max,300,300,response curves run from 0 to the upper end of filters: n_window_kg_ha (R4-12)
 curve_radius_km,60,60,config response: radius_km (area = plots within this distance of the centre; the rug counts all of them)
 curve_n_step,5,5,"config response: n_grid: step, kg N/ha between grid values and width of a rug bin"

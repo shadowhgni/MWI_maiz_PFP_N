@@ -431,6 +431,9 @@ add("fig1_cc_shown_phrase", f1main, "Methods, Comparisons between sources: where
     else "are shown separately and pooled in Table 1 and in Fig. 1, each compared with the national-survey plots near its own sites, and pooled as one source in the other figures")
 add("fig1_cc_rows", f1main, "Fig 1 caption, panel b: crop-cut rows, follows config fig1_main_crop_cut",
     if (f1main == "pooled") "the two crop-cut surveys pooled in one row" else "crop-cut surveys in three rows: EiA 2022/23, AIDI 2023/24 and both pooled")
+# final re-review: the Results cite Fig. 1b for the per-survey near-site values; with the pooled Fig 1 they are in Table 1 only
+add("fig1_cc_near_cite", f1main, "Results: where the per-survey near-site crop-cut comparisons are shown; follows config fig1_main_crop_cut (R4-11)",
+    if (f1main == "pooled") "Table 1; Fig. 1b shows the two surveys pooled" else "Fig. 1b")
 nmax <- max(n_grid_seq(cfg)); add("curve_n_max", nmax, "response curves run from 0 to the upper end of filters: n_window_kg_ha (R4-12)", fm(nmax, 0))
 add("curve_radius_km", cfg$response$radius_km, "config response: radius_km (area = plots within this distance of the centre; the rug counts all of them)", fm(cfg$response$radius_km, 0))
 add("curve_n_step", cfg$response$n_grid$step, "config response: n_grid: step, kg N/ha between grid values and width of a rug bin", fm(cfg$response$n_grid$step, 0))
