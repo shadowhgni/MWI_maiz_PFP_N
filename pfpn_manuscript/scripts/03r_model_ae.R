@@ -7,7 +7,7 @@
 # Why: Fig 8 compares AE-N estimates that rest on different assumptions. The production function leaves Fig 8
 #   (its table B1 stays, SI robustness); two methods come in:
 # 1. Spatial-model counterfactual (owner R3-5). The yield model chosen by 03f (spatial-block CV RMSE, ties broken by
-#    the out-of-fold bias at 0N: interim/rc_model_choice.rds, round 3: M6; round 4 with fit_sample = fertilised: M5, see RC1) predicts each fertilised
+#    the out-of-fold bias at 0N: interim/rc_model_choice.rds, M6 in round 3 and in round 4 with fit_sample = fertilised, see RC1; M5 is never a candidate under fertilised) predicts each fertilised
 #    plot twice: at its own N and at N = 0, every other covariate as observed:
 #      AE_i = [yhat_i(N_i) - yhat_i(0)] / N_i      (kg grain per kg N)
 #    Estimate per wave = mean of AE_i over the wave's fertilised plots; "pooled" = all waves. Unweighted (as the other
@@ -215,10 +215,16 @@ MA_NOTE <- c(M1 = paste0("N x rain and N x CV terms: AE-N varies with the wave's
              M2 = paste0("N x rain and N x CV terms: AE-N varies with the wave's N distribution and rainfall; ", NO_NT),
              M3 = paste0("N x rain, N x CV and a spatially varying N slope: AE-N varies with N, rainfall and location; ", NO_NT),
              M4 = paste0("N x rain, N x CV and a spatially varying N slope (EA locations): AE-N varies with N, rainfall and location; ", NO_NT),
-             M5 = if (fs == "fertilised") "random forest: no N slope, so it cannot extrapolate below the lowest fitted N (at N = 0 it predicts the yield of the lowest-N fertilised plots) and its AE-N is biased low; benchmark only, not a candidate for the pick (fix round 1 of R4-2); AE-N can vary with every covariate, survey year included" else "random forest: AE-N can vary with every covariate, survey year included",
+             M5 = if (fs == "fertilised") "random forest: its AE-N is biased low; benchmark only, not a candidate for the pick (fix round 1 of R4-2); AE-N can vary with every covariate, survey year included" else "random forest: AE-N can vary with every covariate, survey year included",
              M6 = paste0("no N x time, N x weather or N x location term: AE-N differs between waves only through each wave's N distribution; ", NO_NT))
-FS_NOTE <- if (fs == "fertilised") paste0("fitted on fertilised plots only (N ", nwin[1], "-", nwin[2], " kg/ha); 0N predicted by extrapolation below the lowest fitted N (",
-                                         nwin[1], " kg N/ha); ") else "fitted on all plots, 0N plots included; "
+# fix round 2 (review minor 2): a model without an N slope (RC_NO_SLOPE, the forest) gets its own prefix, since it does
+# not extrapolate: at N = 0 it returns the yield of the lowest-N fertilised plots
+fs_note <- function(id) {
+  if (fs != "fertilised") return("fitted on all plots, 0N plots included; ")
+  if (id %in% RC_NO_SLOPE) return(paste0("fitted on fertilised plots only (N ", nwin[1], "-", nwin[2], " kg/ha); no N slope, so no extrapolation below the lowest fitted N (",
+                                         nwin[1], " kg N/ha): at N = 0 it returns the yield of the lowest-N fertilised plots; "))
+  paste0("fitted on fertilised plots only (N ", nwin[1], "-", nwin[2], " kg/ha); 0N predicted by extrapolation below the lowest fitted N (", nwin[1], " kg N/ha); ")
+}
 CI_NOTE <- "; CI from coefficient draws that treat plots as independent (no clustering by EA): likely too narrow next to the EA-clustered intervals of the other Fig 8 methods"
 ma1 <- dplyr::bind_rows(lapply(names(pt), function(id) {
   x <- tibble::as_tibble(pt[[id]]) |> dplyr::rename(plots = n) |>
@@ -227,7 +233,7 @@ ma1 <- dplyr::bind_rows(lapply(names(pt), function(id) {
   else dplyr::mutate(x, ci_low = NA_real_, ci_high = NA_real_, draws_mean = NA_real_, n_draws = NA_integer_, ci_method = "")
 })) |>
   dplyr::mutate(tie_break_target = tbt, fit_sample = fs,
-                note = paste0(FS_NOTE, unname(MA_NOTE[model]), dplyr::if_else(role == "main" & model != "M5", CI_NOTE, "")),
+                note = paste0(vapply(model, fs_note, ""), unname(MA_NOTE[model]), dplyr::if_else(role == "main" & model != "M5", CI_NOTE, "")),
                 sanity_ok = vapply(model, function(id) san_of[[id]]$sanity_ok, logical(1)),
                 sanity_flags = vapply(model, function(id) san_of[[id]]$sanity_flags, "")) |>
   dplyr::select(method, model, model_label, wave, estimate, ci_low, ci_high, plots, ci_method, role, tie_break_target, fit_sample, draws_mean, n_draws,

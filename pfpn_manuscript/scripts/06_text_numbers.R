@@ -733,7 +733,6 @@ mw <- mm |> dplyr::filter(wave != "pooled")
 addn("ma_min", min(mw$estimate), 1, note = "MA1 main, min over waves"); addn("ma_max", max(mw$estimate), 1, note = "MA1 main, max over waves")
 add("ma_fert_plots", one(mm |> dplyr::filter(wave == "pooled"), "MA1 n")$plots, "MA1 fertilised plots with a per-plot AE", fm(one(mm |> dplyr::filter(wave == "pooled"), "MA1 n")$plots, 0))
 add("ma_nsim", one(mm |> dplyr::filter(wave == "pooled"), "MA1 draws")$n_draws, "MA1 draws for the CI: parameter draws, or successful spatial-block bootstrap refits when the pick is the random forest (M5)")
-add("ma_ci_blocks", cfg$rf$blocks, "config rf: blocks (k-means blocks of the spatial-block bootstrap of 03r when the pick is M5)")
 ms <- ma1 |> dplyr::filter(role == "sensitivity", wave == "pooled")
 for (m in ms$model) addn(paste0("ma_sens_", m), ms$estimate[ms$model == m], 1, note = paste("MA1 sensitivity, pooled AE-N of", m, "(point estimate)"))
 # fix round 1 of R4-2: ma_sens_* and ma_all_* run over the counterfactual CANDIDATES (RC1 candidate = TRUE); a benchmark
@@ -827,25 +826,24 @@ for (s in names(dk)) { x <- one(f1 |> dplyr::filter(source == f1_lab(s), variabl
 fN <- f1 |> dplyr::filter(source %in% unname(f1_src), variable == "N_rate")
 mfe <- r6p |> dplyr::filter(target == "fertilised plots at observed N"); m0w <- r6p |> dplyr::filter(target == "0N plots reweighted to fertilised")
 # round 4 (R4-2): parametric candidates (smooth N response continued below the window) vs the forest (constant below it)
-par_m <- setdiff(intersect(c("M2", "M3", "M4", "M6"), cand$model), "M5")
-m0n_par <- r6p |> dplyr::filter(target == "0N plots", model %in% par_m); m0w_par <- m0w |> dplyr::filter(model %in% par_m)
-if (nrow(m0n_par) != length(par_m) || nrow(m0w_par) != length(par_m)) stop("RC6: pooled 0N rows missing for a parametric candidate", call. = FALSE)
-addn("mc_bias_0n_par_min", min(m0n_par$bias), 0, TRUE, note = "RC6 pooled 0N bias, min over the parametric candidates M2-M4, M6 (kg/ha)")
-addn("mc_bias_0n_par_max", max(m0n_par$bias), 0, TRUE, note = "RC6 pooled 0N bias, max over M2-M4, M6 (kg/ha)")
-addn("mc_bias_0n_par_absmin", min(abs(m0n_par$bias)), 0, note = "RC6 pooled |0N bias|, min over M2-M4, M6 (kg/ha)")
-addn("mc_bias_0n_par_absmax", max(abs(m0n_par$bias)), 0, note = "RC6 pooled |0N bias|, max over M2-M4, M6 (kg/ha)")
-addn("mc_bias_0nw_par_min", min(m0w_par$bias), 0, TRUE, note = "RC6 pooled reweighted 0N bias, min over M2-M4, M6")
-addn("mc_bias_0nw_par_max", max(m0w_par$bias), 0, TRUE, note = "RC6 pooled reweighted 0N bias, max over M2-M4, M6")
 # fix round 1 of R4-2: every slope-based model (M1-M4, M6, i.e. all but RC_NO_SLOPE) vs the observed 0N plots
 slope_m <- setdiff(mods, RC_NO_SLOPE)
 m0n_sl <- r6p |> dplyr::filter(target == "0N plots", model %in% slope_m); m0w_sl <- m0w |> dplyr::filter(model %in% slope_m)
 if (nrow(m0n_sl) != length(slope_m)) stop("RC6: pooled 0N rows missing for a slope-based model", call. = FALSE)
-addn("mc_bias_0n_slope_min", min(m0n_sl$bias), 0, TRUE, note = "RC6 pooled 0N bias, min over the slope-based models M1-M4, M6 (kg/ha)")
-addn("mc_bias_0n_slope_max", max(m0n_sl$bias), 0, TRUE, note = "RC6 pooled 0N bias, max over M1-M4, M6 (kg/ha)")
-addn("mc_biaspct_0n_slope_min", min(m0n_sl$bias_pct), 0, TRUE, note = "RC6 pooled 0N bias (% of observed), min over M1-M4, M6")
-addn("mc_biaspct_0n_slope_max", max(m0n_sl$bias_pct), 0, TRUE, note = "RC6 pooled 0N bias (% of observed), max over M1-M4, M6")
-addn("mc_bias_0nw_slope_min", min(m0w_sl$bias), 0, TRUE, note = "RC6 pooled reweighted 0N bias, min over M1-M4, M6")
-addn("mc_bias_0nw_slope_max", max(m0w_sl$bias), 0, TRUE, note = "RC6 pooled reweighted 0N bias, max over M1-M4, M6")
+# fix round 2 (review minor 8): the text says "under-predicted by", so only absolute values are written (signed slope keys removed)
+addn("mc_bias_0n_slope_absmin", min(abs(m0n_sl$bias)), 0, note = "RC6 pooled |0N bias|, min over M1-M4, M6 (kg/ha)")
+addn("mc_bias_0n_slope_absmax", max(abs(m0n_sl$bias)), 0, note = "RC6 pooled |0N bias|, max over M1-M4, M6 (kg/ha)")
+addn("mc_biaspct_0n_slope_absmin", min(abs(m0n_sl$bias_pct)), 0, note = "RC6 pooled |0N bias| (% of observed), min over M1-M4, M6")
+addn("mc_biaspct_0n_slope_absmax", max(abs(m0n_sl$bias_pct)), 0, note = "RC6 pooled |0N bias| (% of observed), max over M1-M4, M6")
+addn("mc_bias_0nw_slope_absmin", min(abs(m0w_sl$bias)), 0, note = "RC6 pooled |reweighted 0N bias|, min over M1-M4, M6")
+addn("mc_bias_0nw_slope_absmax", max(abs(m0w_sl$bias)), 0, note = "RC6 pooled |reweighted 0N bias|, max over M1-M4, M6")
+x_ <- one(r6p |> dplyr::filter(target == "0N plots", model == pick$model), "RC6 pick 0N")
+addn("mc_bias_0n_pick_abs", abs(x_$bias), 0, note = "RC6 pooled |0N bias| of the pick (kg/ha)"); addn("mc_biaspct_0n_pick_abs", abs(x_$bias_pct), 1, note = "RC6 pooled |0N bias| of the pick (%)")
+# candidate set and benchmark (review important 1, fix round 2): read from RC1 (config response: counterfactual_candidates)
+list_words <- function(v) if (length(v) == 1) v else paste(paste(v[-length(v)], collapse = ", "), "and", v[length(v)])
+add("mc_cand_list", paste(sort(cand$model), collapse = ";"), "RC1 counterfactual candidates (config response: counterfactual_candidates)", list_words(sort(cand$model)))
+bench <- sort(setdiff(rc1$model[!rc1$candidate], "M1"))
+add("mc_bench_list", paste(bench, collapse = ";"), "RC1 models that are neither candidates nor the baseline M1 (benchmarks)", if (length(bench)) list_words(bench) else "none")
 ma_m5 <- ms |> dplyr::filter(model == "M5")
 claims <- c(
   "the prediction pick is M6, the geo-additive model the text describes (flat AE across waves by construction)" = pick$model == "M6",
@@ -856,6 +854,10 @@ claims <- c(
   "the baseline M1 is also within pick_tol of the best candidate" = rc1$rmse_vs_best_pct[rc1$model == "M1"] <= 100 * cfg$response$pick_tol,
   "the baseline M1 has the lowest CV RMSE of all models" = rc1$model[which.min(rc1$rmse)] == "M1",
   "every slope-based model (M1-M4, M6) under-predicts the yield of 0N plots, raw and reweighted" = all(m0n_sl$bias < 0) && all(m0w_sl$bias < 0),
+  "reweighting reduces but does not remove the 0N bias of every slope-based model (|reweighted| < |raw|, reweighted still < 0)" =
+    all(abs(m0w_sl$bias[match(slope_m, m0w_sl$model)]) < abs(m0n_sl$bias[match(slope_m, m0n_sl$model)])) && all(m0w_sl$bias < 0),
+  "the benchmark set is exactly the slope-less forest M5" = identical(bench, "M5"),
+  "the counterfactual candidates are M2, M3, M4 and M6 (named in Results, Methods and SI)" = identical(sort(cand$model), c("M2", "M3", "M4", "M6")),
   "the forest benchmark M5 over-predicts the yield of 0N plots" = r6p$bias[r6p$target == "0N plots" & r6p$model == "M5"] > 0,
   "the reweighted 0N target gives the same pick; the fertilised target another" = unique(rc1$pick_if_0N_reweighted) == pick$model && unique(rc1$pick_if_fertilised) != pick$model,
   "some candidates have a negative cross-validated R2 on 0N plots" = min(cand$cv_r2_0N) < 0,

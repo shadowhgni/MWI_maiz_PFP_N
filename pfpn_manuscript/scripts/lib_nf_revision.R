@@ -632,7 +632,8 @@ rc_fit_rows <- function(dat, fit_sample, n_window) {
 # it stays in the CV tables as a benchmark and in MA1 as a sensitivity row. Returns the candidate ids.
 RC_NO_SLOPE <- "M5"
 rc_pick_candidates <- function(rp, fit_sample) {
-  cc <- if (!is.null(rp$counterfactual_candidates)) unlist(rp$counterfactual_candidates) else unlist(rp$curve_candidates)
+  # fix round 2 (review minor 4): fit_sample = all reproduces round 3, so it always uses curve_candidates (M2-M6)
+  cc <- if (!identical(fit_sample, "all") && !is.null(rp$counterfactual_candidates)) unlist(rp$counterfactual_candidates) else unlist(rp$curve_candidates)
   if (!length(cc)) stop("config response: counterfactual_candidates (or curve_candidates) is empty", call. = FALSE)
   if (!all(cc %in% names(RC_LABELS))) stop("config response: unknown candidate ids ", paste(setdiff(cc, names(RC_LABELS)), collapse = ", "), call. = FALSE)
   if (identical(fit_sample, "fertilised") && any(cc %in% RC_NO_SLOPE))

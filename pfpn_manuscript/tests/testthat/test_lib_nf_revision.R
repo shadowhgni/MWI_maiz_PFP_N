@@ -800,7 +800,11 @@ test_that("cv_oof with train: no 0N plot and no withheld plot reach a fit; every
   pred_fun <- function(id, m, nd) { if (any(nd$block %in% m$blocks)) stop("leak: test block in the training data"); stats::predict(m$m, nd) }
   r <- cv_oof(d, "A", fit_fun, pred_fun, on_error = function(id, b, msg) stop(msg), train = tr_rows)
   expect_equal(nrow(r$oof), nrow(d)); expect_false(anyNA(r$oof$pred))
-  expect_true(all(d$N[r$oof$row][!is.na(r$oof$pred)] >= 0))     # 0N plots get a prediction (extrapolation)
+  expect_true(all(!is.na(r$oof$pred[d$N[r$oof$row] == 0])))      # every 0N plot gets an out-of-fold prediction (extrapolation)
+  seen_min <- Inf                                                 # the lowest N in any training set is the window lower bound
+  r2 <- cv_oof(d, "A", function(id, dat) { seen_min <<- min(seen_min, dat$N); stats::lm(yield ~ N, dat) },
+               function(id, m, nd) stats::predict(m, nd), train = tr_rows)
+  expect_gte(seen_min, 10); expect_equal(seen_min, min(d$N[tr_rows]))
   # the prediction of block 1 equals an lm on the FERTILISED plots of blocks 2-4
   m_out <- stats::lm(yield ~ N, d[d$block != 1 & d$N > 0, ])
   a1 <- r$oof[r$oof$block == 1, ]
@@ -835,6 +839,7 @@ test_that("rc_pick_candidates (fix round 1 of R4-2): no slope-less forest among 
   rp <- list(curve_candidates = c("M2", "M3", "M4", "M5", "M6"), counterfactual_candidates = c("M2", "M3", "M4", "M6"))
   expect_equal(rc_pick_candidates(rp, "fertilised"), c("M2", "M3", "M4", "M6"))
   expect_equal(rc_pick_candidates(rp["curve_candidates"], "all"), c("M2", "M3", "M4", "M5", "M6"))   # round 3
+  expect_equal(rc_pick_candidates(rp, "all"), c("M2", "M3", "M4", "M5", "M6"))   # fix round 2: all = round 3 even with counterfactual_candidates set
   expect_error(rc_pick_candidates(rp["curve_candidates"], "fertilised"), "must have an N slope")
   expect_error(rc_pick_candidates(list(counterfactual_candidates = c("M2", "M9")), "fertilised"), "unknown candidate")
 })

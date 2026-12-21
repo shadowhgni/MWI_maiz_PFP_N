@@ -89,7 +89,7 @@ test_that("text_claims_check stops in the main run, logs a NOTE in a variant run
 
 test_that("the main text cites the pick through generic keys, and 06 writes them with the guard", {
   expect_false(grepl("\\{\\{mc_bias(pct)?_(0n|0nw|fert)_M[1-46]\\}\\}", md_main))   # M5 = fixed forest benchmark (fix round 1 of R4-2), cited by id on purpose; the pick only through generic keys
-  expect_true(all(c("{{mc_pick_name}}", "{{mc_bias_0n_pick}}", "{{mc_bias_0nw_slope_min}}", "{{mc_bias_0n_slope_min}}", "{{mc_bias_0n_slope_max}}", "{{ma_minus_cf_pooled}}", "{{rfae_pooled}}")
+  expect_true(all(c("{{mc_pick_name}}", "{{mc_bias_0n_pick_abs}}", "{{mc_bias_0nw_slope_absmin}}", "{{mc_bias_0n_slope_absmin}}", "{{mc_bias_0n_slope_absmax}}", "{{ma_minus_cf_pooled}}", "{{rfae_pooled}}")
                   %in% regmatches(md_main, gregexpr("\\{\\{[A-Za-z0-9_]+\\}\\}", md_main))[[1]]))
   src <- paste(readLines(ms_file("scripts", "06_text_numbers.R"), encoding = "UTF-8", warn = FALSE), collapse = "\n")
   expect_match(src, "text_claims_check(claims", fixed = TRUE)
@@ -107,5 +107,14 @@ test_that("round 4 (R4-2): the counterfactual models are fitted on fertilised pl
   expect_equal(tn$value[tn$name == "mc_fit_sample"], "fertilised")
   ma1 <- readr::read_csv(ms_file("tables", "MA1_model_ae.csv"), show_col_types = FALSE)
   expect_true(all(ma1$fit_sample == "fertilised")); expect_true(all(grepl("extrapolation below the lowest fitted N", ma1$note)))
+})
+
+test_that("fix round 2: the Methods name the counterfactual candidates through keys, never the old range M2-M6", {
+  expect_false(grepl("candidate (M2\u2013M6)", md_main, fixed = TRUE))
+  expect_true(all(c("{{mc_cand_list}}", "{{mc_bench_list}}") %in% regmatches(md_main, gregexpr("\\{\\{[A-Za-z0-9_]+\\}\\}", md_main))[[1]]))
+  skip_if_not(file.exists(ms_file("tables", "text_numbers.csv")))
+  tn <- readr::read_csv(ms_file("tables", "text_numbers.csv"), show_col_types = FALSE)
+  rc1 <- readr::read_csv(ms_file("tables", "RC1_model_choice.csv"), show_col_types = FALSE)
+  expect_equal(tn$value[tn$name == "mc_cand_list"], paste(sort(rc1$model[rc1$candidate]), collapse = ";"))
 })
 
