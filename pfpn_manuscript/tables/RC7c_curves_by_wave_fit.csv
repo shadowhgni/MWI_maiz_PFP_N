@@ -1,7 +1,7 @@
-model,model_label,fit_source,fit_minutes,n_fit,file,curve_minutes,role,fit_sample,n_window,grid,band,prediction_plots
-M1,"linear model, region effects",interim/fits cache (same training set),0,11646,pfpn_manuscript/interim/fits/M1.rds,0.04,baseline,fertilised,10-300,0-300 by 5,none,16642
-M2,"sdmTMB, spatial field (district locations)",interim/fits cache (same training set),0.08,11646,pfpn_manuscript/interim/fits/M2.rds,0.11,sensitivity,fertilised,10-300,0-300 by 5,none,16642
-M3,"sdmTMB, spatial field + spatially varying N slope (district)",interim/fits cache (same training set),0.15,11646,pfpn_manuscript/interim/fits/M3.rds,0.09,sensitivity,fertilised,10-300,0-300 by 5,none,16642
-M4,"sdmTMB, spatial field + varying N slope (EA locations)",interim/fits cache (same training set),2.24,11646,pfpn_manuscript/interim/fits/M4.rds,0.27,sensitivity,fertilised,10-300,0-300 by 5,none,16642
-M5,random forest (ranger) with coordinates,interim/fits cache (same training set),0.14,11646,pfpn_manuscript/interim/fits/M5.rds,1.36,benchmark,fertilised,10-300,0-300 by 5,none,16642
-M6,"geo-additive model (mgcv, Mkondiwa et al. draft)",03f pick (rc_model_choice.rds),0,11646,pfpn_manuscript/interim/fits/M6.rds,0.37,main,fertilised,10-300,0-300 by 5,"500 coefficient draws (gam_coef_draws, pd_gam_band), 2.5/97.5 percentiles of the group mean",16642
+model,model_label,fit_source,fit_minutes,n_fit,file,curve_minutes,curves,role,fit_sample,n_window,grid,band,prediction_plots
+M1,"linear model, region effects",interim/fits cache (same training set),0,11646,pfpn_manuscript/interim/fits/M1.rds,0.05,ok,baseline,fertilised,10-300,0-300 by 5,none,16642
+M2,"sdmTMB, spatial field (district locations)",interim/fits cache (same training set),0.08,11646,pfpn_manuscript/interim/fits/M2.rds,0.08,ok,sensitivity,fertilised,10-300,0-300 by 5,none,16642
+M3,"sdmTMB, spatial field + spatially varying N slope (district)",interim/fits cache (same training set),0.15,11646,pfpn_manuscript/interim/fits/M3.rds,0.09,ok,sensitivity,fertilised,10-300,0-300 by 5,none,16642
+M4,"sdmTMB, spatial field + varying N slope (EA locations)",interim/fits cache (same training set),2.24,11646,pfpn_manuscript/interim/fits/M4.rds,0.24,ok,sensitivity,fertilised,10-300,0-300 by 5,none,16642
+M5,random forest (ranger) with coordinates,interim/fits cache (same training set),0.14,11646,pfpn_manuscript/interim/fits/M5.rds,1.33,ok,benchmark,fertilised,10-300,0-300 by 5,none,16642
+M6,"geo-additive model (mgcv, Mkondiwa et al. draft)",03f pick (rc_model_choice.rds),0,11646,pfpn_manuscript/interim/fits/M6.rds,0.34,ok,main,fertilised,10-300,0-300 by 5,"500 coefficient draws (gam_coef_draws, pd_gam_band), 2.5/97.5 percentiles of the group mean",16642

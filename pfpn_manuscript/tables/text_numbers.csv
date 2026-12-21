@@ -637,11 +637,11 @@ svc_diff_North_South_lo,0.821,+0.8,"RV3 difference, percentage points per year"
 svc_diff_North_South_hi,3.654,+3.7,"RV3 difference, percentage points per year"
 svc_all_share_decl,12.92,13,RV3
 svc_all_share_incr,0.102,0.1,RV3
-var_Household,26.311,26.3,H3 share %
+var_Household,26.31,26.3,H3 share %
 var_Enumerationarea,9.16,9.2,H3 share %
-var_District,3.68,3.7,H3 share %
-var_Wave,0.773,0.8,H3 share %
-var_Plotresidual,60.076,60.1,H3 share %
+var_District,3.679,3.7,H3 share %
+var_Wave,0.774,0.8,H3 share %
+var_Plotresidual,60.077,60.1,H3 share %
 shap_H,-0.176,−0.18,RV4 Shapley: harvest conversion (World Bank factors)
 shap_H_min,-0.3249,−0.32,RV4
 shap_H_max,-0.0516,−0.05,RV4
@@ -1330,7 +1330,7 @@ rc_nsim,300,300,config response: nsim (model draws for the response-curve bands)
 shape_k,100,100,"RV11_shape_choice: k of the exponential response (kg N/ha), same in RC5c"
 n_waves_word,5,five,"number of survey waves in L4, as a word"
 rv13_plot_share,0,0.0,"RV13 plot share (%), corrected key"
-rv13_plot_var,7.3e-09,7.3e-09,RV13 plot variance
+rv13_plot_var,8.8e-09,8.8e-09,RV13 plot variance
 rv13_plots,3576,"3,576",RV13
 rv13_plot_keys,3364,"3,364",RV13 distinct plots (corrected key)
 rv13_repeated,192,192,RV13 plots in 2+ waves (corrected key)

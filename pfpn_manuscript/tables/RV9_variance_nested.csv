@@ -1,11 +1,11 @@
 sample,model,level,variance,share_pct,plots,singular
-"cross-sections, main sample (L4)",nested: district / district x wave / EA / household / plot,Household (within wave),0.21665899371643077,26.735805744992657,11646,FALSE
-"cross-sections, main sample (L4)",nested: district / district x wave / EA / household / plot,Enumeration area (within wave),0.04720845391223679,5.82554193421089,11646,FALSE
-"cross-sections, main sample (L4)",nested: district / district x wave / EA / household / plot,District x wave,0.04264163662078468,5.261994869384485,11646,FALSE
-"cross-sections, main sample (L4)",nested: district / district x wave / EA / household / plot,District,0.015226310645199697,1.8789327719105924,11646,FALSE
-"cross-sections, main sample (L4)",nested: district / district x wave / EA / household / plot,Plot and residual,0.4886347722996126,60.29772467950137,11646,FALSE
-"IHPS panel, main sample (L4)",nested: district / district x wave / EA / household / plot,Household (within wave),0.18390187604949113,20.530129633422987,3576,FALSE
-"IHPS panel, main sample (L4)",nested: district / district x wave / EA / household / plot,Enumeration area (within wave),0.0437573737089262,4.8849123998095045,3576,FALSE
-"IHPS panel, main sample (L4)",nested: district / district x wave / EA / household / plot,District x wave,0.06395046854698326,7.139195301272397,3576,FALSE
-"IHPS panel, main sample (L4)",nested: district / district x wave / EA / household / plot,District,0.011775492314580733,1.314572689028245,3576,FALSE
-"IHPS panel, main sample (L4)",nested: district / district x wave / EA / household / plot,Plot and residual,0.5923805703719683,66.13118997646686,3576,FALSE
+"cross-sections, main sample (L4)",nested: district / district x wave / EA / household / plot,Household (within wave),0.2166589942638042,26.735805827063512,11646,FALSE
+"cross-sections, main sample (L4)",nested: district / district x wave / EA / household / plot,Enumeration area (within wave),0.04720845399330428,5.8255419473794925,11646,FALSE
+"cross-sections, main sample (L4)",nested: district / district x wave / EA / household / plot,District x wave,0.04264163875979943,5.261995136198437,11646,FALSE
+"cross-sections, main sample (L4)",nested: district / district x wave / EA / household / plot,District,0.015226308069547933,1.8789324550949107,11646,FALSE
+"cross-sections, main sample (L4)",nested: district / district x wave / EA / household / plot,Plot and residual,0.488634771667559,60.297724634263645,11646,FALSE
+"IHPS panel, main sample (L4)",nested: district / district x wave / EA / household / plot,Household (within wave),0.18390187538378733,20.530129550811616,3576,FALSE
+"IHPS panel, main sample (L4)",nested: district / district x wave / EA / household / plot,Enumeration area (within wave),0.04375737368482862,4.884912395145721,3576,FALSE
+"IHPS panel, main sample (L4)",nested: district / district x wave / EA / household / plot,District x wave,0.06395046933296888,7.139195386132544,3576,FALSE
+"IHPS panel, main sample (L4)",nested: district / district x wave / EA / household / plot,District,0.011775492113590724,1.3145726660593413,3576,FALSE
+"IHPS panel, main sample (L4)",nested: district / district x wave / EA / household / plot,Plot and residual,0.5923805708386842,66.13119000185078,3576,FALSE
