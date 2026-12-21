@@ -778,3 +778,56 @@ test_that("oof_r2 gives 1 - SSE/SST pooled and on 0N plots, ignoring failed pred
 test_that("rc_sanity is not applicable for lm, forest and GAM", {
   for (id in c("M1", "M5", "M6")) { s <- rc_sanity(id, NULL); expect_true(is.na(s$sanity_ok)); expect_match(s$sanity_flags, "not applicable") }
 })
+
+# ---- round 4 task 2 (owner R4-2, 2026-12-21): counterfactual models fitted without 0N plots ----------------------
+test_that("rc_fit_rows / rc_train_set: fertilised keeps only N inside the window, never a 0N plot; all keeps every plot", {
+  d <- data.frame(N = c(0, 0, 5, 10, 150, 300, 301), yield = 1:7)
+  expect_equal(rc_fit_rows(d, "fertilised", c(10, 300)), c(FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, FALSE))
+  expect_true(all(rc_fit_rows(d, "all", c(10, 300))))
+  tr <- rc_train_set(d, "fertilised", list(10, 300))            # yaml gives a list
+  expect_false(any(tr$N == 0)); expect_equal(tr$N, c(10, 150, 300))
+  expect_equal(nrow(rc_train_set(d, "all", c(10, 300))), nrow(d))
+  expect_error(rc_fit_rows(d, "fert", c(10, 300)), "fit_sample must be one of")
+  expect_error(rc_fit_rows(d, "fertilised", c(0, 300)), "n_window")
+  expect_error(rc_train_set(data.frame(N = c(0, 0)), "fertilised", c(10, 300)), "no plot left")
+})
+test_that("cv_oof with train: no 0N plot and no withheld plot reach a fit; every plot is predicted; RMSE on the fit sample", {
+  d <- rc_toy(); tr_rows <- rc_fit_rows(d, "fertilised", c(10, 300))
+  fit_fun <- function(id, dat) {
+    if (any(dat$N == 0)) stop("leak: a 0N plot in the training data")
+    list(blocks = unique(dat$block), m = stats::lm(yield ~ N, dat))
+  }
+  pred_fun <- function(id, m, nd) { if (any(nd$block %in% m$blocks)) stop("leak: test block in the training data"); stats::predict(m$m, nd) }
+  r <- cv_oof(d, "A", fit_fun, pred_fun, on_error = function(id, b, msg) stop(msg), train = tr_rows)
+  expect_equal(nrow(r$oof), nrow(d)); expect_false(anyNA(r$oof$pred))
+  expect_true(all(d$N[r$oof$row][!is.na(r$oof$pred)] >= 0))     # 0N plots get a prediction (extrapolation)
+  # the prediction of block 1 equals an lm on the FERTILISED plots of blocks 2-4
+  m_out <- stats::lm(yield ~ N, d[d$block != 1 & d$N > 0, ])
+  a1 <- r$oof[r$oof$block == 1, ]
+  expect_equal(a1$pred, unname(stats::predict(m_out, d[a1$row, ])))
+  # RMSE of block 1 = over its fertilised plots only; n_scored counts them
+  f1 <- a1$row[d$N[a1$row] > 0]
+  expect_equal(r$cv$rmse[r$cv$block == 1], sqrt(mean((d$yield[f1] - stats::predict(m_out, d[f1, ]))^2)))
+  expect_equal(r$cv$n_scored[r$cv$block == 1], length(f1)); expect_equal(r$cv$n_test[r$cv$block == 1], length(a1$row))
+  # default train = all rows: round 3 behaviour (0N plots in the fits)
+  r0 <- cv_oof(d, "A", function(id, dat) stats::lm(yield ~ N, dat), function(id, m, nd) stats::predict(m, nd))
+  expect_equal(r0$cv$n_scored, r0$cv$n_test)
+  expect_error(cv_oof(d, "A", fit_fun, pred_fun, train = tr_rows[-1]), "train must be")
+})
+test_that("cv_cache_check: the CV cache is not reused when response: fit_sample changes", {
+  rows <- data.frame(source = "s", hhid = c("h1", "h2"), plot_id = 1:2, yield = c(900, 1500), N = c(0, 40))
+  sig <- list(n = 2, models = "M6", fit_sample = "all", n_window = NULL)
+  cc <- list(sig = sig, cv = data.frame(), oof = data.frame(row = 1:2), rows = rows)
+  expect_true(cv_cache_check(cc, sig, rows)$ok)
+  s2 <- list(n = 2, models = "M6", fit_sample = "fertilised", n_window = c(10, 300))
+  r <- cv_cache_check(cc, s2, rows); expect_false(r$ok); expect_match(r$reason, "fit_sample")
+  s3 <- s2; s3$n_window <- c(20, 300)
+  r3 <- cv_cache_check(list(sig = s2, cv = data.frame(), oof = data.frame(row = 1:2), rows = rows), s3, rows)
+  expect_false(r3$ok); expect_match(r3$reason, "n_window")
+})
+test_that("oof_r2 gives cv_r2_fert on the fertilised plots", {
+  dat <- data.frame(yield = c(1, 2, 3, 4, 10, 20), N = c(0, 0, 0, 50, 50, 50))
+  oof <- data.frame(row = 1:6, block = 1, model = "A", pred = c(9, 9, 9, 4, 10, 20))
+  r <- oof_r2(oof, dat)
+  expect_equal(r$cv_r2_fert, 1); expect_lt(r$cv_r2_0N, 0)
+})

@@ -7,7 +7,7 @@
 # Why: Fig 8 compares AE-N estimates that rest on different assumptions. The production function leaves Fig 8
 #   (its table B1 stays, SI robustness); two methods come in:
 # 1. Spatial-model counterfactual (owner R3-5). The yield model chosen by 03f (spatial-block CV RMSE, ties broken by
-#    the out-of-fold bias at 0N: interim/rc_model_choice.rds, now M6, the geo-additive model) predicts each fertilised
+#    the out-of-fold bias at 0N: interim/rc_model_choice.rds, round 3: M6; round 4 with fit_sample = fertilised: M5, see RC1) predicts each fertilised
 #    plot twice: at its own N and at N = 0, every other covariate as observed:
 #      AE_i = [yhat_i(N_i) - yhat_i(0)] / N_i      (kg grain per kg N)
 #    Estimate per wave = mean of AE_i over the wave's fertilised plots; "pooled" = all waves. Unweighted (as the other
@@ -23,6 +23,12 @@
 #    the chosen model treats plots as independent (no clustering by EA), so it is likely too narrow next to the
 #    EA-clustered CIs of the other methods; MA1 note says both. MA1 sanity_ok / sanity_flags = sdmTMB::sanity() of each
 #    refit (M2-M4; NA, "not applicable" for lm, GAM, forest).
+#    FIT SAMPLE (owner R4-2, 2026-12-21, Fig 8 option C; config response: fit_sample). fertilised (main): the pick (as
+#    fitted by 03f) and every sensitivity refit are fitted on the fertilised plots with N in filters: n_window_kg_ha
+#    (10-300 kg N/ha) ONLY; yhat_i(0) is then an EXTRAPOLATION of the fitted N response below 10 kg N/ha, so AE-N
+#    depends on the model's functional form between 0 and 10 kg N/ha. The 0N plots never enter a fit; they are the
+#    out-of-sample check of that extrapolation (03f RC6, 0N bias). all = round 3 (0N plots in the fits). The causal
+#    forest (part 2) is NOT changed: it uses the observed 0N plots. MA1 column fit_sample; MA1c settings rows.
 #    The 03f models (R: rc_fit() in lib_nf_revision.R; all with the same predictors):
 #      fixed part  yield ~ N + N2 + R + R2 + CV + NR + NCV + seed_OPV + seed_hybrid + OM_used + log_area + t
 #                  N = N rate (kg/ha, plot), N2 = N^2/100, R = Jan-Mar CHIRPS rain (100 mm, plot's 0.1 deg cell, raster),
@@ -61,7 +67,7 @@
 #         survey_covariates.rds (01c), rain_jfm_now_plots.rds (01g); config model_ae:, response:, rf:, rf_ae:
 # Writes  <tables>/MA1_model_ae.csv   method, model, model_label, wave (2010 ... 2024, pooled), estimate, ci_low, ci_high
 #                                     (kg/kg), plots (fertilised), ci_method, role (main = chosen model with CI;
-#                                     sensitivity = other candidates, point only), tie_break_target, draws_mean, n_draws,
+#                                     sensitivity = other candidates, point only), tie_break_target, fit_sample, draws_mean, n_draws,
 #                                     sanity_ok, sanity_flags (sdmTMB::sanity() of the refit; NA for other models),
 #                                     note (what can make the model's AE-N differ between waves; CI caveat on the main row)
 #         <tables>/CF1_causal_forest_ae.csv   same columns (role = main) + se, estimand, trees, clusters
@@ -115,18 +121,31 @@ if (!identical(as.character(o$tie_break_target), tbt))
   stop("rc_model_choice.rds was chosen with tie_break_target = ", o$tie_break_target, " but config response: tie_break_target = ", tbt,
        ": rerun 03f first", call. = FALSE)
 if (!o$id %in% cands) stop("chosen model ", o$id, " is not in config response: curve_candidates", call. = FALSE)
+# fit sample (owner R4-2, 2026-12-21; config response: fit_sample): the pick was fitted by 03f on it, and every
+# sensitivity refit below uses the same one (rc_train_set() inside fit_one); a mismatch with the config stops here
+if (is.null(rp$fit_sample)) stop("config response: fit_sample is missing (all or fertilised; owner R4-2)", call. = FALSE)
+fs <- as.character(rp$fit_sample); nwin <- as.numeric(unlist(cfg$filters$n_window_kg_ha))
+if (!identical(as.character(o$fit_sample), fs) || (fs == "fertilised" && !identical(as.numeric(o$n_window), nwin)))
+  stop("rc_model_choice.rds was fitted with fit_sample = ", paste(o$fit_sample, collapse = ""), " (window ", paste(o$n_window, collapse = "-"),
+       ") but config response: fit_sample = ", fs, " (window ", paste(nwin, collapse = "-"), "): rerun 03f first", call. = FALSE)
+if (!"fit_sample" %in% names(rc1) || !identical(unique(rc1$fit_sample), fs)) stop("RC1_model_choice.csv has no fit_sample = ", fs, ": rerun 03f", call. = FALSE)
 d <- o$data
 need <- c("yield", "N", "R", "CV", "seed_OPV", "seed_hybrid", "OM_used", "log_area", "t", "wave", "X", "Y", "Xe", "Ye", o$key)
 if (!all(need %in% names(d))) stop("rc_model_choice.rds data lacks ", paste(setdiff(need, names(d)), collapse = ", "), call. = FALSE)
 if (anyNA(d[, setdiff(need, o$key)])) stop("rc_model_choice.rds data has missing predictors", call. = FALSE)
 fert <- d$N > 0
+n_fit <- sum(rc_fit_rows(d, fs, nwin))
+if (!identical(as.numeric(n_fit), as.numeric(o$n_fit))) stop("rc_model_choice.rds: ", o$n_fit, " plots in the fit but ", n_fit, " by the config: rerun 03f", call. = FALSE)
 yrs <- sort(unique(d$wave))
 if (length(yrs) != 5) stop("03f sample has ", length(yrs), " survey years, expected 5", call. = FALSE)
 say("chosen model ", o$id, " (", o$label, "; tie_break_target ", tbt, "); 03f sample ", nrow(d), " plots, ", sum(fert),
-    " fertilised (per year ", paste(yrs, table(d$wave[fert]), sep = ": ", collapse = ", "), ")")
+    " fertilised (per year ", paste(yrs, table(d$wave[fert]), sep = ": ", collapse = ", "), "); models fitted on ", n_fit,
+    " plots (fit_sample = ", fs, if (fs == "fertilised") paste0("; yield at N = 0 extrapolated below ", nwin[1], " kg N/ha"), ")")
 
-# ---- 2. point AE of every candidate (the chosen model as fitted by 03f; the others refitted on the same sample) -------
-fit_one <- function(id, dat) rc_fit(id, dat, o$formula, cfg)
+# ---- 2. point AE of every candidate (the chosen model as fitted by 03f; the others refitted on the same fit sample) ----
+# fit_one fits on the fit sample of whatever data it gets (also the bootstrap draws of M5): no 0N plot reaches a fit
+# when fit_sample = fertilised (rc_train_set() stops if one would); predictions (own N and N = 0) use the full data
+fit_one <- function(id, dat) rc_fit(id, rc_train_set(dat, fs, nwin), o$formula, cfg)
 pt <- list(); plot_ae <- list(); fit_time <- c(); san_of <- list()
 for (id in cands) {
   tm <- Sys.time()
@@ -195,6 +214,8 @@ MA_NOTE <- c(M1 = paste0("N x rain and N x CV terms: AE-N varies with the wave's
              M4 = paste0("N x rain, N x CV and a spatially varying N slope (EA locations): AE-N varies with N, rainfall and location; ", NO_NT),
              M5 = "random forest: AE-N can vary with every covariate, survey year included",
              M6 = paste0("no N x time, N x weather or N x location term: AE-N differs between waves only through each wave's N distribution; ", NO_NT))
+FS_NOTE <- if (fs == "fertilised") paste0("fitted on fertilised plots only (N ", nwin[1], "-", nwin[2], " kg/ha); 0N predicted by extrapolation below the lowest fitted N (",
+                                         nwin[1], " kg N/ha); ") else "fitted on all plots, 0N plots included; "
 CI_NOTE <- "; CI from coefficient draws that treat plots as independent (no clustering by EA): likely too narrow next to the EA-clustered intervals of the other Fig 8 methods"
 ma1 <- dplyr::bind_rows(lapply(names(pt), function(id) {
   x <- tibble::as_tibble(pt[[id]]) |> dplyr::rename(plots = n) |>
@@ -202,10 +223,11 @@ ma1 <- dplyr::bind_rows(lapply(names(pt), function(id) {
   if (id == o$id) dplyr::left_join(x, ci, by = "wave", relationship = "one-to-one") |> dplyr::mutate(ci_method = ci_method)
   else dplyr::mutate(x, ci_low = NA_real_, ci_high = NA_real_, draws_mean = NA_real_, n_draws = NA_integer_, ci_method = "")
 })) |>
-  dplyr::mutate(tie_break_target = tbt, note = paste0(unname(MA_NOTE[model]), dplyr::if_else(role == "main" & model != "M5", CI_NOTE, "")),
+  dplyr::mutate(tie_break_target = tbt, fit_sample = fs,
+                note = paste0(FS_NOTE, unname(MA_NOTE[model]), dplyr::if_else(role == "main" & model != "M5", CI_NOTE, "")),
                 sanity_ok = vapply(model, function(id) san_of[[id]]$sanity_ok, logical(1)),
                 sanity_flags = vapply(model, function(id) san_of[[id]]$sanity_flags, "")) |>
-  dplyr::select(method, model, model_label, wave, estimate, ci_low, ci_high, plots, ci_method, role, tie_break_target, draws_mean, n_draws,
+  dplyr::select(method, model, model_label, wave, estimate, ci_low, ci_high, plots, ci_method, role, tie_break_target, fit_sample, draws_mean, n_draws,
                 sanity_ok, sanity_flags, note) |>
   dplyr::arrange(role != "main", model, wave == "pooled", wave)
 mm <- ma1 |> dplyr::filter(role == "main")
@@ -248,8 +270,9 @@ say("causal forest done (", round(t_cf, 1), " min): APE ", paste(cf1$wave, sprin
 # ---- 6. fit table: settings, run times, diagnostics --------------------------------------------------------------------------
 pa <- dplyr::bind_rows(plot_ae)
 fit_tab <- dplyr::bind_rows(
-  tibble::tibble(part = "settings", model = o$id, measure = c("chosen model", "tie_break_target", "03f sample plots", "fertilised plots", "parameter draws (nsim)"),
-                 value = c(o$id, tbt, nrow(d), sum(fert), ma$nsim)),
+  tibble::tibble(part = "settings", model = o$id, measure = c("chosen model", "tie_break_target", "03f sample plots", "fertilised plots", "parameter draws (nsim)",
+                                                              "fit_sample", "plots in the model fits", "lowest fitted N (kg/ha)"),
+                 value = c(o$id, tbt, nrow(d), sum(fert), ma$nsim, fs, n_fit, min(d$N[rc_fit_rows(d, fs, nwin)]))),
   tibble::tibble(part = "run time (min)", model = names(fit_time), measure = "refit (chosen: as fitted by 03f) and point AE", value = format(round(unlist(fit_time), 2))),
   tibble::tibble(part = "run time (min)", model = o$id, measure = "CI", value = format(round(t_ci, 2))),
   dplyr::bind_rows(lapply(names(pt), function(id) {

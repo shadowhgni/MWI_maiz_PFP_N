@@ -205,6 +205,7 @@ response:                           # 03f_response_curves.R: yield ~ N rate curv
   curve_model_candidates: [M3, M4, M5]   # fix round 2 (2026-12-20): the curves (RC2-RC4) get their own choice among these, round 2 rule (lowest CV RMSE; within pick_tol -> lower complexity); M6 has no N x rain / N x CV term, so it cannot show how El Nino or 2050 rain changes the N response
   pick_tol: 0.01                    # owner R3-4: candidates within this share of the lowest CV RMSE are tied; the tie goes to the smallest |out-of-fold bias at 0N| (RC6)
   tie_break_target: 0N              # owner R3-4 (default): tie broken by the |out-of-fold bias| on 0N plots; alternatives 0N_reweighted (0N plots entropy-balanced to fertilised plots) or fertilised (fertilised plots at observed N). RC1 shows the pick under each (pick_if_*)
+  fit_sample: fertilised            # owner R4-2 (2026-12-21, Fig 8 option C): sample the counterfactual yield models (03f CV and pick, 03r main + sensitivity) are FITTED on: fertilised = fertilised plots with N in filters: n_window_kg_ha (10-300) only, yield at N = 0 predicted by extrapolating the fitted N response below 10 kg N/ha (the 0N plots are then an out-of-sample check, RC6); all = round 3 (0N plots in the fits). Curves RC2-RC4, regression, PSM, entropy balancing and the forests are not affected
   gam:                              # M6 geo-additive model (owner R3-3, Mkondiwa et al. draft 2026-12-17): yield ~ s(N, k_N) + s(R, k_R) + covariates + s(Xe, Ye, k_xy), mgcv REML
     k_N: 5                          # basis size of the smooth N response
     k_R: 5                          # basis size of the smooth rainfall (Jan-Mar, 100 mm) response
@@ -230,6 +231,7 @@ aidi:                               # 01h_aidi_crop_cuts.R: AIDI 2023/24 maize c
   country: malawi                   # value of the country column kept
   yield_cap: 12000                  # kg/ha (grain as delivered): fields above are left out
   n_cap: 1000                       # kg N/ha: fields above are left out
+  n_area: reported                  # area the N rate is expressed on: reported = farmer-reported maize field size (maize_field_size_ha; owner R4-8, 2026-12-21, after the GPS-trace checks), gps = geotraced plot area (as in the AIDI file)
   yield_moisture: 12                # dry grain converted to this moisture (%), as EiA in pfpn_scripts/02 (eia_yield_moisture = 12); null = keep dry grain as delivered
 sources:                            # labels of the crop-cut surveys in Fig 1 and Table 1 (round 3 task 1, owner R3-2, 2026-12-20); the other figures keep the pooled "Crop-cut surveys"
   crop_cut_labels:

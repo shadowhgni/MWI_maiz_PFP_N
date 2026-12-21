@@ -361,12 +361,12 @@ tabs <- list(
   aidi_measured     = list(tb("A2_aidi_measured_check.csv"), "Crop-cut surveys by survey (EiA 2022/23, AIDI 2023/24, pooled): all yields, measured only, ratio-estimated only (03m)"),
   # NF round 3 (2026-12-20, task 4): yield-model choice with out-of-fold bias (03f), spatial-model counterfactual and causal forest (03r)
   model_choice      = list(tb("RC1_model_choice.csv"),
-                           "Yield-model choice: spatial-block CV RMSE (kg/ha) of M1 (baseline) and candidates M2-M6, failed blocks, out-of-fold bias at 0N (kg/ha, %), tie within pick_tol, rule, chosen model; tie-break target and the pick under each target; response-curve model (03f)"),
+                           "Yield-model choice: spatial-block CV RMSE (kg/ha, withheld plots of the fit sample) of M1 (baseline) and candidates M2-M6 fitted on the fit sample (fit_sample: fertilised = fertilised plots in the N window only, 0N yield extrapolated; owner R4-2), failed blocks, out-of-fold bias at 0N (kg/ha, %), tie within pick_tol, rule, chosen model; tie-break target and the pick under each target; response-curve model (03f)"),
   oof_bias          = list(tb("RC6_oof_bias.csv"),
-                           "Out-of-fold bias (mean predicted - observed, kg/ha and %) and RMSE of each yield model: 0N plots, 0N plots reweighted by entropy balancing to fertilised plots (pooled weights; ess), fertilised plots at observed N; pooled, by wave and by region (03f)"),
+                           "Out-of-fold bias (mean predicted - observed, kg/ha and %) and RMSE of each yield model: 0N plots, 0N plots reweighted by entropy balancing to fertilised plots (pooled weights; ess), fertilised plots at observed N; pooled, by wave and by region; with fit_sample = fertilised the 0N rows are extrapolation biases of models that never saw a 0N plot (03f)"),
   model_ae          = list(dplyr::bind_rows(tb("MA1_model_ae.csv"),
                                             ma1c[ma1c$part != "causal forest", ]),
-                           "Spatial-model counterfactual AE-N = [y(N) - y(0)]/N by wave and pooled: chosen model with 95% CI from parameter draws (main, Fig. 8) and the other candidates (sensitivity); settings, run times and AE diagnostics (03r)"),
+                           "Spatial-model counterfactual AE-N = [y(N) - y(0)]/N by wave and pooled: chosen model with 95% CI from parameter draws (main, Fig. 8) and the other candidates (sensitivity), all fitted on the fit sample (fit_sample; y(0) extrapolated below the lowest fitted N); settings, run times and AE diagnostics (03r)"),
   causal_forest     = list(dplyr::bind_rows(tb("CF1_causal_forest_ae.csv"), ma1c[ma1c$part == "causal forest", ]),
                            "Causal forest (grf): average partial effect of N (mean over fertilised plots of the local linear slope of yield on N given X; not [Y(N) - Y(0)]/N) by wave and pooled, SE and 95% CI; plots, clusters and calibration test (03r; Fig. 8)"))
 id_cols <- c("hhid", "plot_id", "case_id", "panel_case_id", "lat", "lon", "latitude", "longitude", "ea_id", "X", "Y")

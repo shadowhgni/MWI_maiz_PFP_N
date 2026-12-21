@@ -13,6 +13,8 @@
 #      cite a number as {{name}} and 08_build_docx.py replaces it with the column `text`.
 #   3. Round 3 (2026-12-20, task 4, section 14): yield-model choice (RC1, RC6: mc_* keys), spatial-model
 #      counterfactual AE-N (MA1, MA1c: ma_*), causal forest (CF1: cf_*); Fig 1b per crop-cut survey (near_cc_*).
+#      Round 4 (2026-12-21, task 2, owner R4-2): fit sample of the counterfactual models (mc_fit_sample, mc_n_fit,
+#      ma_lowest_fit_n, mc_cv_r2_fert_*) and text claims that the 0N yield is extrapolated (0N plots never fitted).
 #   Each row: name, value (plain, machine-readable), text (as printed: thousands
 #   separator, Unicode minus, "+" where a sign matters), note (source table).
 #   A table that is missing, or a row that is not found, stops the script (loud failure).
@@ -730,7 +732,8 @@ for (w in c("2010", "2013", "2016", "2019", "2024", "pooled")) { x <- one(mm |> 
 mw <- mm |> dplyr::filter(wave != "pooled")
 addn("ma_min", min(mw$estimate), 1, note = "MA1 main, min over waves"); addn("ma_max", max(mw$estimate), 1, note = "MA1 main, max over waves")
 add("ma_fert_plots", one(mm |> dplyr::filter(wave == "pooled"), "MA1 n")$plots, "MA1 fertilised plots with a per-plot AE", fm(one(mm |> dplyr::filter(wave == "pooled"), "MA1 n")$plots, 0))
-add("ma_nsim", one(mm |> dplyr::filter(wave == "pooled"), "MA1 draws")$n_draws, "MA1 parameter draws for the CI")
+add("ma_nsim", one(mm |> dplyr::filter(wave == "pooled"), "MA1 draws")$n_draws, "MA1 draws for the CI: parameter draws, or successful spatial-block bootstrap refits when the pick is the random forest (M5)")
+add("ma_ci_blocks", cfg$rf$blocks, "config rf: blocks (k-means blocks of the spatial-block bootstrap of 03r when the pick is M5)")
 ms <- ma1 |> dplyr::filter(role == "sensitivity", wave == "pooled")
 for (m in ms$model) addn(paste0("ma_sens_", m), ms$estimate[ms$model == m], 1, note = paste("MA1 sensitivity, pooled AE-N of", m, "(point estimate)"))
 addn("ma_sens_min", min(ms$estimate), 1, note = "MA1 sensitivity pooled, min over the other candidates"); addn("ma_sens_max", max(ms$estimate), 1, note = "MA1 sensitivity pooled, max")
@@ -787,7 +790,18 @@ addn("mc_cv_r2_0n_cand_min", min(cand$cv_r2_0N), 2, note = "RC1 cv_r2_0N, min ov
 addn("mc_cv_r2_pick", pick$cv_r2, 2, note = "RC1 cv_r2 of the pick"); addn("mc_cv_r2_0n_pick", pick$cv_r2_0N, 2, note = "RC1 cv_r2_0N of the pick")
 rk <- rank(cand$rmse, ties.method = "min")[cand$model == pick$model]
 RANK_WORD <- c("first", "second", "third", "fourth", "fifth", "sixth")
-add("mc_pick_rank", rk, "RC1 rank of the pick among the candidates by CV RMSE (1 = lowest)", RANK_WORD[rk])
+# round 4 task 2 (owner R4-2, 2026-12-21): fit sample of the counterfactual models (RC1, MA1, MA1c: config response:
+# fit_sample). fertilised = 0N plots never in the fits; the 0N yield is extrapolated below the window.
+fs_rc1 <- unique(rc1$fit_sample); fs_ma1 <- unique(ma1$fit_sample)
+if (length(fs_rc1) != 1 || length(fs_ma1) != 1 || fs_rc1 != fs_ma1 || fs_rc1 != cfg$response$fit_sample)
+  stop("fit_sample differs between RC1 (", paste(fs_rc1, collapse = ","), "), MA1 (", paste(fs_ma1, collapse = ","), ") and config (", cfg$response$fit_sample, "): rerun 03f and 03r", call. = FALSE)
+add("mc_fit_sample", fs_rc1, "RC1 / MA1 fit sample of the counterfactual models (config response: fit_sample)")
+n_fit_rc1 <- unique(rc1$n_fit); if (length(n_fit_rc1) != 1 || n_fit_rc1 != mcp("plots in the model fits")) stop("RC1 n_fit differs from MA1c", call. = FALSE)
+add("mc_n_fit", n_fit_rc1, "RC1 plots in the full-sample fit of the counterfactual models", fm(n_fit_rc1, 0))
+addn("ma_lowest_fit_n", mcp("lowest fitted N (kg/ha)"), 0, note = "MA1c lowest N rate among the plots of the model fits (kg N/ha)")
+for (m in mods) addn(paste0("mc_cv_r2_fert_", m), one(rc1 |> dplyr::filter(model == m), paste("RC1", m))$cv_r2_fert, 2, note = "RC1 cross-validated R2, fertilised plots")
+addn("mc_cv_r2_fert_cand_min", min(cand$cv_r2_fert), 2, note = "RC1 cv_r2_fert, min over candidates"); addn("mc_cv_r2_fert_cand_max", max(cand$cv_r2_fert), 2, note = "RC1 cv_r2_fert, max over candidates")
+add("mc_pick_rank", rk,"RC1 rank of the pick among the candidates by CV RMSE (1 = lowest)", RANK_WORD[rk])
 add("mc_n_cand", nrow(cand), "RC1 number of candidate models", fm(nrow(cand), 0))
 # rank of the pick by |bias| among the candidates, largest first (personal report: variant-safe wording, final review note)
 for (tg in c("0N plots reweighted to fertilised", "fertilised plots at observed N")) {
@@ -807,14 +821,31 @@ for (s in names(dk)) { x <- one(f1 |> dplyr::filter(source == f1_lab(s), variabl
   addn(paste0("f1b_", dk[[s]], "_N_src"), x$source_median, 0, note = "F1b source median N rate (kg N/ha)") }
 fN <- f1 |> dplyr::filter(source %in% unname(f1_src), variable == "N_rate")
 mfe <- r6p |> dplyr::filter(target == "fertilised plots at observed N"); m0w <- r6p |> dplyr::filter(target == "0N plots reweighted to fertilised")
+# round 4 (R4-2): parametric candidates (smooth N response continued below the window) vs the forest (constant below it)
+par_m <- setdiff(intersect(c("M2", "M3", "M4", "M6"), cand$model), "M5")
+m0n_par <- r6p |> dplyr::filter(target == "0N plots", model %in% par_m); m0w_par <- m0w |> dplyr::filter(model %in% par_m)
+if (nrow(m0n_par) != length(par_m) || nrow(m0w_par) != length(par_m)) stop("RC6: pooled 0N rows missing for a parametric candidate", call. = FALSE)
+addn("mc_bias_0n_par_min", min(m0n_par$bias), 0, TRUE, note = "RC6 pooled 0N bias, min over the parametric candidates M2-M4, M6 (kg/ha)")
+addn("mc_bias_0n_par_max", max(m0n_par$bias), 0, TRUE, note = "RC6 pooled 0N bias, max over M2-M4, M6 (kg/ha)")
+addn("mc_bias_0n_par_absmin", min(abs(m0n_par$bias)), 0, note = "RC6 pooled |0N bias|, min over M2-M4, M6 (kg/ha)")
+addn("mc_bias_0n_par_absmax", max(abs(m0n_par$bias)), 0, note = "RC6 pooled |0N bias|, max over M2-M4, M6 (kg/ha)")
+addn("mc_bias_0nw_par_min", min(m0w_par$bias), 0, TRUE, note = "RC6 pooled reweighted 0N bias, min over M2-M4, M6")
+addn("mc_bias_0nw_par_max", max(m0w_par$bias), 0, TRUE, note = "RC6 pooled reweighted 0N bias, max over M2-M4, M6")
 claims <- c(
-  "the prediction pick is M6, the geo-additive model the text describes (flat AE across waves by construction)" = pick$model == "M6",
+  "the prediction pick is M5, the random forest the text describes (constant below the lowest fitted N)" = pick$model == "M5",
   "all candidates tied within pick_tol" = all(cand$tie),
   "the pick's out-of-fold 0N bias has both signs across waves" = any(w6$bias < 0) && any(w6$bias > 0),
   "the baseline M1 is also within pick_tol of the best candidate" = rc1$rmse_vs_best_pct[rc1$model == "M1"] <= 100 * cfg$response$pick_tol,
-  "the pick has the largest |reweighted 0N bias| of the candidates" = m0w$model[m0w$model %in% cand$model][which.max(abs(m0w$bias[m0w$model %in% cand$model]))] == pick$model,
-  "the pick has the largest |fertilised-plot bias| of the candidates" = mfe$model[mfe$model %in% cand$model][which.max(abs(mfe$bias[mfe$model %in% cand$model]))] == pick$model,
-  "the pick over-predicts yield without N (reweighted) more than yield at observed N" = m0w$bias[m0w$model == pick$model] > mfe$bias[mfe$model == pick$model],
+  "the baseline M1 has the lowest CV RMSE of all models" = rc1$model[which.min(rc1$rmse)] == "M1",
+  "every parametric candidate (M2-M4, M6) under-predicts the yield of 0N plots, raw and reweighted" = all(m0n_par$bias < 0) && all(m0w_par$bias < 0),
+  "the pick over-predicts the yield of 0N plots, raw and reweighted" = r6p$bias[r6p$target == "0N plots" & r6p$model == pick$model] > 0 && m0w$bias[m0w$model == pick$model] > 0,
+  "the reweighted 0N target gives the same pick; the fertilised target another" = unique(rc1$pick_if_0N_reweighted) == pick$model && unique(rc1$pick_if_fertilised) != pick$model,
+  "some candidates have a negative cross-validated R2 on 0N plots" = min(cand$cv_r2_0N) < 0,
+  "all three curve candidates (M3-M5) are within pick_tol of the best of them and the simplest (M3) is the curve model" =
+    { cc_ <- rc1 |> dplyr::filter(model %in% c("M3", "M4", "M5")); all(cc_$rmse <= min(cc_$rmse) * (1 + cfg$response$pick_tol)) && unique(rc1$curve_model) == "M3" },
+  "the forest counterfactual lies below and every parametric candidate above the three linear methods (pooled)" =
+    one(mm |> dplyr::filter(wave == "pooled"), "MA1")$estimate < min(lp$estimate) && min(ms$estimate) > max(lp$estimate),
+  "the causal forest lies below every parametric counterfactual candidate (pooled)" = cfp$estimate < min(ms$estimate),
   "the causal forest lies above the counterfactual and the random forest" = cfp$estimate > one(mm |> dplyr::filter(wave == "pooled"), "MA1")$estimate &&
     cfp$estimate > one(rf1 |> dplyr::filter(scale == "level", wave == "pooled"), "RF1")$estimate,
   "the random forest and the causal forest use the same fertilised plots" = nfe == cfp$plots,
@@ -828,7 +859,15 @@ claims <- c(
     one(rf1 |> dplyr::filter(scale == "level", wave == "2024"), "RF1 2024")$estimate >= one(rf1 |> dplyr::filter(scale == "level", wave == "2010"), "RF1 2010")$ci_low,
   "the causal forest shows no decline (2024 estimate >= 2010 lower CI)" =
     one(cf1 |> dplyr::filter(wave == "2024"), "CF1 2024")$estimate >= one(cf1 |> dplyr::filter(wave == "2010"), "CF1 2010")$ci_low,
-  "the counterfactual CI comes from parameter draws (not an EA-clustered bootstrap): pick is not the random forest" = pick$model != "M5")
+  "the counterfactual CI comes from the spatial-block bootstrap (pick is the random forest)" = pick$model == "M5" && grepl("bootstrap", mm$ci_method[1]),
+  # round 4 task 2 (R4-2): Methods say the counterfactual models are fitted on fertilised plots only, the 0N yield is
+  # extrapolated below the lower end of the N window, and the 0N plots never entered a fit
+  "the counterfactual models are fitted on fertilised plots only (fit_sample = fertilised in RC1, RC6 and MA1)" =
+    fs_rc1 == "fertilised" && all(rc6$fit_sample == "fertilised") && all(ma1$fit_sample == "fertilised"),
+  "the model fits hold only the fertilised plots (n_fit = fertilised plots with a per-plot AE)" =
+    n_fit_rc1 == one(mm |> dplyr::filter(wave == "pooled"), "MA1 n")$plots,
+  "the lowest fitted N rate is the lower end of the N window, so N = 0 is an extrapolation" =
+    mcp("lowest fitted N (kg/ha)") >= nwin[1])
 text_claims_check(claims, log_fun = function(msg) {
   f <- p("logs", "errors.csv")
   row <- data.frame(time = format(Sys.time()), skill = "pfpn_manuscript", step = "text_claims", unit = Sys.getenv("PFPN_VARIANT", ""), file = "06_text_numbers.R", error = msg)

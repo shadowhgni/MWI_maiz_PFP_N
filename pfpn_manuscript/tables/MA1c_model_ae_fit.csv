@@ -1,30 +1,33 @@
 part,model,measure,value
-settings,M6,chosen model,M6
-settings,M6,tie_break_target,0N
-settings,M6,03f sample plots,16642
-settings,M6,fertilised plots,11646
-settings,M6,parameter draws (nsim),500
-run time (min),M2,refit (chosen: as fitted by 03f) and point AE,0.19
-run time (min),M3,refit (chosen: as fitted by 03f) and point AE,0.43
-run time (min),M4,refit (chosen: as fitted by 03f) and point AE,7.91
-run time (min),M5,refit (chosen: as fitted by 03f) and point AE,0.41
-run time (min),M6,refit (chosen: as fitted by 03f) and point AE,0.48
-run time (min),M6,CI,0.88
-"AE diagnostics, pooled",M2,median AE (kg/kg),8.987
-"AE diagnostics, pooled",M2,ratio of mean gain to mean N (kg/kg),8.862
-"AE diagnostics, pooled",M2,share of plots with AE < 0,0.000
-"AE diagnostics, pooled",M3,median AE (kg/kg),8.633
-"AE diagnostics, pooled",M3,ratio of mean gain to mean N (kg/kg),8.905
-"AE diagnostics, pooled",M3,share of plots with AE < 0,0.000
-"AE diagnostics, pooled",M4,median AE (kg/kg),8.754
-"AE diagnostics, pooled",M4,ratio of mean gain to mean N (kg/kg),8.853
-"AE diagnostics, pooled",M4,share of plots with AE < 0,0.004
-"AE diagnostics, pooled",M5,median AE (kg/kg),6.798
-"AE diagnostics, pooled",M5,ratio of mean gain to mean N (kg/kg),8.055
-"AE diagnostics, pooled",M5,share of plots with AE < 0,0.081
-"AE diagnostics, pooled",M6,median AE (kg/kg),7.028
-"AE diagnostics, pooled",M6,ratio of mean gain to mean N (kg/kg),7.948
-"AE diagnostics, pooled",M6,share of plots with AE < 0,0.000
+settings,M5,chosen model,M5
+settings,M5,tie_break_target,0N
+settings,M5,03f sample plots,16642
+settings,M5,fertilised plots,11646
+settings,M5,parameter draws (nsim),500
+settings,M5,fit_sample,fertilised
+settings,M5,plots in the model fits,11646
+settings,M5,lowest fitted N (kg/ha),10.0060280730804
+run time (min),M2,refit (chosen: as fitted by 03f) and point AE,0.06
+run time (min),M3,refit (chosen: as fitted by 03f) and point AE,0.11
+run time (min),M4,refit (chosen: as fitted by 03f) and point AE,1.56
+run time (min),M5,refit (chosen: as fitted by 03f) and point AE,0.03
+run time (min),M6,refit (chosen: as fitted by 03f) and point AE,0.92
+run time (min),M5,CI,27.58
+"AE diagnostics, pooled",M2,median AE (kg/kg),12.114
+"AE diagnostics, pooled",M2,ratio of mean gain to mean N (kg/kg),11.488
+"AE diagnostics, pooled",M2,share of plots with AE < 0, 0.000
+"AE diagnostics, pooled",M3,median AE (kg/kg),11.464
+"AE diagnostics, pooled",M3,ratio of mean gain to mean N (kg/kg),11.310
+"AE diagnostics, pooled",M3,share of plots with AE < 0, 0.000
+"AE diagnostics, pooled",M4,median AE (kg/kg),11.374
+"AE diagnostics, pooled",M4,ratio of mean gain to mean N (kg/kg),11.229
+"AE diagnostics, pooled",M4,share of plots with AE < 0, 0.000
+"AE diagnostics, pooled",M5,median AE (kg/kg),5.894
+"AE diagnostics, pooled",M5,ratio of mean gain to mean N (kg/kg),7.613
+"AE diagnostics, pooled",M5,share of plots with AE < 0,0.115
+"AE diagnostics, pooled",M6,median AE (kg/kg),11.492
+"AE diagnostics, pooled",M6,ratio of mean gain to mean N (kg/kg),11.033
+"AE diagnostics, pooled",M6,share of plots with AE < 0, 0.000
 causal forest,grf::causal_forest,plots,17078.000
 causal forest,grf::causal_forest,fertilised plots,12082.000
 causal forest,grf::causal_forest,EA clusters,2639.000
@@ -33,4 +36,4 @@ causal forest,grf::causal_forest,mean.forest.prediction (estimate),0.999
 causal forest,grf::causal_forest,mean.forest.prediction (SE),0.026
 causal forest,grf::causal_forest,differential.forest.prediction (estimate),1.061
 causal forest,grf::causal_forest,differential.forest.prediction (SE),0.080
-causal forest,grf::causal_forest,run time (min),2.910
+causal forest,grf::causal_forest,run time (min),1.200

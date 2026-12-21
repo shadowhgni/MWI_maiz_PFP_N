@@ -609,18 +609,50 @@ rc_predict <- function(id, m, nd) {
                 M6 = mgcv::predict.gam(m, nd), stats::predict(m, newdata = nd)$est)
   as.numeric(out)
 }
+# Fit sample of the yield models of the spatial-model counterfactual (owner R4-2, 2026-12-21; config response:
+# fit_sample). "all" = round 3: every plot of the 03f sample (0N plots and fertilised plots) enters the fits.
+# "fertilised" = R4-2: only fertilised plots with an N rate inside n_window (filters: n_window_kg_ha, 10-300 kg N/ha)
+# enter the fits; yield at N = 0 is then PREDICTED by extrapolating the fitted N response below the lowest fitted N.
+# Returns a logical vector, one value per row of dat (TRUE = the row may be used to fit a model).
+RC_FIT_SAMPLES <- c("all", "fertilised")
+rc_fit_rows <- function(dat, fit_sample, n_window) {
+  if (length(fit_sample) != 1 || !fit_sample %in% RC_FIT_SAMPLES)
+    stop("config response: fit_sample must be one of ", paste(RC_FIT_SAMPLES, collapse = ", "), "; got '", paste(fit_sample, collapse = ", "), "'", call. = FALSE)
+  if (!"N" %in% names(dat) || anyNA(dat$N)) stop("rc_fit_rows: dat needs column N without NA", call. = FALSE)
+  if (fit_sample == "all") return(rep(TRUE, nrow(dat)))
+  n_window <- as.numeric(unlist(n_window))
+  if (length(n_window) != 2 || anyNA(n_window) || n_window[1] <= 0 || n_window[1] > n_window[2])
+    stop("rc_fit_rows: n_window must be two N rates (kg/ha), 0 < lower <= upper; got ", paste(n_window, collapse = ", "), call. = FALSE)
+  dat$N > 0 & dat$N >= n_window[1] & dat$N <= n_window[2]
+}
+# The training set of a counterfactual yield model: the rows of dat that rc_fit_rows() allows. With fit_sample =
+# "fertilised" it fails loudly if a 0N row would reach a fit (review focus 1 of round 4).
+rc_train_set <- function(dat, fit_sample, n_window) {
+  tr <- dat[rc_fit_rows(dat, fit_sample, n_window), , drop = FALSE]
+  if (fit_sample == "fertilised" && any(tr$N <= 0)) stop("rc_train_set: a 0N plot reached the training set", call. = FALSE)
+  if (!nrow(tr)) stop("rc_train_set: no plot left to fit (fit_sample = ", fit_sample, ")", call. = FALSE)
+  tr
+}
 # Spatial-block cross-validation with OUT-OF-FOLD predictions. dat has `yield` and `block`; for each block b and model
-# id, fit_fun(id, dat[block != b, ]) is predicted on dat[block == b, ] with pred_fun(id, m, test). A failed fit or
-# prediction gives NA for that block (rmse) and its plots (pred) and calls on_error(id, b, message): the caller logs
-# it; nothing is dropped silently. on_block(i, n) is called after each block (progress lines).
-# Returns list(cv = model x block: n_test, rmse; oof = one row per plot x model: row (row of dat), block, model, pred).
-cv_oof <- function(dat, ids, fit_fun, pred_fun, on_error = function(id, b, msg) NULL, on_block = function(i, n) NULL) {
+# id, fit_fun(id, dat[block != b & train, ]) is predicted on ALL plots dat[block == b, ] with pred_fun(id, m, test).
+# train (logical, one per row; default all TRUE) restricts the FIT to some plots (round 4, R4-2: fertilised plots in
+# the N window, rc_fit_rows()); the withheld block is still predicted in full, so the 0N plots get an out-of-fold
+# prediction from a model that saw neither their block nor any 0N plot. rmse = RMSE over the withheld plots that
+# are in the fit sample (train TRUE; n_scored of them), so the model choice is scored on the population the model
+# is fitted to; n_test = all withheld plots. A failed fit or prediction gives NA for that block (rmse) and its plots
+# (pred) and calls on_error(id, b, message): the caller logs it; nothing is dropped silently. on_block(i, n) is
+# called after each block (progress lines).
+# Returns list(cv = model x block: n_test, n_scored, rmse; oof = one row per plot x model: row (row of dat), block, model, pred).
+cv_oof <- function(dat, ids, fit_fun, pred_fun, on_error = function(id, b, msg) NULL, on_block = function(i, n) NULL,
+                   train = rep(TRUE, nrow(dat))) {
   if (!all(c("yield", "block") %in% names(dat))) stop("cv_oof: dat needs columns yield and block", call. = FALSE)
   if (anyNA(dat$block)) stop("cv_oof: plots without a block", call. = FALSE)
+  if (!is.logical(train) || length(train) != nrow(dat) || anyNA(train)) stop("cv_oof: train must be TRUE/FALSE for every row of dat", call. = FALSE)
   bl <- sort(unique(dat$block)); cv <- list(); oof <- list()
   for (i in seq_along(bl)) {
     b <- bl[i]; te_i <- which(dat$block == b)
-    tr <- dat[dat$block != b, , drop = FALSE]; te <- dat[te_i, , drop = FALSE]
+    tr <- dat[dat$block != b & train, , drop = FALSE]; te <- dat[te_i, , drop = FALSE]
+    sc <- train[te_i]                                   # withheld plots that count in the RMSE
     for (id in ids) {
       pr <- tryCatch({
         m <- fit_fun(id, tr); v <- pred_fun(id, m, te)
@@ -628,8 +660,9 @@ cv_oof <- function(dat, ids, fit_fun, pred_fun, on_error = function(id, b, msg) 
         if (anyNA(v)) stop(sum(is.na(v)), " predictions are NA")
         v
       }, error = function(e) { on_error(id, b, conditionMessage(e)); rep(NA_real_, nrow(te)) })
-      cv[[length(cv) + 1]]   <- data.frame(model = id, block = b, n_test = nrow(te),
-                                           rmse = sqrt(mean((te$yield - pr)^2)), stringsAsFactors = FALSE)
+      cv[[length(cv) + 1]]   <- data.frame(model = id, block = b, n_test = nrow(te), n_scored = sum(sc),
+                                           rmse = if (any(sc)) sqrt(mean((te$yield[sc] - pr[sc])^2)) else NA_real_,
+                                           stringsAsFactors = FALSE)
       oof[[length(oof) + 1]] <- data.frame(row = te_i, block = b, model = id, pred = pr, stringsAsFactors = FALSE)
     }
     on_block(i, length(bl))
@@ -697,7 +730,9 @@ tie_bias <- function(rc6, target) {
 # Cross-validated R^2 of every model from the out-of-fold predictions (round 3 final fix I5, 2026-12-21):
 #   R^2 = 1 - SSE / SST, SSE = sum (y - oof prediction)^2, SST = sum (y - mean y)^2 over the same plots,
 # pooled (all plots) and on the 0N plots (SST around the 0N mean). Plots without a prediction (failed CV fit) are
-# left out. oof = cv_oof()$oof; dat = the CV data (yield, N). Returns model, cv_r2, cv_r2_0N.
+# left out. oof = cv_oof()$oof; dat = the CV data (yield, N). Returns model, cv_r2, cv_r2_0N, cv_r2_fert (round 4:
+# fertilised plots, N > 0, SST around their mean; with fit_sample = fertilised this is the population the models are
+# fitted to, while cv_r2_0N measures the extrapolation to N = 0).
 oof_r2 <- function(oof, dat) {
   info <- data.frame(row = seq_len(nrow(dat)), yield = dat$yield, zeroN = dat$N == 0)
   x <- merge(oof, info, by = "row", all.x = TRUE, sort = FALSE)
@@ -706,7 +741,7 @@ oof_r2 <- function(oof, dat) {
                          if (length(y) < 2) NA_real_ else 1 - sum((y - p)^2) / sum((y - mean(y))^2) }
   do.call(rbind, lapply(unique(x$model), function(mdl) { z <- x[x$model == mdl, ]
     data.frame(model = mdl, cv_r2 = r2(z$yield, z$pred), cv_r2_0N = r2(z$yield[z$zeroN], z$pred[z$zeroN]),
-               stringsAsFactors = FALSE) }))
+               cv_r2_fert = r2(z$yield[!z$zeroN], z$pred[!z$zeroN]), stringsAsFactors = FALSE) }))
 }
 # Convergence checks of a fitted yield model (round 3 final fix I4, 2026-12-21): sdmTMB models (M2-M4) ->
 # sdmTMB::sanity(); sanity_ok = all checks passed, sanity_flags = the checks that failed ("" when all passed).
