@@ -1,0 +1,10 @@
+term,estimate,se,p,low,high,plots,meaning
+(Intercept),9.490747191962411,0.4415696896809765,7.750048822735714e-98,8.625270600187697,10.356223783737125,4726,average effect of N (kg grain per kg N) at the sample means
+soil_fair,-0.8873244036439973,0.9914951978856771,0.3708671485480365,-2.8306549914999244,1.0560061842119297,4726,change in the effect of N (kg/kg) per unit of the variable (dummies: vs reference)
+soil_poor,-1.506491296034553,1.2812472408983195,0.23973390019932084,-4.01773588819526,1.0047532961261534,4726,change in the effect of N (kg/kg) per unit of the variable (dummies: vs reference)
+erosion_moderate,0.8304603098171155,1.8104451429784112,0.6464671287882776,-2.7180121704205704,4.378932790054801,4726,change in the effect of N (kg/kg) per unit of the variable (dummies: vs reference)
+erosion_high,-0.8005438206619057,1.997354295495448,0.6885839765013417,-4.715358239832984,3.1142705985091723,4726,change in the effect of N (kg/kg) per unit of the variable (dummies: vs reference)
+log_seed,-0.7264310844239767,0.7671363191390779,0.34371851196009506,-2.2300182699365694,0.7771561010886159,4726,change in the effect of N (kg/kg) per unit of the variable (dummies: vs reference)
+weedings,-0.15416531077112425,0.7906667072728316,0.8454158970469068,-1.7038720570258743,1.3955414354836257,4726,change in the effect of N (kg/kg) per unit of the variable (dummies: vs reference)
+weeks_fw,-0.17338349751213622,0.44564325140528194,0.6972467775196796,-1.0468442702664889,0.7000772752422164,4726,change in the effect of N (kg/kg) per unit of the variable (dummies: vs reference)
+soc_10,-1.1747069512144566,0.8132123737214865,0.14865730651777073,-2.7686032037085697,0.4191893012796568,4726,change in the effect of N (kg/kg) per unit of the variable (dummies: vs reference)

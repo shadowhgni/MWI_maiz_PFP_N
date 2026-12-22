@@ -20,14 +20,16 @@
 # Reads   interim/analysis_plots.rds, survey_covariates.rds, rain_jfm_now_plots.rds; params/config.yml
 # Writes  tables/RV14_variance_after_covariates.csv, RV14_r2.csv; RV14b_variance_soil_management.csv, RV14b_r2_soil_management.csv,
 #         RV14b_coef_soil_management.csv (section 3: soil and management, IHS 2013-2019); RV14c_response_by_class.csv,
-#         RV14d_class_tests.csv, RV14e_class_levels.csv (section 4: response to N by class, level and slope tests)
+#         RV14d_class_tests.csv, RV14e_class_levels.csv (section 4: response to N by class, level and slope tests);
+#         RV14f_all_waves_continuous.csv (section 5: every wave where a variable is asked, continuous forms);
+#         RV14g_cf_heterogeneity.csv, RV14g_cf_importance.csv (section 6: causal forest with soil and management, grf)
 # Run     open R in the repo root (PFP_N_MWI), then
 #           source("pfpn_manuscript/scripts/03t_variance_after_covariates.R")   (~2-5 min on a PC)
-# Needs   install.packages(c("here", "dplyr", "tibble", "readr", "lme4", "mgcv", "performance", "terra", "yaml"))
+# Needs   install.packages(c("here", "dplyr", "tibble", "readr", "lme4", "mgcv", "performance", "terra", "yaml", "grf"))
 #         base packages: stats, utils
 # ==============================================================================
 rm(list = ls())
-pkgs <- c("here", "dplyr", "tibble", "readr", "lme4", "mgcv", "performance", "terra", "yaml")
+pkgs <- c("here", "dplyr", "tibble", "readr", "lme4", "mgcv", "performance", "terra", "yaml", "grf")
 miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]
 if (length(miss) > 0) stop("Install first: install.packages(c(\"", paste(miss, collapse = "\", \""), "\"))", call. = FALSE)
 
@@ -225,4 +227,96 @@ readr::write_csv(levs, p(cfg$paths$tables, "RV14e_class_levels.csv"))
 print(tests, n = 20); print(levs, n = 20)
 print(curves |> dplyr::filter(N == 100) |> dplyr::select(classifier, class, plots, yield, yield_low, yield_high, plot_p10, plot_p90, elasticity), n = 30)
 say("done: tables/RV14b_*.csv, RV14c_response_by_class.csv, RV14d_class_tests.csv, RV14e_class_levels.csv")
+# ---- 5. every wave where a variable is asked, and continuous forms (owner questions 2026-12-22) ------------------------
+# Section 4 used IHS 2013-2019 for every classifier (the waves where ALL variables are asked). Here each variable gets all
+# the waves where IT is asked: soil quality 2010-2019 (not asked in 2024), weeding 2013-2024 (not asked in 2010), erosion,
+# seed rate and SoilGrids SOC 2010-2024. Continuous variables enter as continuous terms (centred on the sample mean), with
+# the same three nested models: A  log_yield ~ log_nrate + covariates; B  A + x; C  B + x:log_nrate (does the elasticity
+# change with x?). Categorical ones (soil quality, erosion) as in section 4. Likelihood-ratio tests, ML fits.
+ea2 <- d |> dplyr::left_join(sc, by = key, relationship = "one-to-one")
+hx <- !is.na(ea2$lon) & !is.na(ea2$lat) & ea2$geo_level %in% "EA (modified coordinates)"
+for (s in names(srs)) {
+  ea2[[s]] <- NA_real_
+  ea2[[s]][hx] <- terra::extract(srs[[s]], cbind(ea2$lon, ea2$lat)[hx, , drop = FALSE])[, 1]
+  dm <- tapply(ea2[[s]], ea2$adm2, mean, na.rm = TRUE)
+  ea2[[s]] <- dplyr::coalesce(ea2[[s]], unname(dm[ea2$adm2]))
+}
+ea2 <- ea2 |> dplyr::mutate(
+  seed_rate = seed_kg / area_ha, log_seed = dplyr::if_else(seed_rate >= srate[1] & seed_rate <= srate[2], log(seed_rate), NA_real_),
+  weedings_c = pmin(weedings, 4), weeks_fw = pmin(weeks_first_weeding, 10), soc_10 = soc / 10, log_yield = log(yield),
+  soil_quality = factor(soil_quality, levels = c("good", "fair", "poor")),
+  erosion_c = factor(dplyr::if_else(erosion %in% c("none", "low"), "erosion none/low", paste("erosion", as.character(erosion))),
+                     levels = c("erosion none/low", "erosion moderate", "erosion high")))
+spec5 <- list(
+  list(v = "soil_quality", lab = "farmer soil quality", kind = "class", waves = c(2010, 2013, 2016, 2019)),
+  list(v = "erosion_c", lab = "farmer-reported erosion", kind = "class", waves = c(2010, 2013, 2016, 2019, 2024)),
+  list(v = "log_seed", lab = "log seed rate (kg/ha)", kind = "continuous", waves = c(2010, 2013, 2016, 2019, 2024)),
+  list(v = "weedings_c", lab = "number of weedings", kind = "continuous", waves = c(2013, 2016, 2019, 2024)),
+  list(v = "weeks_fw", lab = "weeks to first weeding", kind = "continuous", waves = c(2013, 2016, 2019, 2024)),
+  list(v = "soc_10", lab = "SoilGrids SOC (per 10 g/kg, EA)", kind = "continuous", waves = c(2010, 2013, 2016, 2019, 2024)))
+res5 <- list()
+for (sp in spec5) {
+  x <- ea2 |> dplyr::filter(wave %in% sp$waves, !is.na(.data[[sp$v]]))
+  if (sp$kind == "class") x[[sp$v]] <- droplevels(x[[sp$v]]) else x[[sp$v]] <- x[[sp$v]] - mean(x[[sp$v]])
+  fit <- function(f) lme4::lmer(stats::as.formula(paste(f, "+", re)), data = x, REML = FALSE)
+  mA <- fit(paste("log_yield ~ log_nrate +", cov1))
+  mB <- fit(paste("log_yield ~ log_nrate +", sp$v, "+", cov1))
+  mC <- fit(paste("log_yield ~ log_nrate +", sp$v, "+", sp$v, ":log_nrate +", cov1))
+  lr <- function(m1, m0) { s <- 2 * (as.numeric(stats::logLik(m1)) - as.numeric(stats::logLik(m0)))
+    df <- attr(stats::logLik(m1), "df") - attr(stats::logLik(m0), "df"); c(s, df, stats::pchisq(s, df, lower.tail = FALSE)) }
+  tl <- lr(mB, mA); ts <- lr(mC, mB)
+  bB <- lme4::fixef(mB); sB <- sqrt(diag(as.matrix(stats::vcov(mB))))
+  bC <- lme4::fixef(mC); sC <- sqrt(diag(as.matrix(stats::vcov(mC))))
+  tB <- grep(paste0("^", sp$v), names(bB), value = TRUE)
+  tC <- grep(paste0(":", sp$v, "|", sp$v, ".*:log_nrate|^log_nrate:"), names(bC), value = TRUE)
+  res5[[sp$v]] <- dplyr::bind_rows(
+    tibble::tibble(variable = sp$lab, kind = sp$kind, waves = paste(sp$waves, collapse = ", "), plots = nrow(x),
+                   part = "level (model B)", term = tB, estimate = unname(bB[tB]),
+                   pct = 100 * (exp(unname(bB[tB])) - 1), pct_low = 100 * (exp(unname(bB[tB] - 1.96 * sB[tB])) - 1),
+                   pct_high = 100 * (exp(unname(bB[tB] + 1.96 * sB[tB])) - 1), lr_chisq = tl[1], lr_df = tl[2], lr_p = tl[3]),
+    tibble::tibble(variable = sp$lab, kind = sp$kind, waves = paste(sp$waves, collapse = ", "), plots = nrow(x),
+                   part = "slope change (model C, x:log N)", term = tC, estimate = unname(bC[tC]),
+                   pct = NA_real_, pct_low = unname(bC[tC] - 1.96 * sC[tC]), pct_high = unname(bC[tC] + 1.96 * sC[tC]),
+                   lr_chisq = ts[1], lr_df = ts[2], lr_p = ts[3]),
+    tibble::tibble(variable = sp$lab, kind = sp$kind, waves = paste(sp$waves, collapse = ", "), plots = nrow(x),
+                   part = "common elasticity (model B)", term = "log_nrate", estimate = unname(bB["log_nrate"]),
+                   pct = NA_real_, pct_low = unname(bB["log_nrate"] - 1.96 * sB["log_nrate"]),
+                   pct_high = unname(bB["log_nrate"] + 1.96 * sB["log_nrate"]), lr_chisq = NA_real_, lr_df = NA_real_, lr_p = NA_real_))
+  say("all waves, ", sp$v, " (", nrow(x), " plots): level p = ", signif(tl[3], 2), ", slope p = ", signif(ts[3], 2))
+}
+res5 <- dplyr::bind_rows(res5)
+readr::write_csv(res5, p(cfg$paths$tables, "RV14f_all_waves_continuous.csv"))
+print(res5 |> dplyr::select(variable, plots, part, term, estimate, pct, pct_low, pct_high, lr_p), n = 40, width = 200)
+say("done: tables/RV14f_all_waves_continuous.csv")
+# ---- 6. causal forest with soil and management (owner question 2026-12-22: does the forest support sections 3-5?) ------
+# The Fig. 8 causal forest (03r) has only rainfall, its CV, seed type, manure, log area, year and location as covariates,
+# so it cannot speak to soil quality, erosion, seed rate or weeding. Here the same forest (grf::causal_forest, Y = yield,
+# W = N rate, clusters = EA; sample of rf_ae_data(): plots with 0-300 kg N/ha, 0N plots included) is refitted on IHS
+# 2013-2019 with those variables added to X. Then: (a) grf::best_linear_projection of the plot-level effect of N (kg grain
+# per kg N) on the soil and management variables, i.e. does the response to N change with them (the forest analogue of
+# the slope tests); (b) grf::variable_importance (share of splits) of every covariate. grf handles missing X values.
+dcf <- rf_ae_data(a, readRDS(p(cfg$paths$interim, "survey_covariates.rds")), readRDS(p(cfg$paths$interim, "rain_jfm_now_plots.rds")),
+                  cfg$rf_ae$n_max, cfg$climate$model$crs, cfg$climate$model$field_location)
+dcf <- dcf[dcf$year %in% c(2013, 2016, 2019), ] |>
+  dplyr::left_join(ea2[, c(key, "soil_quality", "erosion_c", "log_seed", "weedings_c", "weeks_fw", "soc_10")], by = key, relationship = "one-to-one")
+x6 <- cbind(cf_covariates(dcf),
+            soil_fair = as.numeric(dcf$soil_quality == "fair"), soil_poor = as.numeric(dcf$soil_quality == "poor"),
+            erosion_moderate = as.numeric(dcf$erosion_c == "erosion moderate"), erosion_high = as.numeric(dcf$erosion_c == "erosion high"),
+            log_seed = dcf$log_seed, weedings = dcf$weedings_c, weeks_fw = dcf$weeks_fw, soc_10 = dcf$soc_10)
+cl6 <- as.integer(factor(paste(dcf$source, dcf$ea_id)))
+say("causal forest 2013-2019 with soil and management: ", nrow(dcf), " plots (", sum(dcf$N > 0), " fertilised), ", max(cl6), " EAs")
+cf6 <- grf::causal_forest(x6, Y = dcf$yield, W = dcf$N, clusters = cl6, num.trees = cfg$model_ae$cf_trees, seed = cfg$seed)
+hv <- c("soil_fair", "soil_poor", "erosion_moderate", "erosion_high", "log_seed", "weedings", "weeks_fw", "soc_10")
+ok6 <- stats::complete.cases(x6[, hv])
+A6 <- scale(x6[ok6, hv], center = TRUE, scale = FALSE)
+blp <- grf::best_linear_projection(cf6, A6, subset = ok6)
+blp_t <- tibble::tibble(term = rownames(blp), estimate = blp[, 1], se = blp[, 2], p = blp[, 4]) |>
+  dplyr::mutate(low = estimate - 1.96 * se, high = estimate + 1.96 * se, plots = sum(ok6),
+                meaning = dplyr::if_else(term == "(Intercept)", "average effect of N (kg grain per kg N) at the sample means",
+                                         "change in the effect of N (kg/kg) per unit of the variable (dummies: vs reference)"))
+readr::write_csv(blp_t, p(cfg$paths$tables, "RV14g_cf_heterogeneity.csv"))
+vi <- tibble::tibble(covariate = colnames(x6), importance = as.numeric(grf::variable_importance(cf6))) |> dplyr::arrange(dplyr::desc(importance))
+readr::write_csv(vi, p(cfg$paths$tables, "RV14g_cf_importance.csv"))
+print(blp_t, width = 200); print(vi)
+say("done: tables/RV14g_cf_heterogeneity.csv, RV14g_cf_importance.csv")
 # ------------------------------- END OF SCRIPT --------------------------------
