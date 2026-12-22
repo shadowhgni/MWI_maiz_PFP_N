@@ -1,5 +1,5 @@
 model,measure,value,plots
-V0 null model (Fig. 5),R2 conditional (random effects only),0.39923177703232415,11646
-V1 + plot covariates,R2 marginal (fixed effects),0.1748268210528559,11646
-V1 + plot covariates,R2 conditional (fixed + random),0.5226525904132819,11646
+V0 null model (Fig. 5),R2 conditional (random effects only),0.39923781225781674,11646
+V1 + plot covariates,R2 marginal (fixed effects),0.174828852351414,11646
+V1 + plot covariates,R2 conditional (fixed + random),0.5226493504612758,11646
 V2 step 1: geo-additive model of log PFP-N,deviance explained,0.21942667263560273,11646

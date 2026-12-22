@@ -243,7 +243,7 @@ for (s in names(srs)) {
 }
 ea2 <- ea2 |> dplyr::mutate(
   seed_rate = seed_kg / area_ha, log_seed = dplyr::if_else(seed_rate >= srate[1] & seed_rate <= srate[2], log(seed_rate), NA_real_),
-  weedings_c = pmin(weedings, 4), weeks_fw = pmin(weeks_first_weeding, 10), soc_10 = soc / 10, log_yield = log(yield),
+  weedings_c = pmin(weedings, 4), weeks_fw = pmin(weeks_first_weeding, 10), soc_10 = soc / 10, clay_10 = clay / 10, log_yield = log(yield),
   soil_quality = factor(soil_quality, levels = c("good", "fair", "poor")),
   erosion_c = factor(dplyr::if_else(erosion %in% c("none", "low"), "erosion none/low", paste("erosion", as.character(erosion))),
                      levels = c("erosion none/low", "erosion moderate", "erosion high")))
@@ -253,7 +253,9 @@ spec5 <- list(
   list(v = "log_seed", lab = "log seed rate (kg/ha)", kind = "continuous", waves = c(2010, 2013, 2016, 2019, 2024)),
   list(v = "weedings_c", lab = "number of weedings", kind = "continuous", waves = c(2013, 2016, 2019, 2024)),
   list(v = "weeks_fw", lab = "weeks to first weeding", kind = "continuous", waves = c(2013, 2016, 2019, 2024)),
-  list(v = "soc_10", lab = "SoilGrids SOC (per 10 g/kg, EA)", kind = "continuous", waves = c(2010, 2013, 2016, 2019, 2024)))
+  list(v = "soc_10", lab = "SoilGrids SOC (per 10 g/kg, EA)", kind = "continuous", waves = c(2010, 2013, 2016, 2019, 2024)),
+  list(v = "clay_10", lab = "SoilGrids clay (per 10 percentage points, EA)", kind = "continuous", waves = c(2010, 2013, 2016, 2019, 2024)),
+  list(v = "ph", lab = "SoilGrids pH in water (per unit, EA)", kind = "continuous", waves = c(2010, 2013, 2016, 2019, 2024)))
 res5 <- list()
 for (sp in spec5) {
   x <- ea2 |> dplyr::filter(wave %in% sp$waves, !is.na(.data[[sp$v]]))
