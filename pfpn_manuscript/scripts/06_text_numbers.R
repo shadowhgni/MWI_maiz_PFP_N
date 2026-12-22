@@ -305,6 +305,10 @@ x <- one(rv3 |> dplyr::filter(quantity == "all cells"), "all cells")
 addn("svc_all_share_decl", 100 * x$share_cells_decline, 0, note = "RV3"); addn("svc_all_share_incr", 100 * x$share_cells_increase, 1, note = "RV3")
 h3 <- tb("H3_variance_decomposition.csv") |> dplyr::filter(sample == "cross-sections, main sample (L4)")
 for (lv in h3$level) addn(paste0("var_", gsub("[^A-Za-z]", "", lv)), one(h3 |> dplyr::filter(level == lv), lv)$share_pct, 1, note = "H3 share %")
+# local vs regional/temporal share of Fig. 5 (owner 2026-12-22): within EA = household + plot; between = district + wave
+stopifnot(setequal(h3$level, c("Household", "Enumeration area", "District", "Wave", "Plot (residual)")))
+addn("var_within_ea", sum(h3$share_pct[h3$level %in% c("Household", "Plot (residual)")]), 1, note = "H3 share % households + plots (within EAs)")
+addn("var_district_wave", sum(h3$share_pct[h3$level %in% c("District", "Wave")]), 1, note = "H3 share % districts + waves")
 
 # ---- 7. ladder in all orders (RV4) ---------------------------------------------------------------
 rv4 <- tb("RV4_ladder_shapley.csv")

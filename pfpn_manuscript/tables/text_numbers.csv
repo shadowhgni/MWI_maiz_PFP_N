@@ -642,6 +642,8 @@ var_Enumerationarea,9.16,9.2,H3 share %
 var_District,3.679,3.7,H3 share %
 var_Wave,0.774,0.8,H3 share %
 var_Plotresidual,60.077,60.1,H3 share %
+var_within_ea,86.387,86.4,H3 share % households + plots (within EAs)
+var_district_wave,4.453,4.5,H3 share % districts + waves
 shap_H,-0.176,−0.18,RV4 Shapley: harvest conversion (World Bank factors)
 shap_H_min,-0.3249,−0.32,RV4
 shap_H_max,-0.0516,−0.05,RV4
