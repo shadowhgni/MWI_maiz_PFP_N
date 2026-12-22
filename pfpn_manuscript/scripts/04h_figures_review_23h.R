@@ -7,22 +7,27 @@
 #          the manuscript), (b) linear N, log PFP-N (as in the 20h draft), (c) log N,
 #          log PFP-N. Lines = median of plots within +/-15% of each N rate, bands = IQR;
 #          trials = medians with IQR bars.
+#   R23_1b Fig. 7b on linear axes with one national-survey (IHS) curve per survey wave (owner 2026-12-22): one panel per
+#          wave (median line, IQR band, all-waves line dashed grey for reference) and a last panel with every wave line
+#          and the crop-cut surveys and trials.
 #   R23_2  PFP-N of every plot against its N rate (low-alpha cloud) for the national
 #          surveys (blue) and crop-cut surveys, EiA + AIDI (green), with the two curves fitted in 03i
 #          (RV10): hyperbola PFP = a/N + b (solid) and power PFP = a N^c (dashed).
+#   R23_2b As R23_2, both axes linear, with the two curves fitted per IHS wave and per crop-cut survey (EiA 2022/23,
+#          AIDI 2023/24; 03i RV10b; owner 2026-12-22): a national surveys by wave, b crop cuts by survey, c all curves.
 #   R23_3  Predicted yield response to N in the three areas for three response shapes
 #          (quadratic as in the manuscript, linear-plateau, exponential), today's rainfall,
 #          no El Nino (blue) and El Nino (orange), 95% bands (03i RV11; SI comment C0).
 #   R23_4  Yields of unfertilized and fertilized plots by survey wave on a linear axis
 #          (Supplementary Fig. 10 is on a log axis; SI comment C1).
 #   R23_5  Variance shares of log PFP-N with nested levels (03i RV9; comment C68).
-# Reads   figures/Fig7b_pfp_by_n_rate.csv (04_figures.R); tables/RV9_variance_nested.csv,
-#         RV10_pfp_curve_fits.csv, RV10_pfp_curve_lines.csv, RV11_shape_curves.csv, RV11_shape_choice.csv;
+# Reads   figures/Fig7b_pfp_by_n_rate.csv (04_figures.R); tables/F7b_curves_by_wave.csv (03m); tables/RV9_variance_nested.csv,
+#         RV10_pfp_curve_fits.csv, RV10_pfp_curve_lines.csv, RV10b_pfp_curve_fits_by_period.csv, RV10b_pfp_curve_lines_by_period.csv, RV11_shape_curves.csv, RV11_shape_choice.csv;
 #         interim/rv10_points.rds and interim/r3_yield_by_group.rds (plot level; not in git)
-# Writes  figures/report/R23_1_fig7b_axes.{png,pdf} ... R23_5_variance_nested.{png,pdf}, each with _data.csv
+# Writes  figures/report/R23_1_fig7b_axes.{png,pdf}, R23_1b_fig7b_linear_by_wave.{png,pdf}, R23_2b_pfp_cloud_fits_by_period.{png,pdf} ... R23_5_variance_nested.{png,pdf}, each with _data.csv
 #         (summaries only; plot-level points stay in interim/ because of the survey terms of use)
 # Run     open R in the project root (PFP_N_MWI/), then
-#           source("pfpn_manuscript/scripts/04h_figures_review_23h.R")    (after 04_figures.R and 03i)
+#           source("pfpn_manuscript/scripts/04h_figures_review_23h.R")    (after 03m, 04_figures.R and 03i)
 # Needs   install.packages(c("dplyr", "readr", "yaml", "here", "ggplot2", "patchwork", "ragg", "scales", "tibble"))
 #         base packages: grDevices, grid, stats. Font Arial (Windows default).
 # ==============================================================================
@@ -84,6 +89,55 @@ g1 <- (panel7(FALSE, FALSE, "a") | panel7(FALSE, TRUE, "b") | panel7(TRUE, TRUE,
   patchwork::plot_layout(guides = "collect") & ggplot2::theme(legend.position = "bottom")
 save_fig(g1, "R23_1_fig7b_axes", r7, h_mm = 75)
 
+# ---- R23_1b Fig. 7b on linear axes, one IHS curve per survey wave (owner 2026-12-22) -----------------------------
+# a-e: one panel per wave, that wave's median line and IQR band, with the all-waves IHS line (grey, dashed) for reference;
+# f: every wave's median line together, the all-waves line, and the crop-cut surveys and trials as in R23_1 a. Both axes
+# linear; Malawi. One legend for the figure (from panel f); a-e share one y range (survey curves), f has its own (trial IQRs).
+r7w <- tb("F7b_curves_by_wave.csv") |> dplyr::filter(region == "Malawi", drawn)
+waves <- sort(unique(r7w$wave))
+if (length(waves) == 0) stop("F7b_curves_by_wave.csv has no drawn Malawi window: rerun 03m", call. = FALSE)
+ref_lab <- "IHS, all waves"
+wave_col <- stats::setNames(grDevices::colorRampPalette(c("#9ec5f0", "#0d3f78"))(length(waves)), paste("IHS", waves))
+line_col <- c(wave_col, stats::setNames("#9e9e9e", ref_lab))
+r7w <- r7w |> dplyr::mutate(wave_lab = factor(paste("IHS", wave), names(wave_col)))
+ref <- r7[r7$kind == "line", c("N_mid", "median")] |> dplyr::mutate(wave_lab = ref_lab)
+xs <- ggplot2::scale_x_continuous(breaks = seq(0, 150, 25), limits = c(10, 155))
+xl <- "N rate (kg N ha⁻¹)"; yl <- "PFP-N (kg kg⁻¹)"
+ttl <- ggplot2::theme(plot.title = ggplot2::element_text(size = 7, face = "bold"))
+ymax_w <- max(r7w$q75, na.rm = TRUE) * 1.03
+panel_w <- function(w, tag) {
+  dw <- r7w[r7w$wave == w, ]
+  ggplot2::ggplot(dw, ggplot2::aes(N_mid, median)) +
+    ggplot2::geom_ribbon(ggplot2::aes(ymin = q25, ymax = q75), fill = wave_col[[paste("IHS", w)]], alpha = 0.2, colour = NA) +
+    ggplot2::geom_line(data = ref, colour = line_col[[ref_lab]], linetype = "22", linewidth = 0.4) +
+    ggplot2::geom_line(colour = wave_col[[paste("IHS", w)]], linewidth = 0.6) +
+    ggplot2::scale_y_continuous(limits = c(0, ymax_w), expand = ggplot2::expansion(c(0, 0))) +
+    ggplot2::labs(x = xl, y = yl, tag = tag, title = paste("IHS", w)) + xs + theme_pub() + ttl
+}
+tr_of <- r7[r7$src == "On-farm trials", ]; tr_os <- r7[r7$src == "On-station trials", ]; pt <- r7[r7$src == "Crop-cut surveys", ]
+pts_src <- c("Crop-cut surveys", "On-farm trials", "On-station trials")
+g_all <- ggplot2::ggplot(mapping = ggplot2::aes(N_mid, median)) +
+  ggplot2::geom_line(data = ref, ggplot2::aes(linetype = wave_lab, colour = wave_lab), linewidth = 0.4) +
+  ggplot2::geom_line(data = r7w, ggplot2::aes(colour = wave_lab, linetype = wave_lab), linewidth = 0.6) +
+  ggplot2::geom_linerange(data = tr_of, ggplot2::aes(ymin = q25, ymax = q75), colour = src_col[["On-farm trials"]], linewidth = 0.45) +
+  ggplot2::geom_linerange(data = tr_os, ggplot2::aes(ymin = q25, ymax = q75), colour = src_col[["On-station trials"]], linewidth = 0.45) +
+  ggplot2::geom_point(data = dplyr::bind_rows(pt, tr_of, tr_os), ggplot2::aes(shape = src, fill = src), colour = "#333333", size = 1.5, stroke = 0.4) +
+  ggplot2::scale_colour_manual(values = line_col, breaks = names(line_col), name = NULL) +
+  ggplot2::scale_linetype_manual(values = c(stats::setNames(rep("solid", length(waves)), names(wave_col)), stats::setNames("22", ref_lab)),
+                                 breaks = names(line_col), name = NULL) +
+  ggplot2::scale_shape_manual(values = c(`Crop-cut surveys` = 22, `On-farm trials` = 21, `On-station trials` = 24), breaks = pts_src, name = NULL) +
+  ggplot2::scale_fill_manual(values = src_col[pts_src], breaks = pts_src, name = NULL) +
+  ggplot2::scale_y_continuous(limits = c(0, NA), expand = ggplot2::expansion(c(0, 0.03))) +
+  ggplot2::labs(x = xl, y = yl, tag = letters[length(waves) + 1], title = "All waves and other sources") + xs + theme_pub() + ttl +
+  ggplot2::guides(colour = ggplot2::guide_legend(order = 1, nrow = 1), linetype = ggplot2::guide_legend(order = 1, nrow = 1),
+                  shape = ggplot2::guide_legend(order = 2, nrow = 1), fill = ggplot2::guide_legend(order = 2, nrow = 1))
+g1b <- patchwork::wrap_plots(c(lapply(seq_along(waves), function(i) panel_w(waves[i], letters[i])), list(g_all)), ncol = 3) +
+  patchwork::plot_layout(guides = "collect") &
+  ggplot2::theme(legend.position = "bottom", legend.box = "vertical", legend.key.width = grid::unit(6, "mm"))
+d1b <- dplyr::bind_rows(r7w |> dplyr::transmute(series = as.character(wave_lab), wave, N_mid, n, median, q25, q75),
+                        r7 |> dplyr::transmute(series = as.character(src), wave = NA_integer_, N_mid, n, median, q25, q75))
+save_fig(g1b, "R23_1b_fig7b_linear_by_wave", d1b, h_mm = 130)
+
 # ---- R23_2 plot-level cloud with fitted curves ------------------------------------------------------
 pts <- readRDS(p(cfg$paths$interim, "rv10_points.rds"))
 lines <- tb("RV10_pfp_curve_lines.csv"); fits <- tb("RV10_pfp_curve_fits.csv")
@@ -104,6 +158,42 @@ cloud <- function(ylog, tag) {
 }
 g2 <- (cloud(FALSE, "a") | cloud(TRUE, "b")) + patchwork::plot_layout(guides = "collect") & ggplot2::theme(legend.position = "bottom")
 save_fig(g2, "R23_2_pfp_cloud_fits", fits, h_mm = 85)
+
+# ---- R23_2b the same cloud, both axes linear, one pair of curves per IHS wave and per crop-cut survey (owner 2026-12-22) ----
+# a: national surveys (IHS cross-sections), plots faint, curves per wave (blue ramp); b: crop-cut surveys, plots and curves
+# per survey (EiA 2022/23, AIDI 2023/24; orange shades); c: every period's curves together, no points. Solid = hyperbola
+# PFP = a/N + b, dashed = power PFP = a N^c, both fitted per period in 03i (RV10b). y axis cut at the 99th percentile, as R23_2 a.
+lines_p <- tb("RV10b_pfp_curve_lines_by_period.csv"); fits_p <- tb("RV10b_pfp_curve_fits_by_period.csv")
+if (!"period" %in% names(pts)) stop("interim/rv10_points.rds has no period column: rerun 03i", call. = FALSE)
+per_ihs <- sort(unique(lines_p$period[lines_p$source == "National surveys (IHS)"]))
+per_cc  <- sort(unique(lines_p$period[lines_p$source != "National surveys (IHS)"]), decreasing = TRUE)   # "EiA 2022/23" before "AIDI 2023/24"
+per_cc  <- per_cc[order(as.integer(sub(".*(\\d{4})/\\d{2}$", "\\1", per_cc)))]                            # by harvest season
+per_col <- c(stats::setNames(grDevices::colorRampPalette(c("#9ec5f0", "#0d3f78"))(length(per_ihs)), per_ihs),
+             stats::setNames(grDevices::colorRampPalette(c("#f9a66e", "#b5470f"))(length(per_cc)), per_cc))
+lines_p <- lines_p |> dplyr::mutate(period = factor(period, names(per_col)))
+pts_p <- pts |> dplyr::mutate(period = factor(period, names(per_col)))
+lt <- ggplot2::scale_linetype_manual(values = c(hyperbola = "solid", power = "22"),
+                                     labels = c(hyperbola = "PFP = a/N + b", power = "PFP = a·N^c"), name = NULL)
+xs2 <- ggplot2::scale_x_continuous(breaks = seq(0, 300, 50), limits = c(0, 160))
+cloud_p <- function(src, tag, ttl_txt, show_pts = TRUE, colour_legend = FALSE) {   # one colour legend per figure: from panel c (every curve)
+  pp <- if (is.null(src)) pts_p[0, ] else pts_p[pts_p$group %in% src, ]
+  ll <- if (is.null(src)) lines_p else lines_p[lines_p$source %in% src, ]
+  big <- !identical(src, "National surveys (IHS)")
+  ggplot2::ggplot(mapping = ggplot2::aes(N_rate, pfp, colour = period)) +
+    (if (show_pts) ggplot2::geom_point(data = pp, size = if (big) 0.9 else 0.35, alpha = if (big) 0.5 else 0.08, stroke = 0)) +
+    ggplot2::geom_line(data = ll, ggplot2::aes(linetype = curve), linewidth = 0.6) +
+    ggplot2::scale_colour_manual(values = per_col, breaks = names(per_col), drop = FALSE, name = NULL,
+                                 guide = if (colour_legend) ggplot2::guide_legend(order = 1, nrow = 1, override.aes = list(linetype = "solid")) else "none") +
+    lt + xs2 + ggplot2::coord_cartesian(ylim = c(0, ycap)) +
+    ggplot2::labs(x = "N rate (kg N ha⁻¹)", y = "PFP-N (kg kg⁻¹)", tag = tag, title = ttl_txt) + theme_pub() +
+    ggplot2::theme(plot.title = ggplot2::element_text(size = 7, face = "bold"))
+}
+g2b <- (cloud_p("National surveys (IHS)", "a", "National surveys (IHS), by wave") |
+        cloud_p(setdiff(unique(pts$group), "National surveys (IHS)"), "b", "Crop-cut surveys, by survey") |
+        cloud_p(NULL, "c", "All curves", show_pts = FALSE, colour_legend = TRUE)) +
+  patchwork::plot_layout(guides = "collect") &
+  ggplot2::theme(legend.position = "bottom", legend.box = "vertical", legend.key.width = grid::unit(6, "mm"))
+save_fig(g2b, "R23_2b_pfp_cloud_fits_by_period", fits_p, h_mm = 90)
 
 # ---- R23_3 response shapes ---------------------------------------------------------------------------
 sc <- tb("RV11_shape_curves.csv"); ch <- tb("RV11_shape_choice.csv")

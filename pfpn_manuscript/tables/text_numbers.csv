@@ -1334,7 +1334,7 @@ rc_nsim,300,300,config response: nsim (model draws for the response-curve bands)
 shape_k,100,100,"RV11_shape_choice: k of the exponential response (kg N/ha), same in RC5c"
 n_waves_word,5,five,"number of survey waves in L4, as a word"
 rv13_plot_share,0,0.0,"RV13 plot share (%), corrected key"
-rv13_plot_var,8.8e-09,8.8e-09,RV13 plot variance
+rv13_plot_var,7.3e-09,7.3e-09,RV13 plot variance
 rv13_plots,3576,"3,576",RV13
 rv13_plot_keys,3364,"3,364",RV13 distinct plots (corrected key)
 rv13_repeated,192,192,RV13 plots in 2+ waves (corrected key)

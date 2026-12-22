@@ -27,17 +27,17 @@ Malawi,IHS all,line,135,1046,14.492753623188406,8.695652173913043,21.73913043478
 Malawi,IHS all,line,140,980,13.210702341137123,8.695652173913043,20.28985507246377,TRUE,National surveys (IHS)
 Malawi,IHS all,line,145,889,13.043478260869565,8.333333333333334,20.28985507246377,TRUE,National surveys (IHS)
 Malawi,IHS all,line,150,1004,13.716356107660456,8.3203933747412009,20.347826086956523,TRUE,National surveys (IHS)
-Malawi,Crop-cut surveys,point (window at tested rate),23,33,114.29339604010988,69.09942591618264,147.40218373394788,TRUE,Crop-cut surveys
-Malawi,Crop-cut surveys,point (window at tested rate),34,57,82.44922448386252,45.4435968631972,99.87203214690598,TRUE,Crop-cut surveys
-Malawi,Crop-cut surveys,point (window at tested rate),46,80,51.14609626781949,29.097392925270707,69.03864290748533,TRUE,Crop-cut surveys
-Malawi,Crop-cut surveys,point (window at tested rate),50,91,48.435416477181995,25.041709623119864,65.95838454732788,TRUE,Crop-cut surveys
-Malawi,Crop-cut surveys,point (window at tested rate),69,170,38.614947974201954,24.876231366607364,53.970698448242054,TRUE,Crop-cut surveys
-Malawi,Crop-cut surveys,point (window at tested rate),80,180,36.82817822724895,21.692327451617498,50.45243940356521,TRUE,Crop-cut surveys
-Malawi,Crop-cut surveys,point (window at tested rate),92,190,32.688676555124395,19.66003893189724,48.415021728085904,TRUE,Crop-cut surveys
-Malawi,Crop-cut surveys,point (window at tested rate),100,205,28.43475959325186,17.051661065426853,44.48848070763052,TRUE,Crop-cut surveys
-Malawi,Crop-cut surveys,point (window at tested rate),115,182,26.772474393255575,16.29880283484924,39.582990063588014,TRUE,Crop-cut surveys
-Malawi,Crop-cut surveys,point (window at tested rate),120,180,24.284192037961084,14.384630862886208,34.71224808831601,TRUE,Crop-cut surveys
-Malawi,Crop-cut surveys,point (window at tested rate),200,76,13.190753799764051,8.7499171747754,20.88056848267096,TRUE,Crop-cut surveys
+Malawi,Crop-cut surveys,point (window at tested rate),23,41,95.62322837808732,66.265468607098,144.75542811981575,TRUE,Crop-cut surveys
+Malawi,Crop-cut surveys,point (window at tested rate),34,86,84.2348595907979,44.79342506871157,105.01796441040126,TRUE,Crop-cut surveys
+Malawi,Crop-cut surveys,point (window at tested rate),46,116,54.06695949351364,30.57427900670846,78.59562548675194,TRUE,Crop-cut surveys
+Malawi,Crop-cut surveys,point (window at tested rate),50,200,45.896836360351145,29.0597189793652,70.55809951898706,TRUE,Crop-cut surveys
+Malawi,Crop-cut surveys,point (window at tested rate),69,112,42.50768977295265,25.42900810163279,58.86278071023086,TRUE,Crop-cut surveys
+Malawi,Crop-cut surveys,point (window at tested rate),80,296,32.37838463740381,19.610979370741106,49.51449442040561,TRUE,Crop-cut surveys
+Malawi,Crop-cut surveys,point (window at tested rate),92,249,29.111818772937593,18.991492630458197,45.16714761304261,TRUE,Crop-cut surveys
+Malawi,Crop-cut surveys,point (window at tested rate),100,275,27.351268083535064,16.927294182260145,43.61545068078676,TRUE,Crop-cut surveys
+Malawi,Crop-cut surveys,point (window at tested rate),115,112,27.329265152796474,15.49733333155343,43.197267421158855,TRUE,Crop-cut surveys
+Malawi,Crop-cut surveys,point (window at tested rate),120,117,26.878694800296724,15.16544095931048,40.61617924183824,TRUE,Crop-cut surveys
+Malawi,Crop-cut surveys,point (window at tested rate),200,62,16.19210610501564,10.298722135464352,23.655179147175172,TRUE,Crop-cut surveys
 Malawi,On-farm trials,point (tested rate),23,138,53.69565217391305,19.1304347826087,80.34782608695653,TRUE,On-farm trials
 Malawi,On-farm trials,point (tested rate),34,360,85.96078673913044,54.8969072173913,116.9248754927536,TRUE,On-farm trials
 Malawi,On-farm trials,point (tested rate),46,810,91.06521739130434,66.04891304347827,121.19021739130434,TRUE,On-farm trials

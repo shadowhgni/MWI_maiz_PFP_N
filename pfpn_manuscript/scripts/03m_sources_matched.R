@@ -33,6 +33,7 @@
 #     F7b_curves.csv           Fig 7b: region x series x N rate, median and IQR of PFP-N (IHS windows of
 #                              +/- review$n_window_rel around the N rates of review$n_line_grid; sources at their
 #                              tested rates)
+#     F7b_curves_by_wave.csv   the IHS line of F7b per survey wave (same windows; owner 2026-12-22, report figure R23_1b)
 #     M1_matched_counts.csv    how many IHS plots / EAs lie near each source, by region and wave
 #     F1b_dumbbells_2010on.csv Fig 1b check (Supplement SR10): as F1b, but trials dated before 2010 and undated trials
 #                              left out, and the nearby-IHS flag recomputed from the sites of the remaining trials
@@ -47,7 +48,7 @@
 #         pfpn_compiled/raw/carob_agronomy/carob_agronomy_latest-cc.csv; pfpn_compiled/raw/gadm/gadm41_MWI_1_pk.rds;
 #         pfpn_manuscript/scripts/lib_nf_revision.R; pfpn_manuscript/params/config.yml
 # Writes  pfpn_manuscript/tables/T1_sources_national.csv, T1_sources_region.csv, F1b_dumbbells.csv,
-#         F3_by_year.csv, F3_trial_bins_dropped.csv, F7b_curves.csv, M1_matched_counts.csv, F1b_dumbbells_2010on.csv,
+#         F3_by_year.csv, F3_trial_bins_dropped.csv, F7b_curves.csv, F7b_curves_by_wave.csv, M1_matched_counts.csv, F1b_dumbbells_2010on.csv,
 #         F1a_eia_cells.csv, A2_aidi_measured_check.csv,
 #         pfpn_manuscript/figures/Fig1a_map_layers.gpkg;
 #         logs/errors.csv (rows appended: dropped rows, bins and sources without a region), logs/run_log.txt
@@ -398,6 +399,15 @@ for (panel in PANELS) {
 }
 f7 <- dplyr::bind_rows(f7) |> dplyr::mutate(drawn = n >= rv$min_plots_window | grepl("tested rate\\)$", kind) & n >= cfg$revision$min_trial_obs_per_rate)
 tab(f7 |> dplyr::select(region, series, kind, N_mid, n, median, q25, q75, drawn), "F7b_curves")
+# 9a. the same IHS line per survey wave (owner 2026-12-22: Fig. 7b on linear axes, one curve per wave; report figure R23_1b in 04h)
+ihs_waves <- sort(unique(d$year[d$series == S_IHS]))
+f7w <- list()
+for (panel in PANELS) for (y_ in ihs_waves)
+  f7w[[length(f7w) + 1]] <- dplyr::mutate(win(in_panel(d |> dplyr::filter(series == S_IHS, year == y_), panel), gr),
+                                          region = panel, series = "IHS all", wave = y_, .before = 1)
+f7w <- dplyr::bind_rows(f7w) |> dplyr::mutate(drawn = n >= rv$min_plots_window)
+tab(f7w |> dplyr::select(region, series, wave, N_mid, n, median, q25, q75, drawn), "F7b_curves_by_wave")
+say("F7b by wave: IHS waves ", paste(ihs_waves, collapse = ", "), "; ", sum(f7w$drawn), " of ", nrow(f7w), " windows drawn (>= ", rv$min_plots_window, " plots)")
 
 # ---- 9b. Fig 1a map layers (no household data, no EA points) ---------------------------------------------------------------------------------
 say("Fig 1a layers ...")

@@ -15,6 +15,8 @@
 #        from residual error, so the plot share is weakly identified (few repeated plots). Also fitted with the
 #        simpler key of RV9_plots_repeated (case + plot code, as counted there) as a check. Likelihood-ratio test of
 #        the plot term (REML fits, p halved: variance on the boundary).
+#   RV10b (owner 2026-12-22) the two RV10 curves fitted again per IHS wave and per crop-cut survey (EiA 2022/23,
+#        AIDI 2023/24), for report figure R23_2b (04h).
 #   RV10 (comment C73) PFP-N against N rate, plot by plot, for the national surveys (IHS
 #        cross-sections, main sample) and the crop-cut surveys (EiA 2022/23 + AIDI 2023/24, pooled), with two curves fitted to
 #        each source on the log scale (multiplicative error):
@@ -33,7 +35,7 @@
 #        the owner's decision).
 # Reads   interim/analysis_plots.rds, survey_covariates.rds, rain_jfm_now_plots.rds, rain2050_cells.rds
 #         pfpn_compiled/pfpn_unified.rds (EiA crop cuts); interim/aidi_crop_cuts.rds (01h, AIDI crop cuts); params/config.yml
-# Writes  tables/RV9_variance_nested.csv, RV9_plots_repeated.csv, RV13_panel_plot_variance.csv, RV10_pfp_curve_fits.csv,
+# Writes  tables/RV9_variance_nested.csv, RV9_plots_repeated.csv, RV13_panel_plot_variance.csv, RV10_pfp_curve_fits.csv, RV10b_pfp_curve_fits_by_period.csv, RV10b_pfp_curve_lines_by_period.csv,
 #         RV10_pfp_curve_lines.csv, RV11_shape_profile.csv, RV11_shape_choice.csv, RV11_shape_curves.csv,
 #         RV11_shape_mechanisms.csv; interim/rv10_points.rds (plot-level N rate and PFP-N, not in git)
 #         logs/run_log.txt, logs/errors.csv
@@ -139,16 +141,16 @@ if (!file.exists(f_aidi)) { log_err("RV10", "AIDI", paste("not found:", f_aidi))
 u <- readRDS(p(cfg$paths$unified)) |> bind_crop_cuts(readRDS(f_aidi)) |> dplyr::filter(crop == cfg$focus_crop)
 n_win <- cfg$filters$n_window_kg_ha   # 10-300 kg N/ha, as the main sample
 pts <- dplyr::bind_rows(
-  cs |> dplyr::transmute(group = "National surveys (IHS)", N_rate, pfp),
-  u |> dplyr::filter(source %in% CROP_CUT_SOURCES, N_fertilizer > 0) |> dplyr::transmute(group = CROP_CUT_LABEL, survey, N_rate = N_fertilizer, pfp = pfp_n)) |>
+  cs |> dplyr::transmute(group = "National surveys (IHS)", period = paste("IHS", wave), N_rate, pfp),
+  u |> dplyr::filter(source %in% CROP_CUT_SOURCES, N_fertilizer > 0) |> dplyr::transmute(group = CROP_CUT_LABEL, survey, period = survey, N_rate = N_fertilizer, pfp = pfp_n)) |>
   dplyr::filter(is.finite(pfp), is.finite(N_rate), pfp > 0,
                 # same N window for both sources (the survey sample is already restricted to it);
                 # crop cuts with a few kg N have PFP-N in the thousands and would dominate the fit
                 N_rate >= n_win[1], N_rate <= n_win[2])
 say("RV10 points: ", paste(names(table(pts$survey)), as.integer(table(pts$survey)), sep = " ", collapse = "; "), " crop-cut plots in the N window")
 saveRDS(pts, p(cfg$paths$interim, "rv10_points.rds"))   # plot-level values: interim only (survey terms of use)
-fit_src <- function(g) {
-  x <- pts[pts$group == g, ]
+# fit_x(): both curves on one set of plots x, labelled g; fit_src(g) = the pooled source (RV10), RV10b = per period
+fit_x <- function(x, g) {
   hyp <- tryCatch(stats::nls(log(pfp) ~ log(a / N_rate + b), x, start = list(a = 1000, b = 10),
                              algorithm = "port", lower = c(1e-6, -1e3)),
                   error = function(e) { log_err("RV10", g, paste("hyperbola:", conditionMessage(e))); NULL })
@@ -177,11 +179,21 @@ fit_src <- function(g) {
     tibble::tibble(grid, curve = "power", pfp = exp(stats::predict(pw, grid)))) |> dplyr::mutate(group = g)
   list(fit = dplyr::bind_rows(out), lines = lines)
 }
+fit_src <- function(g) fit_x(pts[pts$group == g, ], g)
 rv10 <- purrr::map(unique(pts$group), fit_src)
 tab(dplyr::bind_rows(purrr::map(rv10, "fit")), "RV10_pfp_curve_fits")
 tab(dplyr::bind_rows(purrr::map(rv10, "lines")), "RV10_pfp_curve_lines")
 print(as.data.frame(dplyr::bind_rows(purrr::map(rv10, "fit"))), digits = 3)
 say("RV10 done; elapsed ", el(), " min")
+# RV10b (owner 2026-12-22): the same two curves per IHS wave and per crop-cut survey (harvest year), report figure R23_2b
+per <- unique(pts[, c("group", "period")]) |> dplyr::arrange(group, period)
+rv10b <- purrr::map(seq_len(nrow(per)), function(i) {
+  r <- fit_x(pts[pts$group == per$group[i] & pts$period == per$period[i], ], per$period[i])
+  list(fit = dplyr::mutate(r$fit, source = per$group[i], .before = 1), lines = dplyr::mutate(r$lines, source = per$group[i]))
+})
+tab(dplyr::bind_rows(purrr::map(rv10b, "fit")) |> dplyr::rename(period = group), "RV10b_pfp_curve_fits_by_period")
+tab(dplyr::bind_rows(purrr::map(rv10b, "lines")) |> dplyr::rename(period = group), "RV10b_pfp_curve_lines_by_period")
+say("RV10b: curves for ", paste(per$period, as.integer(table(paste(pts$period))[per$period]), sep = " n=", collapse = "; "))
 
 # ---- RV11 shape of the N response in the response-curve model (SI C0) -------------------------------------
 # data exactly as in 03f (cross-section sole maize, fertilised main sample + unfertilised plots)
