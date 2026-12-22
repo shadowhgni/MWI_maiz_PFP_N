@@ -17,7 +17,8 @@
 #   For V1 it reports the marginal and conditional R2 (Nakagawa et al. 2017, performance::r2_nakagawa):
 #   R2m = share explained by the fixed effects, R2c = by fixed + random effects. For V2's first step it
 #   reports the GAM's deviance explained.
-# Reads   interim/analysis_plots.rds, survey_covariates.rds, rain_jfm_now_plots.rds; params/config.yml
+# Reads   interim/analysis_plots.rds, survey_covariates.rds, rain_jfm_now_plots.rds; params/config.yml;
+#         SoilGrids SOC/clay/pH (revision: soil_*) and iSDA sand (revision: soil_sand_isda, owner's Spatial_data_repository)
 # Writes  tables/RV14_variance_after_covariates.csv, RV14_r2.csv; RV14b_variance_soil_management.csv, RV14b_r2_soil_management.csv,
 #         RV14b_coef_soil_management.csv (section 3: soil and management, IHS 2013-2019); RV14c_response_by_class.csv,
 #         RV14d_class_tests.csv, RV14e_class_levels.csv (section 4: response to N by class, level and slope tests);
@@ -241,9 +242,14 @@ for (s in names(srs)) {
   dm <- tapply(ea2[[s]], ea2$adm2, mean, na.rm = TRUE)
   ea2[[s]] <- dplyr::coalesce(ea2[[s]], unname(dm[ea2$adm2]))
 }
+# iSDA total sand 0-20 cm (%, 30 arc-sec; revision: soil_sand_isda) at the EA location, district mean where none
+sand_r <- terra::rast(p(rv$soil_sand_isda))
+ea2$sand <- NA_real_
+ea2$sand[hx] <- terra::extract(sand_r, cbind(ea2$lon, ea2$lat)[hx, , drop = FALSE])[, 1]
+ea2$sand <- dplyr::coalesce(ea2$sand, unname(tapply(ea2$sand, ea2$adm2, mean, na.rm = TRUE)[ea2$adm2]))
 ea2 <- ea2 |> dplyr::mutate(
   seed_rate = seed_kg / area_ha, log_seed = dplyr::if_else(seed_rate >= srate[1] & seed_rate <= srate[2], log(seed_rate), NA_real_),
-  weedings_c = pmin(weedings, 4), weeks_fw = pmin(weeks_first_weeding, 10), soc_10 = soc / 10, clay_10 = clay / 10, log_yield = log(yield),
+  weedings_c = pmin(weedings, 4), weeks_fw = pmin(weeks_first_weeding, 10), soc_10 = soc / 10, clay_10 = clay / 10, sand_10 = sand / 10, log_yield = log(yield),
   soil_quality = factor(soil_quality, levels = c("good", "fair", "poor")),
   erosion_c = factor(dplyr::if_else(erosion %in% c("none", "low"), "erosion none/low", paste("erosion", as.character(erosion))),
                      levels = c("erosion none/low", "erosion moderate", "erosion high")))
@@ -255,7 +261,8 @@ spec5 <- list(
   list(v = "weeks_fw", lab = "weeks to first weeding", kind = "continuous", waves = c(2013, 2016, 2019, 2024)),
   list(v = "soc_10", lab = "SoilGrids SOC (per 10 g/kg, EA)", kind = "continuous", waves = c(2010, 2013, 2016, 2019, 2024)),
   list(v = "clay_10", lab = "SoilGrids clay (per 10 percentage points, EA)", kind = "continuous", waves = c(2010, 2013, 2016, 2019, 2024)),
-  list(v = "ph", lab = "SoilGrids pH in water (per unit, EA)", kind = "continuous", waves = c(2010, 2013, 2016, 2019, 2024)))
+  list(v = "ph", lab = "SoilGrids pH in water (per unit, EA)", kind = "continuous", waves = c(2010, 2013, 2016, 2019, 2024)),
+  list(v = "sand_10", lab = "iSDA sand 0-20 cm (per 10 percentage points, EA; clay + silt = 100 - sand)", kind = "continuous", waves = c(2010, 2013, 2016, 2019, 2024)))
 res5 <- list()
 for (sp in spec5) {
   x <- ea2 |> dplyr::filter(wave %in% sp$waves, !is.na(.data[[sp$v]]))

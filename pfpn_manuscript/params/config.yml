@@ -84,6 +84,7 @@ revision:
   soil_soc: pfpn_compiled/raw/covariates/soilgrids_mwi/soc_0-5cm_mwi.tif      # SoilGrids 2.0, from 00_get_soilgrids_mwi.R (g/kg)
   soil_clay: pfpn_compiled/raw/covariates/soilgrids_mwi/clay_0-5cm_mwi.tif    # %
   soil_ph: pfpn_compiled/raw/covariates/soilgrids_mwi/phh2o_0-5cm_mwi.tif     # pH (water)
+  soil_sand_isda: ../../Spatial_data_repository/soil_afsis/soil_af_isda/isda_sand.tot.psa_0-20cm_v0.13_30s.tif   # iSDA soil v0.13, total sand 0-20 cm (%), 30 arc-sec; owner's repository (not copied); 03t section 5 (owner 2026-12-22). Clay + silt = 100 - sand
   spam:                             # MapSPAM maize harvested area (no 2014 release on disk; 2010, 2017, 2020 averaged)
     - "C:/Users/DHOUGNI/OneDrive - CIMMYT/Documents/Harare 2023/Spatial_data_repository/spam/spam2010/spam2010V2r0_global_H_MAIZ_A.tif"
     - "C:/Users/DHOUGNI/OneDrive - CIMMYT/Documents/Harare 2023/Spatial_data_repository/spam/spam2017/spam2017V2r1_SSA_H_MAIZ_A.tif"
