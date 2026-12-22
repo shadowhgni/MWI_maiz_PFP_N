@@ -19,7 +19,8 @@
 #   reports the GAM's deviance explained.
 # Reads   interim/analysis_plots.rds, survey_covariates.rds, rain_jfm_now_plots.rds; params/config.yml
 # Writes  tables/RV14_variance_after_covariates.csv, RV14_r2.csv; RV14b_variance_soil_management.csv, RV14b_r2_soil_management.csv,
-#         RV14b_coef_soil_management.csv (section 3: soil and management, IHS 2013-2019); RV14c_response_by_class.csv (section 4)
+#         RV14b_coef_soil_management.csv (section 3: soil and management, IHS 2013-2019); RV14c_response_by_class.csv,
+#         RV14d_class_tests.csv, RV14e_class_levels.csv (section 4: response to N by class, level and slope tests)
 # Run     open R in the repo root (PFP_N_MWI), then
 #           source("pfpn_manuscript/scripts/03t_variance_after_covariates.R")   (~2-5 min on a PC)
 # Needs   install.packages(c("here", "dplyr", "tibble", "readr", "lme4", "mgcv", "performance", "terra", "yaml"))
@@ -157,37 +158,71 @@ cf3 <- tibble::tibble(term = names(lme4::fixef(ms3[["V3 V1 + soil + management"]
 readr::write_csv(cf3, p(cfg$paths$tables, "RV14b_coef_soil_management.csv"))
 print(v3, n = 30); print(r23)
 
-# ---- 4. response to N by soil and management class (owner question 2026-12-22) --------------------------------
-# log yield = a_class + b_class log N + covariates + random intercepts: yield = A N^b, so b is the elasticity (% yield
-# per % N) and AE-type gains differ by class through both A and b. Fertilised plots only (L4, 10-300 kg N/ha): the
-# curves describe yield over the observed N range and are not extrapolated to N = 0. Classes: farmer soil quality;
-# SoilGrids SOC tercile (EA level); timeliness of first weeding (<= 2 weeks vs later). Cross-sectional slopes: plots that
-# receive more N also differ in other ways, so b is an association, not a causal response.
-e <- e |> dplyr::mutate(soc_terc = factor(dplyr::ntile(soc, 3), labels = c("SOC low", "SOC mid", "SOC high")),
-                        weed_early = factor(dplyr::if_else(weeks_fw <= 2, "first weeding <= 2 weeks", "first weeding > 2 weeks")))
-cls <- c(soil_quality = "farmer soil quality", soc_terc = "SoilGrids SOC tercile (EA)", weed_early = "first weeding")
+# ---- 4. response to N by soil and management class (owner questions 2026-12-22) --------------------------------
+# For each classifier separately: log yield = a_class + b_class log N + V1 covariates + random intercepts, i.e. yield = A N^b
+# per class (b = elasticity, % yield per % N). SoilGrids is NOT among the covariates here (only as one classifier, the SOC
+# tercile); the sample is the section-3 sample (same plots for every classifier). Three nested ML fits per classifier:
+#   A  common curve (no class terms);  B  A + class levels (curves shifted up/down, same slope);  C  B + class-specific slopes.
+# Likelihood-ratio tests: B vs A = do the classes differ in level?  C vs B = do they differ in slope (shape)? The slope is
+# therefore ESTIMATED per class in C and TESTED, not assumed. Level differences (% vs the reference class, 95% CI) come from
+# B. Curves (mean yield, 95% CI) come from C; the spread of single plots within a class is shown as the 10th-90th
+# percentile of a new plot's yield = mean x exp(+-1.2816 x sd), sd from the random-effect and residual variances of C
+# (wave, district, EA, household and plot together; parameter uncertainty ignored). Fertilised plots only (L4,
+# 10-300 kg N/ha): not extrapolated to N = 0. Cross-sectional associations, not causal responses.
+e <- e |> dplyr::mutate(
+  soc_terc  = factor(dplyr::ntile(soc, 3), labels = c("SOC low", "SOC mid", "SOC high")),
+  seed_terc = factor(dplyr::ntile(log_seed, 3), labels = c("seed rate low", "seed rate mid", "seed rate high")),
+  weed_n    = factor(dplyr::case_when(weedings_c <= 1 ~ "0-1 weedings", weedings_c == 2 ~ "2 weedings", TRUE ~ "3+ weedings"),
+                     levels = c("2 weedings", "0-1 weedings", "3+ weedings")),
+  weed_early = factor(dplyr::if_else(weeks_fw <= 2, "first weeding <= 2 weeks", "first weeding > 2 weeks")),
+  erosion_c = factor(dplyr::if_else(erosion %in% c("none", "low"), "erosion none/low", paste("erosion", as.character(erosion))),
+                     levels = c("erosion none/low", "erosion moderate", "erosion high")))
+cls <- c(soil_quality = "farmer soil quality", erosion_c = "farmer-reported erosion", seed_terc = "seed rate tercile",
+         weed_n = "number of weedings", weed_early = "first weeding", soc_terc = "SoilGrids SOC tercile (EA)")
+for (v in names(cls)) e[[v]] <- droplevels(e[[v]])
+cov1 <- "R + CV + seed_OPV + seed_hybrid + OM_used + log_area"
+xo <- c(R = mean(e$R), CV = mean(e$CV), seed_OPV = mean(e$seed_OPV), seed_hybrid = mean(e$seed_hybrid),
+        OM_used = mean(e$OM_used), log_area = mean(e$log_area))
 grid_n <- c(25, 50, 100, 150)
-curves <- dplyr::bind_rows(lapply(names(cls), function(v) {
-  f <- stats::as.formula(paste0("log_yield ~ 0 + ", v, " + ", v, ":log_nrate + R + CV + seed_OPV + seed_hybrid + OM_used + log_area + ", re))
-  m <- lme4::lmer(f, data = e, REML = TRUE)
-  b <- lme4::fixef(m); V <- as.matrix(stats::vcov(m))
-  lv <- levels(e[[v]])
-  dplyr::bind_rows(lapply(lv, function(l) {
+tests <- list(); levs <- list(); curves <- list()
+for (v in names(cls)) {
+  fit <- function(f) lme4::lmer(stats::as.formula(paste(f, "+", re)), data = e, REML = FALSE)
+  mA <- fit(paste("log_yield ~ log_nrate +", cov1))
+  mB <- fit(paste("log_yield ~ log_nrate +", v, "+", cov1))
+  mC <- fit(paste0("log_yield ~ 0 + ", v, " + ", v, ":log_nrate + ", cov1))
+  lr <- function(m1, m0) { s <- 2 * (as.numeric(stats::logLik(m1)) - as.numeric(stats::logLik(m0)))
+    df <- attr(stats::logLik(m1), "df") - attr(stats::logLik(m0), "df"); c(chisq = s, df = df, p = stats::pchisq(s, df, lower.tail = FALSE)) }
+  tl <- lr(mB, mA); ts <- lr(mC, mB)
+  tests[[v]] <- tibble::tibble(classifier = cls[[v]], test = c("level (B vs A)", "slope (C vs B)"),
+                               chisq = c(tl[["chisq"]], ts[["chisq"]]), df = c(tl[["df"]], ts[["df"]]), p = c(tl[["p"]], ts[["p"]]),
+                               plots = nrow(e))
+  bB <- lme4::fixef(mB); sB <- sqrt(diag(as.matrix(stats::vcov(mB)))); lvB <- levels(e[[v]])
+  levs[[v]] <- tibble::tibble(classifier = cls[[v]], class = lvB[-1], reference = lvB[1], plots = as.integer(table(e[[v]])[lvB[-1]]),
+                              pct_vs_reference = 100 * (exp(bB[paste0(v, lvB[-1])]) - 1),
+                              low = 100 * (exp(bB[paste0(v, lvB[-1])] - 1.96 * sB[paste0(v, lvB[-1])]) - 1),
+                              high = 100 * (exp(bB[paste0(v, lvB[-1])] + 1.96 * sB[paste0(v, lvB[-1])]) - 1),
+                              common_elasticity = unname(bB["log_nrate"]))
+  b <- lme4::fixef(mC); V <- as.matrix(stats::vcov(mC))
+  sd_tot <- sqrt(sum(as.data.frame(lme4::VarCorr(mC))$vcov))
+  curves[[v]] <- dplyr::bind_rows(lapply(levels(e[[v]]), function(l) {
     ia <- paste0(v, l); ib <- paste0(v, l, ":log_nrate")
-    # yield at the sample means of the other covariates (geometric mean), random effects at 0
-    xo <- c(R = mean(e$R), CV = mean(e$CV), seed_OPV = mean(e$seed_OPV), seed_hybrid = mean(e$seed_hybrid),
-            OM_used = mean(e$OM_used), log_area = mean(e$log_area))
     dplyr::bind_rows(lapply(grid_n, function(n) {
       g <- stats::setNames(rep(0, length(b)), names(b)); g[ia] <- 1; g[ib] <- log(n); g[names(xo)] <- xo
       est <- sum(g * b); se <- sqrt(drop(t(g) %*% V %*% g))
       tibble::tibble(classifier = cls[[v]], class = l, plots = sum(e[[v]] == l), N = n,
                      yield = exp(est), yield_low = exp(est - 1.96 * se), yield_high = exp(est + 1.96 * se),
+                     plot_p10 = exp(est - 1.2816 * sd_tot), plot_p90 = exp(est + 1.2816 * sd_tot),
                      elasticity = unname(b[ib]), elasticity_low = unname(b[ib] - 1.96 * sqrt(V[ib, ib])),
                      elasticity_high = unname(b[ib] + 1.96 * sqrt(V[ib, ib])))
     }))
   }))
-}))
+  say("class ", v, ": level p = ", signif(tl[["p"]], 2), ", slope p = ", signif(ts[["p"]], 2))
+}
+tests <- dplyr::bind_rows(tests); levs <- dplyr::bind_rows(levs); curves <- dplyr::bind_rows(curves)
 readr::write_csv(curves, p(cfg$paths$tables, "RV14c_response_by_class.csv"))
-print(curves |> dplyr::filter(N %in% c(25, 100)), n = 40)
-say("done: tables/RV14b_*.csv, RV14c_response_by_class.csv")
+readr::write_csv(tests, p(cfg$paths$tables, "RV14d_class_tests.csv"))
+readr::write_csv(levs, p(cfg$paths$tables, "RV14e_class_levels.csv"))
+print(tests, n = 20); print(levs, n = 20)
+print(curves |> dplyr::filter(N == 100) |> dplyr::select(classifier, class, plots, yield, yield_low, yield_high, plot_p10, plot_p90, elasticity), n = 30)
+say("done: tables/RV14b_*.csv, RV14c_response_by_class.csv, RV14d_class_tests.csv, RV14e_class_levels.csv")
 # ------------------------------- END OF SCRIPT --------------------------------
