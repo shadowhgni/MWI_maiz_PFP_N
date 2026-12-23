@@ -351,9 +351,10 @@ def add_table(d, rows):
                          f"(escape a pipe inside a cell as \\|): {' | '.join(bad[0])[:200]}")
     t = d.add_table(rows=len(cells), cols=len(cells[0]))
     t.style = "Table Grid"
+    grid, nc = t._cells, len(cells[0])   # read once: t.cell(i, j) rebuilds the whole cell list at each call (minutes for the long annex tables)
     for i, row in enumerate(cells):
         for j, c in enumerate(row):
-            cell = t.cell(i, j)
+            cell = grid[i * nc + j]
             cell.paragraphs[0].paragraph_format.line_spacing = 1.0
             cell.paragraphs[0].paragraph_format.space_after = Pt(0)
             add_inline(cell.paragraphs[0], c)
