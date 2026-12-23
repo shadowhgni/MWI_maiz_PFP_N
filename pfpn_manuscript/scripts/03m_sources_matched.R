@@ -26,7 +26,7 @@
 #                              under each source. A source absent from a region has no rows.
 #     F1b_dumbbells.csv        Fig 1b: crop-cut survey EiA 2022/23, crop-cut survey AIDI 2023/24, both crop-cut surveys pooled (labels:
 #                              config sources$crop_cut_labels), on-farm, on-station vs their nearby IHS (national pooling)
-#     F3_by_year.csv           Fig 3: region x variable x series x year, geometric mean with 95% CI
+#     F3_by_year.csv           Fig 3: region x variable x series x year, geometric mean with 95% CI (columns gmean, low, high), and median with 95% CI (median, med_low, med_high; talk figures, 04t)
 #                              (Malawi, North, Central, South; IHS survey-weighted; trial years pooled by
 #                              trial_year_bins, bins below trial_year_min_n trials dropped and listed in
 #                              F3_trial_bins_dropped.csv)
@@ -336,9 +336,11 @@ say("F3 ...")
 PANELS <- c("Malawi", REGIONS)
 in_panel <- function(x, r_) if (r_ == "Malawi") x else x |> dplyr::filter(region %in% r_)
 gm_rows <- function(dat, panel, series, year_lab, mid_year, weighted) {
-  purrr::map(names(VARS), function(v) { r <- boot3(dat, v, weighted, "gmean")
+  # geometric mean (paper Fig 3) and median (talk figures, 04t; owner 2026-12-23: "use median instead" in the deck), same clusters and seed
+  purrr::map(names(VARS), function(v) { r <- boot3(dat, v, weighted, "gmean"); m <- boot3(dat, v, weighted, "median")
     tibble::tibble(region = panel, variable = v, series = series, year = year_lab, mid_year = mid_year, plots = nrow(dat),
-                   clusters = dplyr::n_distinct(dat$cluster), gmean = r[[1]], low = r[["low"]], high = r[["high"]]) }) |> dplyr::bind_rows()
+                   clusters = dplyr::n_distinct(dat$cluster), gmean = r[[1]], low = r[["low"]], high = r[["high"]],
+                   median = m[[1]], med_low = m[["low"]], med_high = m[["high"]]) }) |> dplyr::bind_rows()
 }
 f3 <- list(); dropped <- list(); k <- 0
 present <- function(s_, panel) nrow(in_panel(d |> dplyr::filter(series == s_), panel)) > 0
