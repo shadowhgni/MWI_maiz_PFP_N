@@ -124,6 +124,7 @@ Inputs kept in git: `params/config.yml` (all settings), `params/*.csv`, and the 
 | Fig. 4 (local-trend map), SR5 | 04b | SR7, SR8 | 04f |
 | SR1-SR4 | 04c | SR9 | 03l |
 | Fig. 1 with the 0 N plots (talk, personal report) | 04v | | |
+| Level and slope of the response to N by soil and management class (talk, personal report) | 04w | | |
 | S1-S9 | 05 | SR10 (sources against nearby IHS plots) | 03m |
 | Report figures | 04h, 04j, 04k | Talk figures with medians | 04t |
 
@@ -213,7 +214,7 @@ Run after Goal 1 or 2. Use a new date in the output names; existing named output
 | 03r | `03r_model_ae.R` | AE-N from the spatial model and the causal forest (MA1*, CF1) |
 | 03s | `03s_curves_by_wave.R` | response curves per survey round (RC7*) |
 | 03t | `03t_variance_after_covariates.R` | variance left after covariates, soil and management (RV14*) |
-| 03u, 03v, 03w, 04t, 04u, 04v | `03u_poverty_check.R`, `03v_curve_forms.R`, `03w_zeroN_by_source.R`, `04t_talk_medians.R`, `04u_curves_mitscherlich.R`, `04v_fig1_zeroN.R` | side checks and talk figures. **Not in `run_all.R`**: run each with `source()` after the main run |
+| 03u, 03v, 03w, 04t, 04u, 04v, 04w | `03u_poverty_check.R`, `03v_curve_forms.R`, `03w_zeroN_by_source.R`, `04t_talk_medians.R`, `04u_curves_mitscherlich.R`, `04v_fig1_zeroN.R`, `04w_fig_level_slope.R` | side checks and talk figures. **Not in `run_all.R`**: run each with `source()` after the main run |
 | 04j, 04k | `04j_figures_report.R`, `04k_figures_curves_by_wave.R` | figures of the personal report |
 | 04, 04b, 04c, 04d, 04e, 04f, 04h, 05, 06 | figure and table scripts | see Goal 2 |
 | — | `08_build_docx.py`, `09_report_annex.py`, `10_sfp_report.py`, `07_check_references.py` | Word files (10: CGSpace reports in the SFP template), reference check (Python) |

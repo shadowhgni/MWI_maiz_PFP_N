@@ -22,6 +22,8 @@
 # Writes  tables/RV14_variance_after_covariates.csv, RV14_r2.csv; RV14b_variance_soil_management.csv, RV14b_r2_soil_management.csv,
 #         RV14b_coef_soil_management.csv (section 3: soil and management, IHS 2013-2019); RV14c_response_by_class.csv,
 #         RV14d_class_tests.csv, RV14e_class_levels.csv (section 4: response to N by class, level and slope tests);
+#         RV14h_class_slopes.csv (section 4: slope of each class minus the reference, and the change of the yield gap in % from 30 to
+#         100 kg N/ha), RV14i_level_slope_text.csv (levels and slopes side by side as text, for the report);
 #         RV14f_all_waves_continuous.csv (section 5: every wave where a variable is asked, continuous forms);
 #         RV14g_cf_heterogeneity.csv, RV14g_cf_importance.csv (section 6: causal forest with soil and management, grf)
 # Run     open R in the repo root (PFP_N_MWI), then
@@ -187,7 +189,8 @@ cov1 <- "R + CV + seed_OPV + seed_hybrid + OM_used + log_area"
 xo <- c(R = mean(e$R), CV = mean(e$CV), seed_OPV = mean(e$seed_OPV), seed_hybrid = mean(e$seed_hybrid),
         OM_used = mean(e$OM_used), log_area = mean(e$log_area))
 grid_n <- c(25, 50, 100, 150)
-tests <- list(); levs <- list(); curves <- list()
+n_gap <- c(30, 100)                                       # N rates (kg/ha) between which the change of the gap is given
+tests <- list(); levs <- list(); curves <- list(); slopes <- list()
 for (v in names(cls)) {
   fit <- function(f) lme4::lmer(stats::as.formula(paste(f, "+", re)), data = e, REML = FALSE)
   mA <- fit(paste("log_yield ~ log_nrate +", cov1))
@@ -207,6 +210,15 @@ for (v in names(cls)) {
                               common_elasticity = unname(bB["log_nrate"]))
   b <- lme4::fixef(mC); V <- as.matrix(stats::vcov(mC))
   sd_tot <- sqrt(sum(as.data.frame(lme4::VarCorr(mC))$vcov))
+  # slope of each class minus slope of the reference class (model C), and what it means for the yield gap in %: if the
+  # slopes differ by db, the ratio of the two yields changes by the factor (N2 / N1)^db between N1 and N2
+  slopes[[v]] <- dplyr::bind_rows(lapply(lvB[-1], function(l) {
+    g <- stats::setNames(rep(0, length(b)), names(b)); g[paste0(v, l, ":log_nrate")] <- 1; g[paste0(v, lvB[1], ":log_nrate")] <- -1
+    db <- sum(g * b); s <- sqrt(drop(t(g) %*% V %*% g)); f <- function(x) 100 * ((n_gap[2] / n_gap[1])^x - 1)
+    tibble::tibble(classifier = cls[[v]], class = l, reference = lvB[1], plots = sum(e[[v]] == l), slope_difference = db,
+                   slope_low = db - 1.96 * s, slope_high = db + 1.96 * s, N_from = n_gap[1], N_to = n_gap[2],
+                   gap_change_pct = f(db), gap_low = f(db - 1.96 * s), gap_high = f(db + 1.96 * s))
+  }))
   curves[[v]] <- dplyr::bind_rows(lapply(levels(e[[v]]), function(l) {
     ia <- paste0(v, l); ib <- paste0(v, l, ":log_nrate")
     dplyr::bind_rows(lapply(grid_n, function(n) {
@@ -222,6 +234,17 @@ for (v in names(cls)) {
   say("class ", v, ": level p = ", signif(tl[["p"]], 2), ", slope p = ", signif(ts[["p"]], 2))
 }
 tests <- dplyr::bind_rows(tests); levs <- dplyr::bind_rows(levs); curves <- dplyr::bind_rows(curves)
+slopes <- dplyr::bind_rows(slopes)
+readr::write_csv(slopes, p(cfg$paths$tables, "RV14h_class_slopes.csv"))
+# level and slope side by side as text, for the report
+ci  <- function(m, l, h, d = 0) { f <- function(x) sub("^-0$", "0", formatC(x, format = "f", digits = d)); paste0(f(m), " (", f(l), " to ", f(h), ")") }
+pv  <- function(test_name) { x <- tests[startsWith(tests$test, test_name), ]; x <- x$p[match(levs$classifier, x$classifier)]
+  ifelse(x < 0.001, "< 0.001", ifelse(x < 0.01, formatC(x, format = "f", digits = 3), formatC(x, format = "f", digits = 2))) }
+stopifnot(identical(paste(levs$classifier, levs$class), paste(slopes$classifier, slopes$class)))
+readr::write_csv(tibble::tibble(classifier = levs$classifier, comparison = paste(levs$class, "vs", levs$reference), plots = levs$plots,
+                                level_gap_pct = ci(levs$pct_vs_reference, levs$low, levs$high), p_level = pv("level"),
+                                gap_change_pct = ci(slopes$gap_change_pct, slopes$gap_low, slopes$gap_high), p_slope = pv("slope")),
+                 p(cfg$paths$tables, "RV14i_level_slope_text.csv"))
 readr::write_csv(curves, p(cfg$paths$tables, "RV14c_response_by_class.csv"))
 readr::write_csv(tests, p(cfg$paths$tables, "RV14d_class_tests.csv"))
 readr::write_csv(levs, p(cfg$paths$tables, "RV14e_class_levels.csv"))

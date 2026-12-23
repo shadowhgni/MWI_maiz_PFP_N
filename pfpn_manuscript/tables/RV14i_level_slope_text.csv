@@ -1,0 +1,12 @@
+classifier,comparison,plots,level_gap_pct,p_level,gap_change_pct,p_slope
+farmer soil quality,fair vs good,1680,-10 (-15 to -6),< 0.001,1 (-7 to 10),0.70
+farmer soil quality,poor vs good,470,-26 (-32 to -20),< 0.001,-4 (-15 to 9),0.70
+farmer-reported erosion,erosion moderate vs erosion none/low,332,-4 (-13 to 5),< 0.001,1 (-13 to 16),0.40
+farmer-reported erosion,erosion high vs erosion none/low,198,-21 (-29 to -11),< 0.001,14 (-6 to 39),0.40
+seed rate tercile,seed rate mid vs seed rate low,1573,18 (11 to 25),< 0.001,-3 (-12 to 7),0.29
+seed rate tercile,seed rate high vs seed rate low,1572,31 (23 to 40),< 0.001,-8 (-16 to 2),0.29
+number of weedings,0-1 weedings vs 2 weedings,959,-3 (-9 to 3),0.21,-10 (-18 to -1),0.03
+number of weedings,3+ weedings vs 2 weedings,212,-9 (-19 to 2),0.21,11 (-7 to 33),0.03
+first weeding,first weeding > 2 weeks vs first weeding <= 2 weeks,1777,3 (-2 to 8),0.23,-6 (-13 to 2),0.16
+SoilGrids SOC tercile (EA),SOC mid vs SOC low,1573,7 (0 to 15),0.001,6 (-4 to 16),0.38
+SoilGrids SOC tercile (EA),SOC high vs SOC low,1572,15 (7 to 23),0.001,-1 (-10 to 9),0.38

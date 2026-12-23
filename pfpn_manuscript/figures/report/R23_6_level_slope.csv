@@ -1,0 +1,35 @@
+part,factor,class,reference,plots,x,N,estimate,low,high
+a,farmer soil quality,good,NA,2568,yield (kg/ha),25,726.2189661206442,637.0198381717979,827.9082614866767
+a,farmer soil quality,good,NA,2568,yield (kg/ha),50,993.1846839473498,876.1545635546278,1125.846805414824
+a,farmer soil quality,good,NA,2568,yield (kg/ha),100,1358.289803000995,1195.779464555097,1542.8858277164982
+a,farmer soil quality,good,NA,2568,yield (kg/ha),150,1631.2681676526292,1429.367482266878,1861.6876820064133
+a,farmer soil quality,fair,NA,1680,yield (kg/ha),25,643.7295410257976,562.5107098356132,736.6752574548915
+a,farmer soil quality,fair,NA,1680,yield (kg/ha),50,887.6887543557992,781.4922562025729,1008.3162287989364
+a,farmer soil quality,fair,NA,1680,yield (kg/ha),100,1224.1030967043537,1073.4809561367526,1395.8593143130715
+a,farmer soil quality,fair,NA,1680,yield (kg/ha),150,1477.249226480034,1286.1021625005878,1696.8055421762506
+a,farmer soil quality,poor,NA,470,yield (kg/ha),25,548.8908315434278,469.00744880756594,642.3802984759236
+a,farmer soil quality,poor,NA,470,yield (kg/ha),50,732.5833987450131,635.8600528872562,844.019739374873
+a,farmer soil quality,poor,NA,470,yield (kg/ha),100,977.7507753367032,837.1166501658985,1142.011186233205
+a,farmer soil quality,poor,NA,470,yield (kg/ha),150,1157.618767389398,971.9775185883703,1378.716261419694
+b,farmer soil quality,fair,good,1680,"Gap in yield level, same N rate (%)",NA,-10.480403721962162,-14.965171549237589,-5.759107605854929
+b,farmer soil quality,poor,good,470,"Gap in yield level, same N rate (%)",NA,-26.301534671684013,-32.010624931549344,-20.11305021879256
+b,farmer-reported erosion,erosion moderate,erosion none/low,332,"Gap in yield level, same N rate (%)",NA,-4.353673065398578,-12.696028216714838,4.785838137917797
+b,farmer-reported erosion,erosion high,erosion none/low,198,"Gap in yield level, same N rate (%)",NA,-20.50772280290848,-29.289348149151294,-10.635498774525963
+b,seed rate tercile,seed rate mid,seed rate low,1573,"Gap in yield level, same N rate (%)",NA,17.841651620547182,11.246719071449183,24.827545230700988
+b,seed rate tercile,seed rate high,seed rate low,1572,"Gap in yield level, same N rate (%)",NA,31.418368144634744,23.355460284124874,40.008293479825795
+b,number of weedings,0-1 weedings,2 weedings,959,"Gap in yield level, same N rate (%)",NA,-2.7960669912026836,-8.539911713005866,3.3085006733190703
+b,number of weedings,3+ weedings,2 weedings,212,"Gap in yield level, same N rate (%)",NA,-9.058868757203232,-19.03864613751911,2.151075261998603
+b,first weeding,first weeding > 2 weeks,first weeding <= 2 weeks,1777,"Gap in yield level, same N rate (%)",NA,3.0642405723435573,-1.931254746370936,8.314199975560799
+b,SoilGrids SOC tercile (EA),SOC mid,SOC low,1573,"Gap in yield level, same N rate (%)",NA,7.2883637400445345,-0.01219844800346425,15.121973034182146
+b,SoilGrids SOC tercile (EA),SOC high,SOC low,1572,"Gap in yield level, same N rate (%)",NA,14.53825053704394,6.501736905851319,23.181191379855058
+b,farmer soil quality,fair,good,1680,Change in the gap from 30 to 100 kg N ha⁻¹ (%),NA,1.448150510647661,-6.619502894758855,10.21281275074064
+b,farmer soil quality,poor,good,470,Change in the gap from 30 to 100 kg N ha⁻¹ (%),NA,-4.147548824873315,-15.393534463049008,8.59326575068209
+b,farmer-reported erosion,erosion moderate,erosion none/low,332,Change in the gap from 30 to 100 kg N ha⁻¹ (%),NA,0.819759357180061,-12.713124978516554,16.450770798449742
+b,farmer-reported erosion,erosion high,erosion none/low,198,Change in the gap from 30 to 100 kg N ha⁻¹ (%),NA,14.368827548837192,-5.859690233786985,38.94397360045827
+b,seed rate tercile,seed rate mid,seed rate low,1573,Change in the gap from 30 to 100 kg N ha⁻¹ (%),NA,-3.3511002926981837,-12.357739611439078,6.581114786620379
+b,seed rate tercile,seed rate high,seed rate low,1572,Change in the gap from 30 to 100 kg N ha⁻¹ (%),NA,-7.527902997181024,-16.15523069982364,1.987145954026448
+b,number of weedings,0-1 weedings,2 weedings,959,Change in the gap from 30 to 100 kg N ha⁻¹ (%),NA,-10.119913097433209,-18.30236285853103,-1.1179477856352538
+b,number of weedings,3+ weedings,2 weedings,212,Change in the gap from 30 to 100 kg N ha⁻¹ (%),NA,11.220745494333894,-6.988307961764906,32.9946155933851
+b,first weeding,first weeding > 2 weeks,first weeding <= 2 weeks,1777,Change in the gap from 30 to 100 kg N ha⁻¹ (%),NA,-5.533139272780019,-12.755698097628631,2.2873423371780888
+b,SoilGrids SOC tercile (EA),SOC mid,SOC low,1573,Change in the gap from 30 to 100 kg N ha⁻¹ (%),NA,5.654958326290083,-4.071329401870605,16.367402459841585
+b,SoilGrids SOC tercile (EA),SOC high,SOC low,1572,Change in the gap from 30 to 100 kg N ha⁻¹ (%),NA,-0.6861613747072393,-9.813402011442207,9.364792136211486
