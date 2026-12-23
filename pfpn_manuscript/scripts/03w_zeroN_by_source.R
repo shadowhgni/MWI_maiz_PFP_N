@@ -12,7 +12,8 @@
 #      their difference and ratio. 95% CI: cluster bootstrap (site, trial or EA); both sides resampled independently.
 # Reads   interim/rc_model_choice.rds (03f), interim/aidi_crop_cuts.rds (01h), pfpn_compiled/pfpn_unified.rds,
 #         pfpn_compiled/raw/carob_agronomy/carob_agronomy_latest-cc.csv, GADM level 1; params/config.yml
-# Writes  tables/RV17_zeroN_by_source.csv (medians and counts only: no plot, household or coordinate)
+# Writes  tables/RV17_zeroN_by_source.csv (medians and counts only: no plot, household or coordinate), RV17b_zeroN_by_source_text.csv
+#         (the same, estimates and CIs as text for the report)
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/03w_zeroN_by_source.R")   (about 1 minute; after 01h and 03f)
 # Needs   install.packages(c("dplyr", "readr", "tibble", "yaml", "here", "sf", "terra"))
@@ -92,5 +93,10 @@ one <- function(label, subset, x) {
 res <- dplyr::bind_rows(lapply(sets, function(s) { message(format(Sys.time(), "%H:%M:%S"), " | ", s[[1]], " (", s[[2]], ")"); one(s[[1]], s[[2]], s[[3]]) }))
 stopifnot(!anyNA(res), res$source_plots[res$source == CC[["both"]]] == sum(res$source_plots[res$source %in% CC[c("eia", "aidi")] & res$subset == "all 0 N"]))
 readr::write_csv(res, p(cfg$paths$tables, "RV17_zeroN_by_source.csv"))
+# the same rows with "median (95% CI)" as text, for the report
+ci <- function(m, l, h, d = 0) { f <- function(v) formatC(v, format = "f", digits = d, big.mark = ","); paste0(f(m), " (", f(l), " to ", f(h), ")") }
+readr::write_csv(with(res, tibble::tibble(source, subset, plots = source_plots, yield = ci(source_median, source_low, source_high), ihs_plots = ihs_near_plots,
+                      ihs_yield = ci(ihs_near_median, ihs_near_low, ihs_near_high), difference = ci(difference, difference_low, difference_high), ratio = ci(ratio, ratio_low, ratio_high, 1))),
+                 p(cfg$paths$tables, "RV17b_zeroN_by_source_text.csv"))
 print(as.data.frame(res[, c(1:2, 5, 7:10, 12:20)]), digits = 4)
 # ------------------------------- END OF SCRIPT --------------------------------
