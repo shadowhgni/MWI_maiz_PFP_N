@@ -7,7 +7,8 @@
 #   T1  PFP-N by survey wave, Malawi and its three regions: weighted median of the plots of each wave with a 95%
 #       cluster-bootstrap interval. Blue = cross-sections, orange = IHPS panel (Malawi only). Symbol: cross = 2010
 #       (reference), solid = the median differs from the 2010 median (95% interval of the ratio excludes 1),
-#       open = it does not. Replaces supplement/Fig3_pfpn_by_wave_trend_lines (geometric means, fitted trend).
+#       open = it does not. Dashed = median regression of log PFP-N on year (T_talk_median_trend.csv: % per year, 95%
+#       interval). Replaces supplement/Fig3_pfpn_by_wave_trend_lines (geometric means, fitted trend).
 #   T2  Change from 2010 (%) in the median of PFP-N, yield and N rate, Malawi cross-sections. Blue = unadjusted
 #       (ratio of the wave median to the 2010 median); orange = adjusted: median regression (quantile regression,
 #       tau = 0.5) of the log outcome on wave, the tier-1 covariates of 03c (config covariates: tier1) and district
@@ -22,7 +23,7 @@
 # Reads   pfpn_manuscript/params/config.yml; interim/analysis_plots.rds (02), survey_covariates.rds (01c),
 #         climate_covariates.rds (01d); tables/F3_by_year.csv (03m, needs the median columns)
 # Writes  <talk_medians: out_dir>/T1_pfpn_by_wave_median.{png,pdf,csv}, T2_change_from_2010_median.{png,pdf,csv},
-#         T3_by_year_median.{png,pdf,csv}; tables/T_talk_wave_medians.csv, tables/T_talk_change_median.csv
+#         T3_by_year_median.{png,pdf,csv}; tables/T_talk_wave_medians.csv, T_talk_median_trend.csv, tables/T_talk_change_median.csv
 #         (aggregates only, no household ids or coordinates)
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/04t_talk_medians.R")
@@ -98,13 +99,34 @@ wm <- purrr::map(seq_along(units), function(i) { u <- units[[i]]
   dplyr::mutate(differs_from_2010 = wave != 2010L & (ratio_low > 1 | ratio_high < 1))
 tab(wm, "T_talk_wave_medians")
 
+# ---- median trend: median regression (tau = 0.5) of log PFP-N on year, IHS weights (dashed lines of T1; owner 2026-12-23) -------
+# No covariates and no place effects: the trend of the median plot. slope = 100 (exp(b) - 1) % per year; band-free line, the
+# 95% interval of the slope comes from the same cluster bootstrap as the wave medians (EAs within wave; panel households).
+tr_fit <- function(z) stats::coef(quantreg::rq(log(pfp) ~ year, tau = 0.5, data = z, weights = w, method = "fn"))
+mt <- purrr::map(seq_along(units), function(i) { u <- units[[i]]
+  z <- u$dat |> dplyr::filter(is.finite(pfp), pfp > 0) |> dplyr::transmute(pfp, w = w / mean(w), wave, cl, year = wave - 2010)
+  b0 <- tr_fit(z); set.seed(cfg$seed + i)
+  grp <- if (u$joint) list(split(seq_len(nrow(z)), z$cl)) else lapply(split(seq_len(nrow(z)), z$wave), function(g) split(g, z$cl[g]))
+  bb <- vapply(seq_len(tm$B), function(b) tr_fit(z[unlist(lapply(grp, function(g) unlist(g[sample.int(length(g), replace = TRUE)], use.names = FALSE)), use.names = FALSE), ])[[2]], numeric(1))
+  say("median trend: ", u$area, ", ", u$design, " done")
+  tibble::tibble(area = u$area, design = u$design, plots = nrow(z), intercept = b0[[1]], slope = b0[[2]], pct_per_year = 100 * (exp(b0[[2]]) - 1),
+                 pct_low = 100 * (exp(stats::quantile(bb, .025, names = FALSE)) - 1), pct_high = 100 * (exp(stats::quantile(bb, .975, names = FALSE)) - 1)) }) |>
+  dplyr::bind_rows()
+tab(mt, "T_talk_median_trend")
+print(as.data.frame(mt))
+
 # ---- T1: PFP-N by wave (medians) ------------------------------------------------------------------------------------------------
 t1 <- wm |> dplyr::filter(variable == "PFP-N") |>
   dplyr::mutate(area = factor(area, c("Malawi", REGIONS_NF)), design = factor(design, c("Cross-sections", "IHPS panel")),
                 x = wave + ifelse(design == "IHPS panel", 0.45, 0),
                 shape = dplyr::case_when(wave == 2010L ~ "reference (2010)", differs_from_2010 ~ "differs from 2010",
                                          .default = "does not differ from 2010"))
+tl <- mt |> tidyr::expand_grid(wave = seq(2010, 2024, 0.5)) |>
+  dplyr::mutate(median = exp(intercept + slope * (wave - 2010)), x = wave + ifelse(design == "IHPS panel", 0.45, 0),
+                area = factor(area, levels(t1$area)), design = factor(design, levels(t1$design)))
 g1 <- ggplot2::ggplot(t1, ggplot2::aes(x, median, colour = design)) +
+  ggplot2::geom_line(data = tl, ggplot2::aes(linetype = "median regression"), linewidth = 0.5) +
+  ggplot2::scale_linetype_manual(values = c(`median regression` = "42"), name = NULL) +
   ggplot2::geom_errorbar(ggplot2::aes(ymin = low, ymax = high), width = 0, linewidth = 0.5) +
   ggplot2::geom_point(ggplot2::aes(shape = shape), size = 2, fill = "white", stroke = 0.6) +
   ggplot2::facet_wrap(~area, nrow = 1) +

@@ -245,3 +245,17 @@ sources:                            # labels of the crop-cut surveys in Fig 1 an
     eia: "Crop-cut survey EiA 2022/23"
     aidi: "Crop-cut survey AIDI 2023/24 (El Ni\u00f1o)"
     both: "Crop-cut surveys 2022/23 and 2023/24"   # owner R4-10 (2026-12-21): the pooled label
+poverty_check:                      # 03u_poverty_check.R (owner question 2026-12-23): household wealth in the yield / PFP-N models, a check only
+  workers: 12                       # parallel R processes
+  zip_dir: ../../Farm sizes across Africa/data/raw/web_scrapped/survey_data   # the LSMS zips of pfpn_scripts/02.pfpn_compile.R, seen from the project root
+  asset_codes: [502, 503, 504, 507, 508, 509, 511, 512, 513, 514, 516, 517, 518, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532]   # durable goods asked in every wave (module L); items owned by < 1% or > 99% are left out
+  asset_names: {"502": bed, "503": table, "504": chair, "507": radio, "508": tape or CD/DVD player, "509": television, "511": sewing machine, "512": paraffin stove, "513": electric or gas stove, "514": refrigerator, "516": bicycle, "517": motorcycle, "518": car, "522": sofa set, "523": coffee table, "524": cupboard or drawers, "525": paraffin lantern, "526": desk, "527": clock, "528": iron, "529": computer, "530": satellite dish, "531": solar panel, "532": generator}
+  waves:
+    "2010": {zip: LSMS_Malawi_2010/MWI_2010_IHS-III_v01_M_STATA8.zip, id: case_id, consumption: MWI_2010_IHS-III_v01_M_STATA8/Full_Sample/ihs3fc2M_consumption.dta, durables: MWI_2010_IHS-III_v01_M_STATA8/Full_Sample/Household/hh_mod_l.dta, roster: MWI_2010_IHS-III_v01_M_STATA8/Full_Sample/Household/hh_mod_b.dta}
+    "2013": {zip: LSMS_Malawi_2013/MWI_2010-2013_IHPS_v01_M_Stata.zip, id: y2_hhid, consumption: Round 2 (2013) Consumption Aggregate.dta, durables: HH_MOD_L_13.dta}
+    "2016": {zip: LSMS_Malawi_2016/MWI_2016_IHS-IV_v04_M_STATA14.zip, id: case_id, consumption: MWI_2016_IHS-IV_v04_M_STATA14/consumption_aggregate/ihs4 consumption aggregate.dta, durables: MWI_2016_IHS-IV_v04_M_STATA14/household/hh_mod_l.dta}
+    "2019": {zip: LSMS_Malawi_2019/MWI_2019_IHS-V_v06_M_Stata.zip, id: case_id, consumption: ihs5_consumption_aggregate.dta, durables: HH_MOD_L.dta}
+    "2024": {zip: LSMS_Malawi_2024/MWI_2024-2025_IHS-VI_v01_M_STATA14.zip, id: case_id, consumption: ihs6_consumptionaggregates.dta, durables: hh_mod_l.dta}
+curve_forms:                        # 03v_curve_forms.R (owner question 2026-12-23): shape of yield ~ N rate, spatial-block CV
+  workers: 7                        # parallel R processes
+  k_xy: 60                          # basis size of the spatial surface

@@ -21,6 +21,112 @@ All commands are run on the owner's PC, from the project root `PFP_N_MWI/`, in *
 
 The processed data are the files in `interim/`. `interim/MANIFEST.csv` (written by `run_all.R`) lists each file with its size, date, md5 and the step that writes it. The main analysis file is `interim/analysis_plots.rds` (one row per plot, all ladder flags L1–L5).
 
+## Data guide for collaborators: raw and processed data behind each model
+
+This section says what data the models need, where each file comes from and which script makes it. **No data file is in git**: household surveys may not be redistributed, and the plot files hold household IDs and coordinates. Each collaborator either downloads the raw data (table A) and rebuilds the rest, or asks the owner for access to the processed files (table B). Do not commit any file of tables A or B.
+
+### Shortest start: fit a model from the processed files
+
+Two files are enough for the main PFP-N models: `interim/analysis_plots.rds` and `interim/survey_covariates.rds`; `interim/rain_jfm_now_plots.rds` adds the rain. In **PC R**, opened in the project root:
+
+```r
+a <- readRDS("pfpn_manuscript/interim/analysis_plots.rds")
+s <- readRDS("pfpn_manuscript/interim/survey_covariates.rds")
+r <- readRDS("pfpn_manuscript/interim/rain_jfm_now_plots.rds")
+d <- a[a$L4 & !a$panel, ]                                   # main sample: 11,646 plots, IHS cross-sections
+key <- c("source", "hhid", "plot_id")                       # one row per plot in all three files
+d <- merge(d, s[!duplicated(s[key]), c(key, "seed", "improved")], by = key, all.x = TRUE)
+d <- merge(d, r[c(key, "wave", "rain_JFM", "dekcv_JFM")], by = c(key, "wave"), all.x = TRUE)
+stopifnot(nrow(d) == 11646)
+m <- lme4::lmer(log_pfp ~ log(N_rate) + factor(wave) + (1 | adm2) + (1 | ea_id), data = d)
+```
+
+### Main columns of `analysis_plots.rds`
+
+| Column | Meaning |
+|---|---|
+| `source`, `hhid`, `plot_id`, `wave` | keys: survey file, household, plot, survey round (2010, 2013, 2016, 2019, 2024) |
+| `panel` | TRUE = IHPS panel plot, FALSE = IHS cross-section plot |
+| `ea_id`, `adm2`, `region` | enumeration area (community), district, region |
+| `yield`, `N_rate`, `pfp`, `log_pfp` | maize grain (kg/ha), N applied (kg N/ha), PFP-N = yield / N rate (kg/kg), its natural log |
+| `area_ha`, `area_rule` | plot area after the area rules, and the rule used |
+| `sole`, `hybrid`, `OM_used` | sole maize, hybrid seed, manure or compost used |
+| `w_cs`, `w_panel` | survey weights (cross-sections, panel) |
+| `L1` ... `L5` | plot kept at each rung of the cleaning ladder; **`L4` is the main sample** (fertilised plots). Unfertilised plots have `N_rate` = 0 |
+| `lat`, `lon`, `geo_level` | location and its precision: displaced EA coordinates or district centre. **Confidential** |
+
+### A. Raw data
+
+Paths are from the project root. "Auto" = a script downloads it. Licences: section "Licence" of the root [README](../README.md).
+
+| Data | Source | How to get it | Put it in | Used by |
+|---|---|---|---|---|
+| Malawi IHS, rounds 2010, 2016, 2019, 2024 | World Bank Microdata, catalog 1003, 2936, 3818, 8507 | free account, accept the terms, download the Stata files | paths at the top of `pfpn_scripts/02.pfpn_compile.R`; extracted copies in `pfpn_compiled/raw/lsms/` | 02.pfpn_compile, 01c |
+| Malawi IHPS panel 2010-2024 | World Bank Microdata: catalog 2248 (2010-2013), IHPS 2010-2019, IHPS-V 2024 | same | `pfpn_compiled/raw/lsms/panel_zips/` (names and checksums in its `PROVENANCE.yml`) | 02.pfpn_compile, 01b, 02, 03b |
+| Household consumption, poverty status and assets | inside the same IHS and IHPS zips (consumption aggregate files, module L) | same | folder and file names in `params/config.yml` `poverty_check:` | 03u only |
+| Trials (on-farm, on-station) and small surveys, IFPRI included | CAROB, <https://carob-data.org/> | auto | `pfpn_compiled/raw/carob_agronomy/`, `carob_survey/` | 02.pfpn_compile, 03e, 03j, 03m |
+| EiA 2022/23 crop cuts | CIMMYT Dataverse, doi:10.71682/10549347 | accept the terms, download the workbook | `eia_xlsx` in `02.pfpn_compile.R`; `config.yml` `review: eia_survey_xlsx` | 02.pfpn_compile, 03h |
+| AIDI 2023/24 crop cuts | CIMMYT Malawi, not public | **ask the owner** | `config.yml` `aidi: maize_rds` | 01h |
+| RHoMIS surveys | Harvard Dataverse, doi:10.7910/DVN/WS38SA | download the CSV | `rhomis_csv` in `02.pfpn_compile.R` | 02.pfpn_compile |
+| Rain, monthly (CHIRPS v2, 1981-2025) | Climate Hazards Center, <https://www.chc.ucsb.edu/data/chirps> | not downloaded by a script of this folder: ask the owner | `pfpn_compiled/raw/covariates/chirps_monthly/` | 01d, 01f |
+| Rain, 10-day (CHIRPS v2) | same | auto (`00_get_chirps_dekadal.R`) | `pfpn_compiled/raw/covariates/chirps_dekadal/` | 01f, 01g |
+| Evaporation demand, temperature (TerraClimate) | <https://www.climatologylab.org/terraclimate.html> | not downloaded by a script of this folder: ask the owner | `pfpn_compiled/raw/covariates/terraclimate/` | 01d, 01f |
+| Rain in 2050 (CHC-CMIP6, SSP2-4.5) | <https://data.chc.ucsb.edu/products/CHC_CMIP6/> | auto (`01g_rain_2050.R`) | `pfpn_compiled/raw/covariates/chc_cmip6/` | 01g |
+| Soil carbon, clay, pH (SoilGrids 2.0) | <https://files.isric.org/soilgrids/latest/data/> | auto (`00_get_soilgrids_mwi.R`) | `pfpn_compiled/raw/covariates/soilgrids_mwi/` | 03e, 03g, 03t |
+| Sand (iSDA soil v0.13) | iSDA, <https://www.isda-africa.com/isdasoil/> | copy in the owner's data repository | `config.yml` `revision: soil_sand_isda` | 03t only |
+| Maize area (MapSPAM 2010, 2017, 2020) | <https://www.mapspam.info/> | copy in the owner's data repository | `config.yml` `revision: spam` | 03e (map mask) |
+| Regions and districts (GADM 4.1) | <https://gadm.org/> | auto (`02.pfpn_compile.R`) | `pfpn_compiled/raw/gadm/` | maps, 03c |
+
+Inputs kept in git: `params/config.yml` (all settings), `params/*.csv`, and the cleaning decisions `decisions/pfpn_decision_log.csv` with `decisions/pfpn_cleaning.R`.
+
+### B. Processed data
+
+| File | Made by | Rows | Content |
+|---|---|---|---|
+| `pfpn_compiled/pfpn_unified.rds` | `pfpn_scripts/02.pfpn_compile.R` | plot | every source in one format (dictionary: `pfpn_compiled/pfpn_unified_dictionary.csv`) |
+| `pfpn_compiled/lsms_maize_plotcrop.rds` | same | plot x crop record | maize harvest records before unit conversion |
+| `interim/area_rules_plots.rds`, `interim/harvest_wb_kg.rds` | 01, 01b | plot; harvest record | area arbitration; harvest converted to kg |
+| **`interim/analysis_plots.rds`** | 02 | plot | **main analysis file** (columns above) |
+| `interim/survey_covariates.rds` | 01c | plot | planting date, seed type and rate, weeding, residues, tillage, farmer-rated soil and erosion |
+| `interim/climate_covariates.rds` | 01d | plot | SPI, SPEI, rain anomaly for Jan-Feb, Jan-Mar, Dec-Apr |
+| `interim/weather_extra.rds` | 01f | plot | unevenness of 10-day rain (CV), dry 10-day periods, aridity index |
+| `interim/rain_jfm_now_plots.rds` | 01g | plot | Jan-Mar rain and its CV, survey season |
+| `interim/rain2050_cells.rds`, `rain2050_plots.rds` | 01g | cell x season; plot | the same, now and in 2050, with the El Nino flag |
+| `interim/aidi_crop_cuts.rds` | 01h | field | AIDI crop cuts in the EiA columns |
+| `interim/rc_model_choice.rds`, `rc_cv.rds` | 03f | model object; plot | chosen yield model with its data (fertilised and unfertilised plots); the 10 spatial blocks |
+| `interim/controlled_models.rds`, `svc_grid.rds`, `rf_ae_model.rds`, `fits/` | 03c, 03p, 03r, 03s | model objects | saved fits, so that figures do not need a refit |
+
+### C. Which model needs which file
+
+"Plots" = `analysis_plots.rds`; "survey" = `survey_covariates.rds`.
+
+| Question | Script | Processed files | Result tables |
+|---|---|---|---|
+| PFP-N trend, variance shares, AE-N (regression, matching, balancing) | 03 | plots, `pfpn_unified.rds`, `aidi_crop_cuts.rds` | H* |
+| Trend with covariates, spatial and local trend | 03c | plots, survey, `climate_covariates.rds` | C* |
+| Trend with a random forest | 03o | `controlled_models.rds` | C7* |
+| Weather | 03d | plots, survey, `climate_covariates.rds`, `weather_extra.rds` | W* |
+| Choice of the yield model, response curves | 03f, 03s | plots, survey, `rain_jfm_now_plots.rds`, `rain2050_cells.rds` | RC* |
+| Response curves in 2050 | 03q | the same, and `rf_ae_model.rds` | RC5* |
+| AE-N: random forest; spatial model and causal forest | 03p; 03r | plots, survey, `rain_jfm_now_plots.rds` (03r: also `rc_model_choice.rds`) | RF*; MA1*, CF1 |
+| Variance left after covariates, soil and management | 03t | plots, survey, `rain_jfm_now_plots.rds`, soil rasters | RV14* |
+| Sources compared with nearby IHS plots | 03m | plots, `aidi_crop_cuts.rds`, `pfpn_unified.rds`, CAROB | T1_*, F1b, F3, F7b |
+| Household wealth and poverty (check) | 03u | plots, survey, `rain_jfm_now_plots.rds`, `rc_model_choice.rds`, `rc_cv.rds`, LSMS zips | RV15_* |
+| Shape of yield against N rate (check) | 03v | `rc_model_choice.rds`, `rc_cv.rds` | RV16_* |
+
+### D. Which script draws which figure or map
+
+| Figure | Script | Figure | Script |
+|---|---|---|---|
+| Fig. 1 (map of sources), 3, 5, 6, 7, 8 | 04 | SR6, SR6b (response curves) | 04e |
+| Fig. 2 (maps of N rate, yield, PFP-N) | 04d | SR6 with the Mitscherlich form | 04u |
+| Fig. 4 (local-trend map), SR5 | 04b | SR7, SR8 | 04f |
+| SR1-SR4 | 04c | SR9 | 03l |
+| S1-S9 | 05 | SR10 (sources against nearby IHS plots) | 03m |
+| Report figures | 04h, 04j, 04k | Talk figures with medians | 04t |
+
+The data behind a figure are saved next to it (`.csv`, `.tif`, `.gpkg`), so a figure can be redrawn without the models.
+
 ## Goal 1: rebuild everything (data, models, tables, figures, maps)
 
 1. **PC R**, once: install the packages listed in the header of `scripts/run_all.R`.
@@ -95,5 +201,17 @@ Run after Goal 1 or 2. Use a new date in the output names; existing named output
 | 03j | `03j_carob_studies.R` | CAROB studies table (T_carob_studies) |
 | 03k | `03k_oxcart_options.R` | ox-cart conversion options (RV12_oxcart_*) |
 | 04i | `04i_figure_ai_workflow.R` | workflow diagram of the CGSpace AI-use report (figures/cgspace/A1_*) |
+| 01h | `01h_aidi_crop_cuts.R` | AIDI crop cuts in the EiA columns → `interim/aidi_crop_cuts.rds` |
+| 03l | `03l_comparability.R` | fertilised against unfertilised plots (CMP1, CMP2, SR9) |
+| 03m | `03m_sources_matched.R` | every source against IHS plots within 20 km (T1_*, F1b, F3, F7b) |
+| 03n | `03n_conversion_counts.R` | coverage of the harvest conversion factors (C0c) |
+| 03o | `03o_rf_trend.R` | PFP-N trend from a spatial random forest (C7*) |
+| 03p | `03p_rf_ae.R` | AE-N from a spatial random forest (RF1*, RF2*) |
+| 03q | `03q_curves_2050_shapes.R` | response curves now and in 2050, Mitscherlich form and random forest (RC5*) |
+| 03r | `03r_model_ae.R` | AE-N from the spatial model and the causal forest (MA1*, CF1) |
+| 03s | `03s_curves_by_wave.R` | response curves per survey round (RC7*) |
+| 03t | `03t_variance_after_covariates.R` | variance left after covariates, soil and management (RV14*) |
+| 03u, 03v, 04t, 04u | `03u_poverty_check.R`, `03v_curve_forms.R`, `04t_talk_medians.R`, `04u_curves_mitscherlich.R` | side checks and talk figures. **Not in `run_all.R`**: run each with `source()` after the main run |
+| 04j, 04k | `04j_figures_report.R`, `04k_figures_curves_by_wave.R` | figures of the personal report |
 | 04, 04b, 04c, 04d, 04e, 04f, 04h, 05, 06 | figure and table scripts | see Goal 2 |
 | — | `08_build_docx.py`, `09_report_annex.py`, `10_sfp_report.py`, `07_check_references.py` | Word files (10: CGSpace reports in the SFP template), reference check (Python) |

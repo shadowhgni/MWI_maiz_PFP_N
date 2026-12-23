@@ -175,6 +175,8 @@ rhomis_countries <- "Malawi"
 
 ## 📊 Data: How to Obtain Every Resource
 
+> 🤝 **Working on the manuscript models?** Start with the [data guide for collaborators](pfpn_manuscript/README.md#data-guide-for-collaborators-raw-and-processed-data-behind-each-model): raw and processed data, who makes each file, and which model and figure uses it (it also covers the AIDI crop cuts, the IHPS panel, 10-day and 2050 rainfall, and the soil maps, which the sections below do not).
+
 All resources are **free**. The LSMS microdata need a free account and acceptance of the terms of use. Everything else is downloaded automatically.
 
 ### 🔑 Manual download
