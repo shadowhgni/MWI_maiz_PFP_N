@@ -1,5 +1,7 @@
 # Ideas for later rounds
 
+**Naming rule (owner DH, 2026-12-24, from commit f6a6e8e on):** a "round" means a full rerun of the pipeline. Smaller changes are not rounds: files only get a new date and hour in their name, and no round number in file names, headings or commit messages.
+
 ## Job 2 (not started): causes of variation in N recovery, Malawi IHPS panel
 - Panel now compiled (2026-12-08): IHPS rounds 2010, 2013, 2016, 2019, 2024 (`program == "LSMS_MWI_IHPS"`, `panel_case_id`).
 - Disentangle within-household changes in yield response: N rate, timing/split (ag_d39 application blocks), product mix (NPK basal vs urea top-dress), organic inputs, weeding labour, seed type (local vs hybrid), planting date, rainfall (CHIRPS) and soil (SoilGrids), plot tenure.
