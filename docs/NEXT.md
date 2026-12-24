@@ -53,3 +53,13 @@
 - Slide 8 / Fig. 4 text: 20 checks are drawn (not 18); the harvest-conversion checks S3 and A, which turn the trend negative, are in Fig. 6 only.
 - 03u, 03v, 04t and 04u are not in `run_all.R`: they write to the main folders in every run, which the variant check forbids. Make their output paths variant-aware before registering them.
 - **Done 2026-12-23 (owner asked for it before round 5): yield on plots with 0 N, each source against IHS plots with 0 N within 20 km.** Scripts 03w (table RV17) and 04v (Fig. 1 with 0 N triangles); section 2.2 of the personal report; talk slide 5 (deck 14h). Left for round 5: decide whether the paper shows it, and whether all 0 N plots or the strict controls (no P, manure or Gliricidia) are the main trial rows.
+
+### Added 2026-12-24 (owner DH: test the slope at a constant intercept; make it complete, main message to the NF paper; check whether the main models must be redefined)
+- **Gap found by the owner.** 03t tested level first (B vs A), then slope given level (C vs B), never slope alone with a shared intercept (D). On fertilised plots only (log-log), B and D cannot be told apart for soil quality (AIC difference 0.7), so the reading "level moves, slope does not" was too strong.
+- **Exploratory test with the 0 N plots** (IHS 2013-2019, 6,574 plots, 1,856 with 0 N, nearly all 2016 and 2019; same covariates and random intercepts as 03t; kg/ha, linear in N; local copy of the code in `validation/round5_slope_test/`, not in git):
+  - soil quality: slope differs (C vs B p = 0.0002): good 9.4 kg grain per kg N, poor 2.8 less (1.4 to 4.2). In %, the gap is the same at 0 N (-27%, -35 to -18) and with N (p = 0.85).
+  - erosion: no gap at 0 N; slope only (p = 0.002): high erosion 3.0 kg per kg N less (1.0 to 5.0).
+  - seed rate: level only in kg (high vs low +445 kg/ha at 0 N, 362 to 527; slope p = 0.47). Seed rate and yield share the same plot area, so area errors can create part of this.
+  - number of weedings: weak (p = 0.07); date of first weeding: nothing (p = 0.72); SoilGrids SOC: weak (p = 0.09).
+- So "practices do not change the response to N" is not supported for soil condition. Slide 13, key messages and section 9d need the corrected reading.
+- To do in round 5: project script with models A, B, C, D, linear and concave forms, cluster bootstrap, joint model of all factors, 2010 for soil variables; trials as a second test where a practice is crossed with N, including 0 N.
