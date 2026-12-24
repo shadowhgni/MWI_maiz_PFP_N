@@ -18,6 +18,7 @@ The data behind a figure are saved next to it (`.csv`).
 | [`figures/Fig9_slope_level.png`](figures/Fig9_slope_level.png) | [`04x_fig9_slope_level.R`](scripts/04x_fig9_slope_level.R) |
 | [`figures/report/Fig1_data_map_zeroN.png`](figures/report/Fig1_data_map_zeroN.png) | [`04v_fig1_zeroN.R`](scripts/04v_fig1_zeroN.R) |
 | [`figures/report/Fig1b_zeroN.png`](figures/report/Fig1b_zeroN.png) | [`04v_fig1_zeroN.R`](scripts/04v_fig1_zeroN.R) |
+| [`figures/report/Fig8a_talk.png`](figures/report/Fig8a_talk.png) | [`04_figures.R`](scripts/04_figures.R) |
 | [`figures/report/Fig9_slope_level_talk.png`](figures/report/Fig9_slope_level_talk.png) | [`04x_fig9_slope_level.R`](scripts/04x_fig9_slope_level.R) |
 | [`figures/report/R23_1_fig7b_axes.png`](figures/report/R23_1_fig7b_axes.png) | [`04h_figures_review_23h.R`](scripts/04h_figures_review_23h.R) |
 | [`figures/report/R23_1b_fig7b_linear_by_wave.png`](figures/report/R23_1b_fig7b_linear_by_wave.png) | [`04h_figures_review_23h.R`](scripts/04h_figures_review_23h.R) |
@@ -33,6 +34,7 @@ The data behind a figure are saved next to it (`.csv`).
 | [`figures/report/RC_curves_additive.png`](figures/report/RC_curves_additive.png) | [`04e_figures_response_curves.R`](scripts/04e_figures_response_curves.R) |
 | [`figures/report/RC_trend2050.png`](figures/report/RC_trend2050.png) | older file, no script writes it now |
 | [`figures/report/RV21_nue_probability.png`](figures/report/RV21_nue_probability.png) | [`04y_fig_nue_probability.R`](scripts/04y_fig_nue_probability.R) |
+| [`figures/report/RV21d_nue_maps.png`](figures/report/RV21d_nue_maps.png) | [`04z_fig_nue_maps.R`](scripts/04z_fig_nue_maps.R) |
 | [`figures/report/SR6_response_curves_mitscherlich.png`](figures/report/SR6_response_curves_mitscherlich.png) | [`04u_curves_mitscherlich.R`](scripts/04u_curves_mitscherlich.R) |
 | [`figures/supplement/Fig3_pfpn_by_wave_trend_lines.png`](figures/supplement/Fig3_pfpn_by_wave_trend_lines.png) | [`04_figures.R`](scripts/04_figures.R) |
 | [`figures/supplement/FigS1_harvest_conversion_route.png`](figures/supplement/FigS1_harvest_conversion_route.png) | [`05_supplement.R`](scripts/05_supplement.R) |
@@ -45,6 +47,7 @@ The data behind a figure are saved next to it (`.csv`).
 | [`figures/supplement/FigS8_ae_balance.png`](figures/supplement/FigS8_ae_balance.png) | [`05_supplement.R`](scripts/05_supplement.R) |
 | [`figures/supplement/FigS9_implied_ratio_by_unit.png`](figures/supplement/FigS9_implied_ratio_by_unit.png) | [`05_supplement.R`](scripts/05_supplement.R) |
 | [`figures/supplement/SR10_dumbbells_trials_2010on.png`](figures/supplement/SR10_dumbbells_trials_2010on.png) | [`05_supplement.R`](scripts/05_supplement.R) |
+| [`figures/supplement/SR11_subsidy_maps.png`](figures/supplement/SR11_subsidy_maps.png) | [`04za_fig_subsidy_maps.R`](scripts/04za_fig_subsidy_maps.R) |
 | [`figures/supplement/SR1_yield_unfertilised.png`](figures/supplement/SR1_yield_unfertilised.png) | [`04c_figures_revision.R`](scripts/04c_figures_revision.R) |
 | [`figures/supplement/SR2_ae_spatial.png`](figures/supplement/SR2_ae_spatial.png) | [`04c_figures_revision.R`](scripts/04c_figures_revision.R) |
 | [`figures/supplement/SR3_weather_retest.png`](figures/supplement/SR3_weather_retest.png) | [`04c_figures_revision.R`](scripts/04c_figures_revision.R) |
@@ -183,6 +186,14 @@ The data behind a figure are saved next to it (`.csv`).
 | [`tables/RV21_nue_probability.csv`](tables/RV21_nue_probability.csv) | [`03za_nue_probability.R`](scripts/03za_nue_probability.R) |
 | [`tables/RV21b_nue_percentiles.csv`](tables/RV21b_nue_percentiles.csv) | [`03za_nue_probability.R`](scripts/03za_nue_probability.R) |
 | [`tables/RV21c_reach_trials.csv`](tables/RV21c_reach_trials.csv) | [`03za_nue_probability.R`](scripts/03za_nue_probability.R) |
+| [`tables/RV21d_nue_probability_district.csv`](tables/RV21d_nue_probability_district.csv) | [`03za_nue_probability.R`](scripts/03za_nue_probability.R) |
+| [`tables/RV21e_nue_district_pattern.csv`](tables/RV21e_nue_district_pattern.csv) | [`03za_nue_probability.R`](scripts/03za_nue_probability.R) |
+| [`tables/RV22_subsidy_region.csv`](tables/RV22_subsidy_region.csv) | [`03zb_subsidy_distribution.R`](scripts/03zb_subsidy_distribution.R) |
+| [`tables/RV22b_subsidy_district.csv`](tables/RV22b_subsidy_district.csv) | [`03zb_subsidy_distribution.R`](scripts/03zb_subsidy_distribution.R) |
+| [`tables/RV22c_subsidy_recall.csv`](tables/RV22c_subsidy_recall.csv) | [`03zb_subsidy_distribution.R`](scripts/03zb_subsidy_distribution.R) |
+| [`tables/RV22d_subsidy_change.csv`](tables/RV22d_subsidy_change.csv) | [`03zb_subsidy_distribution.R`](scripts/03zb_subsidy_distribution.R) |
+| [`tables/RV22e_subsidy_official.csv`](tables/RV22e_subsidy_official.csv) | [`03zb_subsidy_distribution.R`](scripts/03zb_subsidy_distribution.R) |
+| [`tables/RV22f_subsidy_district_rank.csv`](tables/RV22f_subsidy_district_rank.csv) | [`03zb_subsidy_distribution.R`](scripts/03zb_subsidy_distribution.R) |
 | [`tables/RV2_controls_missing.csv`](tables/RV2_controls_missing.csv) | [`03h_review_checks.R`](scripts/03h_review_checks.R) |
 | [`tables/RV2_gdd_models.csv`](tables/RV2_gdd_models.csv) | [`03h_review_checks.R`](scripts/03h_review_checks.R) |
 | [`tables/RV2_gdd_variation.csv`](tables/RV2_gdd_variation.csv) | [`03h_review_checks.R`](scripts/03h_review_checks.R) |

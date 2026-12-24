@@ -45,6 +45,9 @@ test_that("after R4-8 (AIDI N rate on the reported field size) only the AIDI and
   num <- function(x) x[vapply(x, is.numeric, logical(1))]
   keep <- function(x) !(x$source == "Crop-cut surveys" & x$survey %in% c("pooled", "AIDI 2023/24"))
   o <- t1_old[keep(t1_old), ]; n_ <- t1[keep(t1), ]
+  # round 6 (owner 2026-12-24): one CAROB data set with wrong N rates (24 on-farm trials) is left out of the 0 N uses, so only this count changes
+  expect_equal(as.numeric(o$trials_with_zeroN) - as.numeric(n_$trials_with_zeroN), ifelse(o$source == "On-farm trials", 24, 0) + 0 * as.numeric(o$trials_with_zeroN))
+  o$trials_with_zeroN <- n_$trials_with_zeroN <- NULL
   expect_equal(nrow(n_), nrow(o)); expect_equal(num(as.data.frame(n_)), num(as.data.frame(o)), tolerance = 1e-9)   # EiA rows included
   # Fig 3: every series but the pooled crop-cut one
   a <- f3[f3$series != "Crop-cut surveys", ]; b <- f3_old[f3_old$series != "Crop-cut surveys", ]

@@ -131,6 +131,7 @@ Inputs kept in git: `params/config.yml` (all settings), `params/*.csv`, and the 
 | Level or slope of the response to N by soil and management class (Fig. 9) | 03x; 03y (trials) | `rc_model_choice.rds`, survey, SoilGrids SOC; 03y: CAROB | RV18*; RV19* |
 | AE-N by soil class (Fig. 8b); trend with soil condition | 03z | plots, survey, `climate_covariates.rds` | RV20* |
 | Share of plots reaching a given PFP-N or AE-N | 03za | plots, survey, `rain_jfm_now_plots.rds`, `rf_ae_model.rds`, `aidi_crop_cuts.rds`, `pfpn_unified.rds`, CAROB | RV21* |
+| Subsidised fertilizer by region and district (SI) | 03zb | LSMS zips (module E), `params/subsidy_official.csv` | RV22* |
 | Yield on plots with 0 N, each source against nearby IHS plots | 03w | `rc_model_choice.rds`, `aidi_crop_cuts.rds`, `pfpn_unified.rds`, CAROB | RV17 |
 
 ### D. Which script draws which figure or map
@@ -144,7 +145,8 @@ Complete list, one row per table and figure with a link to its script: [OUTPUTS.
 | Fig. 4 (local-trend map), SR5 | 04b | SR7, SR8 | 04f |
 | SR1-SR4 | 04c | SR9 | 03l |
 | Fig. 1 with the 0 N plots (SI, talk) | 04v | Fig. 9 (level and slope of the response to N) | 04x |
-| Share of plots reaching a PFP-N or AE-N (personal report) | 04y | | |
+| Share of plots reaching a PFP-N or AE-N (SI) | 04y | District maps of that share (personal report) | 04z |
+| Subsidised fertilizer by district and region (SI) | 04za | | |
 | Level and slope of the response to N by soil and management class (talk, personal report) | 04w | | |
 | S1-S9 | 05 | SR10 (sources against nearby IHS plots) | 05 |
 | Report figures | 04h, 04j, 04k | Talk figures with medians | 04t |
@@ -240,6 +242,8 @@ Run after Goal 1 or 2. Use a new date in the output names; existing named output
 | 03y | `03y_trials_slope_level.R` | the same in trials with a 0 N plot (RV19*) |
 | 03z | `03z_ae_class_and_trend.R` | AE-N by soil class, trend with soil condition (RV20*) |
 | 03za | `03za_nue_probability.R` | share of plots reaching a given PFP-N or AE-N (RV21*) |
+| 03zb | `03zb_subsidy_distribution.R` | where subsidised fertilizer went, per survey round (RV22*) |
+| 04z, 04za | `04z_fig_nue_maps.R`, `04za_fig_subsidy_maps.R` | district maps: chance of reaching a PFP-N or AE-N; subsidised fertilizer |
 | 04v, 04x, 04y | `04v_fig1_zeroN.R`, `04x_fig9_slope_level.R`, `04y_fig_nue_probability.R` | Fig. 1b with 0 N plots, Fig. 9, probability figure |
 | 11 | `11_model_input_tables.R` | ready-to-fit input table per main model, refit checked against the published numbers |
 | 12 | `12_outputs_index.R` | `OUTPUTS.md`: script behind every table and figure |

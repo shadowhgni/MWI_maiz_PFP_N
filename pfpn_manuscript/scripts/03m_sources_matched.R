@@ -193,7 +193,7 @@ pyr <- suppressWarnings(as.integer(substr(pd, 1, 4)))
 pmo <- suppressWarnings(ifelse(grepl("^[0-9]{4}-[0-9]{2}", pd), as.integer(substr(pd, 6, 7)), NA_integer_))
 cr$season <- ifelse(!is.na(pmo) & pmo >= cfg$covariates$season_start_month, pyr + 1L, pyr)
 cr$tid <- trial_tid(cr$dataset_id, cr$trial_id, cr$location, cr$latitude, cr$longitude, cr$season, setting = cr$on_farm)   # data set x place x season x setting (as 03e)
-ctrl_tid <- unique(cr$tid[cr$N_fertilizer == 0])                    # trials with a zero-N control (as 03e ctrl)
+ctrl_tid <- unique(cr$tid[cr$N_fertilizer == 0 & !cr$dataset_id %in% unlist(cfg$carob$zero_n_exclude)])                    # trials with a zero-N control (as 03e ctrl)
 trw <- cr |> dplyr::filter(N_fertilizer >= nwin[1], N_fertilizer <= nwin[2])
 out_t <- cr |> dplyr::filter(!(N_fertilizer >= nwin[1] & N_fertilizer <= nwin[2])) |>
   dplyr::count(setting = ifelse(on_farm %in% TRUE, S_OF, ifelse(on_farm %in% FALSE, S_OS, "trials without setting")))

@@ -69,3 +69,10 @@
 - Open, owner decides: (a) CAROB `doi_10.25502_20180814_1554_HJ` codes NK and NP plots as 0 N; drop it from the 0 N uses (03w, 03e trial AE-N, 03za) and report it to CAROB, or keep it; (b) share of plots reaching a PFP-N or AE-N in the NF paper or not; (c) opening of the NF paper: why this matters now.
 - Check: number of display items and words allowed by Nature Food (now 9 figures; main text about 7,060 words by the build count).
 - Not done: grf DOI Crossref check; stale config key `ae: covariates`; Mkondiwa reference wording; literature check of the novelty of the soil-condition result.
+
+### Round 6 done 2026-12-24 (owner DH: "1A", 2C, 3B)
+- **CAROB `doi_10.25502_20180814_1554_HJ` left out of all 0 N uses** (`carob: zero_n_exclude`). Our copy is of 2026-08-28; the public CAROB script was corrected on 2026-11-01, so there is nothing to report on it. On-farm trials: median yield at 0 N 1,000 -> 896 kg/ha, AE-N 23.1 -> 25.5; the rise of trial AE-N over the years came from this data set and is gone.
+- Chance of reaching a PFP-N or AE-N: sentence and SI figure in the NF paper; district maps in the personal report (districts differ, but their order changes between 2010-2013 and 2016-2024, so no stable pattern).
+- Opening of the NF paper rewritten; distribution of subsidised fertilizer added (03zb, 04za): South to Centre between the 2019 and 2024 rounds.
+- Open: (a) `doi_10.7910_DVN_UJIPSW`, 9 plots named "+NPK +urea" coded 0 N: look at the original file; (b) download the current CAROB release and rerun the trial steps at the next full rerun (also corrects 6 plots of `_0923_HJ`); (c) the variant runs still hold the trial numbers from before this change; rerun them with the next full run; (d) `pfpn_scripts/03` frontier figure (talk) still holds the `_1554_HJ` plots.
+- Done: grf DOI checked on Crossref.

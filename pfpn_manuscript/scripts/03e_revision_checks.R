@@ -163,7 +163,7 @@ cr$tid <- trial_tid(cr$dataset_id, cr$trial_id, cr$location, cr$latitude, cr$lon
 cr$tid_rule <- attr(cr$tid, "rule")
 tab(cr |> dplyr::summarise(rows = dplyr::n(), trials = dplyr::n_distinct(tid), rule = paste(sort(unique(tid_rule)), collapse = " + "), .by = dataset_id) |>
       dplyr::arrange(dataset_id), "R5_trial_unit_by_dataset")
-ctrl <- cr |> dplyr::filter(N_fertilizer == 0) |> dplyr::summarise(y0 = mean(yield), n0 = dplyr::n(), .by = tid)
+ctrl <- cr |> dplyr::filter(N_fertilizer == 0, !dataset_id %in% unlist(cfg$carob$zero_n_exclude)) |> dplyr::summarise(y0 = mean(yield), n0 = dplyr::n(), .by = tid)
 ae_t <- cr |> dplyr::filter(N_fertilizer > 0) |> dplyr::inner_join(ctrl, by = "tid", relationship = "many-to-one") |>
   dplyr::mutate(ae = (yield - y0) / N_fertilizer)
 r5 <- ae_t |> dplyr::mutate(setting = ifelse(on_farm %in% TRUE, "on-farm", "on-station"),

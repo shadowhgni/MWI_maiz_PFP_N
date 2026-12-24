@@ -1089,7 +1089,21 @@ for (r in list(c("cc", "Crop-cut surveys 2022/23 and 2023/24", "all 0 N"), c("of
 ex <- dw |> dplyr::filter(shape == "exponential"); ey <- ex |> dplyr::filter(grepl("zero N", metric)); ea <- ex |> dplyr::filter(grepl("^AE-N", metric)); stopifnot(nrow(ey) == 3, nrow(ea) == 3)
 addn("ex_elnino_y0_min", min(-ey$diff), 0, note = "RV11 exponential: El Nino loss of yield at zero N, min over areas"); addn("ex_elnino_y0_max", max(-ey$diff), 0, note = "max")
 addn("ex_elnino_ae_min", min(ea$diff), 1, TRUE, note = "RV11 exponential: AE-N at 60 kg N/ha, El Nino - other, min"); addn("ex_elnino_ae_max", max(ea$diff), 1, TRUE, note = "max")
+# round 6 (owner DH 2026-12-24): chance of reaching a PFP-N or AE-N (03za), where subsidised fertilizer went (03zb)
+pb <- tb("RV21_nue_probability.csv") |> dplyr::filter(group_type == "all")
+for (r in list(c("ihs", "IHS"), c("of", "On-farm trials"), c("os", "On-station trials"))) for (k in list(c("PFP-N", 20), c("PFP-N", 40), c("AE-N", 10), c("AE-N", 20))) {
+  x <- one(pb |> dplyr::filter(source == r[2], measure == k[1], at == as.numeric(k[2])), paste("RV21", r[1], k[1], k[2])); addci(paste0("pr_", r[1], "_", sub("-N", "", k[1]), k[2]), x$estimate, x$low, x$high, 0, FALSE, note = paste("RV21 share of plots at or above (%),", r[2], k[1], k[2])) }
+addn("pr_ae_min_n", cfg$nue_probability$ae_min_n, 0, note = "config nue_probability: ae_min_n"); addn("sub_boot", cfg$subsidy$boot, 0, note = "config subsidy: boot")
+sr <- tb("RV22_subsidy_region.csv")
+for (w in c(2010, 2013, 2016, 2019, 2024)) for (g_ in c("North", "Central", "South", "Malawi")) for (m in c("kg_hh", "reach_pct", "share_kg", "share_hh")) {
+  x <- one(sr |> dplyr::filter(wave == w, region == g_, measure == m), paste("RV22", w, g_, m)); addci(paste("sub", m, g_, w, sep = "_"), x$estimate, x$low, x$high, 0, FALSE, note = paste("RV22 subsidised fertilizer,", m, g_, w)) }
+so <- sr |> dplyr::filter(measure == "share_kg", wave < 2024); for (g_ in c("Central", "South")) { v <- so$estimate[so$region == g_]; addn(paste0("sub_share_kg_", g_, "_min"), min(v), 0, note = "RV22 share of subsidised fertilizer, min 2010-2019"); addn(paste0("sub_share_kg_", g_, "_max"), max(v), 0, note = "max 2010-2019") }
+rk <- tb("RV22f_subsidy_district_rank.csv"); addn("sub_rank_old_min", min(rk$rank_correlation[rk$wave_b < 2024]), 2, note = "RV22f rank correlation of districts between waves, 2010-2019"); addn("sub_rank_old_max", max(rk$rank_correlation[rk$wave_b < 2024]), 2, note = "max")
+addn("sub_rank_new_min", min(rk$rank_correlation[rk$wave_b == 2024]), 2, note = "RV22f the same against 2024"); addn("sub_rank_new_max", max(rk$rank_correlation[rk$wave_b == 2024]), 2, note = "max")
+of6 <- tb("RV22e_subsidy_official.csv") |> dplyr::filter(season == "2023/24"); for (g_ in c("Central", "South")) addn(paste0("sub_off_", g_), one(of6 |> dplyr::filter(region == g_), "RV22e")$share_beneficiaries, 0, note = "RV22e official beneficiaries 2023/24, share of the region (%)")
+
 claims_r5 <- c(
+  "round 6: the South got less subsidised fertilizer per farm household than the Centre in 2024, and more in 2010-2019" = { d6 <- tb("RV22d_subsidy_change.csv") |> dplyr::filter(measure == "kg_hh", grepl("^South minus Central", comparison)); i <- grepl("2024", d6$comparison); d6$high[i] < 0 && all(d6$low[!i] > 0) },
   "round 5: poor soil has a lower yield without N and a lower response than good soil (both CIs exclude 0)" = { v <- vapply(out, `[[`, "", "name"); g <- function(k) as.numeric(out[[match(k, v)]]$value); g("sl_soil_poor_gap_hi") < 0 && g("sl_soil_poor_slp_hi") < 0 },
   "round 5: high erosion lowers the response, with no detectable gap without N" = g("sl_eros_high_slp_hi") < 0 && g("sl_eros_high_gap_lo") < 0 && g("sl_eros_high_gap_hi") > 0,
   "round 5: a high seed rate raises the yield without N and not the response" = g("sl_seed_high_gap_lo") > 0 && g("sl_seed_high_slp_lo") < 0 && g("sl_seed_high_slp_hi") > 0,

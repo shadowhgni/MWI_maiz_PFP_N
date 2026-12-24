@@ -382,7 +382,10 @@ tabs <- list(
   slope_level_trials = list(tb("RV19_trials_slope_level.csv"), "Level and slope in the trials that cross a practice with N and keep a 0 N plot: tillage and mulch, Gliricidia intercrop, P supply (03y; Fig. 9e)"),
   ae_by_class       = list(tb("RV20_ae_by_class.csv"), "Approximate AE-N within each class of farmer-rated soil quality and erosion, regression and entropy balancing, waves pooled (03z; Fig. 8b)"),
   trend_soil        = list(tb("RV20b_trend_with_soil.csv"), "Main PFP-N trend model with and without farmer-rated soil quality and erosion, on the same plots (03z)"),
-  zero_n_sources    = list(tb("RV17_zeroN_by_source.csv"), "Median yield on plots with 0 N by source against IHS plots with 0 N within 20 km of its sites; all 0 N plots and strict controls without P, manure or Gliricidia (03w)"))
+  zero_n_sources    = list(tb("RV17_zeroN_by_source.csv"), "Median yield on plots with 0 N by source against IHS plots with 0 N within 20 km of its sites; all 0 N plots and strict controls without P, manure or Gliricidia (03w)"),
+  nue_probability   = list(tb("RV21_nue_probability.csv"), "Share of plots (%) at or above each value of PFP-N and AE-N, by source, and for the IHS by wave and region, with 95% CI (03za; owner 2026-12-24)"),
+  subsidy_region    = list(dplyr::bind_rows(tb("RV22_subsidy_region.csv"), tb("RV22b_subsidy_district.csv") |> dplyr::transmute(wave, region = paste0(region, ": ", district_name), measure = "kg_hh", estimate = kg_hh, households)),
+                           "Subsidised fertilizer by region and district and survey wave (03zb): % of farm households reached (reach_pct), kg of product (kg_hh) and of N (n_hh) per farm household, share of the national quantity (share_kg) and of farm households (share_hh), and their ratio; districts: kg_hh only"))
 id_cols <- c("hhid", "plot_id", "case_id", "panel_case_id", "lat", "lon", "latitude", "longitude", "ea_id", "X", "Y")
 for (nm in names(tabs)) if (any(names(tabs[[nm]][[1]]) %in% id_cols)) stop("table ", nm, " contains ID or GPS columns")
 num <- rd(p("pfpn_manuscript", "params", "supplement_numbering.csv")) |> dplyr::filter(kind == "ST") |> dplyr::arrange(number)

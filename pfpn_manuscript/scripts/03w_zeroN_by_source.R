@@ -59,7 +59,7 @@ cc <- cc |> dplyr::filter(yield > 0) |> dplyr::mutate(cluster = ifelse(is.finite
 # suppressWarnings: a few text cells in numeric columns that this script does not use
 cr <- suppressWarnings(readr::read_csv(p("pfpn_compiled", "raw", "carob_agronomy", "carob_agronomy_latest-cc.csv"), show_col_types = FALSE, guess_max = 1e5,
         col_select = c(dataset_id, trial_id, country, crop, on_farm, planting_date, N_fertilizer, P_fertilizer, OM_used, intercrops, yield, location, latitude, longitude))) |>
-  dplyr::filter(country == "Malawi", crop == "maize", yield > 0, N_fertilizer == 0, on_farm %in% c(TRUE, FALSE))
+  dplyr::filter(country == "Malawi", crop == "maize", yield > 0, N_fertilizer == 0, on_farm %in% c(TRUE, FALSE), !dataset_id %in% unlist(cfg$carob$zero_n_exclude))
 pd <- as.character(cr$planting_date); yr <- suppressWarnings(as.integer(substr(pd, 1, 4))); mo <- suppressWarnings(as.integer(substr(pd, 6, 7)))
 season <- ifelse(!is.na(mo) & mo >= cfg$covariates$season_start_month, yr + 1L, yr)
 tr <- cr |> dplyr::transmute(on_farm, yield, lon = longitude, lat = latitude, year = season,

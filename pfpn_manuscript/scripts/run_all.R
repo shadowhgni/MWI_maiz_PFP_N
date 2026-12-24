@@ -55,6 +55,7 @@
 #     03y : 03y_trials_slope_level.R   the same in trials with a 0 N plot -> tables RV19* (seconds)
 #     03z : 03z_ae_class_and_trend.R   AE-N by soil class (Fig 8b), trend with soil condition -> tables RV20* (after 03c)
 #     03za: 03za_nue_probability.R     share of plots reaching a given PFP-N or AE-N -> tables RV21* (after 03p)
+#     03zb: 03zb_subsidy_distribution.R  subsidised fertilizer by region and district, per wave (survey archives) -> tables RV22* (30 s)
 #     04  : 04_figures.R               Figs 1, 3, 5, 6, 7, 8 (Fig 1 map with scale bar, Fig 3, Fig 7b from the 03m tables)
 #     04b : 04b_figures_controlled.R   Fig 4 (local-trend map), Supplementary Fig SR5 (controlled trend)
 #     04c : 04c_figures_revision.R     Supplementary Figs SR1-SR4
@@ -68,6 +69,7 @@
 #     04g : 04g_figures_cgspace.R      figures and small tables for the CGSpace working paper
 #     04i : 04i_figure_ai_workflow.R   workflow diagram for the CGSpace report on AI use
 #     04v, 04x, 04y : Fig 1b with 0 N plots (SI), Fig 9, probability of reaching a PFP-N or AE-N (personal report)
+#     04z, 04za : district maps of reaching a PFP-N or AE-N (personal report; after 03za), of subsidised fertilizer (SI; after 03zb)
 #     05  : 05_supplement.R            Supplementary Figs S1-S9 + Supplementary_Tables.xlsx
 #     06  : 06_text_numbers.R          numbers quoted in the text
 #     11  : 11_model_input_tables.R    one ready-to-fit input table per main model, refit compared with the published numbers -> interim/model_inputs/, tables/MI_model_inputs.csv
@@ -145,14 +147,14 @@ log_error <- function(step, file, err) {
 }
 
 steps <- data.frame(
-  id = c("01", "01b", "01h", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03m", "03k", "03n", "03o", "03p", "03r", "03s", "03q", "03t", "03w", "03x", "03y", "03z", "03za", "04", "04b", "04c", "04d", "04e", "04f", "04h", "04j", "04k", "04g", "04i", "04v", "04x", "04y", "05", "06", "11", "12"),
+  id = c("01", "01b", "01h", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03m", "03k", "03n", "03o", "03p", "03r", "03s", "03q", "03t", "03w", "03x", "03y", "03z", "03za", "03zb", "04", "04b", "04c", "04d", "04e", "04f", "04h", "04j", "04k", "04g", "04i", "04v", "04x", "04y", "04z", "04za", "05", "06", "11", "12"),
   file = c("01_area_rules.R", "01b_harvest_units.R", "01h_aidi_crop_cuts.R", "02_build_sample.R", "01c_survey_covariates.R", "03_analyses.R", "03l_comparability.R", "03b_shelling_sensitivity.R",
            "01d_climate_covariates.R", "01e_select_climate_index.R", "03c_controlled_trend.R",
            "00_get_chirps_dekadal.R", "00_get_soilgrids_mwi.R", "01f_weather_extra.R", "03e_revision_checks.R",
            "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R", "03i_review_23h.R", "03j_carob_studies.R", "03m_sources_matched.R", "03k_oxcart_options.R", "03n_conversion_counts.R", "03o_rf_trend.R", "03p_rf_ae.R", "03r_model_ae.R", "03s_curves_by_wave.R", "03q_curves_2050_shapes.R", "03t_variance_after_covariates.R",
-           "03w_zeroN_by_source.R", "03x_slope_level_tests.R", "03y_trials_slope_level.R", "03z_ae_class_and_trend.R", "03za_nue_probability.R",
+           "03w_zeroN_by_source.R", "03x_slope_level_tests.R", "03y_trials_slope_level.R", "03z_ae_class_and_trend.R", "03za_nue_probability.R", "03zb_subsidy_distribution.R",
            "04_figures.R", "04b_figures_controlled.R", "04c_figures_revision.R", "04d_figures_descriptive_maps.R", "04e_figures_response_curves.R", "04f_figures_review.R", "04h_figures_review_23h.R", "04j_figures_report.R", "04k_figures_curves_by_wave.R", "04g_figures_cgspace.R", "04i_figure_ai_workflow.R",
-           "04v_fig1_zeroN.R", "04x_fig9_slope_level.R", "04y_fig_nue_probability.R",
+           "04v_fig1_zeroN.R", "04x_fig9_slope_level.R", "04y_fig_nue_probability.R", "04z_fig_nue_maps.R", "04za_fig_subsidy_maps.R",
            "05_supplement.R", "06_text_numbers.R", "11_model_input_tables.R", "12_outputs_index.R"),
   stringsAsFactors = FALSE)
 stopifnot(all(file.exists(scr(steps$file))))

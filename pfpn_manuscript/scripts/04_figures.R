@@ -363,6 +363,8 @@ f8_csv <- dplyr::bind_rows(
                           value = median, ci_low, ci_high, n_trials = n),
   ae_cl |> dplyr::filter(class != "all") |> dplyr::transmute(element = paste0("panel b, ", factor, ": ", class), series = method, year = NA_real_, value = ae, ci_low, ci_high, n_trials = NA_real_))
 save_fig_nf(g8, "Fig8_agronomic_efficiency", fig_dir, w_mm = 183, h_mm = 140, data = f8_csv)
+# panel a alone, for slides
+ggplot2::ggsave(p(cfg$paths$figures, "report", "Fig8a_talk.png"), fig8_main(sv, ref, xlim = unlist(cfg$fig8_x_range), tag = NULL), width = 183, height = 85, units = "mm", dpi = 600, bg = "white", device = ragg::agg_png)
 for (i in seq_len(nrow(ref))) say("Fig 8 trial reference ", ref$setting[i], ": median ", round(ref$median[i], 1), " (", round(ref$ci_low[i], 1), " to ", round(ref$ci_high[i], 1), "), n = ", ref$n[i], " trials")
 
 say("all main figures written to ", fig_dir)

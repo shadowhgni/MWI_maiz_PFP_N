@@ -29,8 +29,8 @@ survey estimate and 95% CI,Causal forest,2013,9.55041347413775,7.706351526650081
 survey estimate and 95% CI,Causal forest,2016,9.606819849381282,8.328379536559488,10.885260162203076,NA
 survey estimate and 95% CI,Causal forest,2019,11.776465848455826,10.080764035313866,13.472167661597789,NA
 survey estimate and 95% CI,Causal forest,2024,11.358590764101931,9.586874206093857,13.130307322110006,NA
-trial reference line (median over all trials with a zero-N control) and 95% CI,on-farm trials,NA,23.11173936,18.90891830375,27.22352536231884,246
-trial reference line (median over all trials with a zero-N control) and 95% CI,on-station trials,NA,25.790760869565215,8.664855072463766,37.41304347826087,15
+trial reference line (median over all trials with a zero-N control) and 95% CI,on-farm trials,NA,25.506884057971018,22.774875,29.799337424999997,222
+trial reference line (median over all trials with a zero-N control) and 95% CI,on-station trials,NA,25.790760869565215,8.664855072463766,35.016304347826086,15
 "panel b, farmer soil quality: good",unadjusted regression,NA,8.52063554794131,7.805357970841223,9.235913125041398,NA
 "panel b, farmer soil quality: good",entropy balancing,NA,8.428952189848356,7.727609975003719,9.130294404692991,NA
 "panel b, farmer soil quality: fair",unadjusted regression,NA,7.573445876425872,6.721496348783823,8.42539540406792,NA

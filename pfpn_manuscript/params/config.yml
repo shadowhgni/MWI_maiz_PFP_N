@@ -84,6 +84,17 @@ slope_test:
   min_plots_cell: 30                # per-wave fits: every class needs at least this many plots with 0 N and with N
 
 # How often a PFP-N or AE-N is reached, surveys against trials (03za_nue_probability.R; round 5, 2026-12-24)
+carob:
+  zero_n_exclude: [doi_10.25502_20180814_1554_HJ]   # trial data sets left out wherever plots with 0 N are used (03e trial AE, 03m, 03w, 03za). In the CAROB copy of 2026-08-28 the NK and NP
+                                    # plots of this set hold N = 0; CAROB corrected its script on 2026-11-01 (owner DH 2026-12-24). [] = keep all data sets
+
+# Subsidised fertilizer by region and district (03zb_subsidy_distribution.R; owner DH 2026-12-24)
+subsidy:
+  boot: 500                         # bootstrap draws (enumeration areas, drawn within wave and region)
+  max_kg_per_item: 500              # kg of one subsidised fertilizer per household and season; larger values are left out of the quantities and logged
+  n_content: {npk: 0.23, dap: 0.18, can: 0.27, urea: 0.46, d_compound: 0.08}   # N share of the product
+  min_hh_district: 30               # districts with fewer farm households in a wave are left out of the district table
+
 nue_probability:
   boot: 500                         # cluster bootstrap draws
   pfp: [10, 15, 20, 30, 40, 50, 70] # PFP-N values (kg grain per kg N): share of plots at or above each
@@ -91,6 +102,11 @@ nue_probability:
   ae_min_n: 20                      # IHS plots: AE-N only from this N rate (kg/ha); below it a small yield error gives an extreme AE-N
   n_classes: [10, 40, 80, 120, 300] # N-rate classes (kg/ha) for the comparison of IHS yields with trial yields
   min_trial_plots: 20               # N-rate classes with fewer trial plots are left out
+  map_pfp: [10, 15, 20, 30, 40, 50] # district maps (04z): PFP-N values tested; drawn only where the pattern is clear (next lines)
+  map_ae: [5, 10, 15, 20, 30]       # district maps: AE-N values tested
+  map_min_plots: 30                 # districts with fewer plots are left blank
+  map_i2_min: 50                    # clear pattern = at least this % of the between-district variance is not sampling noise ...
+  map_rank_min: 0.4                 # ... and the district order repeats between 2010-2013 and 2016-2024 (rank correlation, p < 0.05)
 
 # Checks asked in the owner's review comments of 2026-12-13 (03e_revision_checks.R)
 revision:

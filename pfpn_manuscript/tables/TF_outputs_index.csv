@@ -10,6 +10,7 @@ figures/Fig8_agronomic_efficiency.png,figure,04_figures.R
 figures/Fig9_slope_level.png,figure,04x_fig9_slope_level.R
 figures/report/Fig1_data_map_zeroN.png,figure,04v_fig1_zeroN.R
 figures/report/Fig1b_zeroN.png,figure,04v_fig1_zeroN.R
+figures/report/Fig8a_talk.png,figure,04_figures.R
 figures/report/Fig9_slope_level_talk.png,figure,04x_fig9_slope_level.R
 figures/report/R23_1_fig7b_axes.png,figure,04h_figures_review_23h.R
 figures/report/R23_1b_fig7b_linear_by_wave.png,figure,04h_figures_review_23h.R
@@ -25,6 +26,7 @@ figures/report/RC7_curves_by_wave_models.png,figure,04k_figures_curves_by_wave.R
 figures/report/RC_curves_additive.png,figure,04e_figures_response_curves.R
 figures/report/RC_trend2050.png,figure,
 figures/report/RV21_nue_probability.png,figure,04y_fig_nue_probability.R
+figures/report/RV21d_nue_maps.png,figure,04z_fig_nue_maps.R
 figures/report/SR6_response_curves_mitscherlich.png,figure,04u_curves_mitscherlich.R
 figures/supplement/Fig3_pfpn_by_wave_trend_lines.png,figure,04_figures.R
 figures/supplement/FigS1_harvest_conversion_route.png,figure,05_supplement.R
@@ -37,6 +39,7 @@ figures/supplement/FigS7_spatial_surface.png,figure,05_supplement.R
 figures/supplement/FigS8_ae_balance.png,figure,05_supplement.R
 figures/supplement/FigS9_implied_ratio_by_unit.png,figure,05_supplement.R
 figures/supplement/SR10_dumbbells_trials_2010on.png,figure,05_supplement.R
+figures/supplement/SR11_subsidy_maps.png,figure,04za_fig_subsidy_maps.R
 figures/supplement/SR1_yield_unfertilised.png,figure,04c_figures_revision.R
 figures/supplement/SR2_ae_spatial.png,figure,04c_figures_revision.R
 figures/supplement/SR3_weather_retest.png,figure,04c_figures_revision.R
@@ -170,6 +173,14 @@ tables/RV20b_trend_with_soil.csv,table,03z_ae_class_and_trend.R
 tables/RV21_nue_probability.csv,table,03za_nue_probability.R
 tables/RV21b_nue_percentiles.csv,table,03za_nue_probability.R
 tables/RV21c_reach_trials.csv,table,03za_nue_probability.R
+tables/RV21d_nue_probability_district.csv,table,03za_nue_probability.R
+tables/RV21e_nue_district_pattern.csv,table,03za_nue_probability.R
+tables/RV22_subsidy_region.csv,table,03zb_subsidy_distribution.R
+tables/RV22b_subsidy_district.csv,table,03zb_subsidy_distribution.R
+tables/RV22c_subsidy_recall.csv,table,03zb_subsidy_distribution.R
+tables/RV22d_subsidy_change.csv,table,03zb_subsidy_distribution.R
+tables/RV22e_subsidy_official.csv,table,03zb_subsidy_distribution.R
+tables/RV22f_subsidy_district_rank.csv,table,03zb_subsidy_distribution.R
 tables/RV2_controls_missing.csv,table,03h_review_checks.R
 tables/RV2_gdd_models.csv,table,03h_review_checks.R
 tables/RV2_gdd_variation.csv,table,03h_review_checks.R
