@@ -95,6 +95,10 @@ subsidy:
   n_content: {npk: 0.23, dap: 0.18, can: 0.27, urea: 0.46, d_compound: 0.08}   # N share of the product
   min_hh_district: 30               # districts with fewer farm households in a wave are left out of the district table
 
+subsidy_link:                        # 03zc: does subsidised fertilizer go where N returns more grain? (personal report only)
+  boot: 500                         # bootstrap draws (enumeration areas, drawn within wave and region)
+  min_plots_district: 20            # districts with fewer fertilized maize plots in a wave are left out (and < subsidy: min_hh_district farm households)
+
 nue_probability:
   boot: 500                         # cluster bootstrap draws
   pfp: [10, 15, 20, 30, 40, 50, 70] # PFP-N values (kg grain per kg N): share of plots at or above each

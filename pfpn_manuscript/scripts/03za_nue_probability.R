@@ -36,6 +36,7 @@ stopifnot(nrow(x) == rf$n_plots); x0 <- as.data.frame(x)[, rf$features]; x0$N <-
 x$y0 <- stats::predict(fo, x0, num.threads = 4)$predictions
 ihs <- a |> dplyr::filter(!panel, L4) |> dplyr::left_join(as.data.frame(x)[, c(key, "y0")], by = key, relationship = "one-to-one") |>
   dplyr::transmute(src = "IHS", wave = as.character(wave), region = tools::toTitleCase(tolower(as.character(region))), district = adm2, cl = paste(source, ea_id), w = w_cs, N = N_rate, yield, pfp, ae = ifelse(N_rate >= np$ae_min_n, (yield - y0) / N_rate, NA))
+saveRDS(ihs, p(cfg$paths$interim, "ihs_plot_efficiency.rds"))             # plot values with community IDs: stays on the PC; for 03zc
 eia <- readRDS(p(cfg$paths$unified)) |> dplyr::filter(source == "EiA_2022_survey", crop == cfg$focus_crop, tolower(country) == "malawi") |> dplyr::transmute(src = CC[["eia"]], N = N_fertilizer, yield, lon = longitude, lat = latitude)
 aidi <- readRDS(p(cfg$paths$interim, "aidi_crop_cuts.rds")) |> dplyr::transmute(src = CC[["aidi"]], N = N_fertilizer, yield, lon = longitude, lat = latitude)
 cc <- dplyr::bind_rows(eia, aidi) |> dplyr::filter(yield > 0, N >= nw[1], N <= nw[2]) |> dplyr::mutate(cl = ifelse(is.finite(lon), paste(round(lon, 3), round(lat, 3)), paste("nosite", dplyr::row_number())), w = 1, pfp = yield / N, ae = NA_real_)

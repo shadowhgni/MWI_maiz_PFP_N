@@ -2149,3 +2149,206 @@ sub_rank_new_min,-0.105,−0.11,RV22f the same against 2024
 sub_rank_new_max,0.2076,0.21,max
 sub_off_Central,57.47,57,"RV22e official beneficiaries 2023/24, share of the region (%)"
 sub_off_South,29.89,30,"RV22e official beneficiaries 2023/24, share of the region (%)"
+sl_kg_hh_North_2010,50.86,51,RV23 region value
+sl_food_short_pct_North_2010,37.46,37,RV23 region value
+sl_share_kg_North_2010,15.43,15,RV23 region value
+sl_pfp_gm_North_2010,16.132,16.1,RV23 region value
+sl_pfp_median_North_2010,16.261,16.3,RV23 region value
+sl_ae_mean_North_2010,5.924,5.9,RV23 region value
+sl_ae_median_North_2010,3.954,4.0,RV23 region value
+sl_yield_gm_North_2010,1183.75,"1,184",RV23 region value
+sl_kg_hh_Central_2010,36.43,36,RV23 region value
+sl_food_short_pct_Central_2010,49.53,50,RV23 region value
+sl_share_kg_Central_2010,37.19,37,RV23 region value
+sl_pfp_gm_Central_2010,21.064,21.1,RV23 region value
+sl_pfp_median_Central_2010,21.739,21.7,RV23 region value
+sl_ae_mean_Central_2010,8.427,8.4,RV23 region value
+sl_ae_median_Central_2010,5.635,5.6,RV23 region value
+sl_yield_gm_Central_2010,1089.75,"1,090",RV23 region value
+sl_kg_hh_South_2010,43.02,43,RV23 region value
+sl_food_short_pct_South_2010,56.17,56,RV23 region value
+sl_share_kg_South_2010,47.37,47,RV23 region value
+sl_pfp_gm_South_2010,17.311,17.3,RV23 region value
+sl_pfp_median_South_2010,17.391,17.4,RV23 region value
+sl_ae_mean_South_2010,7.409,7.4,RV23 region value
+sl_ae_median_South_2010,3.937,3.9,RV23 region value
+sl_yield_gm_South_2010,952.12,952,RV23 region value
+sl_kg_hh_North_2013,37.29,37,RV23 region value
+sl_food_short_pct_North_2013,55.88,56,RV23 region value
+sl_share_kg_North_2013,10.1,10,RV23 region value
+sl_pfp_gm_North_2013,13.787,13.8,RV23 region value
+sl_pfp_median_North_2013,13.333,13.3,RV23 region value
+sl_ae_mean_North_2013,5.029,5.0,RV23 region value
+sl_ae_median_North_2013,2.676,2.7,RV23 region value
+sl_yield_gm_North_2013,977.33,977,RV23 region value
+sl_kg_hh_Central_2013,25.87,26,RV23 region value
+sl_food_short_pct_Central_2013,69.78,70,RV23 region value
+sl_share_kg_Central_2013,37.31,37,RV23 region value
+sl_pfp_gm_Central_2013,18.874,18.9,RV23 region value
+sl_pfp_median_Central_2013,20.222,20.2,RV23 region value
+sl_ae_mean_Central_2013,6.122,6.1,RV23 region value
+sl_ae_median_Central_2013,5.521,5.5,RV23 region value
+sl_yield_gm_Central_2013,1070.35,"1,070",RV23 region value
+sl_kg_hh_South_2013,36.02,36,RV23 region value
+sl_food_short_pct_South_2013,65.82,66,RV23 region value
+sl_share_kg_South_2013,52.59,53,RV23 region value
+sl_pfp_gm_South_2013,18.497,18.5,RV23 region value
+sl_pfp_median_South_2013,19.565,19.6,RV23 region value
+sl_ae_mean_South_2013,6.034,6.0,RV23 region value
+sl_ae_median_South_2013,5.56,5.6,RV23 region value
+sl_yield_gm_South_2013,1056.88,"1,057",RV23 region value
+sl_kg_hh_North_2016,19.81,20,RV23 region value
+sl_food_short_pct_North_2016,66.9,67,RV23 region value
+sl_share_kg_North_2016,10.88,11,RV23 region value
+sl_pfp_gm_North_2016,15.845,15.8,RV23 region value
+sl_pfp_median_North_2016,16.261,16.3,RV23 region value
+sl_ae_mean_North_2016,7.432,7.4,RV23 region value
+sl_ae_median_North_2016,5.13,5.1,RV23 region value
+sl_yield_gm_North_2016,996.44,996,RV23 region value
+sl_kg_hh_Central_2016,13.12,13,RV23 region value
+sl_food_short_pct_Central_2016,78.29,78,RV23 region value
+sl_share_kg_Central_2016,39.39,39,RV23 region value
+sl_pfp_gm_Central_2016,17.389,17.4,RV23 region value
+sl_pfp_median_Central_2016,17.391,17.4,RV23 region value
+sl_ae_mean_Central_2016,8.148,8.1,RV23 region value
+sl_ae_median_Central_2016,5.465,5.5,RV23 region value
+sl_yield_gm_Central_2016,957.41,957,RV23 region value
+sl_kg_hh_South_2016,16.09,16,RV23 region value
+sl_food_short_pct_South_2016,82.24,82,RV23 region value
+sl_share_kg_South_2016,49.73,50,RV23 region value
+sl_pfp_gm_South_2016,13.444,13.4,RV23 region value
+sl_pfp_median_South_2016,14.493,14.5,RV23 region value
+sl_ae_mean_South_2016,4.958,5.0,RV23 region value
+sl_ae_median_South_2016,1.874,1.9,RV23 region value
+sl_yield_gm_South_2016,671.46,671,RV23 region value
+sl_kg_hh_North_2019,8.61,9,RV23 region value
+sl_food_short_pct_North_2019,61.92,62,RV23 region value
+sl_share_kg_North_2019,12.99,13,RV23 region value
+sl_pfp_gm_North_2019,19.858,19.9,RV23 region value
+sl_pfp_median_North_2019,21.739,21.7,RV23 region value
+sl_ae_mean_North_2019,12.573,12.6,RV23 region value
+sl_ae_median_North_2019,8.208,8.2,RV23 region value
+sl_yield_gm_North_2019,1293.33,"1,293",RV23 region value
+sl_kg_hh_Central_2019,5.94,6,RV23 region value
+sl_food_short_pct_Central_2019,72.32,72,RV23 region value
+sl_share_kg_Central_2019,31.22,31,RV23 region value
+sl_pfp_gm_Central_2019,21.674,21.7,RV23 region value
+sl_pfp_median_Central_2019,21.739,21.7,RV23 region value
+sl_ae_mean_Central_2019,9.614,9.6,RV23 region value
+sl_ae_median_Central_2019,7.166,7.2,RV23 region value
+sl_yield_gm_Central_2019,1160.38,"1,160",RV23 region value
+sl_kg_hh_South_2019,9.71,10,RV23 region value
+sl_food_short_pct_South_2019,77.02,77,RV23 region value
+sl_share_kg_South_2019,55.79,56,RV23 region value
+sl_pfp_gm_South_2019,18.357,18.4,RV23 region value
+sl_pfp_median_South_2019,18.634,18.6,RV23 region value
+sl_ae_mean_South_2019,7.698,7.7,RV23 region value
+sl_ae_median_South_2019,4.732,4.7,RV23 region value
+sl_yield_gm_South_2019,1019.04,"1,019",RV23 region value
+sl_kg_hh_North_2024,18.08,18,RV23 region value
+sl_food_short_pct_North_2024,69.67,70,RV23 region value
+sl_share_kg_North_2024,13.08,13,RV23 region value
+sl_pfp_gm_North_2024,17.124,17.1,RV23 region value
+sl_pfp_median_North_2024,18.116,18.1,RV23 region value
+sl_ae_mean_North_2024,9.606,9.6,RV23 region value
+sl_ae_median_North_2024,6.021,6.0,RV23 region value
+sl_yield_gm_North_2024,1071.26,"1,071",RV23 region value
+sl_kg_hh_Central_2024,19.48,19,RV23 region value
+sl_food_short_pct_Central_2024,75.99,76,RV23 region value
+sl_share_kg_Central_2024,59.51,60,RV23 region value
+sl_pfp_gm_Central_2024,20.144,20.1,RV23 region value
+sl_pfp_median_Central_2024,21.739,21.7,RV23 region value
+sl_ae_mean_Central_2024,9.707,9.7,RV23 region value
+sl_ae_median_Central_2024,6.954,7.0,RV23 region value
+sl_yield_gm_Central_2024,1114.38,"1,114",RV23 region value
+sl_kg_hh_South_2024,8.57,9,RV23 region value
+sl_food_short_pct_South_2024,88.46,88,RV23 region value
+sl_share_kg_South_2024,27.41,27,RV23 region value
+sl_pfp_gm_South_2024,13.116,13.1,RV23 region value
+sl_pfp_median_South_2024,14.493,14.5,RV23 region value
+sl_ae_mean_South_2024,5.33,5.3,RV23 region value
+sl_ae_median_South_2024,2.314,2.3,RV23 region value
+sl_yield_gm_South_2024,690.15,690,RV23 region value
+sl_pfp_gm_North_all_waves,16.05,16.0,RV23 region value
+sl_pfp_median_North_all_waves,17.391,17.4,RV23 region value
+sl_ae_mean_North_all_waves,7.812,7.8,RV23 region value
+sl_ae_median_North_all_waves,4.67,4.7,RV23 region value
+sl_yield_gm_North_all_waves,1074.72,"1,075",RV23 region value
+sl_pfp_gm_Central_all_waves,19.736,19.7,RV23 region value
+sl_pfp_median_Central_all_waves,21.739,21.7,RV23 region value
+sl_ae_mean_Central_all_waves,8.442,8.4,RV23 region value
+sl_ae_median_Central_all_waves,6.206,6.2,RV23 region value
+sl_yield_gm_Central_all_waves,1080.86,"1,081",RV23 region value
+sl_pfp_gm_South_all_waves,16.249,16.2,RV23 region value
+sl_pfp_median_South_all_waves,17.391,17.4,RV23 region value
+sl_ae_mean_South_all_waves,6.173,6.2,RV23 region value
+sl_ae_median_South_all_waves,3.796,3.8,RV23 region value
+sl_yield_gm_South_all_waves,883.99,884,RV23 region value
+sl_rk_pfp_gm_2010,-0.4962,−0.50,RV23c rank correlation with subsidy
+sl_rk_pfp_gm_2010_p,0.0117,0.01,RV23c p
+sl_rk_ae_mean_2010,-0.1346,−0.13,RV23c rank correlation with subsidy
+sl_rk_ae_mean_2010_p,0.5212,0.52,RV23c p
+sl_rk_yield_gm_2010,-0.1762,−0.18,RV23c rank correlation with subsidy
+sl_rk_yield_gm_2010_p,0.3996,0.40,RV23c p
+sl_rk_food_short_pct_2010,-0.3054,−0.31,RV23c rank correlation with subsidy
+sl_rk_food_short_pct_2010_p,0.1377,0.14,RV23c p
+sl_rk_pfp_gm_2013,-0.1246,−0.12,RV23c rank correlation with subsidy
+sl_rk_pfp_gm_2013_p,0.6114,0.61,RV23c p
+sl_rk_ae_mean_2013,-0.193,−0.19,RV23c rank correlation with subsidy
+sl_rk_ae_mean_2013_p,0.4286,0.43,RV23c p
+sl_rk_yield_gm_2013,0,0.00,RV23c rank correlation with subsidy
+sl_rk_yield_gm_2013_p,1,1.00,RV23c p
+sl_rk_food_short_pct_2013,-0.3368,−0.34,RV23c rank correlation with subsidy
+sl_rk_food_short_pct_2013_p,0.1585,0.16,RV23c p
+sl_rk_pfp_gm_2016,-0.0254,−0.03,RV23c rank correlation with subsidy
+sl_rk_pfp_gm_2016_p,0.9041,0.90,RV23c p
+sl_rk_ae_mean_2016,-0.0731,−0.07,RV23c rank correlation with subsidy
+sl_rk_ae_mean_2016_p,0.7285,0.73,RV23c p
+sl_rk_yield_gm_2016,-0.0262,−0.03,RV23c rank correlation with subsidy
+sl_rk_yield_gm_2016_p,0.9012,0.90,RV23c p
+sl_rk_food_short_pct_2016,-0.2762,−0.28,RV23c rank correlation with subsidy
+sl_rk_food_short_pct_2016_p,0.1815,0.18,RV23c p
+sl_rk_pfp_gm_2019,-0.1869,−0.19,RV23c rank correlation with subsidy
+sl_rk_pfp_gm_2019_p,0.4049,0.40,RV23c p
+sl_rk_ae_mean_2019,0.1361,0.14,RV23c rank correlation with subsidy
+sl_rk_ae_mean_2019_p,0.5459,0.55,RV23c p
+sl_rk_yield_gm_2019,0.0977,0.10,RV23c rank correlation with subsidy
+sl_rk_yield_gm_2019_p,0.6654,0.67,RV23c p
+sl_rk_food_short_pct_2019,-0.135,−0.13,RV23c rank correlation with subsidy
+sl_rk_food_short_pct_2019_p,0.5493,0.55,RV23c p
+sl_rk_pfp_gm_2024,0.5632,0.56,RV23c rank correlation with subsidy
+sl_rk_pfp_gm_2024_p,0.00513,0.005,RV23c p
+sl_rk_ae_mean_2024,0.3953,0.40,RV23c rank correlation with subsidy
+sl_rk_ae_mean_2024_p,0.0619,0.06,RV23c p
+sl_rk_yield_gm_2024,0.6611,0.66,RV23c rank correlation with subsidy
+sl_rk_yield_gm_2024_p,0.00059,0.001,RV23c p
+sl_rk_food_short_pct_2024,-0.6057,−0.61,RV23c rank correlation with subsidy
+sl_rk_food_short_pct_2024_p,0.00219,0.002,RV23c p
+sl_rk_pfp_gm_earlier,0.2944,0.29,RV23c rank correlation with subsidy
+sl_rk_pfp_gm_earlier_p,0.1444,0.14,RV23c p
+sl_rk_ae_mean_earlier,0.2321,0.23,RV23c rank correlation with subsidy
+sl_rk_ae_mean_earlier_p,0.2538,0.25,RV23c p
+sl_rk_yield_gm_earlier,0.2752,0.28,RV23c rank correlation with subsidy
+sl_rk_yield_gm_earlier_p,0.1736,0.17,RV23c p
+sl_rk_food_short_pct_earlier,-0.2766,−0.28,RV23c rank correlation with subsidy
+sl_rk_food_short_pct_earlier_p,0.1714,0.17,RV23c p
+sl_alloc_2010,7.27,7.3,RV23d AE-N of the places served
+sl_alloc_2010_lo,6.74,6.7,RV23d
+sl_alloc_2010_hi,7.737,7.7,RV23d
+sl_alloc_2013,7.185,7.2,RV23d AE-N of the places served
+sl_alloc_2013_lo,6.584,6.6,RV23d
+sl_alloc_2013_hi,7.642,7.6,RV23d
+sl_alloc_2016,7.245,7.2,RV23d AE-N of the places served
+sl_alloc_2016_lo,6.732,6.7,RV23d
+sl_alloc_2016_hi,7.718,7.7,RV23d
+sl_alloc_2019,7.094,7.1,RV23d AE-N of the places served
+sl_alloc_2019_lo,6.518,6.5,RV23d
+sl_alloc_2019_hi,7.547,7.5,RV23d
+sl_alloc_2024,7.738,7.7,RV23d AE-N of the places served
+sl_alloc_2024_lo,7.231,7.2,RV23d
+sl_alloc_2024_hi,8.233,8.2,RV23d
+sl_alloc_change,0.468,0.5,RV23d AE-N of the places served
+sl_alloc_change_lo,0.241,0.2,RV23d
+sl_alloc_change_hi,0.75,0.7,RV23d
+sl_var_district,3.679,3.7,H3 share of variance of log PFP-N between districts (%)
+sl_var_within,95.547,95.5,H3 share within districts (%)

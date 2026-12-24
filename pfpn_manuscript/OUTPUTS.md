@@ -35,6 +35,9 @@ The data behind a figure are saved next to it (`.csv`).
 | [`figures/report/RC_trend2050.png`](figures/report/RC_trend2050.png) | older file, no script writes it now |
 | [`figures/report/RV21_nue_probability.png`](figures/report/RV21_nue_probability.png) | [`04y_fig_nue_probability.R`](scripts/04y_fig_nue_probability.R) |
 | [`figures/report/RV21d_nue_maps.png`](figures/report/RV21d_nue_maps.png) | [`04z_fig_nue_maps.R`](scripts/04z_fig_nue_maps.R) |
+| [`figures/report/RV23_subsidy_scatter.png`](figures/report/RV23_subsidy_scatter.png) | [`04zb_fig_subsidy_efficiency.R`](scripts/04zb_fig_subsidy_efficiency.R) |
+| [`figures/report/RV23b_subsidy_maps.png`](figures/report/RV23b_subsidy_maps.png) | [`04zb_fig_subsidy_efficiency.R`](scripts/04zb_fig_subsidy_efficiency.R) |
+| [`figures/report/RV23c_subsidy_rank.png`](figures/report/RV23c_subsidy_rank.png) | [`04zb_fig_subsidy_efficiency.R`](scripts/04zb_fig_subsidy_efficiency.R) |
 | [`figures/report/SR6_response_curves_mitscherlich.png`](figures/report/SR6_response_curves_mitscherlich.png) | [`04u_curves_mitscherlich.R`](scripts/04u_curves_mitscherlich.R) |
 | [`figures/supplement/Fig3_pfpn_by_wave_trend_lines.png`](figures/supplement/Fig3_pfpn_by_wave_trend_lines.png) | [`04_figures.R`](scripts/04_figures.R) |
 | [`figures/supplement/FigS1_harvest_conversion_route.png`](figures/supplement/FigS1_harvest_conversion_route.png) | [`05_supplement.R`](scripts/05_supplement.R) |
@@ -194,6 +197,10 @@ The data behind a figure are saved next to it (`.csv`).
 | [`tables/RV22d_subsidy_change.csv`](tables/RV22d_subsidy_change.csv) | [`03zb_subsidy_distribution.R`](scripts/03zb_subsidy_distribution.R) |
 | [`tables/RV22e_subsidy_official.csv`](tables/RV22e_subsidy_official.csv) | [`03zb_subsidy_distribution.R`](scripts/03zb_subsidy_distribution.R) |
 | [`tables/RV22f_subsidy_district_rank.csv`](tables/RV22f_subsidy_district_rank.csv) | [`03zb_subsidy_distribution.R`](scripts/03zb_subsidy_distribution.R) |
+| [`tables/RV23_subsidy_efficiency_region.csv`](tables/RV23_subsidy_efficiency_region.csv) | [`03zc_subsidy_efficiency.R`](scripts/03zc_subsidy_efficiency.R) |
+| [`tables/RV23b_subsidy_efficiency_district.csv`](tables/RV23b_subsidy_efficiency_district.csv) | [`03zc_subsidy_efficiency.R`](scripts/03zc_subsidy_efficiency.R) |
+| [`tables/RV23c_subsidy_efficiency_rank.csv`](tables/RV23c_subsidy_efficiency_rank.csv) | [`03zc_subsidy_efficiency.R`](scripts/03zc_subsidy_efficiency.R) |
+| [`tables/RV23d_subsidy_allocation.csv`](tables/RV23d_subsidy_allocation.csv) | [`03zc_subsidy_efficiency.R`](scripts/03zc_subsidy_efficiency.R) |
 | [`tables/RV2_controls_missing.csv`](tables/RV2_controls_missing.csv) | [`03h_review_checks.R`](scripts/03h_review_checks.R) |
 | [`tables/RV2_gdd_models.csv`](tables/RV2_gdd_models.csv) | [`03h_review_checks.R`](scripts/03h_review_checks.R) |
 | [`tables/RV2_gdd_variation.csv`](tables/RV2_gdd_variation.csv) | [`03h_review_checks.R`](scripts/03h_review_checks.R) |

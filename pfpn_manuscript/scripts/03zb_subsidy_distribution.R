@@ -13,7 +13,7 @@
 # Reads   survey archives (folder `survey_data` below; MWI_2010 IHS3, MWI_2010-2013 IHPS, MWI_2016 IHS4, MWI_2019 IHS5, MWI_2024 IHS6)
 #         params/config.yml (subsidy), params/subsidy_official.csv
 # Writes  tables/RV22_subsidy_region.csv, RV22b_subsidy_district.csv, RV22c_subsidy_recall.csv, RV22d_subsidy_change.csv,
-#         RV22e_subsidy_official.csv, RV22f_subsidy_district_rank.csv; logs/errors.csv (values left out). No household or community is identified in any output.
+#         interim/subsidy_households.rds (household IDs, never committed; for 03zc), RV22e_subsidy_official.csv, RV22f_subsidy_district_rank.csv; logs/errors.csv (values left out). No household or community is identified in any output.
 # Run     open R in the project folder PFP_N_MWI, then  source("pfpn_manuscript/scripts/03zb_subsidy_distribution.R")
 #         Worked example: in RV22, region = South, wave = 2016, measure = reach_pct gives the % of southern farm households reached.
 # Needs   install.packages(c("haven", "dplyr", "readr", "yaml", "here", "tibble")); base packages stats, utils.
@@ -85,6 +85,10 @@ wave_data <- function(wave) {
   out
 }
 x <- lapply(names(zips), wave_data) |> dplyr::bind_rows()
+# module H: not enough food for the household at some time in the last 12 months (question hh_h04, same in all waves); used by 03zc only
+food <- lapply(names(zips), function(wave) { h <- if (wave == "2010") rd(wave, "hh_mod_h.dta", "Full_Sample") else rd(wave, if (wave == "2013") "HH_MOD_H_13.dta" else "hh_mod_h.dta")
+  a <- num(h$hh_h04); tibble::tibble(id = as.character(if (wave == "2013") h$y2_hhid else h$case_id), wave = as.integer(wave), food_short = ifelse(a %in% 1:2, a == 1, NA)) }) |> dplyr::bind_rows()
+saveRDS(dplyr::left_join(x, food, by = c("id", "wave"), relationship = "one-to-one"), p(cfg$paths$interim, "subsidy_households.rds"))   # household IDs: stays on the PC
 
 # ---- 2. by region and wave, bootstrap of enumeration areas -----------------------------------------------------------
 REG <- c("North", "Central", "South")
