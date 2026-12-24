@@ -131,7 +131,7 @@ Inputs kept in git: `params/config.yml` (all settings), `params/*.csv`, and the 
 | Level or slope of the response to N by soil and management class (Fig. 9) | 03x; 03y (trials) | `rc_model_choice.rds`, survey, SoilGrids SOC; 03y: CAROB | RV18*; RV19* |
 | AE-N by soil class (Fig. 8b); trend with soil condition | 03z | plots, survey, `climate_covariates.rds` | RV20* |
 | Share of plots reaching a given PFP-N or AE-N | 03za | plots, survey, `rain_jfm_now_plots.rds`, `rf_ae_model.rds`, `aidi_crop_cuts.rds`, `pfpn_unified.rds`, CAROB | RV21* |
-| Subsidised fertilizer by region and district (SI) | 03zb | LSMS zips (modules E, H), `params/subsidy_official.csv` | RV22* |
+| Subsidised fertilizer by region and district (personal report) | 03zb | LSMS zips (modules E, H), `params/subsidy_official.csv` | RV22* |
 | Subsidy next to PFP-N, AE-N and food shortage (personal report) | 03zc | `subsidy_households.rds`, `ihs_plot_efficiency.rds` | RV23* |
 | Yield on plots with 0 N, each source against nearby IHS plots | 03w | `rc_model_choice.rds`, `aidi_crop_cuts.rds`, `pfpn_unified.rds`, CAROB | RV17 |
 
@@ -147,7 +147,7 @@ Complete list, one row per table and figure with a link to its script: [OUTPUTS.
 | SR1-SR4 | 04c | SR9 | 03l |
 | Fig. 1 with the 0 N plots (SI, talk) | 04v | Fig. 9 (level and slope of the response to N) | 04x |
 | Share of plots reaching a PFP-N or AE-N (SI) | 04y | District maps of that share (personal report) | 04z |
-| Subsidised fertilizer by district and region (SI) | 04za | Subsidy against PFP-N, AE-N and food shortage: graphs, maps (personal report) | 04zb |
+| Subsidised fertilizer by district and region (personal report) | 04za | Subsidy against PFP-N, AE-N and food shortage: graphs, maps (personal report) | 04zb |
 | Level and slope of the response to N by soil and management class (talk, personal report) | 04w | | |
 | S1-S9 | 05 | SR10 (sources against nearby IHS plots) | 05 |
 | Report figures | 04h, 04j, 04k | Talk figures with medians | 04t |

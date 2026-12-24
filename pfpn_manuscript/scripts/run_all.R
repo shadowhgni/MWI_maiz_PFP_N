@@ -70,7 +70,7 @@
 #     04g : 04g_figures_cgspace.R      figures and small tables for the CGSpace working paper
 #     04i : 04i_figure_ai_workflow.R   workflow diagram for the CGSpace report on AI use
 #     04v, 04x, 04y : Fig 1b with 0 N plots (SI), Fig 9, probability of reaching a PFP-N or AE-N (personal report)
-#     04z, 04za : district maps of reaching a PFP-N or AE-N (personal report; after 03za), of subsidised fertilizer (SI; after 03zb)
+#     04z, 04za : district maps of reaching a PFP-N or AE-N (personal report; after 03za), of subsidised fertilizer (personal report; after 03zb)
 #     04zb: 04zb_fig_subsidy_efficiency.R  graphs and maps of tables RV23* (personal report; after 03zc)
 #     05  : 05_supplement.R            Supplementary Figs S1-S9 + Supplementary_Tables.xlsx
 #     06  : 06_text_numbers.R          numbers quoted in the text

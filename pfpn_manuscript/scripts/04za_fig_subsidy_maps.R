@@ -1,5 +1,5 @@
 # ==============================================================================
-# 04za_fig_subsidy_maps.R - where subsidised fertilizer went, by survey wave (owner DH 2026-12-24; Supplementary Information and personal report)
+# 04za_fig_subsidy_maps.R - where subsidised fertilizer went, by survey wave (owner DH 2026-12-24; personal report only, not in the NF paper or its SI)
 # ------------------------------------------------------------------------------
 # What it does
 #   a  maps, one per survey wave: subsidised fertilizer per farm household in the district divided by the national mean of that wave
