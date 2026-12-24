@@ -1046,6 +1046,59 @@ text_claims_check(claims_r4t3, log_fun = function(msg) {
   row <- data.frame(time = format(Sys.time()), skill = "pfpn_manuscript", step = "text_claims", unit = Sys.getenv("PFPN_VARIANT", ""), file = "06_text_numbers.R", error = msg)
   utils::write.table(row, f, sep = ",", row.names = FALSE, col.names = !file.exists(f), append = file.exists(f)) })
 
+# ---- 15. NF round 5 (2026-12-24): level or slope of the response to N by soil and management class (03x, 03y, 03z), 0 N by source (03w),
+#          curves of SR6 in the exponential form (03q, 03i) ----------------------------------------------------------------------------
+sl <- tb("RV18b_slope_level_estimates.csv"); slt <- tb("RV18_slope_level_tests.csv")
+if (!all(c("boot_low", "boot_high") %in% names(sl))) stop("RV18b has no bootstrap CI: run 03x with config slope_test: boot > 0", call. = FALSE)
+SF5 <- c(soil = "farmer soil quality", eros = "farmer-reported erosion", seed = "seed rate tercile")
+CL5 <- list(soil = c(fair = "fair", poor = "poor"), eros = c(mod = "moderate", high = "high"), seed = c(mid = "mid", high = "high"))
+for (f in names(SF5)) for (cl in names(CL5[[f]])) {
+  z <- sl |> dplyr::filter(factor == SF5[[f]], grepl(paste0("(^| )", CL5[[f]][[cl]], "$"), class), model == "alone, mixed model")
+  for (q in list(c("gap", "gap at 0 N (kg/ha)", "straight line", 0), c("slp", "slope difference", "straight line", 1), c("pct", "gap at 0 N (%)", "in % (log yield)", 0))) {
+    x <- one(z |> dplyr::filter(quantity == q[2], form == q[3]), paste("RV18b", f, cl, q[1])); dg <- as.integer(q[4])
+    lo <- dplyr::coalesce(x$boot_low, x$low); hi <- dplyr::coalesce(x$boot_high, x$high); k <- paste0("sl_", f, "_", cl, "_", q[1])
+    addci(k, x$estimate, lo, hi, dg, TRUE, note = paste("RV18b", SF5[[f]], CL5[[f]][[cl]], q[2], "(bootstrap CI)")); addn(paste0(k, "_abs"), abs(x$estimate), dg, note = "absolute value") } }
+for (f in names(SF5)) { x <- one(sl |> dplyr::filter(factor == SF5[[f]], quantity == "slope of the reference class", form == "straight line", model == "alone, mixed model") |> dplyr::distinct(estimate), paste("RV18b ref", f))
+  addn(paste0("sl_", f, "_ref"), x$estimate, 1, note = paste("RV18b slope of the reference class,", SF5[[f]])) }
+pt5 <- function(x) ifelse(x < 0.001, "< 0.001", paste("=", formatC(x, format = "f", digits = ifelse(x < 0.01, 3, 2))))
+for (f in seq_len(nrow(slt))) { r <- slt[f, ]; if (r$form == "straight line") {
+  k <- c(names(SF5), "weed", "wfirst", "soc")[match(r$factor, c(SF5, "number of weedings", "first weeding", "SoilGrids SOC tercile (EA)"))]; if (is.na(k)) stop("RV18 factor not known: ", r$factor, call. = FALSE)
+  add(paste0("sl_", k, "_p_level"), r$p_level_given_slope, "RV18 LR test of the level given the slope (C vs D)", pt5(r$p_level_given_slope)); add(paste0("sl_", k, "_p_slope"), r$p_slope_given_level, "RV18 LR test of the slope given the level (C vs B)", pt5(r$p_slope_given_level))
+  add(paste0("sl_", k, "_p_slope_holm"), r$p_slope_given_level_holm, "RV18 the same, Holm over six factors", pt5(r$p_slope_given_level_holm)) } }
+x <- one(slt |> dplyr::filter(factor == SF5[["soil"]], form == "in % (log yield)"), "RV18 soil %"); add("sl_soil_p_pct", x$p_slope_given_level, "RV18 soil quality, % form: does the % gap change with N", pt5(x$p_slope_given_level))
+x <- one(slt |> dplyr::filter(factor == "farmer-reported erosion", form == "straight line"), "RV18 erosion"); addn("sl_plots", x$plots, 0, note = "RV18 plots, erosion test"); addn("sl_plots0", x$plots_0N, 0, note = "RV18 plots with 0 N")
+x <- one(slt |> dplyr::filter(factor == SF5[["soil"]], form == "straight line"), "RV18 soil"); addn("sl_soil_plots", x$plots, 0, note = "RV18 plots, soil quality"); addn("sl_soil_plots0", x$plots_0N, 0, note = "RV18 with 0 N")
+add("sl_boot", cfg$slope_test$boot, "config slope_test: boot")
+jt <- tb("RV18c_joint_model.csv") |> dplyr::filter(quantity == "slope difference")
+for (f in c("soil", "eros")) { x <- one(jt |> dplyr::filter(factor == SF5[[f]], grepl(c(soil = "poor$", eros = "high$")[[f]], class)), paste("RV18c", f)); addci(paste0("slj_", f), x$estimate, x$low, x$high, 1, TRUE, note = "RV18c six factors together, slope difference"); add(paste0("slj_", f, "_p"), x$p, "RV18c joint p", pt5(x$p)) }
+addn("slj_plots", jt$plots[1], 0, note = "RV18c plots with all six factors")
+t5 <- tb("RV19_trials_slope_level.csv")
+for (r in list(c("mulch", "no-till + mulch"), c("bare", "no-till, no mulch"), c("glir", "Gliricidia"), c("p", "with P"))) for (q in list(c("gap", "gap at 0 N (kg/ha)", 0), c("slp", "slope difference", 1))) {
+  x <- one(t5 |> dplyr::filter(class == r[2], quantity == q[2]), paste("RV19", r[1], q[1])); addci(paste0("slt_", r[1], "_", q[1]), x$estimate, x$low, x$high, as.integer(q[3]), TRUE, note = paste("RV19", r[2], q[2])) }
+x <- one(t5 |> dplyr::filter(class == "no-till, no mulch", quantity == "slope difference"), "RV19 p"); add("slt_till_p_slope", x$p_joint, "RV19 joint test of the slope, tillage and mulch", pt5(x$p_joint))
+ac <- tb("RV20_ae_by_class.csv") |> dplyr::filter(method == "entropy balancing")
+for (cl in c("good", "fair", "poor", "none/low", "moderate", "high")) { x <- one(ac |> dplyr::filter(class == cl), paste("RV20", cl)); addci(paste0("aecl_", sub("/.*", "", cl)), x$ae, x$ci_low, x$ci_high, 1, FALSE, note = paste("RV20 AE-N, entropy balancing,", x$factor, cl)) }
+ts5 <- tb("RV20b_trend_with_soil.csv") |> dplyr::filter(quantity == "trend (% per year)")
+for (r in list(c("base19", "2010-2019", "main model"), c("soil19", "2010-2019", "main model + soil quality + erosion"), c("base24", "2010-2024", "main model"), c("eros24", "2010-2024", "main model + erosion"))) {
+  x <- one(ts5 |> dplyr::filter(set == r[2], model == r[3]), paste("RV20b", r[1])); addci(paste0("trs_", r[1]), x$estimate, x$low, x$high, 2, TRUE, note = paste("RV20b trend,", r[2], r[3])) }
+z0 <- tb("RV17b_zeroN_by_source_text.csv"); z0r <- tb("RV17_zeroN_by_source.csv")
+for (r in list(c("cc", "Crop-cut surveys 2022/23 and 2023/24", "all 0 N"), c("of", "On-farm trials", "all 0 N"), c("ofs", "On-farm trials", "strict"), c("os", "On-station trials", "all 0 N"), c("oss", "On-station trials", "strict"))) {
+  x <- one(z0r |> dplyr::filter(source == r[2], subset == r[3]), paste("RV17", r[1])); addci(paste0("zn_", r[1]), x$source_median, x$source_low, x$source_high, 0, FALSE, note = paste("RV17 median yield at 0 N,", r[2], r[3])); addn(paste0("zn_", r[1], "_n"), x$source_plots, 0, note = "RV17 plots")
+  addci(paste0("zn_", r[1], "_ihs"), x$ihs_near_median, x$ihs_near_low, x$ihs_near_high, 0, FALSE, note = "RV17 IHS plots with 0 N within 20 km"); addci(paste0("zn_", r[1], "_ratio"), x$ratio, x$ratio_low, x$ratio_high, 1, FALSE, note = "RV17 ratio source / IHS nearby") }
+# SR6, exponential form: El Nino against other seasons, survey year 2017 (RV11)
+ex <- dw |> dplyr::filter(shape == "exponential"); ey <- ex |> dplyr::filter(grepl("zero N", metric)); ea <- ex |> dplyr::filter(grepl("^AE-N", metric)); stopifnot(nrow(ey) == 3, nrow(ea) == 3)
+addn("ex_elnino_y0_min", min(-ey$diff), 0, note = "RV11 exponential: El Nino loss of yield at zero N, min over areas"); addn("ex_elnino_y0_max", max(-ey$diff), 0, note = "max")
+addn("ex_elnino_ae_min", min(ea$diff), 1, TRUE, note = "RV11 exponential: AE-N at 60 kg N/ha, El Nino - other, min"); addn("ex_elnino_ae_max", max(ea$diff), 1, TRUE, note = "max")
+claims_r5 <- c(
+  "round 5: poor soil has a lower yield without N and a lower response than good soil (both CIs exclude 0)" = { v <- vapply(out, `[[`, "", "name"); g <- function(k) as.numeric(out[[match(k, v)]]$value); g("sl_soil_poor_gap_hi") < 0 && g("sl_soil_poor_slp_hi") < 0 },
+  "round 5: high erosion lowers the response, with no detectable gap without N" = g("sl_eros_high_slp_hi") < 0 && g("sl_eros_high_gap_lo") < 0 && g("sl_eros_high_gap_hi") > 0,
+  "round 5: a high seed rate raises the yield without N and not the response" = g("sl_seed_high_gap_lo") > 0 && g("sl_seed_high_slp_lo") < 0 && g("sl_seed_high_slp_hi") > 0,
+  "round 5: soil terms leave the trend CI including 0" = g("trs_soil19_lo") < 0 && g("trs_soil19_hi") > 0 && g("trs_eros24_lo") < 0 && g("trs_eros24_hi") > 0)
+text_claims_check(claims_r5, log_fun = function(msg) {
+  f <- p("logs", "errors.csv")
+  row <- data.frame(time = format(Sys.time()), skill = "pfpn_manuscript", step = "text_claims", unit = Sys.getenv("PFPN_VARIANT", ""), file = "06_text_numbers.R", error = msg)
+  utils::write.table(row, f, sep = ",", row.names = FALSE, col.names = !file.exists(f), append = file.exists(f)) })
+
 # ---- write ------------------------------------------------------------------------------------------
 res <- dplyr::bind_rows(out)
 readr::write_csv(res, p(cfg$paths$tables, "text_numbers.csv"))

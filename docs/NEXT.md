@@ -63,3 +63,9 @@
   - number of weedings: weak (p = 0.07); date of first weeding: nothing (p = 0.72); SoilGrids SOC: weak (p = 0.09).
 - So "practices do not change the response to N" is not supported for soil condition. Slide 13, key messages and section 9d need the corrected reading.
 - To do in round 5: project script with models A, B, C, D, linear and concave forms, cluster bootstrap, joint model of all factors, 2010 for soil variables; trials as a second test where a practice is crossed with N, including 0 N.
+
+### Round 5 done 2026-12-24
+- Done: level or slope test (03x, 03y; NF Fig. 9), AE-N by soil class (Fig. 8b), trend with soil condition (unchanged), SR6 without the quadratic, SI text on soil variables, 0 N comparison in the SI, model input tables (11), list of scripts (12), chance of reaching a PFP-N or AE-N (03za, personal report).
+- Open, owner decides: (a) CAROB `doi_10.25502_20180814_1554_HJ` codes NK and NP plots as 0 N; drop it from the 0 N uses (03w, 03e trial AE-N, 03za) and report it to CAROB, or keep it; (b) share of plots reaching a PFP-N or AE-N in the NF paper or not; (c) opening of the NF paper: why this matters now.
+- Check: number of display items and words allowed by Nature Food (now 9 figures; main text about 7,060 words by the build count).
+- Not done: grf DOI Crossref check; stale config key `ae: covariates`; Mkondiwa reference wording; literature check of the novelty of the soil-condition result.

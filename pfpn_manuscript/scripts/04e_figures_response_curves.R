@@ -94,12 +94,19 @@ ga <- ggplot2::ggplot() +
                                panel.grid.major.y = ggplot2::element_blank())
 
 # ---- b-d. curves -----------------------------------------------------------------------------------
-cu <- prep(tb("RC3_curves.csv"))
+# form of SR6 (config response: sr6_form; owner DH 2026-12-23): exponential = the Mitscherlich-type curve of 03q (now and 2050 SSP2-4.5,
+# survey year held at shapes_year, no trend extrapolated); quadratic = the former figure (03f, with the extrapolated year trend)
+sr6 <- rp$sr6_form; if (is.null(sr6) || !sr6 %in% c("exponential", "quadratic")) stop("config response: sr6_form must be exponential or quadratic", call. = FALSE)
+if (sr6 == "exponential") {
+  cu <- tb("RC5_curves_2050_shapes.csv") |> dplyr::filter(form == "exponential") |>
+    dplyr::mutate(area = factor(area, area_lev), en = factor(ifelse(el_nino, en_lab[2], en_lab[1]), en_lab), bas = factor(ifelse(when == "now", bs_lab[1], bs_lab[2]), bs_lab))
+  stopifnot(!anyNA(cu$area), nrow(dplyr::distinct(cu, area, scenario)) == 4 * length(area_lev))
+} else cu <- prep(tb("RC3_curves.csv"))
 # rug of the observed plot N rates (owner R4-12: sparse parts of the 0-300 range stay visible); one tick per plot at its 5-kg bin centre, no plot ids
 rug <- tb("RC3_n_rug.csv") |> tidyr::uncount(plots) |> dplyr::mutate(N = N_bin_start + bin_width / 2, area = factor(area, area_lev))
-stopifnot(!anyNA(rug$area), max(cu$N) == max(n_grid_seq(cfg)))
+stopifnot(!anyNA(rug$area), max(cu$N) == max(n_grid_seq(cfg)) || sr6 == "exponential")
+rug <- dplyr::filter(rug, N <= max(cu$N))
 readr::write_csv(tb("RC3_n_rug.csv"), file.path(sup_dir, "SR6_response_curves_rug_data.csv"))
-cu_all <- cu
 placeholder_2050 <- isTRUE(cfg$rain2050$use_placeholder)
 if (placeholder_2050) cu <- dplyr::filter(cu, !grepl("^2050", scenario))   # 2050 rests on today's rainfall: report only
 # the future_basis note ("PLACEHOLDER ...") describes the 2050 rows only: dropped when none is drawn
@@ -111,13 +118,14 @@ gc_ <- ggplot2::ggplot(cu, ggplot2::aes(N, yield, colour = en, fill = en, linety
   ggplot2::geom_rug(data = rug, ggplot2::aes(x = N), inherit.aes = FALSE, sides = "b", alpha = 0.35, length = ggplot2::unit(1.5, "mm"), colour = ink, linewidth = 0.15) +
   ggplot2::facet_wrap(~area, nrow = 1) +
   ggplot2::scale_colour_manual(values = en_col, name = NULL) + ggplot2::scale_fill_manual(values = en_col, name = NULL, guide = "none") +
-  ggplot2::scale_linetype_manual(values = bs_lty, name = NULL) +
+  ggplot2::scale_linetype_manual(values = if (sr6 == "exponential") replace(bs_lty, 2, "42") else bs_lty, name = NULL) +
   ggplot2::guides(colour = ggplot2::guide_legend(order = 1), linetype = ggplot2::guide_legend(order = 2, override.aes = list(colour = ink, linewidth = 0.5), keywidth = ggplot2::unit(9, "mm"))) +
-  ggplot2::scale_x_continuous(breaks = seq(0, max(n_grid_seq(cfg)), 100), expand = ggplot2::expansion(c(0, 0.02))) +
+  ggplot2::scale_x_continuous(breaks = seq(0, max(n_grid_seq(cfg)), if (max(cu$N) > 150) 100 else 50), expand = ggplot2::expansion(c(0, 0.02))) +
   ggplot2::scale_y_continuous(labels = function(x) format(x, big.mark = ",")) +
   ggplot2::labs(x = "N rate (kg N ha⁻¹)", y = "Predicted maize yield (kg ha⁻¹)", tag = "b") +
   theme_pub() + ggplot2::theme(legend.position = "bottom", panel.spacing.x = ggplot2::unit(4, "mm"))
 save_fig(ga + gc_ + patchwork::plot_layout(widths = c(0.28, 1)), file.path(sup_dir, "SR6_response_curves"), 183, 85)
+cu_all <- prep(tb("RC3_curves.csv"))
 if (placeholder_2050) {   # personal report: the four scenarios, 2050 on the placeholder (today's rainfall + year trend)
   readr::write_csv(cu_all, file.path(rep_dir, "RC_curves_2050_placeholder_data.csv"))
   save_fig(ggplot2::`%+%`(gc_, cu_all) + ggplot2::labs(tag = NULL), file.path(rep_dir, "RC_curves_2050_placeholder"), 183, 75)
@@ -129,7 +137,7 @@ if (placeholder_2050) {   # personal report: the four scenarios, 2050 on the pla
 other <- setdiff(c("log", "additive"), rp$curve_scale)
 ca <- prep(tb(paste0("RC3_curves_", other, ".csv")))
 readr::write_csv(dplyr::select(ca, -en, -bas), file.path(rep_dir, paste0("RC_curves_", other, "_data.csv")))
-gt <- ggplot2::`%+%`(gc_, ca) + ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3, linetype = "dotted") + ggplot2::labs(tag = NULL)
+gt <- suppressMessages(ggplot2::`%+%`(gc_, ca) + ggplot2::scale_linetype_manual(values = bs_lty, name = NULL)) + ggplot2::geom_hline(yintercept = 0, colour = ink2, linewidth = 0.3, linetype = "dotted") + ggplot2::labs(tag = NULL)
 save_fig(gt, file.path(rep_dir, paste0("RC_curves_", other)), 183, 75)
 
 # ---- SR6b: 2050 curves in two forms, exponential (Mitscherlich) vs spatial random forest (round 2 task 6, R4) -------

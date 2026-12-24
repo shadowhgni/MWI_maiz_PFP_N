@@ -443,6 +443,19 @@ fig8_main <- function(sv, ref, xlim = c(2009, 2025), tag = NULL) {
     theme_nf() + ggplot2::theme(legend.position = "right", legend.key.width = grid::unit(8, "mm"), legend.title = ggplot2::element_text(size = 6.5))
 }
 
+# Fig 8b (round 5, owner DH 2026-12-24): AE-N inside each class of farmer-rated soil quality and erosion, all waves pooled.
+# x = RV20_ae_by_class table (03z): factor, class, method, ae, ci_low, ci_high
+fig8_class <- function(x, tag = NULL) {
+  FL <- c("farmer soil quality" = "Soil quality", "farmer-reported erosion" = "Erosion"); ML <- c("unadjusted regression" = F8_LAB[1], "entropy balancing" = F8_LAB[3])
+  x <- x |> dplyr::filter(class != "all") |> dplyr::mutate(factor = factor(FL[factor], FL), series = factor(ML[method], ML), class = factor(class, c("good", "fair", "poor", "none/low", "moderate", "high")))
+  stopifnot(!anyNA(x$factor), !anyNA(x$series), !anyNA(x$class), nrow(x) == 12)
+  dg <- ggplot2::position_dodge(width = 0.5)
+  ggplot2::ggplot(x, ggplot2::aes(class, ae, colour = series, group = series)) + ggplot2::geom_errorbar(ggplot2::aes(ymin = ci_low, ymax = ci_high), width = 0, linewidth = 0.5, position = dg) +
+    ggplot2::geom_point(size = 1.8, position = dg) + ggplot2::facet_wrap(~factor, scales = "free_x") + ggplot2::scale_colour_manual(values = F8_COL[ML], guide = "none") +
+    ggplot2::scale_y_continuous(limits = c(0, NA), expand = ggplot2::expansion(c(0, 0.06))) +
+    ggplot2::labs(x = "Farmer's rating of the plot", y = expression("Agronomic efficiency of N (kg kg"^-1*")"), tag = tag) + theme_nf()
+}
+
 # personal report: every dated trial as a point, one linear trend per setting (bootstrap band), survey methods in blue (shape/line
 # type only); four_panel = one panel per survey method (six since round 3 task 3; the argument and file names are kept) with the trial points and trends repeated in each. tp = R5_trial_ae_points,
 # tg = R5_trial_ae_trend.

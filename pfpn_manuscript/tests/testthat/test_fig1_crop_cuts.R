@@ -49,7 +49,8 @@ test_that("after R4-8 (AIDI N rate on the reported field size) only the AIDI and
   # Fig 3: every series but the pooled crop-cut one
   a <- f3[f3$series != "Crop-cut surveys", ]; b <- f3_old[f3_old$series != "Crop-cut surveys", ]
   expect_gt(nrow(a), 0)
-  expect_equal(a, b, tolerance = 1e-9, ignore_attr = TRUE)
+  expect_true(all(names(b) %in% names(a)))                     # median columns were added later (2026-12-23)
+  expect_equal(a[names(b)], b, tolerance = 1e-9, ignore_attr = TRUE)
   # Fig 1b: trial rows (the pre-split table has one pooled crop-cut row, "Crop-cut surveys")
   fo <- f1_old[f1_old$source %in% c("On-farm trials", "On-station trials"), ]; fn_ <- f1[f1$source %in% c("On-farm trials", "On-station trials"), ]
   expect_equal(fn_, fo, tolerance = 1e-9, ignore_attr = TRUE)

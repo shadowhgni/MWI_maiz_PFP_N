@@ -355,12 +355,14 @@ sv <- fig8_survey(tb("H5_agronomic_efficiency.csv"), tb("RF1_rf_ae.csv") |> dply
 r5s <- tb("R5_trial_ae_summary.csv") |> dplyr::filter(setting %in% c("on-farm", "on-station"))
 stopifnot(nrow(r5s) == 2, !anyNA(r5s$pooled_median))
 ref <- r5s |> dplyr::transmute(setting, n = pooled_trials, median = pooled_median, ci_low = pooled_ci_low, ci_high = pooled_ci_high)
-g8 <- fig8_main(sv, ref, xlim = unlist(cfg$fig8_x_range))
+ae_cl <- tb("RV20_ae_by_class.csv")   # 03z: AE-N per class of soil quality and erosion (panel b, round 5)
+g8 <- patchwork::wrap_plots(fig8_main(sv, ref, xlim = unlist(cfg$fig8_x_range), tag = "a"), fig8_class(ae_cl, tag = "b"), ncol = 1, heights = c(1, 0.75))
 f8_csv <- dplyr::bind_rows(
   sv |> dplyr::transmute(element = "survey estimate and 95% CI", series = as.character(series), year, value = estimate, ci_low, ci_high, n_trials = NA_real_),
   ref |> dplyr::transmute(element = "trial reference line (median over all trials with a zero-N control) and 95% CI", series = paste(setting, "trials"), year = NA_real_,
-                          value = median, ci_low, ci_high, n_trials = n))
-save_fig_nf(g8, "Fig8_agronomic_efficiency", fig_dir, w_mm = 183, h_mm = 85, data = f8_csv)
+                          value = median, ci_low, ci_high, n_trials = n),
+  ae_cl |> dplyr::filter(class != "all") |> dplyr::transmute(element = paste0("panel b, ", factor, ": ", class), series = method, year = NA_real_, value = ae, ci_low, ci_high, n_trials = NA_real_))
+save_fig_nf(g8, "Fig8_agronomic_efficiency", fig_dir, w_mm = 183, h_mm = 140, data = f8_csv)
 for (i in seq_len(nrow(ref))) say("Fig 8 trial reference ", ref$setting[i], ": median ", round(ref$median[i], 1), " (", round(ref$ci_low[i], 1), " to ", round(ref$ci_high[i], 1), "), n = ", ref$n[i], " trials")
 
 say("all main figures written to ", fig_dir)

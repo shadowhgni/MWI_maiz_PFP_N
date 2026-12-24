@@ -1644,3 +1644,220 @@ rc7_main_2024_y300,3250.04,"3,250","RC7 main model, Malawi, wave 2024 , predicte
 rc7_main_gain100,1095.65,"1,096",RC7 main model: yield gain from 0 to 100 kg N/ha (the same in every wave and area for the additive M6)
 rc7_y0_spread_max,67.87,68,"RC7: largest spread (max - min over the slope models M1-M4, M6) of the predicted yield at N = 0, Malawi, over waves (kg/ha)"
 rc7_y10_spread_max,57.82,58,RC7: the same spread at the lower end of the N window (kg/ha)
+sl_soil_fair_gap,-56.1,−56,RV18b farmer soil quality fair gap at 0 N (kg/ha) (bootstrap CI)
+sl_soil_fair_gap_lo,-106.03,−106,RV18b farmer soil quality fair gap at 0 N (kg/ha) (bootstrap CI)
+sl_soil_fair_gap_hi,-4.76,−5,RV18b farmer soil quality fair gap at 0 N (kg/ha) (bootstrap CI)
+sl_soil_fair_gap_abs,56.1,56,absolute value
+sl_soil_fair_slp,-1.123,−1.1,RV18b farmer soil quality fair slope difference (bootstrap CI)
+sl_soil_fair_slp_lo,-2.256,−2.3,RV18b farmer soil quality fair slope difference (bootstrap CI)
+sl_soil_fair_slp_hi,-0.101,−0.1,RV18b farmer soil quality fair slope difference (bootstrap CI)
+sl_soil_fair_slp_abs,1.123,1.1,absolute value
+sl_soil_fair_pct,-11.51,−12,RV18b farmer soil quality fair gap at 0 N (%) (bootstrap CI)
+sl_soil_fair_pct_lo,-16.78,−17,RV18b farmer soil quality fair gap at 0 N (%) (bootstrap CI)
+sl_soil_fair_pct_hi,-5.51,−6,RV18b farmer soil quality fair gap at 0 N (%) (bootstrap CI)
+sl_soil_fair_pct_abs,11.51,12,absolute value
+sl_soil_poor_gap,-175.91,−176,RV18b farmer soil quality poor gap at 0 N (kg/ha) (bootstrap CI)
+sl_soil_poor_gap_lo,-248.53,−249,RV18b farmer soil quality poor gap at 0 N (kg/ha) (bootstrap CI)
+sl_soil_poor_gap_hi,-100.93,−101,RV18b farmer soil quality poor gap at 0 N (kg/ha) (bootstrap CI)
+sl_soil_poor_gap_abs,175.91,176,absolute value
+sl_soil_poor_slp,-2.193,−2.2,RV18b farmer soil quality poor slope difference (bootstrap CI)
+sl_soil_poor_slp_lo,-3.672,−3.7,RV18b farmer soil quality poor slope difference (bootstrap CI)
+sl_soil_poor_slp_hi,-0.837,−0.8,RV18b farmer soil quality poor slope difference (bootstrap CI)
+sl_soil_poor_slp_abs,2.193,2.2,absolute value
+sl_soil_poor_pct,-24.69,−25,RV18b farmer soil quality poor gap at 0 N (%) (bootstrap CI)
+sl_soil_poor_pct_lo,-32.19,−32,RV18b farmer soil quality poor gap at 0 N (%) (bootstrap CI)
+sl_soil_poor_pct_hi,-17.8,−18,RV18b farmer soil quality poor gap at 0 N (%) (bootstrap CI)
+sl_soil_poor_pct_abs,24.69,25,absolute value
+sl_eros_mod_gap,4.64,+5,RV18b farmer-reported erosion moderate gap at 0 N (kg/ha) (bootstrap CI)
+sl_eros_mod_gap_lo,-71.57,−72,RV18b farmer-reported erosion moderate gap at 0 N (kg/ha) (bootstrap CI)
+sl_eros_mod_gap_hi,87.06,+87,RV18b farmer-reported erosion moderate gap at 0 N (kg/ha) (bootstrap CI)
+sl_eros_mod_gap_abs,4.64,5,absolute value
+sl_eros_mod_slp,-0.482,−0.5,RV18b farmer-reported erosion moderate slope difference (bootstrap CI)
+sl_eros_mod_slp_lo,-2.198,−2.2,RV18b farmer-reported erosion moderate slope difference (bootstrap CI)
+sl_eros_mod_slp_hi,1.076,+1.1,RV18b farmer-reported erosion moderate slope difference (bootstrap CI)
+sl_eros_mod_slp_abs,0.482,0.5,absolute value
+sl_eros_mod_pct,-4.85,−5,RV18b farmer-reported erosion moderate gap at 0 N (%) (bootstrap CI)
+sl_eros_mod_pct_lo,-14.59,−15,RV18b farmer-reported erosion moderate gap at 0 N (%) (bootstrap CI)
+sl_eros_mod_pct_hi,6.72,+7,RV18b farmer-reported erosion moderate gap at 0 N (%) (bootstrap CI)
+sl_eros_mod_pct_abs,4.85,5,absolute value
+sl_eros_high_gap,58.94,+59,RV18b farmer-reported erosion high gap at 0 N (kg/ha) (bootstrap CI)
+sl_eros_high_gap_lo,-10.94,−11,RV18b farmer-reported erosion high gap at 0 N (kg/ha) (bootstrap CI)
+sl_eros_high_gap_hi,143.5,+143,RV18b farmer-reported erosion high gap at 0 N (kg/ha) (bootstrap CI)
+sl_eros_high_gap_abs,58.94,59,absolute value
+sl_eros_high_slp,-3.394,−3.4,RV18b farmer-reported erosion high slope difference (bootstrap CI)
+sl_eros_high_slp_lo,-5.083,−5.1,RV18b farmer-reported erosion high slope difference (bootstrap CI)
+sl_eros_high_slp_hi,-1.919,−1.9,RV18b farmer-reported erosion high slope difference (bootstrap CI)
+sl_eros_high_slp_abs,3.394,3.4,absolute value
+sl_eros_high_pct,-1.55,−2,RV18b farmer-reported erosion high gap at 0 N (%) (bootstrap CI)
+sl_eros_high_pct_lo,-12.16,−12,RV18b farmer-reported erosion high gap at 0 N (%) (bootstrap CI)
+sl_eros_high_pct_hi,7.64,+8,RV18b farmer-reported erosion high gap at 0 N (%) (bootstrap CI)
+sl_eros_high_pct_abs,1.55,2,absolute value
+sl_seed_mid_gap,207.26,+207,RV18b seed rate tercile mid gap at 0 N (kg/ha) (bootstrap CI)
+sl_seed_mid_gap_lo,155.69,+156,RV18b seed rate tercile mid gap at 0 N (kg/ha) (bootstrap CI)
+sl_seed_mid_gap_hi,257.59,+258,RV18b seed rate tercile mid gap at 0 N (kg/ha) (bootstrap CI)
+sl_seed_mid_gap_abs,207.26,207,absolute value
+sl_seed_mid_slp,0.192,+0.2,RV18b seed rate tercile mid slope difference (bootstrap CI)
+sl_seed_mid_slp_lo,-0.811,−0.8,RV18b seed rate tercile mid slope difference (bootstrap CI)
+sl_seed_mid_slp_hi,1.266,+1.3,RV18b seed rate tercile mid slope difference (bootstrap CI)
+sl_seed_mid_slp_abs,0.192,0.2,absolute value
+sl_seed_mid_pct,42.79,+43,RV18b seed rate tercile mid gap at 0 N (%) (bootstrap CI)
+sl_seed_mid_pct_lo,34.02,+34,RV18b seed rate tercile mid gap at 0 N (%) (bootstrap CI)
+sl_seed_mid_pct_hi,51.79,+52,RV18b seed rate tercile mid gap at 0 N (%) (bootstrap CI)
+sl_seed_mid_pct_abs,42.79,43,absolute value
+sl_seed_high_gap,455.44,+455,RV18b seed rate tercile high gap at 0 N (kg/ha) (bootstrap CI)
+sl_seed_high_gap_lo,399.8,+400,RV18b seed rate tercile high gap at 0 N (kg/ha) (bootstrap CI)
+sl_seed_high_gap_hi,503.96,+504,RV18b seed rate tercile high gap at 0 N (kg/ha) (bootstrap CI)
+sl_seed_high_gap_abs,455.44,455,absolute value
+sl_seed_high_slp,-0.309,−0.3,RV18b seed rate tercile high slope difference (bootstrap CI)
+sl_seed_high_slp_lo,-1.163,−1.2,RV18b seed rate tercile high slope difference (bootstrap CI)
+sl_seed_high_slp_hi,0.886,+0.9,RV18b seed rate tercile high slope difference (bootstrap CI)
+sl_seed_high_slp_abs,0.309,0.3,absolute value
+sl_seed_high_pct,76.37,+76,RV18b seed rate tercile high gap at 0 N (%) (bootstrap CI)
+sl_seed_high_pct_lo,66.6,+67,RV18b seed rate tercile high gap at 0 N (%) (bootstrap CI)
+sl_seed_high_pct_hi,87.72,+88,RV18b seed rate tercile high gap at 0 N (%) (bootstrap CI)
+sl_seed_high_pct_abs,76.37,76,absolute value
+sl_soil_ref,8.498,8.5,"RV18b slope of the reference class, farmer soil quality"
+sl_eros_ref,8.727,8.7,"RV18b slope of the reference class, farmer-reported erosion"
+sl_seed_ref,8.307,8.3,"RV18b slope of the reference class, seed rate tercile"
+sl_soil_p_level,1.98129212010718e-05,< 0.001,RV18 LR test of the level given the slope (C vs D)
+sl_soil_p_slope,1.38347780005314e-05,< 0.001,RV18 LR test of the slope given the level (C vs B)
+sl_soil_p_slope_holm,6.91738900026569e-05,< 0.001,"RV18 the same, Holm over six factors"
+sl_eros_p_level,0.459943056488939,= 0.46,RV18 LR test of the level given the slope (C vs D)
+sl_eros_p_slope,1.96269659169693e-06,< 0.001,RV18 LR test of the slope given the level (C vs B)
+sl_eros_p_slope_holm,1.17761795501816e-05,< 0.001,"RV18 the same, Holm over six factors"
+sl_seed_p_level,3.61249591897621e-60,< 0.001,RV18 LR test of the level given the slope (C vs D)
+sl_seed_p_slope,0.298405280334877,= 0.30,RV18 LR test of the slope given the level (C vs B)
+sl_seed_p_slope_holm,0.89521584100463,= 0.90,"RV18 the same, Holm over six factors"
+sl_weed_p_level,0.762410122099668,= 0.76,RV18 LR test of the level given the slope (C vs D)
+sl_weed_p_slope,0.547682854007584,= 0.55,RV18 LR test of the slope given the level (C vs B)
+sl_weed_p_slope_holm,1,= 1.00,"RV18 the same, Holm over six factors"
+sl_wfirst_p_level,0.767962052723454,= 0.77,RV18 LR test of the level given the slope (C vs D)
+sl_wfirst_p_slope,0.639053951661689,= 0.64,RV18 LR test of the slope given the level (C vs B)
+sl_wfirst_p_slope_holm,1,= 1.00,"RV18 the same, Holm over six factors"
+sl_soc_p_level,0.00971098662457314,= 0.010,RV18 LR test of the level given the slope (C vs D)
+sl_soc_p_slope,4.42374736777757e-05,< 0.001,RV18 LR test of the slope given the level (C vs B)
+sl_soc_p_slope_holm,0.000176949894711103,< 0.001,"RV18 the same, Holm over six factors"
+sl_soil_p_pct,0.715218151864674,= 0.72,"RV18 soil quality, % form: does the % gap change with N"
+sl_plots,16641,"16,641","RV18 plots, erosion test"
+sl_plots0,4996,"4,996",RV18 plots with 0 N
+sl_soil_plots,12018,"12,018","RV18 plots, soil quality"
+sl_soil_plots0,3714,"3,714",RV18 with 0 N
+sl_boot,200,200,config slope_test: boot
+slj_soil,-2.447,−2.4,"RV18c six factors together, slope difference"
+slj_soil_lo,-3.852,−3.9,"RV18c six factors together, slope difference"
+slj_soil_hi,-1.042,−1.0,"RV18c six factors together, slope difference"
+slj_soil_p,0.00171363617688854,= 0.002,RV18c joint p
+slj_eros,-2.032,−2.0,"RV18c six factors together, slope difference"
+slj_eros_lo,-3.995,−4.0,"RV18c six factors together, slope difference"
+slj_eros_hi,-0.069,−0.1,"RV18c six factors together, slope difference"
+slj_eros_p,0.0476811833144931,= 0.05,RV18c joint p
+slj_plots,6583,"6,583",RV18c plots with all six factors
+slt_mulch_gap,597.92,+598,RV19 no-till + mulch gap at 0 N (kg/ha)
+slt_mulch_gap_lo,-172.51,−173,RV19 no-till + mulch gap at 0 N (kg/ha)
+slt_mulch_gap_hi,1368.36,"+1,368",RV19 no-till + mulch gap at 0 N (kg/ha)
+slt_mulch_slp,0.282,+0.3,RV19 no-till + mulch slope difference
+slt_mulch_slp_lo,-12.881,−12.9,RV19 no-till + mulch slope difference
+slt_mulch_slp_hi,13.445,+13.4,RV19 no-till + mulch slope difference
+slt_bare_gap,-231.23,−231,"RV19 no-till, no mulch gap at 0 N (kg/ha)"
+slt_bare_gap_lo,-514.52,−515,"RV19 no-till, no mulch gap at 0 N (kg/ha)"
+slt_bare_gap_hi,52.05,+52,"RV19 no-till, no mulch gap at 0 N (kg/ha)"
+slt_bare_slp,-9.828,−9.8,"RV19 no-till, no mulch slope difference"
+slt_bare_slp_lo,-21.595,−21.6,"RV19 no-till, no mulch slope difference"
+slt_bare_slp_hi,1.939,+1.9,"RV19 no-till, no mulch slope difference"
+slt_glir_gap,1099.15,"+1,099",RV19 Gliricidia gap at 0 N (kg/ha)
+slt_glir_gap_lo,103.25,+103,RV19 Gliricidia gap at 0 N (kg/ha)
+slt_glir_gap_hi,2095.05,"+2,095",RV19 Gliricidia gap at 0 N (kg/ha)
+slt_glir_slp,1.886,+1.9,RV19 Gliricidia slope difference
+slt_glir_slp_lo,-13.451,−13.5,RV19 Gliricidia slope difference
+slt_glir_slp_hi,17.222,+17.2,RV19 Gliricidia slope difference
+slt_p_gap,389.53,+390,RV19 with P gap at 0 N (kg/ha)
+slt_p_gap_lo,-188.44,−188,RV19 with P gap at 0 N (kg/ha)
+slt_p_gap_hi,967.49,+967,RV19 with P gap at 0 N (kg/ha)
+slt_p_slp,0.266,+0.3,RV19 with P slope difference
+slt_p_slp_lo,-7.826,−7.8,RV19 with P slope difference
+slt_p_slp_hi,8.358,+8.4,RV19 with P slope difference
+slt_till_p_slope,0.00648387591995218,= 0.006,"RV19 joint test of the slope, tillage and mulch"
+aecl_good,8.429,8.4,"RV20 AE-N, entropy balancing, farmer soil quality good"
+aecl_good_lo,7.728,7.7,"RV20 AE-N, entropy balancing, farmer soil quality good"
+aecl_good_hi,9.13,9.1,"RV20 AE-N, entropy balancing, farmer soil quality good"
+aecl_fair,7.326,7.3,"RV20 AE-N, entropy balancing, farmer soil quality fair"
+aecl_fair_lo,6.379,6.4,"RV20 AE-N, entropy balancing, farmer soil quality fair"
+aecl_fair_hi,8.274,8.3,"RV20 AE-N, entropy balancing, farmer soil quality fair"
+aecl_poor,6.561,6.6,"RV20 AE-N, entropy balancing, farmer soil quality poor"
+aecl_poor_lo,5.078,5.1,"RV20 AE-N, entropy balancing, farmer soil quality poor"
+aecl_poor_hi,8.044,8.0,"RV20 AE-N, entropy balancing, farmer soil quality poor"
+aecl_none,9.008,9.0,"RV20 AE-N, entropy balancing, farmer-reported erosion none/low"
+aecl_none_lo,8.477,8.5,"RV20 AE-N, entropy balancing, farmer-reported erosion none/low"
+aecl_none_hi,9.539,9.5,"RV20 AE-N, entropy balancing, farmer-reported erosion none/low"
+aecl_moderate,8.255,8.3,"RV20 AE-N, entropy balancing, farmer-reported erosion moderate"
+aecl_moderate_lo,6.466,6.5,"RV20 AE-N, entropy balancing, farmer-reported erosion moderate"
+aecl_moderate_hi,10.043,10.0,"RV20 AE-N, entropy balancing, farmer-reported erosion moderate"
+aecl_high,4.518,4.5,"RV20 AE-N, entropy balancing, farmer-reported erosion high"
+aecl_high_lo,2.63,2.6,"RV20 AE-N, entropy balancing, farmer-reported erosion high"
+aecl_high_hi,6.406,6.4,"RV20 AE-N, entropy balancing, farmer-reported erosion high"
+trs_base19,0.1643,+0.16,"RV20b trend, 2010-2019 main model"
+trs_base19_lo,-0.5561,−0.56,"RV20b trend, 2010-2019 main model"
+trs_base19_hi,0.8898,+0.89,"RV20b trend, 2010-2019 main model"
+trs_soil19,0.1872,+0.19,"RV20b trend, 2010-2019 main model + soil quality + erosion"
+trs_soil19_lo,-0.5348,−0.53,"RV20b trend, 2010-2019 main model + soil quality + erosion"
+trs_soil19_hi,0.9144,+0.91,"RV20b trend, 2010-2019 main model + soil quality + erosion"
+trs_base24,0.2749,+0.27,"RV20b trend, 2010-2024 main model"
+trs_base24_lo,-0.0893,−0.09,"RV20b trend, 2010-2024 main model"
+trs_base24_hi,0.6405,+0.64,"RV20b trend, 2010-2024 main model"
+trs_eros24,0.2846,+0.28,"RV20b trend, 2010-2024 main model + erosion"
+trs_eros24_lo,-0.0796,−0.08,"RV20b trend, 2010-2024 main model + erosion"
+trs_eros24_hi,0.6501,+0.65,"RV20b trend, 2010-2024 main model + erosion"
+zn_cc,1595.85,"1,596","RV17 median yield at 0 N, Crop-cut surveys 2022/23 and 2023/24 all 0 N"
+zn_cc_lo,1309.62,"1,310","RV17 median yield at 0 N, Crop-cut surveys 2022/23 and 2023/24 all 0 N"
+zn_cc_hi,1866.11,"1,866","RV17 median yield at 0 N, Crop-cut surveys 2022/23 and 2023/24 all 0 N"
+zn_cc_n,153,153,RV17 plots
+zn_cc_ihs,617.76,618,RV17 IHS plots with 0 N within 20 km
+zn_cc_ihs_lo,588.21,588,RV17 IHS plots with 0 N within 20 km
+zn_cc_ihs_hi,686.4,686,RV17 IHS plots with 0 N within 20 km
+zn_cc_ratio,2.583,2.6,RV17 ratio source / IHS nearby
+zn_cc_ratio_lo,2.076,2.1,RV17 ratio source / IHS nearby
+zn_cc_ratio_hi,3.02,3.0,RV17 ratio source / IHS nearby
+zn_of,1000,"1,000","RV17 median yield at 0 N, On-farm trials all 0 N"
+zn_of_lo,868.5,868,"RV17 median yield at 0 N, On-farm trials all 0 N"
+zn_of_hi,1242.15,"1,242","RV17 median yield at 0 N, On-farm trials all 0 N"
+zn_of_n,729,729,RV17 plots
+zn_of_ihs,646.03,646,RV17 IHS plots with 0 N within 20 km
+zn_of_ihs_lo,588.35,588,RV17 IHS plots with 0 N within 20 km
+zn_of_ihs_hi,726.78,727,RV17 IHS plots with 0 N within 20 km
+zn_of_ratio,1.548,1.5,RV17 ratio source / IHS nearby
+zn_of_ratio_lo,1.31,1.3,RV17 ratio source / IHS nearby
+zn_of_ratio_hi,1.97,2.0,RV17 ratio source / IHS nearby
+zn_ofs,688.5,688,"RV17 median yield at 0 N, On-farm trials strict"
+zn_ofs_lo,420,420,"RV17 median yield at 0 N, On-farm trials strict"
+zn_ofs_hi,890,890,"RV17 median yield at 0 N, On-farm trials strict"
+zn_ofs_n,418,418,RV17 plots
+zn_ofs_ihs,630.37,630,RV17 IHS plots with 0 N within 20 km
+zn_ofs_ihs_lo,588.35,588,RV17 IHS plots with 0 N within 20 km
+zn_ofs_ihs_hi,726.78,727,RV17 IHS plots with 0 N within 20 km
+zn_ofs_ratio,1.092,1.1,RV17 ratio source / IHS nearby
+zn_ofs_ratio_lo,0.64,0.6,RV17 ratio source / IHS nearby
+zn_ofs_ratio_hi,1.406,1.4,RV17 ratio source / IHS nearby
+zn_os,2848,"2,848","RV17 median yield at 0 N, On-station trials all 0 N"
+zn_os_lo,1942,"1,942","RV17 median yield at 0 N, On-station trials all 0 N"
+zn_os_hi,4089,"4,089","RV17 median yield at 0 N, On-station trials all 0 N"
+zn_os_n,86,86,RV17 plots
+zn_os_ihs,617.76,618,RV17 IHS plots with 0 N within 20 km
+zn_os_ihs_lo,494.21,494,RV17 IHS plots with 0 N within 20 km
+zn_os_ihs_hi,741.32,741,RV17 IHS plots with 0 N within 20 km
+zn_os_ratio,4.61,4.6,RV17 ratio source / IHS nearby
+zn_os_ratio_lo,3.299,3.3,RV17 ratio source / IHS nearby
+zn_os_ratio_hi,7.386,7.4,RV17 ratio source / IHS nearby
+zn_oss,2404,"2,404","RV17 median yield at 0 N, On-station trials strict"
+zn_oss_lo,1365,"1,365","RV17 median yield at 0 N, On-station trials strict"
+zn_oss_hi,3759,"3,759","RV17 median yield at 0 N, On-station trials strict"
+zn_oss_n,47,47,RV17 plots
+zn_oss_ihs,617.76,618,RV17 IHS plots with 0 N within 20 km
+zn_oss_ihs_lo,494.21,494,RV17 IHS plots with 0 N within 20 km
+zn_oss_ihs_hi,741.32,741,RV17 IHS plots with 0 N within 20 km
+zn_oss_ratio,3.891,3.9,RV17 ratio source / IHS nearby
+zn_oss_ratio_lo,2.035,2.0,RV17 ratio source / IHS nearby
+zn_oss_ratio_hi,6.087,6.1,RV17 ratio source / IHS nearby
+ex_elnino_y0_min,44.42,44,"RV11 exponential: El Nino loss of yield at zero N, min over areas"
+ex_elnino_y0_max,68.87,69,max
+ex_elnino_ae_min,0.04,0.0,"RV11 exponential: AE-N at 60 kg N/ha, El Nino - other, min"
+ex_elnino_ae_max,0.105,+0.1,max

@@ -50,6 +50,11 @@
 #                                      interim/fits/<id>.rds (measured on the PC 2026-12-21: ~7 min when M1-M5 are fitted here, 4 min of
 #                                      them fitting, M4 the longest at 2 min; 3.2 min with the fits of interim/fits/; after 03f, 03r)
 #     03q : 03q_curves_2050_shapes.R   2050 yield-N curves, exponential vs spatial random forest, 2050 El Nino with 90th-percentile CV -> tables RC5* (20 min measured with rf: boot 200; after 03i, 03p)
+#     03w : 03w_zeroN_by_source.R      yield of plots with 0 N, each source against IHS plots with 0 N within 20 km -> tables RV17* (after 03f, 03m)
+#     03x : 03x_slope_level_tests.R    does soil or management change the level or the slope of the response to N; bootstrap (Fig 9) -> tables RV18* (25 min measured with 6 workers; after 03f)
+#     03y : 03y_trials_slope_level.R   the same in trials with a 0 N plot -> tables RV19* (seconds)
+#     03z : 03z_ae_class_and_trend.R   AE-N by soil class (Fig 8b), trend with soil condition -> tables RV20* (after 03c)
+#     03za: 03za_nue_probability.R     share of plots reaching a given PFP-N or AE-N -> tables RV21* (after 03p)
 #     04  : 04_figures.R               Figs 1, 3, 5, 6, 7, 8 (Fig 1 map with scale bar, Fig 3, Fig 7b from the 03m tables)
 #     04b : 04b_figures_controlled.R   Fig 4 (local-trend map), Supplementary Fig SR5 (controlled trend)
 #     04c : 04c_figures_revision.R     Supplementary Figs SR1-SR4
@@ -62,8 +67,11 @@
 #     04k : 04k_figures_curves_by_wave.R  personal-report figures RC7_curves_by_wave_main / _models (figures/report/; seconds; after 03s)
 #     04g : 04g_figures_cgspace.R      figures and small tables for the CGSpace working paper
 #     04i : 04i_figure_ai_workflow.R   workflow diagram for the CGSpace report on AI use
+#     04v, 04x, 04y : Fig 1b with 0 N plots (SI), Fig 9, probability of reaching a PFP-N or AE-N (personal report)
 #     05  : 05_supplement.R            Supplementary Figs S1-S9 + Supplementary_Tables.xlsx
 #     06  : 06_text_numbers.R          numbers quoted in the text
+#     11  : 11_model_input_tables.R    one ready-to-fit input table per main model, refit compared with the published numbers -> interim/model_inputs/, tables/MI_model_inputs.csv
+#     12  : 12_outputs_index.R         which script makes which table and figure -> OUTPUTS.md (main folders only)
 # Reads   pfpn_compiled/pfpn_unified.rds and pfpn_compiled/lsms_maize_plotcrop.rds
 #         (from pfpn_scripts/02.pfpn_compile.R), pfpn_compiled/raw/... (LSMS, CHIRPS,
 #         TerraClimate, GADM, CAROB), pfpn_analysis_2/tables/8_aue_estimates.csv
@@ -137,13 +145,15 @@ log_error <- function(step, file, err) {
 }
 
 steps <- data.frame(
-  id = c("01", "01b", "01h", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03m", "03k", "03n", "03o", "03p", "03r", "03s", "03q", "03t", "04", "04b", "04c", "04d", "04e", "04f", "04h", "04j", "04k", "04g", "04i", "05", "06"),
+  id = c("01", "01b", "01h", "02", "01c", "03", "03l", "03b", "01d", "01e", "03c", "00a", "00b", "01f", "03e", "03d", "01g", "03g", "03f", "03h", "03i", "03j", "03m", "03k", "03n", "03o", "03p", "03r", "03s", "03q", "03t", "03w", "03x", "03y", "03z", "03za", "04", "04b", "04c", "04d", "04e", "04f", "04h", "04j", "04k", "04g", "04i", "04v", "04x", "04y", "05", "06", "11", "12"),
   file = c("01_area_rules.R", "01b_harvest_units.R", "01h_aidi_crop_cuts.R", "02_build_sample.R", "01c_survey_covariates.R", "03_analyses.R", "03l_comparability.R", "03b_shelling_sensitivity.R",
            "01d_climate_covariates.R", "01e_select_climate_index.R", "03c_controlled_trend.R",
            "00_get_chirps_dekadal.R", "00_get_soilgrids_mwi.R", "01f_weather_extra.R", "03e_revision_checks.R",
            "03d_weather_retest.R", "01g_rain_2050.R", "03g_burke_type.R", "03f_response_curves.R", "03h_review_checks.R", "03i_review_23h.R", "03j_carob_studies.R", "03m_sources_matched.R", "03k_oxcart_options.R", "03n_conversion_counts.R", "03o_rf_trend.R", "03p_rf_ae.R", "03r_model_ae.R", "03s_curves_by_wave.R", "03q_curves_2050_shapes.R", "03t_variance_after_covariates.R",
+           "03w_zeroN_by_source.R", "03x_slope_level_tests.R", "03y_trials_slope_level.R", "03z_ae_class_and_trend.R", "03za_nue_probability.R",
            "04_figures.R", "04b_figures_controlled.R", "04c_figures_revision.R", "04d_figures_descriptive_maps.R", "04e_figures_response_curves.R", "04f_figures_review.R", "04h_figures_review_23h.R", "04j_figures_report.R", "04k_figures_curves_by_wave.R", "04g_figures_cgspace.R", "04i_figure_ai_workflow.R",
-           "05_supplement.R", "06_text_numbers.R"),
+           "04v_fig1_zeroN.R", "04x_fig9_slope_level.R", "04y_fig_nue_probability.R",
+           "05_supplement.R", "06_text_numbers.R", "11_model_input_tables.R", "12_outputs_index.R"),
   stringsAsFactors = FALSE)
 stopifnot(all(file.exists(scr(steps$file))))
 
@@ -171,7 +181,7 @@ for (k in names(skip_dl)) if (skip_dl[[k]] && run[steps$id == k] && !nzchar(only
 # ---- variant run: base-only steps, base inputs, guard on the main output folders ----------------
 # Steps whose outputs do not depend on the variant options (downloads; plot-area rules and harvest
 # units, which read the compiled data, not the ox-cart option) are run in the main analysis only.
-base_only <- c("00a", "00b", "01", "01b")
+base_only <- c("00a", "00b", "01", "01b", "12")
 # Files a variant run takes from the main analysis instead of rebuilding them (key in config paths:
 # tables_base / interim_base), with the step that writes them and the step that reads them.
 base_inputs <- c(harvest_units_by_wave.csv = "tables_base",    # 01b -> 05 (Supplementary Fig S2, Table harvest_units)

@@ -373,7 +373,16 @@ tabs <- list(
                                             ma1c[ma1c$part != "causal forest", ]),
                            "Spatial-model counterfactual AE-N = [y(N) - y(0)]/N by wave and pooled: chosen model with 95% CI from parameter draws (main, Fig. 8) and the other candidates (sensitivity), all fitted on the fit sample (fit_sample; y(0) extrapolated below the lowest fitted N); settings, run times and AE diagnostics (03r)"),
   causal_forest     = list(dplyr::bind_rows(tb("CF1_causal_forest_ae.csv"), ma1c[ma1c$part == "causal forest", ]),
-                           "Causal forest (grf): average partial effect of N (mean over fertilised plots of the local linear slope of yield on N given X; not [Y(N) - Y(0)]/N) by wave and pooled, SE and 95% CI; plots, clusters and calibration test (03r; Fig. 8)"))
+                           "Causal forest (grf): average partial effect of N (mean over fertilised plots of the local linear slope of yield on N given X; not [Y(N) - Y(0)]/N) by wave and pooled, SE and 95% CI; plots, clusters and calibration test (03r; Fig. 8)"),
+  # NF round 5 (2026-12-24): level or slope of the response to N by soil and management class (03x), trials (03y), AE-N by class and trend with soil (03z), 0 N by source (03w)
+  slope_level       = list(tb("RV18_slope_level_tests.csv"), "Does the class change the yield without N (level) or the response to N (slope)? Likelihood-ratio tests and AIC of models A (one line), B (level), D (slope), C (both), per factor and form, plots with 0 N included; Holm correction over six factors (03x; Fig. 9)"),
+  slope_level_est   = list(dplyr::bind_rows(tb("RV18b_slope_level_estimates.csv"), tb("RV18c_joint_model.csv") |> dplyr::mutate(model = "six factors together", form = "straight line")),
+                           "Differences between classes in the yield at 0 N and in the response to N (model C), alone, within communities and with six factors together; 95% CI, and bootstrap CI over EAs where computed (03x; Fig. 9d)"),
+  slope_level_wave  = list(tb("RV18e_by_wave.csv"), "The same differences per survey wave, for soil quality, erosion and seed rate (03x)"),
+  slope_level_trials = list(tb("RV19_trials_slope_level.csv"), "Level and slope in the trials that cross a practice with N and keep a 0 N plot: tillage and mulch, Gliricidia intercrop, P supply (03y; Fig. 9e)"),
+  ae_by_class       = list(tb("RV20_ae_by_class.csv"), "Approximate AE-N within each class of farmer-rated soil quality and erosion, regression and entropy balancing, waves pooled (03z; Fig. 8b)"),
+  trend_soil        = list(tb("RV20b_trend_with_soil.csv"), "Main PFP-N trend model with and without farmer-rated soil quality and erosion, on the same plots (03z)"),
+  zero_n_sources    = list(tb("RV17_zeroN_by_source.csv"), "Median yield on plots with 0 N by source against IHS plots with 0 N within 20 km of its sites; all 0 N plots and strict controls without P, manure or Gliricidia (03w)"))
 id_cols <- c("hhid", "plot_id", "case_id", "panel_case_id", "lat", "lon", "latitude", "longitude", "ea_id", "X", "Y")
 for (nm in names(tabs)) if (any(names(tabs[[nm]][[1]]) %in% id_cols)) stop("table ", nm, " contains ID or GPS columns")
 num <- rd(p("pfpn_manuscript", "params", "supplement_numbering.csv")) |> dplyr::filter(kind == "ST") |> dplyr::arrange(number)

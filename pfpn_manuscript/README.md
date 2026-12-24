@@ -41,6 +41,21 @@ stopifnot(nrow(d) == 11646)
 m <- lme4::lmer(log_pfp ~ log(N_rate) + factor(wave) + (1 | adm2) + (1 | ea_id), data = d)
 ```
 
+### Ready-to-fit tables: exactly what enters each main model
+
+`interim/model_inputs/` holds one table per main model (`.rds` and `.csv`), written by `scripts/11_model_input_tables.R`. The script refits every model from its table alone and stops if the result differs from the published one. The R line of each model and the comparison are in [`tables/MI_model_inputs.csv`](tables/MI_model_inputs.csv).
+
+| Input table | Model | Figure | R line (short) |
+|---|---|---|---|
+| `pfp_trend` | trend of PFP-N (03c) | 3, 4 | `sdmTMB(log_pfp ~ 0 + factor(wave) + covariates, spatial = "on", weights = w)` |
+| `ae_plots` | agronomic efficiency per wave (03) | 8a | `feols(yield ~ N_rate0 + log_area + OM_used + seed \| region, cluster = ~ea_w)` |
+| `ae_soil_classes` | agronomic efficiency within a soil class (03z) | 8b | the same with entropy-balancing weights |
+| `yield_response` | yield response to N (03f) | 8a, SR6 | `gam(yield ~ s(N) + s(R) + CV + ... + s(Xe, Ye), data = d[d$fit, ])` |
+| `slope_level` | level or slope by soil and management class (03x) | 9a-d | `lmer(yield ~ N * soil + covariates + (1 \| wave) + (1 \| adm2) + (1 \| ea_w) + (1 \| hh_w))` |
+| `trials_slope_level` | level or slope in trials (03y) | 9e | `feols(yield ~ N * practice \| place, cluster = ~place)` |
+
+These tables are **not in git**: all but `trials_slope_level` hold household IDs, and two hold coordinates. Ask the owner for them, or rebuild them from the raw data (table A below) with Goal 1.
+
 ### Main columns of `analysis_plots.rds`
 
 | Column | Meaning |
@@ -113,19 +128,25 @@ Inputs kept in git: `params/config.yml` (all settings), `params/*.csv`, and the 
 | Sources compared with nearby IHS plots | 03m | plots, `aidi_crop_cuts.rds`, `pfpn_unified.rds`, CAROB | T1_*, F1b, F3, F7b |
 | Household wealth and poverty (check) | 03u | plots, survey, `rain_jfm_now_plots.rds`, `rc_model_choice.rds`, `rc_cv.rds`, LSMS zips | RV15_* |
 | Shape of yield against N rate (check) | 03v | `rc_model_choice.rds`, `rc_cv.rds` | RV16_* |
+| Level or slope of the response to N by soil and management class (Fig. 9) | 03x; 03y (trials) | `rc_model_choice.rds`, survey, SoilGrids SOC; 03y: CAROB | RV18*; RV19* |
+| AE-N by soil class (Fig. 8b); trend with soil condition | 03z | plots, survey, `climate_covariates.rds` | RV20* |
+| Share of plots reaching a given PFP-N or AE-N | 03za | plots, survey, `rain_jfm_now_plots.rds`, `rf_ae_model.rds`, `aidi_crop_cuts.rds`, `pfpn_unified.rds`, CAROB | RV21* |
 | Yield on plots with 0 N, each source against nearby IHS plots | 03w | `rc_model_choice.rds`, `aidi_crop_cuts.rds`, `pfpn_unified.rds`, CAROB | RV17 |
 
 ### D. Which script draws which figure or map
 
+Complete list, one row per table and figure with a link to its script: [OUTPUTS.md](OUTPUTS.md) (written by `scripts/12_outputs_index.R`).
+
 | Figure | Script | Figure | Script |
 |---|---|---|---|
 | Fig. 1 (map of sources), 3, 5, 6, 7, 8 | 04 | SR6, SR6b (response curves) | 04e |
-| Fig. 2 (maps of N rate, yield, PFP-N) | 04d | SR6 with the Mitscherlich form | 04u |
+| Fig. 2 (maps of N rate, yield, PFP-N) | 04d | SR6 with the Mitscherlich form (report version) | 04u |
 | Fig. 4 (local-trend map), SR5 | 04b | SR7, SR8 | 04f |
 | SR1-SR4 | 04c | SR9 | 03l |
-| Fig. 1 with the 0 N plots (talk, personal report) | 04v | | |
+| Fig. 1 with the 0 N plots (SI, talk) | 04v | Fig. 9 (level and slope of the response to N) | 04x |
+| Share of plots reaching a PFP-N or AE-N (personal report) | 04y | | |
 | Level and slope of the response to N by soil and management class (talk, personal report) | 04w | | |
-| S1-S9 | 05 | SR10 (sources against nearby IHS plots) | 03m |
+| S1-S9 | 05 | SR10 (sources against nearby IHS plots) | 05 |
 | Report figures | 04h, 04j, 04k | Talk figures with medians | 04t |
 
 The data behind a figure are saved next to it (`.csv`, `.tif`, `.gpkg`), so a figure can be redrawn without the models.
@@ -214,7 +235,15 @@ Run after Goal 1 or 2. Use a new date in the output names; existing named output
 | 03r | `03r_model_ae.R` | AE-N from the spatial model and the causal forest (MA1*, CF1) |
 | 03s | `03s_curves_by_wave.R` | response curves per survey round (RC7*) |
 | 03t | `03t_variance_after_covariates.R` | variance left after covariates, soil and management (RV14*) |
-| 03u, 03v, 03w, 04t, 04u, 04v, 04w | `03u_poverty_check.R`, `03v_curve_forms.R`, `03w_zeroN_by_source.R`, `04t_talk_medians.R`, `04u_curves_mitscherlich.R`, `04v_fig1_zeroN.R`, `04w_fig_level_slope.R` | side checks and talk figures. **Not in `run_all.R`**: run each with `source()` after the main run |
+| 03w | `03w_zeroN_by_source.R` | yield on plots with 0 N, each source against IHS plots within 20 km (RV17*) |
+| 03x | `03x_slope_level_tests.R` | does soil or management change the level or the slope of the response to N (RV18*); 25 min with the bootstrap, `Sys.setenv(PFPN_SLOPE_BOOT = "0")` for a quick run |
+| 03y | `03y_trials_slope_level.R` | the same in trials with a 0 N plot (RV19*) |
+| 03z | `03z_ae_class_and_trend.R` | AE-N by soil class, trend with soil condition (RV20*) |
+| 03za | `03za_nue_probability.R` | share of plots reaching a given PFP-N or AE-N (RV21*) |
+| 04v, 04x, 04y | `04v_fig1_zeroN.R`, `04x_fig9_slope_level.R`, `04y_fig_nue_probability.R` | Fig. 1b with 0 N plots, Fig. 9, probability figure |
+| 11 | `11_model_input_tables.R` | ready-to-fit input table per main model, refit checked against the published numbers |
+| 12 | `12_outputs_index.R` | `OUTPUTS.md`: script behind every table and figure |
+| 03u, 03v, 04t, 04u, 04w | `03u_poverty_check.R`, `03v_curve_forms.R`, `04t_talk_medians.R`, `04u_curves_mitscherlich.R`, `04w_fig_level_slope.R` | side checks and talk figures. **Not in `run_all.R`**: run each with `source()` after the main run |
 | 04j, 04k | `04j_figures_report.R`, `04k_figures_curves_by_wave.R` | figures of the personal report |
 | 04, 04b, 04c, 04d, 04e, 04f, 04h, 05, 06 | figure and table scripts | see Goal 2 |
 | — | `08_build_docx.py`, `09_report_annex.py`, `10_sfp_report.py`, `07_check_references.py` | Word files (10: CGSpace reports in the SFP template), reference check (Python) |

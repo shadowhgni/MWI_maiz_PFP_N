@@ -1,0 +1,101 @@
+estimate,low,high,quantity,class,factor,reference,form,model,p_joint,unit,boot_low,boot_high,boot_fits
+-56.09669997857312,-106.98593538788637,-5.207464569259862,gap at 0 N (kg/ha),fair,farmer soil quality,good,straight line,"alone, mixed model",NA,kg/ha,-106.02831071876096,-4.764990066844343,200
+-1.1229012640223144,-1.7841474176547232,-0.4616551103899057,slope difference,fair,farmer soil quality,good,straight line,"alone, mixed model",NA,kg grain per kg N,-2.256386117578534,-0.10116771725161265,200
+-175.91013926125297,-251.30714005856942,-100.51313846393651,gap at 0 N (kg/ha),poor,farmer soil quality,good,straight line,"alone, mixed model",NA,kg/ha,-248.53242535322752,-100.9325650444057,200
+-2.1930932043931572,-3.238019139078598,-1.1481672697077165,slope difference,poor,farmer soil quality,good,straight line,"alone, mixed model",NA,kg grain per kg N,-3.672262847399111,-0.8365478631241277,200
+8.497762938517365,8.057310946081985,8.938214930952745,slope of the reference class,good,farmer soil quality,good,straight line,"alone, mixed model",NA,kg grain per kg N,NA,NA,NA
+-62.23893783866974,-123.62433775151004,-0.8535379258294498,gap at 0 N (kg/ha),fair,farmer soil quality,good,flattening (sqrt N),"alone, mixed model",NA,kg/ha,NA,NA,NA
+-10.581208229067945,-19.016018980596474,-2.1463974775394163,slope difference,fair,farmer soil quality,good,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+-135.7155719213588,-225.05804700717613,-46.37309683554143,gap at 0 N (kg/ha),poor,farmer soil quality,good,flattening (sqrt N),"alone, mixed model",NA,kg/ha,NA,NA,NA
+-27.620352980211283,-40.773465758192536,-14.467240202230029,slope difference,poor,farmer soil quality,good,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+96.98940842892401,91.30231192067394,102.67650493717407,slope of the reference class,good,farmer soil quality,good,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+-11.509759514205298,-16.447586342194654,-6.280114260921,gap at 0 N (%),fair,farmer soil quality,good,in % (log yield),"alone, mixed model",NA,%,-16.780301693543304,-5.514767182290363,200
+2.863120896259308,-3.8869972213502746,10.087306968093724,change of the gap with N (%),fair,farmer soil quality,good,in % (log yield),"alone, mixed model",NA,%,-4.400113433946259,8.619885619855266,200
+-24.69212859454075,-30.644828367384825,-18.22851328718802,gap at 0 N (%),poor,farmer soil quality,good,in % (log yield),"alone, mixed model",NA,%,-32.19300833465452,-17.799690717059278,200
+1.6166247350202445,-8.242792436937474,12.53544758803995,change of the gap with N (%),poor,farmer soil quality,good,in % (log yield),"alone, mixed model",NA,%,-8.26096803424165,13.353837446236769,200
+-31.810358579694398,-89.05588461576468,25.435167456375883,gap at 0 N (kg/ha),fair,farmer soil quality,good,straight line,"alone, within the same community",NA,kg/ha,NA,NA,NA
+-156.7021253512891,-238.93882061609656,-74.46543008648167,gap at 0 N (kg/ha),poor,farmer soil quality,good,straight line,"alone, within the same community",NA,kg/ha,NA,NA,NA
+-1.1234608318718902,-2.197507512485606,-0.04941415125817472,slope difference,fair,farmer soil quality,good,straight line,"alone, within the same community",0.009293234100808538,kg grain per kg N,NA,NA,NA
+-2.31440059652441,-3.9398080680785927,-0.6889931249702272,slope difference,poor,farmer soil quality,good,straight line,"alone, within the same community",0.009293234100808538,kg grain per kg N,NA,NA,NA
+4.641771083253746,-79.32790824966999,88.61145041617748,gap at 0 N (kg/ha),moderate,farmer-reported erosion,none/low,straight line,"alone, mixed model",NA,kg/ha,-71.57189947716901,87.06310477121632,200
+-0.4818594609445016,-1.6735550893310531,0.7098361674420498,slope difference,moderate,farmer-reported erosion,none/low,straight line,"alone, mixed model",NA,kg grain per kg N,-2.198045291470754,1.0762062843181235,200
+58.94091947801964,-33.74682837966651,151.62866733570579,gap at 0 N (kg/ha),high,farmer-reported erosion,none/low,straight line,"alone, mixed model",NA,kg/ha,-10.936046898638873,143.49997576328863,200
+-3.3939630184154903,-4.696744324967177,-2.0911817118638036,slope difference,high,farmer-reported erosion,none/low,straight line,"alone, mixed model",NA,kg grain per kg N,-5.082867846874683,-1.9192991939943962,200
+8.726598034567537,8.416305153571571,9.036890915563504,slope of the reference class,none/low,farmer-reported erosion,none/low,straight line,"alone, mixed model",NA,kg grain per kg N,NA,NA,NA
+31.432782470168473,-68.22097858488931,131.08654352522626,gap at 0 N (kg/ha),moderate,farmer-reported erosion,none/low,flattening (sqrt N),"alone, mixed model",NA,kg/ha,NA,NA,NA
+-10.704238087322024,-25.134264810245803,3.725788635601754,slope difference,moderate,farmer-reported erosion,none/low,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+132.80825762539368,26.470764543483156,239.14575070730422,gap at 0 N (kg/ha),high,farmer-reported erosion,none/low,flattening (sqrt N),"alone, mixed model",NA,kg/ha,NA,NA,NA
+-43.07155276044071,-59.137030018980354,-27.006075501901062,slope difference,high,farmer-reported erosion,none/low,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+101.24532817756987,97.18573804513667,105.30491831000307,slope of the reference class,none/low,farmer-reported erosion,none/low,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+-4.852873918020617,-13.019836887327529,4.080922335510295,gap at 0 N (%),moderate,farmer-reported erosion,none/low,in % (log yield),"alone, mixed model",NA,%,-14.589290700800552,6.71934152431166,200
+4.377619964572932,-6.355343732621844,16.340728704923023,change of the gap with N (%),moderate,farmer-reported erosion,none/low,in % (log yield),"alone, mixed model",NA,%,-7.3459809069710635,16.31713948305217,200
+-1.5549382576912851,-10.325525150269998,8.073453429051835,gap at 0 N (%),high,farmer-reported erosion,none/low,in % (log yield),"alone, mixed model",NA,%,-12.161366625138408,7.640308898843393,200
+-17.87771853582526,-27.264284191028032,-7.279813804358614,change of the gap with N (%),high,farmer-reported erosion,none/low,in % (log yield),"alone, mixed model",NA,%,-27.42150489938492,-3.98123232478142,200
+37.77037285854592,-62.31500058581265,137.8557463029045,gap at 0 N (kg/ha),moderate,farmer-reported erosion,none/low,straight line,"alone, within the same community",NA,kg/ha,NA,NA,NA
+76.66407059576899,-26.51559294914705,179.84373414068503,gap at 0 N (kg/ha),high,farmer-reported erosion,none/low,straight line,"alone, within the same community",NA,kg/ha,NA,NA,NA
+-0.9877075528619678,-2.9004703184209406,0.925055212697005,slope difference,moderate,farmer-reported erosion,none/low,straight line,"alone, within the same community",3.8750634777415716e-4,kg grain per kg N,NA,NA,NA
+-3.381448071408354,-5.061987970882396,-1.700908171934312,slope difference,high,farmer-reported erosion,none/low,straight line,"alone, within the same community",3.8750634777415716e-4,kg grain per kg N,NA,NA,NA
+207.26166858632988,154.41060865454506,260.1127285181147,gap at 0 N (kg/ha),mid,seed rate tercile,low,straight line,"alone, mixed model",NA,kg/ha,155.68811152094943,257.58611783475186,200
+0.19161663699749884,-0.6005376963890411,0.9837709703840388,slope difference,mid,seed rate tercile,low,straight line,"alone, mixed model",NA,kg grain per kg N,-0.8105723833017361,1.2664685280571528,200
+455.44035383115414,401.6768224031463,509.203885259162,gap at 0 N (kg/ha),high,seed rate tercile,low,straight line,"alone, mixed model",NA,kg/ha,399.8036507010722,503.9610005200029,200
+-0.3085283973861361,-1.0472954019202805,0.43023860714800827,slope difference,high,seed rate tercile,low,straight line,"alone, mixed model",NA,kg grain per kg N,-1.163063463349702,0.886169847195325,200
+8.307379687763357,7.672441128782887,8.942318246743826,slope of the reference class,low,seed rate tercile,low,straight line,"alone, mixed model",NA,kg grain per kg N,NA,NA,NA
+190.48013008134123,126.23767439829625,254.72258576438622,gap at 0 N (kg/ha),mid,seed rate tercile,low,flattening (sqrt N),"alone, mixed model",NA,kg/ha,NA,NA,NA
+8.78241894855045,-0.5485817281505287,18.11341962525143,slope difference,mid,seed rate tercile,low,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+429.3953768660442,365.8375391379152,492.95321459417323,gap at 0 N (kg/ha),high,seed rate tercile,low,flattening (sqrt N),"alone, mixed model",NA,kg/ha,NA,NA,NA
+11.307353249516545,2.4919652935590815,20.122741205474007,slope difference,high,seed rate tercile,low,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+85.657139806496,78.45382082749572,92.86045878549629,slope of the reference class,low,seed rate tercile,low,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+42.792310074539856,34.65585224978733,51.42040598874704,gap at 0 N (%),mid,seed rate tercile,low,in % (log yield),"alone, mixed model",NA,%,34.021474020594376,51.794133386819446,200
+-18.40220183940651,-23.82113277746305,-12.597799003669397,change of the gap with N (%),mid,seed rate tercile,low,in % (log yield),"alone, mixed model",NA,%,-24.87475922492423,-12.376066596778914,200
+76.37202264770228,66.59092783489409,86.72739732665038,gap at 0 N (%),high,seed rate tercile,low,in % (log yield),"alone, mixed model",NA,%,66.60263182986964,87.71821039030304,200
+-27.493772856824318,-32.2143638308787,-22.44443997808785,change of the gap with N (%),high,seed rate tercile,low,in % (log yield),"alone, mixed model",NA,%,-33.31212036264585,-21.980105029858166,200
+207.23864450452334,154.77847543203853,259.69881357700814,gap at 0 N (kg/ha),mid,seed rate tercile,low,straight line,"alone, within the same community",NA,kg/ha,NA,NA,NA
+420.09517314347454,358.05876085697474,482.13158542997434,gap at 0 N (kg/ha),high,seed rate tercile,low,straight line,"alone, within the same community",NA,kg/ha,NA,NA,NA
+-0.08423367161253736,-1.2062722644064015,1.0378049211813267,slope difference,mid,seed rate tercile,low,straight line,"alone, within the same community",0.9543609895207041,kg grain per kg N,NA,NA,NA
+0.08265259979099682,-1.0521559228009099,1.2174611223829035,slope difference,high,seed rate tercile,low,straight line,"alone, within the same community",0.9543609895207041,kg grain per kg N,NA,NA,NA
+-22.38200244569485,-89.24372232069926,44.47971742930956,gap at 0 N (kg/ha),0-1,number of weedings,2,straight line,"alone, mixed model",NA,kg/ha,-83.0176366676403,46.83927049691461,200
+0.42972075028355383,-0.42487363146404655,1.2843151320311543,slope difference,0-1,number of weedings,2,straight line,"alone, mixed model",NA,kg grain per kg N,-0.8284163797601561,1.648959288073123,200
+16.719306045889237,-107.07539997907523,140.5140120708537,gap at 0 N (kg/ha),3+,number of weedings,2,straight line,"alone, mixed model",NA,kg/ha,-99.41864785679316,120.69571523509096,200
+-0.30429192421908485,-1.9047581746075615,1.2961743261693917,slope difference,3+,number of weedings,2,straight line,"alone, mixed model",NA,kg grain per kg N,-2.3579620028957744,2.3693558153072085,200
+9.134222782474657,8.720094396242798,9.548351168706516,slope of the reference class,2,number of weedings,2,straight line,"alone, mixed model",NA,kg grain per kg N,NA,NA,NA
+-35.9644806060607,-117.31921971018414,45.39025849806276,gap at 0 N (kg/ha),0-1,number of weedings,2,flattening (sqrt N),"alone, mixed model",NA,kg/ha,NA,NA,NA
+5.905339898254749,-5.209643335508601,17.0203231320181,slope difference,0-1,number of weedings,2,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+84.9130844229386,-61.48878065085759,231.31494949673478,gap at 0 N (kg/ha),3+,number of weedings,2,flattening (sqrt N),"alone, mixed model",NA,kg/ha,NA,NA,NA
+-12.171802409761574,-32.96216834655837,8.618563527035223,slope difference,3+,number of weedings,2,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+109.14571786491496,103.64863357755175,114.64280215227816,slope of the reference class,2,number of weedings,2,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+-4.463529083738049,-11.413753072044152,3.031989633296206,gap at 0 N (%),0-1,number of weedings,2,in % (log yield),"alone, mixed model",NA,%,-12.811820153197333,4.876733427238081,200
+6.44805641533126,-2.6217151807175765,16.362582639757008,change of the gap with N (%),0-1,number of weedings,2,in % (log yield),"alone, mixed model",NA,%,-4.235109368620533,17.403243842026317,200
+9.289410943396948,-4.271612512135203,24.771508826144384,gap at 0 N (%),3+,number of weedings,2,in % (log yield),"alone, mixed model",NA,%,-7.327079896100644,26.062169098996904,200
+-12.6574677017525,-25.84345589930296,2.873158947528398,change of the gap with N (%),3+,number of weedings,2,in % (log yield),"alone, mixed model",NA,%,-25.73358742402006,5.732775151910964,200
+-16.081521688097848,-94.23181738946097,62.06877401326527,gap at 0 N (kg/ha),0-1,number of weedings,2,straight line,"alone, within the same community",NA,kg/ha,NA,NA,NA
+-41.44485294230452,-175.48193217512673,92.59222629051769,gap at 0 N (kg/ha),3+,number of weedings,2,straight line,"alone, within the same community",NA,kg/ha,NA,NA,NA
+0.3904801843755469,-1.0956287072212847,1.8765890759723782,slope difference,0-1,number of weedings,2,straight line,"alone, within the same community",0.8470860510059621,kg grain per kg N,NA,NA,NA
+0.3989092589946299,-2.2265144426957098,3.0243329606849696,slope difference,3+,number of weedings,2,straight line,"alone, within the same community",0.8470860510059621,kg grain per kg N,NA,NA,NA
+8.30048986682574,-46.79870832459324,63.39968805824473,gap at 0 N (kg/ha),> 2 weeks,first weeding,<= 2 weeks,straight line,"alone, mixed model",NA,kg/ha,-43.283025915133024,56.519919226218164,200
+-0.16692822543506122,-0.8643505497156841,0.5304940988455616,slope difference,> 2 weeks,first weeding,<= 2 weeks,straight line,"alone, mixed model",NA,kg grain per kg N,-1.2841878843521157,1.0372105305498587,200
+9.230045015011244,8.772122334488373,9.687967695534116,slope of the reference class,<= 2 weeks,first weeding,<= 2 weeks,straight line,"alone, mixed model",NA,kg grain per kg N,NA,NA,NA
+-0.9784240002064123,-68.17060875778952,66.21376075737669,gap at 0 N (kg/ha),> 2 weeks,first weeding,<= 2 weeks,flattening (sqrt N),"alone, mixed model",NA,kg/ha,NA,NA,NA
+-0.7884123894744854,-9.89405988547041,8.317235106521439,slope difference,> 2 weeks,first weeding,<= 2 weeks,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+109.51550408131702,103.42655327852924,115.6044548841048,slope of the reference class,<= 2 weeks,first weeding,<= 2 weeks,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+-1.0676931237024179,-7.058836630076049,5.309649556562546,gap at 0 N (%),> 2 weeks,first weeding,<= 2 weeks,in % (log yield),"alone, mixed model",NA,%,-7.742045854208961,5.563962644777507,200
+4.491453021566683,-2.8674747234294973,12.407905832465161,change of the gap with N (%),> 2 weeks,first weeding,<= 2 weeks,in % (log yield),"alone, mixed model",NA,%,-3.5463790482936495,13.722338967062052,200
+-17.0152627419817,-75.40107136748644,41.370545883523036,gap at 0 N (kg/ha),> 2 weeks,first weeding,<= 2 weeks,straight line,"alone, within the same community",NA,kg/ha,NA,NA,NA
+-0.35833364251688415,-1.5304407975263137,0.8137735124925454,slope difference,> 2 weeks,first weeding,<= 2 weeks,straight line,"alone, within the same community",0.5488421150607841,kg grain per kg N,NA,NA,NA
+-50.48387525753548,-113.77942613665718,12.811675621586218,gap at 0 N (kg/ha),mid,SoilGrids SOC tercile (EA),low,straight line,"alone, mixed model",NA,kg/ha,-114.85558002613092,11.098680926384471,200
+1.651109667489787,0.9280793137538217,2.3741400212257524,slope difference,mid,SoilGrids SOC tercile (EA),low,straight line,"alone, mixed model",NA,kg grain per kg N,0.5169111042923695,2.874377939590908,200
+52.43655523724899,-14.693275152573314,119.5663856270713,gap at 0 N (kg/ha),high,SoilGrids SOC tercile (EA),low,straight line,"alone, mixed model",NA,kg/ha,-10.768756626467527,131.67482097544467,200
+0.7697475779717226,0.08323327123447499,1.4562618847089701,slope difference,high,SoilGrids SOC tercile (EA),low,straight line,"alone, mixed model",NA,kg grain per kg N,-0.3047111703892676,1.8235303129441707,200
+7.741750732523315,7.2239005106630385,8.259600954383592,slope of the reference class,low,SoilGrids SOC tercile (EA),low,straight line,"alone, mixed model",NA,kg grain per kg N,NA,NA,NA
+-53.96506967158327,-127.4983807946324,19.56824145146586,gap at 0 N (kg/ha),mid,SoilGrids SOC tercile (EA),low,flattening (sqrt N),"alone, mixed model",NA,kg/ha,NA,NA,NA
+15.075683280049637,5.898964801778284,24.25240175832099,slope difference,mid,SoilGrids SOC tercile (EA),low,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+33.8149751520725,-42.940348533443206,110.57029883758821,gap at 0 N (kg/ha),high,SoilGrids SOC tercile (EA),low,flattening (sqrt N),"alone, mixed model",NA,kg/ha,NA,NA,NA
+12.241293935762119,3.324801823613237,21.157786047911003,slope difference,high,SoilGrids SOC tercile (EA),low,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+89.21573912221287,82.6084101429736,95.82306810145214,slope of the reference class,low,SoilGrids SOC tercile (EA),low,flattening (sqrt N),"alone, mixed model",NA,kg grain per sqrt(kg N),NA,NA,NA
+1.6095903981537374,-4.95994182182613,8.63323380468659,gap at 0 N (%),mid,SoilGrids SOC tercile (EA),low,in % (log yield),"alone, mixed model",NA,%,-6.660251274837728,9.222112318542106,200
+0.4653510047972098,-6.38391450446405,7.815731656483349,change of the gap with N (%),mid,SoilGrids SOC tercile (EA),low,in % (log yield),"alone, mixed model",NA,%,-6.19885187658039,9.521182707679456,200
+9.922576104203774,2.505336699988603,17.876523568219362,gap at 0 N (%),high,SoilGrids SOC tercile (EA),low,in % (log yield),"alone, mixed model",NA,%,2.1725856519422364,19.91454119016733,200
+-3.354363285603068,-9.977856754799951,3.756462123880988,change of the gap with N (%),high,SoilGrids SOC tercile (EA),low,in % (log yield),"alone, mixed model",NA,%,-11.364211600645076,4.676587702424449,200
+-112.62876076595057,-230.95376370118117,5.696242169280012,gap at 0 N (kg/ha),mid,SoilGrids SOC tercile (EA),low,straight line,"alone, within the same community",NA,kg/ha,NA,NA,NA
+-125.14131544957854,-301.3804569262005,51.09782602704345,gap at 0 N (kg/ha),high,SoilGrids SOC tercile (EA),low,straight line,"alone, within the same community",NA,kg/ha,NA,NA,NA
+1.7136821890260716,0.4924677930836072,2.934896584968536,slope difference,mid,SoilGrids SOC tercile (EA),low,straight line,"alone, within the same community",0.013796729837848288,kg grain per kg N,NA,NA,NA
+1.3201019544891075,0.06694516149695318,2.573258747481262,slope difference,high,SoilGrids SOC tercile (EA),low,straight line,"alone, within the same community",0.013796729837848288,kg grain per kg N,NA,NA,NA

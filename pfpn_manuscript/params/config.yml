@@ -77,6 +77,21 @@ fig7b_y_max: 100                  # Fig 7b y-axis upper limit (kg/kg): IHS lines
 match_radius_km: 20               # 03m: an IHS plot is "near" a source if its EA lies within this distance of one of the source's sites (design D5)
 report_compare_variant: nooxcart  # 04j: personal-report figures that set the main results beside this variant (Fig 2, Fig 4a; round 2 task 7, R6); read from the variant output folders of params/variants/<name>.yml
 
+# Level and slope of the response to N by soil and management class (03x_slope_level_tests.R; owner 2026-12-24, round 5)
+slope_test:
+  boot: 200                         # cluster bootstrap refits per factor (clusters = enumeration areas, drawn within wave)
+  workers: 6                        # parallel R processes for the bootstrap
+  min_plots_cell: 30                # per-wave fits: every class needs at least this many plots with 0 N and with N
+
+# How often a PFP-N or AE-N is reached, surveys against trials (03za_nue_probability.R; round 5, 2026-12-24)
+nue_probability:
+  boot: 500                         # cluster bootstrap draws
+  pfp: [10, 15, 20, 30, 40, 50, 70] # PFP-N values (kg grain per kg N): share of plots at or above each
+  ae: [0, 5, 10, 15, 20, 30, 40]    # AE-N values (kg grain per kg N)
+  ae_min_n: 20                      # IHS plots: AE-N only from this N rate (kg/ha); below it a small yield error gives an extreme AE-N
+  n_classes: [10, 40, 80, 120, 300] # N-rate classes (kg/ha) for the comparison of IHS yields with trial yields
+  min_trial_plots: 20               # N-rate classes with fewer trial plots are left out
+
 # Checks asked in the owner's review comments of 2026-12-13 (03e_revision_checks.R)
 revision:
   bootstrap_B: 1000                 # EA-cluster bootstrap replicates for medians (R1)
@@ -203,6 +218,7 @@ response:                           # 03f_response_curves.R: yield ~ N rate curv
   rain2050_bases: [rain_only, rain_trend]  # owner 2026-12-20 option C: SR6 draws both 2050 bases - rain_only (SSP2-4.5 rain, year at 2017) and rain_trend (rain + survey-year trend to trend_year_2050). Overrides future_time_trend when present
   rain2050_cv_pct: 0.9              # 03q_curves_2050_shapes.R (round 2 task 6, decision R4, owner 2026-12-20): 2050 El Nino = 2050 El Nino-group rain + each cell's dekadal CV set to this percentile of its observed Jan-Mar CV (5 survey seasons)
   shapes_year: 2024                 # 03q: survey year held in both forms, now and 2050 (a forest cannot extrapolate time; exponential t = (2024 - 2017) / 10)
+  sr6_form: exponential             # 04e: form of Supplementary Fig SR6. exponential = 1 - exp(-N/k), 03q (owner DH 2026-12-23, no quadratic); quadratic = former figure (03f)
   curve_scale: log                  # owner 2026-12-14 16h: manuscript curves from log(yield) (proportional year trend); the additive version goes to the personal report
   # NOTE (2026-12-21): despite its historical name, curve_candidates now lists the PREDICTION candidates (the yield
   # models of the Fig 8 counterfactual pick, RC1 candidate); the response-curve models are curve_model_candidates below.
