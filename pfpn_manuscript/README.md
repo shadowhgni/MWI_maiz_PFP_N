@@ -245,6 +245,7 @@ Run after Goal 1 or 2. Use a new date in the output names; existing named output
 | 03za | `03za_nue_probability.R` | share of plots reaching a given PFP-N or AE-N (RV21*) |
 | 03zb | `03zb_subsidy_distribution.R` | where subsidised fertilizer went, per survey round (RV22*) |
 | 03zc, 04zb | `03zc_subsidy_efficiency.R`, `04zb_fig_subsidy_efficiency.R` | does the subsidy go where N returns more grain? tables RV23*, graphs and maps (personal report only) |
+| 04zc | `04zc_fig_slope_only.R` | yield curves when classes differ in level only, slope only, or both; tables RV24*, graphs (personal report only) |
 | 04z, 04za | `04z_fig_nue_maps.R`, `04za_fig_subsidy_maps.R` | district maps: chance of reaching a PFP-N or AE-N; subsidised fertilizer |
 | 04v, 04x, 04y | `04v_fig1_zeroN.R`, `04x_fig9_slope_level.R`, `04y_fig_nue_probability.R` | Fig. 1b with 0 N plots, Fig. 9, probability figure |
 | 11 | `11_model_input_tables.R` | ready-to-fit input table per main model, refit checked against the published numbers |
