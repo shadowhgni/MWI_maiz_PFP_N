@@ -5,16 +5,16 @@
 # What it does
 #   Uses fertilised plots AND plots with 0 N (response sample of 03f: IHS cross-sections, sole maize), because only plots
 #   with 0 N show the intercept. For each factor (farmer-rated soil quality and erosion, seed rate, number of weedings, date of
-#   first weeding, SoilGrids soil carbon) four nested models of yield, with x = N rate (straight line) or sqrt(N rate) (curve
+#   first weeding, SoilGrids soil carbon) three nested models of yield, with x = N rate (straight line) or sqrt(N rate) (curve
 #   that flattens):
 #     A  yield = a + b x                       one curve for all classes
 #     B  yield = a_class + b x                 classes differ in level only
-#     D  yield = a + b_class x                 same level at 0 N, classes differ in slope only
 #     C  yield = a_class + b_class x           both
 #   + R + CV + seed_OPV + seed_hybrid + OM_used + log_area + (1|wave) + (1|adm2) + (1|ea_w) + (1|hh_w)   [lme4, ML]
 #   R line of C: lme4::lmer(yield ~ N * soil_quality + R + CV + ... + (1|wave) + (1|adm2) + (1|ea_w) + (1|hh_w))
-#   Tests: likelihood ratio B vs A (level alone), D vs A (slope alone), C vs D (level, slope already in), C vs B (slope, level
-#   already in); Holm correction over the six factors. AIC of the four models.
+#   Tests: slope = likelihood ratio C vs B; level at 0 N = joint Wald test of the class intercepts in C, slopes left free; level if the
+#   lines are parallel = likelihood ratio B vs A. Holm correction over the six factors. AIC of the three models.
+#   The model with a common intercept (slopes only) is not used (owner DH 2026-12-26); it is drawn for comparison in 04zc.
 #   1. Each factor alone, on every wave where it is asked.        2. The same in % (log yield; F = 1 if N > 0, lN = log(N / 60)).
 #   3. All six factors in one model (waves with all of them).     4. Within the same community (fixed effect of EA x wave).
 #   5. Per wave, soil quality, erosion and seed rate.              6. Cluster bootstrap over EAs of the class estimates.
@@ -53,12 +53,13 @@ say(nrow(d), " plots (", sum(d$N == 0), " with 0 N), ", n0 - nrow(d), " without 
 # ---- 2. helpers ------------------------------------------------------------------------------------------------------------
 ctl <- lme4::lmerControl(calc.derivs = FALSE, check.conv.singular = "ignore")
 fit <- function(y, rhs, dat, start = NULL) lme4::lmer(stats::as.formula(paste(y, "~", rhs, "+", cov1, "+", re)), data = dat, REML = FALSE, control = ctl, start = start)
-rhs_abcd <- function(x, v) c(A = x, B = paste(x, "+", v), D = paste0(x, " + ", x, ":", v), C = paste0(x, " * ", v))
+rhs_abc <- function(x, v) c(A = x, B = paste(x, "+", v), C = paste0(x, " * ", v))
 lr_p <- function(m1, m0) { l1 <- stats::logLik(m1); l0 <- stats::logLik(m0)
   stats::pchisq(max(0, 2 * (as.numeric(l1) - as.numeric(l0))), attr(l1, "df") - attr(l0, "df"), lower.tail = FALSE) }
-# D has the slopes x:v without the main effect of v; R codes it with one slope per class next to x, i.e. rank deficient by one:
-# lme4 drops that column, so the number of parameters is right
-four <- function(y, x, v, dat) lapply(rhs_abcd(x, v), function(r) suppressMessages(fit(y, r, dat)))
+# joint Wald test: are all these coefficients of one model zero?
+joint_p <- function(m, terms) { b <- lme4::fixef(m); i <- match(terms, names(b)); stopifnot(!anyNA(i)); V <- as.matrix(stats::vcov(m))[i, i, drop = FALSE]
+  stats::pchisq(sum(b[i] * solve(V, b[i])), length(i), lower.tail = FALSE) }
+three <- function(y, x, v, dat) lapply(rhs_abc(x, v), function(r) suppressMessages(fit(y, r, dat)))
 wald <- function(m, term) { b <- lme4::fixef(m); s <- sqrt(diag(as.matrix(stats::vcov(m)))); i <- match(term, names(b)); stopifnot(!anyNA(i))
   tibble::tibble(estimate = unname(b[i]), low = unname(b[i] - 1.96 * s[i]), high = unname(b[i] + 1.96 * s[i])) }
 int_name <- function(b, x, v, l) { a <- paste0(x, ":", v, l); ifelse(a %in% names(b), a, paste0(v, l, ":", x)) }
@@ -71,10 +72,10 @@ one_factor <- function(v) {
   x <- d[!is.na(d[[v]]), ]; x[[v]] <- droplevels(x[[v]]); lv <- levels(x[[v]]); wv <- sort(unique(x$wave))
   info <- tibble::tibble(factor = FAC[[v]], waves = paste(wv, collapse = ", "), plots = nrow(x), plots_0N = sum(x$N == 0))
   for (f in names(XF)) {
-    m <- four("yield", f, v, x); aic <- vapply(m, stats::AIC, numeric(1))
-    tests[[paste(v, f)]] <- dplyr::bind_cols(info, tibble::tibble(form = XF[[f]], p_level_alone = lr_p(m$B, m$A), p_slope_alone = lr_p(m$D, m$A),
-      p_level_given_slope = lr_p(m$C, m$D), p_slope_given_level = lr_p(m$C, m$B), dAIC_A = aic[["A"]] - min(aic), dAIC_B = aic[["B"]] - min(aic),
-      dAIC_D = aic[["D"]] - min(aic), dAIC_C = aic[["C"]] - min(aic), best = names(aic)[which.min(aic)]))
+    m <- three("yield", f, v, x); aic <- vapply(m, stats::AIC, numeric(1))
+    tests[[paste(v, f)]] <- dplyr::bind_cols(info, tibble::tibble(form = XF[[f]], p_level_alone = lr_p(m$B, m$A),
+      p_level_given_slope = joint_p(m$C, paste0(v, lv[-1])), p_slope_given_level = lr_p(m$C, m$B), dAIC_A = aic[["A"]] - min(aic), dAIC_B = aic[["B"]] - min(aic),
+      dAIC_C = aic[["C"]] - min(aic), best = names(aic)[which.min(aic)]))
     b <- lme4::fixef(m$C)
     est[[paste(v, f)]] <- dplyr::bind_rows(lapply(lv[-1], function(l) dplyr::bind_rows(
       wald(m$C, paste0(v, l)) |> dplyr::mutate(quantity = "gap at 0 N (kg/ha)"),
@@ -91,11 +92,11 @@ one_factor <- function(v) {
     if (f == "N") keep[[v]] <- list(x = x, theta = lme4::getME(m$C, "theta"))
   }
   # in %: gap at 0 N, and how the gap changes once N is applied
-  h <- c(A = "fert + lN", B = paste("fert + lN +", v), D = paste0("fert + lN + fert:", v), C = paste0("fert + lN + ", v, " + fert:", v))
+  h <- c(A = "fert + lN", B = paste("fert + lN +", v), C = paste0("fert + lN + ", v, " + fert:", v))
   m <- lapply(h, function(r) suppressMessages(fit("log_yield", r, x))); aic <- vapply(m, stats::AIC, numeric(1))
-  tests[[paste(v, "pct")]] <- dplyr::bind_cols(info, tibble::tibble(form = "in % (log yield)", p_level_alone = lr_p(m$B, m$A), p_slope_alone = lr_p(m$D, m$A),
-    p_level_given_slope = lr_p(m$C, m$D), p_slope_given_level = lr_p(m$C, m$B), dAIC_A = aic[["A"]] - min(aic), dAIC_B = aic[["B"]] - min(aic),
-    dAIC_D = aic[["D"]] - min(aic), dAIC_C = aic[["C"]] - min(aic), best = names(aic)[which.min(aic)]))
+  tests[[paste(v, "pct")]] <- dplyr::bind_cols(info, tibble::tibble(form = "in % (log yield)", p_level_alone = lr_p(m$B, m$A),
+    p_level_given_slope = joint_p(m$C, paste0(v, lv[-1])), p_slope_given_level = lr_p(m$C, m$B), dAIC_A = aic[["A"]] - min(aic), dAIC_B = aic[["B"]] - min(aic),
+    dAIC_C = aic[["C"]] - min(aic), best = names(aic)[which.min(aic)]))
   b <- lme4::fixef(m$C); keep[[v]]$theta_pct <- lme4::getME(m$C, "theta")
   est[[paste(v, "pct")]] <- dplyr::bind_rows(lapply(lv[-1], function(l) dplyr::bind_rows(
     wald(m$C, paste0(v, l)) |> dplyr::mutate(quantity = "gap at 0 N (%)"), wald(m$C, int_name(b, "fert", v, l)) |> dplyr::mutate(quantity = "change of the gap with N (%)")) |>
@@ -120,7 +121,7 @@ one_factor <- function(v) {
 }
 # one R process per factor (each keeps one maths thread)
 cl <- parallel::makePSOCKcluster(min(st$workers, length(FAC)))
-parallel::clusterExport(cl, c("d", "FAC", "XF", "cov", "cov1", "re", "ctl", "st", "fit", "rhs_abcd", "lr_p", "four", "wald", "int_name", "pc", "say"))
+parallel::clusterExport(cl, c("d", "FAC", "XF", "cov", "cov1", "re", "ctl", "st", "fit", "rhs_abc", "lr_p", "joint_p", "three", "wald", "int_name", "pc", "say"))
 out <- parallel::parLapplyLB(cl, names(FAC), one_factor); parallel::stopCluster(cl)
 grab <- function(k) unlist(lapply(out, `[[`, k), recursive = FALSE)
 tests <- grab("tests"); est <- grab("est"); curves <- grab("curves"); bywave <- grab("bywave"); keep <- grab("keep")
@@ -132,8 +133,7 @@ lev_t <- names(FAC); slo_t <- paste0("N:", names(FAC)); full <- c("N", lev_t, sl
 mf <- suppressMessages(fit("yield", paste(full, collapse = " + "), x)); bf <- lme4::fixef(mf)
 joint <- dplyr::bind_rows(lapply(names(FAC), function(v) {
   p_s <- lr_p(mf, suppressMessages(fit("yield", paste(setdiff(full, paste0("N:", v)), collapse = " + "), x)))
-  # level: leave the factor's intercepts out, keep its slopes
-  p_l <- lr_p(mf, suppressMessages(fit("yield", paste(setdiff(full, v), collapse = " + "), x)))
+  p_l <- joint_p(mf, paste0(v, levels(x[[v]])[-1]))                      # level: joint Wald test of the factor's intercepts
   dplyr::bind_rows(lapply(levels(x[[v]])[-1], function(l) dplyr::bind_rows(
     wald(mf, paste0(v, l)) |> dplyr::mutate(quantity = "gap at 0 N (kg/ha)", p = p_l), wald(mf, int_name(bf, "N", v, l)) |> dplyr::mutate(quantity = "slope difference", p = p_s)) |>
     dplyr::mutate(factor = FAC[[v]], class = l, reference = levels(x[[v]])[1]))) })) |>
@@ -179,7 +179,7 @@ pv <- function(z) ifelse(z < 0.001, "< 0.001", ifelse(z < 0.01, formatC(z, forma
 u <- dplyr::distinct(est[est$quantity == "gap at 0 N (%)", c("factor", "class", "reference")]); k <- paste(u$factor, u$class); tl <- tests[tests$form == XF[["N"]], ]; j <- match(u$factor, tl$factor)
 tab(tibble::tibble(factor = u$factor, comparison = paste(u$class, "vs", u$reference), plots = tl$plots[j], plots_0N = tl$plots_0N[j], gap_0N_kg_ha = pick("gap at 0 N (kg/ha)", 0)[k], gap_0N_pct = pick("gap at 0 N (%)", 0)[k],
   slope_difference = pick("slope difference", 1)[k], p_level = pv(tl$p_level_given_slope)[j], p_slope = pv(tl$p_slope_given_level)[j], p_slope_holm = pv(tl$p_slope_given_level_holm)[j], best_model = tl$best[j]), "RV18f_slope_level_text")
-print(as.data.frame(tests[, c(1, 3:5, 6:14)]), digits = 2); print(as.data.frame(est[est$form != XF[["sqN"]], setdiff(names(est), c("form", "unit"))]), digits = 3); print(as.data.frame(joint), digits = 3)
+print(as.data.frame(tests[, c(1, 3:12)]), digits = 2); print(as.data.frame(est[est$form != XF[["sqN"]], setdiff(names(est), c("form", "unit"))]), digits = 3); print(as.data.frame(joint), digits = 3)
 print(as.data.frame(dplyr::bind_rows(bywave)), digits = 3)
 say("done in ", round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1), " min")
 # ------------------------------- END OF SCRIPT --------------------------------

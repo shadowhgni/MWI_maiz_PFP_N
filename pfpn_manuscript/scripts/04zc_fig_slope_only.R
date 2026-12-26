@@ -10,10 +10,12 @@
 #     row 3  C  yield = a_class + b_class x    both             R: yield ~ N * soil + ...
 #   Columns: farmer-rated soil quality and erosion, seed rate, number of weedings, first weeding, SoilGrids soil carbon.
 #   The likelihood ratio tests are recomputed and must equal those of RV18 (the script stops if not).
+#   p_level_wald and p_slope_wald test the same class terms inside model C alone (joint Wald test), without fitting D or B.
 #   Associations in survey data, not causal effects.
 # Reads   interim/rc_model_choice.rds (03f), interim/survey_covariates.rds (01c), SoilGrids SOC, params/config.yml, tables/RV18_slope_level_tests.csv (03x)
 # Writes  tables/RV24_curves_three_models.csv, RV24b_slopes_only_vs_after_level.csv;
-#         figures/report/RV24_curves_three_models.{png,pdf}, RV24_curves_three_models_flattening.{png,pdf}
+#         figures/report/RV24_curves_three_models.{png,pdf}, RV24_curves_three_models_flattening.{png,pdf},
+#         RV24_level_and_slope_talk.png (model C only, large text, for the talk)
 # Run     open R in the project root (PFP_N_MWI/), then
 #           source("pfpn_manuscript/scripts/04zc_fig_slope_only.R")   (about 2 minutes; after 03x)
 # Needs   install.packages(c("dplyr", "readr", "tibble", "yaml", "here", "lme4", "terra", "ggplot2", "patchwork", "scales", "ragg"))
@@ -51,8 +53,11 @@ one <- function(v) {
       stats::pchisq(max(0, 2 * (as.numeric(l1) - as.numeric(l0))), attr(l1, "df") - attr(l0, "df"), lower.tail = FALSE) }
     wd <- function(u, q) { e <- lme4::fixef(m[[u]])[b]; s <- sqrt(diag(as.matrix(stats::vcov(m[[u]]))))[match(b, names(lme4::fixef(m[[u]])))]
       stats::setNames(data.frame(unname(e), unname(e - 1.96 * s), unname(e + 1.96 * s)), paste0(q, c("", "_low", "_high"))) }
+    # joint Wald test inside one model: are all these class coefficients zero? For the levels this needs no slopes-only model
+    wj <- function(u, q) { e <- lme4::fixef(m[[u]]); i <- match(q, names(e)); W <- as.matrix(stats::vcov(m[[u]]))[i, i, drop = FALSE]
+      stats::pchisq(drop(t(e[i]) %*% solve(W, e[i])), length(i), lower.tail = FALSE) }
     te[[f]] <- dplyr::bind_cols(tibble::tibble(factor = FAC[[v]], form = XF[[f]], class = k, reference = lv[1]), wd("D", "slope_diff_slopes_only"), wd("C", "slope_diff_after_level"),
-      tibble::tibble(p_slopes_only = lr("D", "A"), p_slope_after_level = lr("C", "B"), p_level_after_slope = lr("C", "D"),
+      tibble::tibble(p_slopes_only = lr("D", "A"), p_slope_after_level = lr("C", "B"), p_level_after_slope = lr("C", "D"), p_level_wald = wj("C", a), p_slope_wald = wj("C", b), AIC_both = stats::AIC(m$C),
                      dAIC_levels_only = stats::AIC(m$B) - stats::AIC(m$C), dAIC_slopes_only = stats::AIC(m$D) - stats::AIC(m$C)))
     for (u in names(MOD)) { be <- lme4::fixef(m[[u]]); V <- as.matrix(stats::vcov(m[[u]])); xo <- colMeans(x[, cov])
       for (l in lv) for (n in c(0, .25, .5, 1:4, seq(5, 150, by = 5))) {
@@ -69,7 +74,7 @@ cu <- dplyr::bind_rows(lapply(out, `[[`, "cu")); te <- dplyr::bind_rows(lapply(o
 # same tests as 03x?
 old <- readr::read_csv(p(cfg$paths$tables, "RV18_slope_level_tests.csv"), show_col_types = FALSE)
 ck <- dplyr::inner_join(te, old, by = c("factor", "form"), relationship = "many-to-one"); stopifnot(nrow(ck) == nrow(te))
-df <- max(abs(log(ck$p_slopes_only) - log(ck$p_slope_alone)), abs(log(ck$p_slope_after_level) - log(ck$p_slope_given_level)))
+df <- max(abs(log(ck$p_level_wald) - log(ck$p_level_given_slope)), abs(log(ck$p_slope_after_level) - log(ck$p_slope_given_level)))
 if (df > 0.05) stop("the tests differ from RV18 (largest difference in log p ", signif(df, 3), "): rerun 03x first", call. = FALSE)
 message("tests equal to RV18 (largest difference in log p: ", signif(df, 2), ")")
 readr::write_csv(cu, p(cfg$paths$tables, "RV24_curves_three_models.csv")); readr::write_csv(te, p(cfg$paths$tables, "RV24b_slopes_only_vs_after_level.csv"))
@@ -94,5 +99,12 @@ for (fo in XF) {
   ggplot2::ggsave(paste0(f, ".png"), w, width = 270, height = 175, units = "mm", dpi = 300, device = ragg::agg_png, bg = "white")
   ggplot2::ggsave(paste0(f, ".pdf"), w, width = 270, height = 175, units = "mm", device = grDevices::cairo_pdf)
 }
+# talk: levels and slopes free (model C), straight line, six factors in two rows
+g <- lapply(FAC, function(q) panel(q, MOD[["C"]], XF[["N"]], TRUE, q %in% FAC[c(1, 4)], TRUE) +
+  ggplot2::labs(y = if (q %in% FAC[c(1, 4)]) "Yield (kg ha\u207b\u00b9)", x = if (q %in% FAC[4:6]) "N rate (kg N ha\u207b\u00b9)") +
+  ggplot2::theme(text = ggplot2::element_text(size = 13), axis.text = ggplot2::element_text(size = 11), axis.title = ggplot2::element_text(size = 12), plot.title = ggplot2::element_text(size = 14, face = "bold", hjust = .5),
+                 legend.position = "inside", legend.position.inside = c(.02, 1), legend.justification = c(0, 1), legend.text = ggplot2::element_text(size = 11), legend.key.height = grid::unit(4.5, "mm"), legend.background = ggplot2::element_blank()))
+g <- lapply(g, function(z) { z$layers[[2]]$aes_params$linewidth <- 1.1; z })
+ggplot2::ggsave(p(cfg$paths$figures, "report", "RV24_level_and_slope_talk.png"), patchwork::wrap_plots(g, ncol = 3), width = 200, height = 140, units = "mm", dpi = 300, device = ragg::agg_png, bg = "white")
 print(as.data.frame(te), digits = 2)
 # ------------------------------- END OF SCRIPT --------------------------------

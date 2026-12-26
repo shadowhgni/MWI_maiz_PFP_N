@@ -15,7 +15,7 @@
 #   Not used: manure and pigeon pea in the HJ files describe the history of the field (they vary between fields, not between plots).
 #   Model, per experiment: yield ~ N * practice + fixed effect of place x season; standard errors clustered by place x season.
 #   R line: fixest::feols(yield ~ N * practice | place_season, data, cluster = ~place_season)
-#   Joint F test of the practice levels (gap at 0 N) and of the N x practice terms (slope); also AIC of models A, B, D, C (see 03x).
+#   Joint F test of the practice levels (gap at 0 N) and of the N x practice terms (slope); also AIC of models A, B, C (see 03x).
 # Reads   pfpn_compiled/raw/carob_agronomy/carob_agronomy_latest-cc.csv; params/config.yml
 # Writes  tables/RV19_trials_slope_level.csv, RV19b_trials_means.csv, RV19c_trials_text.csv (means only, no plot or coordinate)
 # Run     open R in the project root (PFP_N_MWI/), then
@@ -44,10 +44,10 @@ for (s in names(sets)) {
   m <- fixest::feols(yield ~ N * practice | place, z, cluster = ~place, notes = FALSE); b <- stats::coef(m); ct <- stats::confint(m)
   lt <- paste0("practice", lv); st <- paste0("N:practice", lv); stopifnot(all(c("N", lt, st) %in% names(b)))
   wt <- function(k) fixest::wald(m, keep = k, print = FALSE)$p
-  aic <- vapply(list(A = yield ~ N | place, B = yield ~ N + practice | place, D = yield ~ N + N:practice | place, C = yield ~ N * practice | place), function(f) stats::AIC(fixest::feols(f, z, notes = FALSE)), numeric(1))
+  aic <- vapply(list(A = yield ~ N | place, B = yield ~ N + practice | place, C = yield ~ N * practice | place), function(f) stats::AIC(fixest::feols(f, z, notes = FALSE)), numeric(1))
   one <- function(tm, q, cl, pj) { i <- match(tm, names(b)); tibble::tibble(experiment = s, class = cl, reference = sets[[s]]$ref, quantity = q, estimate = unname(b[i]), low = ct[i, 1], high = ct[i, 2], p_joint = pj) }
   res[[s]] <- dplyr::bind_rows(one("N", "slope of the reference", sets[[s]]$ref, NA), one(lt, "gap at 0 N (kg/ha)", lv, wt("^practice")), one(st, "slope difference", lv, wt("^N:practice"))) |>
-    dplyr::mutate(plots = nrow(z), places_seasons = length(keep), best_model = names(aic)[which.min(aic)], dAIC_A = aic[["A"]] - min(aic), dAIC_B = aic[["B"]] - min(aic), dAIC_D = aic[["D"]] - min(aic), dAIC_C = aic[["C"]] - min(aic))
+    dplyr::mutate(plots = nrow(z), places_seasons = length(keep), best_model = names(aic)[which.min(aic)], dAIC_A = aic[["A"]] - min(aic), dAIC_B = aic[["B"]] - min(aic), dAIC_C = aic[["C"]] - min(aic))
   means[[s]] <- z |> dplyr::summarise(plots = dplyr::n(), places_seasons = dplyr::n_distinct(place), yield_mean = mean(yield), yield_se = stats::sd(yield) / sqrt(dplyr::n()), .by = c(practice, N)) |> dplyr::mutate(experiment = s, .before = 1) |> dplyr::arrange(practice, N)
 }
 res <- dplyr::bind_rows(res); means <- dplyr::bind_rows(means)

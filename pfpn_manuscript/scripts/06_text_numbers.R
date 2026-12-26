@@ -1063,7 +1063,7 @@ for (f in names(SF5)) { x <- one(sl |> dplyr::filter(factor == SF5[[f]], quantit
 pt5 <- function(x) ifelse(x < 0.001, "< 0.001", paste("=", formatC(x, format = "f", digits = ifelse(x < 0.01, 3, 2))))
 for (f in seq_len(nrow(slt))) { r <- slt[f, ]; if (r$form == "straight line") {
   k <- c(names(SF5), "weed", "wfirst", "soc")[match(r$factor, c(SF5, "number of weedings", "first weeding", "SoilGrids SOC tercile (EA)"))]; if (is.na(k)) stop("RV18 factor not known: ", r$factor, call. = FALSE)
-  add(paste0("sl_", k, "_p_level"), r$p_level_given_slope, "RV18 LR test of the level given the slope (C vs D)", pt5(r$p_level_given_slope)); add(paste0("sl_", k, "_p_slope"), r$p_slope_given_level, "RV18 LR test of the slope given the level (C vs B)", pt5(r$p_slope_given_level))
+  add(paste0("sl_", k, "_p_level"), r$p_level_given_slope, "RV18 joint Wald test of the level at 0 N in model C", pt5(r$p_level_given_slope)); add(paste0("sl_", k, "_p_slope"), r$p_slope_given_level, "RV18 LR test of the slope given the level (C vs B)", pt5(r$p_slope_given_level))
   add(paste0("sl_", k, "_p_slope_holm"), r$p_slope_given_level_holm, "RV18 the same, Holm over six factors", pt5(r$p_slope_given_level_holm)) } }
 x <- one(slt |> dplyr::filter(factor == SF5[["soil"]], form == "in % (log yield)"), "RV18 soil %"); add("sl_soil_p_pct", x$p_slope_given_level, "RV18 soil quality, % form: does the % gap change with N", pt5(x$p_slope_given_level))
 x <- one(slt |> dplyr::filter(factor == "farmer-reported erosion", form == "straight line"), "RV18 erosion"); addn("sl_plots", x$plots, 0, note = "RV18 plots, erosion test"); addn("sl_plots0", x$plots_0N, 0, note = "RV18 plots with 0 N")

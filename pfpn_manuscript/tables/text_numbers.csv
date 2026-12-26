@@ -1719,22 +1719,22 @@ sl_seed_high_pct_abs,76.37,76,absolute value
 sl_soil_ref,8.498,8.5,"RV18b slope of the reference class, farmer soil quality"
 sl_eros_ref,8.727,8.7,"RV18b slope of the reference class, farmer-reported erosion"
 sl_seed_ref,8.307,8.3,"RV18b slope of the reference class, seed rate tercile"
-sl_soil_p_level,1.98129212010718e-05,< 0.001,RV18 LR test of the level given the slope (C vs D)
+sl_soil_p_level,1.95564242914707e-05,< 0.001,RV18 joint Wald test of the level at 0 N in model C
 sl_soil_p_slope,1.38347780005314e-05,< 0.001,RV18 LR test of the slope given the level (C vs B)
 sl_soil_p_slope_holm,6.91738900026569e-05,< 0.001,"RV18 the same, Holm over six factors"
-sl_eros_p_level,0.459943056488939,= 0.46,RV18 LR test of the level given the slope (C vs D)
+sl_eros_p_level,0.459886532617678,= 0.46,RV18 joint Wald test of the level at 0 N in model C
 sl_eros_p_slope,1.96269659169693e-06,< 0.001,RV18 LR test of the slope given the level (C vs B)
 sl_eros_p_slope_holm,1.17761795501816e-05,< 0.001,"RV18 the same, Holm over six factors"
-sl_seed_p_level,3.61249591897621e-60,< 0.001,RV18 LR test of the level given the slope (C vs D)
+sl_seed_p_level,9.89720697783595e-61,< 0.001,RV18 joint Wald test of the level at 0 N in model C
 sl_seed_p_slope,0.298405280334877,= 0.30,RV18 LR test of the slope given the level (C vs B)
 sl_seed_p_slope_holm,0.89521584100463,= 0.90,"RV18 the same, Holm over six factors"
-sl_weed_p_level,0.762410122099668,= 0.76,RV18 LR test of the level given the slope (C vs D)
+sl_weed_p_level,0.762263749510191,= 0.76,RV18 joint Wald test of the level at 0 N in model C
 sl_weed_p_slope,0.547682854007584,= 0.55,RV18 LR test of the slope given the level (C vs B)
 sl_weed_p_slope_holm,1,= 1.00,"RV18 the same, Holm over six factors"
-sl_wfirst_p_level,0.767962052723454,= 0.77,RV18 LR test of the level given the slope (C vs D)
+sl_wfirst_p_level,0.7677901288383,= 0.77,RV18 joint Wald test of the level at 0 N in model C
 sl_wfirst_p_slope,0.639053951661689,= 0.64,RV18 LR test of the slope given the level (C vs B)
 sl_wfirst_p_slope_holm,1,= 1.00,"RV18 the same, Holm over six factors"
-sl_soc_p_level,0.00971098662457314,= 0.010,RV18 LR test of the level given the slope (C vs D)
+sl_soc_p_level,0.0092058042712251,= 0.009,RV18 joint Wald test of the level at 0 N in model C
 sl_soc_p_slope,4.42374736777757e-05,< 0.001,RV18 LR test of the slope given the level (C vs B)
 sl_soc_p_slope_holm,0.000176949894711103,< 0.001,"RV18 the same, Holm over six factors"
 sl_soil_p_pct,0.715218151864674,= 0.72,"RV18 soil quality, % form: does the % gap change with N"

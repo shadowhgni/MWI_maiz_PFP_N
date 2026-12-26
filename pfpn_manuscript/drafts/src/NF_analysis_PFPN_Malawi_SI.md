@@ -295,7 +295,7 @@ Provided in Supplementary_Tables.xlsx (sheet STnn holds Supplementary Table nn).
 
 [[ST#causal_forest]]. Causal forest: average partial effect of N (kg kg^^−1^^) by survey wave and pooled, with standard error and 95% CI, estimand, trees and clusters; plots and the forest's calibration test.
 
-[[ST#slope_level]]. Level or slope: tests and AIC of four nested models (one response; level; slope; both) for six soil and management factors, with N linear, with the square root of N and in percent (log yield); plots and plots with 0 N; Holm correction over the six factors.
+[[ST#slope_level]]. Level or slope: tests and AIC of three nested models (one response; level; level and slope) for six soil and management factors, with N linear, with the square root of N and in percent (log yield); plots and plots with 0 N; Holm correction over the six factors.
 
 [[ST#slope_level_est]]. Differences between classes in yield without N and in the response to N: each factor alone, within communities, and with six factors together, with 95% CI (Fig. 9d).
 
